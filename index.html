@@ -5439,9 +5439,21 @@ var ART_ORDER = [
       btn.textContent = '별 적립 완료';
       btn.disabled = true;
     } else if (s.qualified) {
-      hint.textContent = (s.appName || '외부 앱') + '에서 실제 화면 사용 10분을 확인했어요.';
-      btn.textContent = '별 1개 받기';
-      btn.disabled = false;
+      var today = todayStr();
+      var count = state.daily && state.daily.date === today ? Number(state.daily.count) || 0 : 0;
+      if (state.dailyCap > 0 && count >= state.dailyCap) {
+        hint.textContent = (s.appName || '외부 앱') + ' 10분을 마쳤지만 오늘 모을 수 있는 별을 모두 모았어요.';
+        btn.textContent = '오늘 별 한도 완료';
+        btn.disabled = true;
+      } else {
+        hint.textContent = (s.appName || '외부 앱') + '에서 실제 화면 사용 10분을 확인했어요. 별을 드리고 있어요!';
+        btn.textContent = '별 적립 중…';
+        btn.disabled = true;
+        if (!window._externalStudyAutoClaiming) {
+          window._externalStudyAutoClaiming = true;
+          try { claimExternalStudyReward(true); } finally { window._externalStudyAutoClaiming = false; }
+        }
+      }
     } else {
       hint.textContent = (s.appName || '외부 앱') + ' 사용시간을 측정하고 있어요. 앱을 켜 둔 채로 다른 일을 하면 시간이 쌓이지 않아요.';
       btn.textContent = '10분 학습 후 돌아오기';
@@ -5449,7 +5461,8 @@ var ART_ORDER = [
     }
   }
 
-  function claimExternalStudyReward() {
+  function claimExternalStudyReward(isAuto) {
+    var auto = isAuto === true;
     var bridge = window.YuminLauncherBridge;
     if (!bridge) return;
     var s = externalStudyStatus || {};
@@ -5460,19 +5473,19 @@ var ART_ORDER = [
     var today = todayStr();
     var count = state.daily && state.daily.date === today ? Number(state.daily.count) || 0 : 0;
     if (state.dailyCap > 0 && count >= state.dailyCap) {
-      toast('오늘 모을 수 있는 별을 모두 모았어요.');
+      if (!auto) toast('오늘 모을 수 있는 별을 모두 모았어요.');
       return;
     }
     if (!s.qualified || s.claimed) return;
     var claimed = false;
     try { claimed = bridge.claimExternalLearningStar() === true; } catch (e) {}
     if (!claimed) {
-      toast('10분 학습 시간이 아직 확인되지 않았어요.');
+      if (!auto) toast('10분 학습 시간이 아직 확인되지 않았어요.');
       refreshExternalStudyReward();
       return;
     }
     if (!addEarnedStar()) {
-      toast('오늘 별 적립 한도에 도달했어요.');
+      if (!auto) toast('오늘 별 적립 한도에 도달했어요.');
       refreshExternalStudyReward();
       return;
     }
@@ -5481,7 +5494,7 @@ var ART_ORDER = [
     if (window.ByeolFamily && typeof window.ByeolFamily.markDirty === 'function') {
       try { window.ByeolFamily.markDirty(); } catch (e) {}
     }
-    toast('외부 앱 학습 완료! 별 1개를 받았어요 ⭐');
+    toast('외부 앱 학습 완료! 별 1개를 자동으로 받았어요 ⭐');
     refreshExternalStudyReward();
   }
 

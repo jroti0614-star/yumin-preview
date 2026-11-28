@@ -1,11 +1,11 @@
 {
-  "versionCode": 22,
-  "versionName": "0.9.13",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.13-debug.apk",
-  "sha256": "72a07e5001a991df75f3d9dcecf02f2da5598f9cf5222569697c29a55ec986c8",
-  "sizeBytes": 13226943,
-  "publishedAt": "2026-11-29T07:52:22+09:00",
-  "notes": "앱 아이콘을 별별 탐험대 마스코트 '도래' 얼굴 클로즈업(탐험 고글·별 스카프)으로 교체 · 학습·보호자 기능은 v0.9.12와 동일",
+  "versionCode": 23,
+  "versionName": "0.9.14",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.14-debug.apk",
+  "sha256": "a31f8db3b15933edbfe4f4d1288c8e328faf0074f4549521e3fad640f947e13d",
+  "sizeBytes": 13226939,
+  "publishedAt": "2026-11-29T08:02:00+09:00",
+  "notes": "앱 이름을 '별별 탐험대'로 변경(홈 화면 아이콘 이름) · 아이콘·학습·보호자 기능은 v0.9.13과 동일",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.13-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.14-debug.apk"
 }

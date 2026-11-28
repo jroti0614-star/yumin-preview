@@ -5405,7 +5405,6 @@ var ART_ORDER = [
   }
 
   var externalStudyStatus = null;
-  var externalStudyAutoClaiming = false;
   function refreshExternalStudyReward() {
     var bridge = window.YuminLauncherBridge;
     var card = $('externalStudyCard');
@@ -5450,9 +5449,9 @@ var ART_ORDER = [
         hint.textContent = (s.appName || '외부 앱') + '에서 실제 화면 사용 10분을 확인했어요. 별을 드리고 있어요!';
         btn.textContent = '별 적립 중…';
         btn.disabled = true;
-        if (!externalStudyAutoClaiming) {
-          externalStudyAutoClaiming = true;
-          try { claimExternalStudyReward(true); } finally { externalStudyAutoClaiming = false; }
+        if (!window._externalStudyAutoClaiming) {
+          window._externalStudyAutoClaiming = true;
+          try { claimExternalStudyReward(true); } finally { window._externalStudyAutoClaiming = false; }
         }
       }
     } else {

@@ -92,15 +92,23 @@
      차고 파츠 배치표 (스테이지 1377×724 기준 픽셀)
      이미지와 실제로 맞춰 본 좌표입니다. 이미지를 다시 만들면 여기부터 손보세요.
      ───────────────────────────────────────────────────── */
+  /* 바퀴는 paint-blue.webp 의 휠 아치(원) 중심·반지름을 픽셀로 재어 맞췄습니다.
+     뒤 아치 중심 (309, 596) r114.7 · 앞 아치 중심 (1070, 599) r116 → 타이어 r107.8 로 6~8px 틈. */
   var PLACE = {
-    wheels: { cx: 357, cy: 598, w: 238, front: { cx: 1117 } },
+    wheels: { cx: 309, cy: 596, w: 223, front: { cx: 1070, cy: 599 } },
     decal: { cx: 763, cy: 412, w: { star: 120, lightning: 96, rainbow: 150, paw: 112 } },
-    light: { cx: 502, bottom: 116, w: { redblue: 190, gold: 200, rainbow: 190 } },
+    light: { cx: 530, bottom: 121, rot: -4, w: { redblue: 180, gold: 190, rainbow: 180 } },
     accessory: {
-      spoiler: { cx: 205, bottom: 392, w: 185 },
-      antenna: { cx: 310, bottom: 300, w: 30 },
-      cargo: { cx: 706, bottom: 150, w: 196 }
+      spoiler: { cx: 165, bottom: 322, rot: -16, w: 165 },
+      antenna: { cx: 150, bottom: 318, rot: 0, w: 30 },
+      cargo: { cx: 700, bottom: 146, rot: -3, w: 196 }
     }
+  };
+  /* 드롭 존 강조 위치 (스테이지 px) — 장착한 장비에 맞춰 같이 움직입니다 */
+  var ACC_ZONE = {
+    spoiler: { l: 60, t: 250, w: 240, h: 90 },
+    antenna: { l: 105, t: 180, w: 110, h: 150 },
+    cargo: { l: 585, t: 55, w: 235, h: 105 }
   };
   var CAT_LABEL = { paint:'차체 색상', wheels:'바퀴', decal:'스티커', light:'경광등', accessory:'추가 장비' };
   var CAT_ICON = { paint:'🎨', wheels:'🛞', decal:'✨', light:'🚨', accessory:'🧰' };
@@ -111,15 +119,15 @@
     return (cat === 'paint' ? 'paint-' : cat + '-') + value + '.webp';
   }
   function placeStyle(cat, value, slot) {
-    var P = PLACE[cat], w, cx, cy = null, bottom = null;
-    if (cat === 'wheels') { w = P.w; cx = (slot === 'front' ? P.front.cx : P.cx); cy = P.cy; }
+    var P = PLACE[cat], w, cx, cy = null, bottom = null, rot = 0;
+    if (cat === 'wheels') { w = P.w; cx = (slot === 'front' ? P.front.cx : P.cx); cy = (slot === 'front' && P.front.cy) ? P.front.cy : P.cy; }
     else if (cat === 'decal') { w = P.w[value]; cx = P.cx; cy = P.cy; }
-    else if (cat === 'light') { w = P.w[value]; cx = P.cx; bottom = P.bottom; }
-    else if (cat === 'accessory') { var a = P[value]; w = a.w; cx = a.cx; bottom = a.bottom; }
+    else if (cat === 'light') { w = P.w[value]; cx = P.cx; bottom = P.bottom; rot = P.rot || 0; }
+    else if (cat === 'accessory') { var a = P[value]; w = a.w; cx = a.cx; bottom = a.bottom; rot = a.rot || 0; }
     else return '';
     var out = 'left:' + pct(cx - w / 2, STAGE_W) + ';width:' + pct(w, STAGE_W) + ';';
     if (cy !== null) out += 'top:' + pct(cy, STAGE_H) + ';transform:translateY(-50%);';
-    else out += 'bottom:' + pct(STAGE_H - bottom, STAGE_H) + ';';
+    else out += 'bottom:' + pct(STAGE_H - bottom, STAGE_H) + ';' + (rot ? 'transform:rotate(' + rot + 'deg);' : '');
     return out;
   }
 
@@ -377,6 +385,11 @@
       if (!el) return;
       paintLayer(el, cat, s[cat], null);
     });
+    var accZone = document.getElementById('v2ZoneAccessory');
+    if (accZone) {
+      var Z = ACC_ZONE[s.accessory] || ACC_ZONE.cargo;
+      accZone.setAttribute('style', 'left:' + pct(Z.l, STAGE_W) + ';width:' + pct(Z.w, STAGE_W) + ';top:' + pct(Z.t, STAGE_H) + ';height:' + pct(Z.h, STAGE_H));
+    }
     var bal = document.getElementById('v2CouponBalance');
     if (bal) bal.textContent = '🎟️ 소원 쿠폰 ' + ticketBalance() + '장';
     ['wheels', 'decal', 'light', 'accessory'].forEach(function(cat){
@@ -729,16 +742,16 @@
     var zone = function(kind, style, extra) {
       return '<div class="v2-zone" data-zone="' + kind + '"' + (extra || '') + ' style="' + style + '"></div>';
     };
-    var wheelZone = function(cx) {
-      var w = 20;
-      return zone('wheels', 'left:' + pct(cx - w * STAGE_W / 200, STAGE_W) + ';width:' + pct(w * STAGE_W / 100, STAGE_W) + ';top:' + pct(598, STAGE_H) + ';transform:translateY(-50%);aspect-ratio:1');
+    var wheelZone = function(cx, cy) {
+      var w = PLACE.wheels.w;
+      return zone('wheels', 'left:' + pct(cx - w / 2, STAGE_W) + ';width:' + pct(w, STAGE_W) + ';top:' + pct(cy, STAGE_H) + ';transform:translateY(-50%);aspect-ratio:1');
     };
     return ''
       + zone('paint', 'left:2%;right:2%;top:16%;bottom:6%')
-      + wheelZone(PLACE.wheels.cx) + wheelZone(PLACE.wheels.front.cx)
+      + wheelZone(PLACE.wheels.cx, PLACE.wheels.cy) + wheelZone(PLACE.wheels.front.cx, PLACE.wheels.front.cy || PLACE.wheels.cy)
       + zone('decal', 'left:' + pct(PLACE.decal.cx - 90, STAGE_W) + ';width:' + pct(180, STAGE_W) + ';top:' + pct(PLACE.decal.cy, STAGE_H) + ';height:26%;transform:translateY(-50%)')
       + zone('light', 'left:' + pct(PLACE.light.cx - 120, STAGE_W) + ';width:' + pct(240, STAGE_W) + ';bottom:' + pct(STAGE_H - PLACE.light.bottom + 10, STAGE_H) + ';height:14%')
-      + zone('accessory', 'left:' + pct(560, STAGE_W) + ';width:' + pct(300, STAGE_W) + ';top:7%;height:22%')
+      + '<div class="v2-zone" data-zone="accessory" id="v2ZoneAccessory"></div>'
       + '<img class="v2-body" id="v2BodyLayer" src="' + ASSET + 'paint-blue.webp" alt="내가 만든 출동 차량" draggable="false">'
       + '<div class="v2-lay v2-z-wheels" data-part="wheels" data-slot="rear"><img alt="" draggable="false"></div>'
       + '<div class="v2-lay v2-z-wheels" data-part="wheels" data-slot="front"><img alt="" draggable="false"><button type="button" class="v2-detach" aria-label="바퀴 떼기">×</button></div>'

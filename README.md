@@ -10,6 +10,17 @@
   - `stories.html` · `learning-center.html` · `story-rescue-01~10.html` — 이야기 구조대 10편과 학습 관리(별도 페이지 12개)
   - `assets/3d/` — Microsoft Fluent Emoji 3D 257종 WebP + 별도 페이지 공용 `emoji-3d.js` · `emoji-3d.css`
   - `assets/garage/` — 차고 조립용 3D 파츠 18장(차체 5 · 바퀴 3 · 스티커 4 · 경광등 3 · 추가 장비 3) WebP 투명 배경 (차체 그림이 스테이지 좌표계, ~524KB)
+  - `assets/audio/` — 주요 멘트·퀴즈 문장을 미리 만들어 둔 AI 음성 MP3 2,273개(약 14MB) + `manifest.json`(문장 → 파일)
+
+## 음성 (TTS)
+
+기기 기본 TTS가 내비게이션 안내처럼 딱딱해서, 주요 멘트와 24강 퀴즈 문장은 **미리 만든 AI 음성 파일**로 들려줍니다.
+
+- 목소리: 한국어 `ko-KR-SunHiNeural`(rate +10%, pitch +14Hz) · 영어 낱말 `en-US-AnaNeural` — 모두 Microsoft Edge Neural TTS(`edge-tts`)로 만들고 무음 구간을 잘라 24kHz 모노 32kbps MP3로 줄였습니다.
+- `speak()`는 말할 글을 문장·쉼표 단위 조각으로 나눠 `assets/audio/manifest.json`에서 조각마다 파일을 찾아 차례로 재생합니다(같은 조각은 여러 문장에서 재사용).
+- 한 조각이라도 파일이 없으면 그 말은 통째로 기존 TTS(안드로이드 네이티브 브리지 / Web Speech)로 읽어, 한 문장 안에서 목소리가 섞이지 않습니다.
+- 파일을 못 받는 상황(오프라인 등)에서도 기존 TTS로 그대로 넘어갑니다.
+- 현재 범위: 고정 멘트 · 한글/영어/그림 24강 전체 · 수학 1~2단계까지 100%, 수학 3단계(7세+)는 약 65%만 파일로 있고 나머지는 기존 TTS입니다.
 
 ## 화면
 

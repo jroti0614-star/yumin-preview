@@ -726,8 +726,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
   if (googleBtn) googleBtn.addEventListener('click', function () { signInWithProvider('google'); });
 
   var pollTimer = null;
-  function startPolling() {
-    if (pollTimer || !cfg.session) return;
+  function startPolling() {    if (pollTimer || !cfg.session) return;
     pollTimer = setInterval(function () {
       if (document.visibilityState === 'visible' && cfg.session) pull(true);
     }, 20000);
@@ -735,6 +734,12 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       if (document.visibilityState === 'visible' && cfg.session) pull(true);
     });
   }
+
+  /* 카카오·구글 화면에서 뒤로 돌아오면(bfcache) 버튼이 '이동 중' 상태로 남지 않게 */
+  window.addEventListener('pageshow', function (ev) {
+    if (!ev.persisted) return;
+    if (!cfg.session) { lgBusy(false); lgState(''); }
+  });
 
   /* ── 시작 ───────────────────────────────────────────── */
   if (cfg.email) $('email').value = cfg.email;

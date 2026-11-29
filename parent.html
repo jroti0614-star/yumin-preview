@@ -659,6 +659,8 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     settings = null; book = null;
     renderLogin();
     state('');
+    lgState('');
+    lgBusy(false);
   });
   $('refreshBtn').addEventListener('click', function () { pull(false); });
 

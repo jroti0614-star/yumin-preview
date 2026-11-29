@@ -130,7 +130,7 @@
       id: u.id || '',
       email: u.email || '',
       name: meta.name || meta.nickname || meta.full_name || meta.preferred_username || '',
-      provider: appm.provider || idn.provider || 'email'
+      provider: providerKey(appm.provider || idn.provider || 'email')
     };
   }
 
@@ -193,8 +193,22 @@
       });
   }
 
-  /* 카카오 로그인 — 카카오 계정 화면으로 보냈다가 이 페이지로 되돌아온다. */
-  function signInWithKakao(redirectTo) { return signInWithProvider('kakao', redirectTo); }
+  /*
+   * 카카오 로그인 — 카카오 계정 화면으로 보냈다가 이 페이지로 되돌아온다.
+   * Supabase 기본 Kakao 제공자는 account_email 동의항목까지 요청하는데,
+   * 개인 개발자 앱은 그 항목 권한이 없어 KOE205 로 막힌다. 그래서 닉네임만 받는
+   * 카카오 OpenID Connect 를 Supabase 커스텀 제공자(custom:kakao-oidc)로 붙여 쓴다.
+   */
+  var KAKAO_PROVIDER = 'custom:kakao-oidc';
+  function signInWithKakao(redirectTo) { return signInWithProvider(KAKAO_PROVIDER, redirectTo); }
+
+  /* 제공자 이름을 화면에 쓸 짧은 이름으로 (custom:kakao-oidc → kakao) */
+  function providerKey(p) {
+    var v = String(p || '');
+    if (v.indexOf('kakao') >= 0) return 'kakao';
+    if (v.indexOf('google') >= 0) return 'google';
+    return v || 'email';
+  }
 
   /* 구글 등 다른 제공자도 같은 방식(Supabase authorize → 돌아오기)으로 처리한다. */
   var PENDING_PROVIDER_KEY = 'byeol-oauth-provider';
@@ -249,7 +263,7 @@
       var pending = '';
       try { pending = global.localStorage.getItem(PENDING_PROVIDER_KEY) || ''; } catch (e) {}
       try { global.localStorage.removeItem(PENDING_PROVIDER_KEY); } catch (e) {}
-      oauthResult = { ok: true, provider: pending || 'kakao' };
+      oauthResult = { ok: true, provider: providerKey(pending || 'kakao') };
       loadUser();
       return oauthResult;
     }

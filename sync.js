@@ -331,12 +331,51 @@
     return out;
   }
 
+  /* ── 차고 ───────────────────────────────────────────────
+     장착한 파츠는 '차고를 마지막으로 바꾼 시각(t)'이 더 최근인 쪽을 따르고,
+     가진 파츠(owned)는 합집합으로 합친다(한쪽에서 산 파츠가 사라지지 않게).
+     같은 모양으로 만들어야 JSON 비교가 같아서 괜한 업로드가 생기지 않는다. */
+  var GARAGE_TYPES = ['paint', 'wheels', 'decal', 'light', 'accessory'];
+  function cleanGarage(g) {
+    if (!g || typeof g !== 'object') return null;
+    var t = num(g.t, 0);
+    if (t <= 0) return null;
+    var out = { t: t };
+    for (var i = 0; i < GARAGE_TYPES.length; i++) {
+      var k = GARAGE_TYPES[i];
+      out[k] = typeof g[k] === 'string' ? g[k].slice(0, 30) : '';
+    }
+    var owned = [], seen = {};
+    if (Array.isArray(g.owned)) {
+      for (var j = 0; j < g.owned.length && owned.length < 200; j++) {
+        var o = g.owned[j];
+        if (typeof o !== 'string' || o.length > 40 || seen[o]) continue;
+        seen[o] = 1; owned.push(o);
+      }
+    }
+    out.owned = owned.sort();
+    return out;
+  }
+  function mergeGarage(a, b) {
+    var ga = cleanGarage(a), gb = cleanGarage(b);
+    if (!ga) return gb;
+    if (!gb) return ga;
+    var newer = ga.t >= gb.t ? ga : gb;
+    var out = { t: Math.max(ga.t, gb.t) };
+    for (var i = 0; i < GARAGE_TYPES.length; i++) out[GARAGE_TYPES[i]] = newer[GARAGE_TYPES[i]];
+    var seen = {}, owned = [];
+    ga.owned.concat(gb.owned).forEach(function (o) { if (!seen[o]) { seen[o] = 1; owned.push(o); } });
+    out.owned = owned.sort();
+    return out;
+  }
+
   function mergeBook(local, remote) {
     if (!remote || typeof remote !== 'object') return local;
     if (!local || typeof local !== 'object') return remote;
     var lt = docT(local), rt = docT(remote);
     var newer = lt >= rt ? local : remote;
-    return {
+    var garage = mergeGarage(local.garage, remote.garage);
+    var book = {
       t: Math.max(lt, rt),
       name: newer.name,
       childAge: newer.childAge,
@@ -351,7 +390,9 @@
       stars: num(newer.stars, 0),
       used: num(newer.used, 0),
       spent: num(newer.spent, 0),
-      tickets: maxNum(local.tickets, remote.tickets),
+      /* 쿠폰(티켓)도 별처럼 더 최근 기기의 값을 따른다. 예전처럼 큰 값을 고르면
+         쿠폰을 쓰고 나서 동기화할 때 쓴 쿠폰이 도로 늘어난다(차고 파츠·소원 쿠폰 공짜 구매). */
+      tickets: num(newer.tickets, 0),
       placed: num(newer.placed, 0),
       lessons: mergeLessons(local.lessons, remote.lessons),
       daily: mergeDaily(local.daily, remote.daily),
@@ -364,6 +405,8 @@
       lastGiftAt: Math.max(num(local.lastGiftAt, 0), num(remote.lastGiftAt, 0)),
       reward: mergeReward(local.reward, remote.reward)
     };
+    if (garage) book.garage = garage;   /* 차고를 한 번도 안 바꿨으면 키를 아예 넣지 않는다 */
+    return book;
   }
 
   /* ── 서버 통신 ─────────────────────────────────────────── */

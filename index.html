@@ -9915,7 +9915,7 @@ var ART_ORDER = [
      - applyBook / applySettings: 부모 폰에서 바뀐 값을 이 화면에 적용
      ══════════════════════════════════════════════════════ */
   function syncSnapshot() {
-    return {
+    var snap = {
       t: lastChangeAt || 0,
       name: state.name,
       childAge: state.childAge,
@@ -9950,6 +9950,12 @@ var ART_ORDER = [
         endsAt: (state.reward && state.reward.endsAt) || 0
       }
     };
+    /* 차고(byeol-v2.js): 한 번이라도 차를 바꾼 기기만 내보낸다 */
+    try {
+      var garage = window.ByeolGarage && window.ByeolGarage.snapshot ? window.ByeolGarage.snapshot() : null;
+      if (garage) snap.garage = garage;
+    } catch (e) {}
+    return snap;
   }
 
   function applySyncBook(book) {
@@ -10010,6 +10016,10 @@ var ART_ORDER = [
       lastChangeAt = Math.max(lastChangeAt, Number(book.t) || 0);
       saveState();
       renderAll();
+      /* 다른 기기에서 바꾼 차고(장착·가진 파츠)를 차고 화면과 홈 화면 차 그림에 반영 */
+      if (book.garage && window.ByeolGarage && window.ByeolGarage.apply) {
+        try { window.ByeolGarage.apply(book.garage); } catch (e) {}
+      }
       if (state.reward && state.reward.endsAt > Date.now()) startRewardTick();
     } finally { applyingRemote = false; }
   }

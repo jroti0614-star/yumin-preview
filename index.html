@@ -1508,6 +1508,68 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .ob-card .g-actions .btn{width:100%}
 .ob-pick{font-size:12px;color:#6c7186}
 
+/* ── 처음 시작: 로그인 (카카오 · 구글 · 이메일) ───────── */
+.login{
+  position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;
+  padding:22px;overflow-y:auto;
+  background:
+    radial-gradient(120% 80% at 12% -12%, #ece5ff 0%, rgba(236,229,255,0) 58%),
+    radial-gradient(120% 90% at 100% 0%, #e6f7f0 0%, rgba(230,247,240,0) 52%),
+    linear-gradient(170deg,#f8f6ff 0%,#fcfbff 46%,#f5fbf8 100%);
+}
+.login[hidden]{display:none}
+.lg-card{
+  width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:26px;
+  padding:28px 22px 20px;box-shadow:0 32px 74px -36px rgba(28,18,66,.45);
+  display:flex;flex-direction:column;gap:12px;text-align:center;
+}
+.lg-mark{font-size:40px;line-height:1}
+.lg-title{font-family:var(--display);font-size:25px;line-height:1.2;margin:0}
+.lg-sub{font-size:13px;line-height:1.55;color:var(--muted);margin:2px 0 6px}
+.lg-oauth{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;
+  border-radius:15px;border:1.5px solid transparent;background:#fff;cursor:pointer;
+  font-family:var(--body);font-size:15.5px;font-weight:800;letter-spacing:-.01em;
+  transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.lg-oauth:active{transform:scale(.985)}
+.lg-oauth:disabled{opacity:.6}
+.lg-kakao{background:#FEE500;color:#191600;box-shadow:0 10px 22px -14px rgba(191,160,0,.75)}
+.lg-kakao:hover{background:#fada15}
+.lg-google{border-color:#dadce0;color:#1f1f1f;box-shadow:0 8px 20px -18px rgba(32,33,36,.6)}
+.lg-google:hover{background:#fbfbff;border-color:#c8cad0}
+.lg-google .lg-ico{display:flex;align-items:center}
+.lg-or{display:flex;align-items:center;gap:10px;margin:6px 0 2px;color:#9b9db2;font-size:11.5px;font-weight:700}
+.lg-or::before,.lg-or::after{content:'';flex:1;height:1px;background:#eceaf6}
+.lg-form{display:flex;flex-direction:column;gap:9px;text-align:left}
+.lg-field{display:block}
+.lg-field>span{display:block;font-size:11.5px;font-weight:700;color:#6f6b8a;margin:0 0 4px 2px}
+.lg-field input{
+  width:100%;box-sizing:border-box;padding:13px 12px;border-radius:13px;border:1.5px solid #e4e0f2;
+  background:#fdfcff;font-family:var(--body);font-size:16px;color:var(--ink);min-height:48px;
+}
+.lg-field input:focus{outline:none;border-color:#b9a8fa;background:#fff}
+.lg-pass{display:flex;gap:7px;align-items:stretch}
+.lg-pass input{flex:1;min-width:0}
+.lg-eye{
+  border:1.5px solid #e4e0f2;background:#faf8ff;border-radius:13px;padding:0 12px;
+  color:#6c5ce7;font-family:var(--body);font-weight:800;font-size:12.5px;
+}
+.lg-actions{display:flex;gap:8px;margin-top:3px}
+.lg-actions .btn{flex:1;width:auto;min-height:48px;border-radius:13px;font-size:15px}
+.lg-msg{margin:2px 0 0;min-height:16px;font-size:12.5px;line-height:1.5;color:#6c7186;text-align:center}
+.lg-skip{
+  margin-top:4px;border:0;background:none;padding:8px 6px;color:#8b87a6;
+  font-family:var(--body);font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;
+}
+.lg-skip:hover{color:#5f5a80}
+
+/* 보호자 > 기기 설정 > 계정 카드 */
+.acct-who{margin:0 0 10px;font-size:13.5px;font-weight:700;color:#8a86a8;word-break:break-all}
+.acct-who[data-on="1"]{color:#3b6fd4}
+.acct-btns{display:flex;gap:8px;flex-wrap:wrap}
+.acct-btns .btn{flex:1;min-width:120px}
+
 /* ── 보호자: 하위 탭 (앱 연결 · 앱 서랍 · 기기·학습 설정) ── */
 .g-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px;border-radius:16px;background:#eef0f8;border:1px solid #e3e5f0}
 .g-tab{
@@ -1817,9 +1879,49 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
   .g-sec>summary{font-size:15px;padding:13px 14px}
 }
 </style>
-<script src="sync.js?v=20261128-3"></script>
+<script src="sync.js?v=20261130-1"></script>
 </head>
 <body>
+
+<!-- ══════════════ 처음 시작: 로그인 (카카오 · 구글 · 이메일) ══════════════ -->
+<section class="login" id="loginScreen" aria-label="별별 탐험대 로그인" hidden>
+  <div class="lg-card">
+    <span class="lg-mark" aria-hidden="true">🌟</span>
+    <h1 class="lg-title">별별 탐험대</h1>
+    <p class="lg-sub">로그인하면 별·진도·쿠폰 기록이<br>다른 기기에서도 그대로 이어져요.</p>
+
+    <button class="lg-oauth lg-kakao" id="lgKakao" type="button">
+      <span class="lg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19"><path fill="#191600" d="M12 3.4c-4.9 0-8.9 3.1-8.9 6.9 0 2.4 1.6 4.6 4 5.8-.2.7-.7 2.5-.8 2.9-.1.4.2.5.5.3.3-.1 2.6-1.8 3.1-2.2.7.1 1.4.2 2.1.2 4.9 0 8.9-3.1 8.9-6.9S16.9 3.4 12 3.4z"/></svg></span>
+      <span>카카오톡으로 시작하기</span>
+    </button>
+
+    <button class="lg-oauth lg-google" id="lgGoogle" type="button">
+      <span class="lg-ico" aria-hidden="true"><svg viewBox="0 0 48 48" width="19" height="19"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.3 9 3.7l6.7-6.7C35.6 2.7 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.9 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v7.8h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.6-10.3 6.6-16.9z"/><path fill="#FBBC05" d="M10.4 28.2c-.5-1.4-.8-2.9-.8-4.2s.3-2.9.8-4.2l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.3l7.8-6.1z"/><path fill="#34A853" d="M24 47.5c6.2 0 11.4-2 15.2-5.6l-7.6-5.9c-2.1 1.4-4.9 2.4-7.6 2.4-6.4 0-11.7-4.4-13.6-10.3l-7.8 6.1C6.5 42.1 14.6 47.5 24 47.5z"/></svg></span>
+      <span>Google로 시작하기</span>
+    </button>
+
+    <div class="lg-or"><span>또는 이메일로</span></div>
+
+    <form class="lg-form" id="lgForm" novalidate>
+      <label class="lg-field"><span>이메일</span>
+        <input id="lgEmail" type="email" inputmode="email" autocomplete="username" enterkeyhint="next" placeholder="you@example.com">
+      </label>
+      <label class="lg-field"><span>비밀번호</span>
+        <div class="lg-pass">
+          <input id="lgPass" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="6자 이상">
+          <button class="lg-eye" id="lgEye" type="button">보기</button>
+        </div>
+      </label>
+      <div class="lg-actions">
+        <button class="btn primary" id="lgSubmit" type="submit">로그인</button>
+        <button class="btn" id="lgSignup" type="button">회원가입</button>
+      </div>
+      <p class="lg-msg" id="lgMsg" role="status"></p>
+    </form>
+
+    <button class="lg-skip" id="lgSkip" type="button">로그인 없이 바로 시작하기</button>
+  </div>
+</section>
 
 <!-- ══════════════ 처음 시작: 아이 프로필 (딱 1회) ══════════════ -->
 <section class="onboard" id="onboardScreen" aria-label="처음 시작하기" hidden>
@@ -2474,6 +2576,21 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
     </div>
 
     <div class="g-panel" id="gPanelDevice" data-gpanel="device" role="tabpanel" aria-labelledby="gTabDevice" hidden>
+
+    <details class="g-sec" id="gSecAccount">
+      <summary><span class="gs-title">🔑 계정</span><span class="gs-sub" id="gsAcctSub">카카오 · 이메일 로그인</span></summary>
+      <div class="gs-body">
+        <div class="card g-card" id="accountCard">
+          <h3>🔑 로그인</h3>
+          <p class="g-hint">카카오나 이메일로 로그인하면 별·진도·쿠폰 기록이 계정에 묶여 다른 기기에서도 이어져요. 로그인하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>
+          <p class="acct-who" id="acctWho">로그인하지 않았어요 (이 기기에만 저장 중)</p>
+          <div class="acct-btns">
+            <button class="btn primary" id="acctLogin" type="button">로그인</button>
+            <button class="btn" id="acctLogout" type="button" hidden>로그아웃</button>
+          </div>
+        </div>
+      </div>
+    </details>
 
     <details class="g-sec" id="gSecTime" open>
       <summary><span class="gs-title">🌙 시간 · 화면 고정</span><span class="gs-sub" id="gsTimeSub">사용 시간 제한</span></summary>
@@ -9171,6 +9288,190 @@ var ART_ORDER = [
     document.body.style.overflow = '';
   }
 
+  /* ── 처음 시작: 로그인 (카카오 · 구글 · 이메일) ───────── */
+  /* 로그인하지 않고 시작한 기기는 다음에도 묻지 않는다. */
+  var LOGIN_SKIP_KEY = 'byeol-login-skipped';
+  function loginSkipped() {
+    try { return localStorage.getItem(LOGIN_SKIP_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setLoginSkipped(on) {
+    try {
+      if (on) localStorage.setItem(LOGIN_SKIP_KEY, '1');
+      else localStorage.removeItem(LOGIN_SKIP_KEY);
+    } catch (e) {}
+  }
+  function famApi() { return (window.ByeolFamily && typeof window.ByeolFamily === 'object') ? window.ByeolFamily : null; }
+  function accountState() {
+    var F = famApi();
+    if (F && typeof F.account === 'function') {
+      try { return F.account() || { signedIn: false }; } catch (e) {}
+    }
+    return { signedIn: false, email: '', name: '', provider: '' };
+  }
+  function lgMsg(text, kind) {
+    var el = $('lgMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.style.color = kind === 'err' ? '#c0392b' : (kind === 'ok' ? '#0e7a4b' : '#6c7186');
+  }
+  function lgBusy(on, text) {
+    ['lgSubmit', 'lgSignup', 'lgKakao', 'lgGoogle'].forEach(function (id) {
+      var b = $(id);
+      if (b) b.disabled = !!on;
+    });
+    if (text !== undefined) lgMsg(text);
+  }
+  function loginReadable(e) {
+    var d = '';
+    if (e && e.data) d = String(e.data.error_description || e.data.msg || e.data.message || e.data.error || '');
+    if (!d && e && e.message) d = String(e.message);
+    if (/already registered|already been registered|user already/i.test(d)) return '이미 가입된 이메일이에요. 비밀번호로 로그인해 주세요.';
+    if (/invalid login credentials|invalid_grant|invalid.*password/i.test(d)) return '이메일 또는 비밀번호가 맞지 않아요.';
+    if (/email not confirmed/i.test(d)) return '메일 확인이 아직이에요. 받은 메일의 확인 링크를 먼저 눌러 주세요.';
+    if (/rate limit|too many|over_email_send/i.test(d)) return '메일을 너무 많이 보냈어요. 잠시 뒤 다시 시도해 주세요.';
+    if (/weak.?password|password should|at least 6/i.test(d)) return '비밀번호는 6자 이상으로 정해 주세요.';
+    if (/signups? not allowed/i.test(d)) return '지금은 새 가입을 받지 않고 있어요.';
+    if (/provider is not enabled|unsupported provider/i.test(d)) return '카카오 로그인이 아직 준비되지 않았어요. 잠시 뒤 다시 시도해 주세요.';
+    if (e && e.code === 'signed_out') return '로그인이 만료됐어요. 다시 로그인해 주세요.';
+    return '로그인하지 못했어요. 잠시 뒤 다시 해 보세요.';
+  }
+
+  /* 로그인 화면을 연다. fromSettings 면 보호자 설정에서 다시 연 것이므로 온보딩으로 넘어가지 않는다. */
+  function showLogin(msg) {
+    var scr = $('loginScreen');
+    if (!scr) return;
+    if (!state.profileSet) hideOnboard();
+    scr.hidden = false;
+    document.body.style.overflow = 'hidden';
+    lgBusy(false, '');
+    var pass = $('lgPass');
+    if (pass) pass.value = '';
+    var em = $('lgEmail');
+    if (em && !em.value) em.value = state.loginEmail || '';
+    if (msg) lgMsg(msg, 'err');
+    setTimeout(function () { if (em) try { em.focus(); } catch (e) {} }, 90);
+  }
+  function hideLogin() {
+    var scr = $('loginScreen');
+    if (scr) scr.hidden = true;
+    document.body.style.overflow = '';
+  }
+  /* 로그인 뒤: 이름을 아직 안 받았으면 온보딩, 이미 받았으면 홈으로 */
+  function afterLogin(how) {
+    hideLogin();
+    var a = accountState();
+    setLoginSkipped(false);
+    if (!state.profileSet) { showOnboard(); return; }
+    renderAll();
+    switchTab('home');
+    window.scrollTo(0, 0);
+    if (how !== 'skip') {
+      var who = a.name || a.email;
+      if (who) toast(who + (a.provider === 'kakao' ? '님, 카카오로 로그인했어요' : '님, 로그인했어요'));
+      else toast('로그인했어요');
+    }
+  }
+
+  function lgEmailAuth(mode) {
+    var F = famApi();
+    if (!F || !F.login) { lgMsg('로그인 기능을 불러오지 못했어요. 새로고침해 주세요.', 'err'); return; }
+    var em = String(($('lgEmail') || {}).value || '').trim();
+    var pw = String(($('lgPass') || {}).value || '');
+    if (!em) { lgMsg('이메일을 넣어 주세요.', 'err'); try { $('lgEmail').focus(); } catch (e) {} return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { lgMsg('이메일 형식을 확인해 주세요.', 'err'); return; }
+    if (!pw) { lgMsg('비밀번호를 넣어 주세요.', 'err'); try { $('lgPass').focus(); } catch (e) {} return; }
+    state.loginEmail = em;
+    lgBusy(true, mode === 'signup' ? '가입하는 중…' : '로그인하는 중…');
+    var p = mode === 'signup' && typeof F.signUp === 'function' ? F.signUp(em, pw) : F.login(em, pw);
+    p.then(function (res) {
+      if (res && res.needsConfirm) {
+        lgBusy(false);
+        lgMsg('가입 요청을 보냈어요. 받으신 메일의 확인 링크를 누른 뒤 위에서 다시 로그인해 주세요.', 'ok');
+        return;
+      }
+      lgBusy(false);
+      afterLogin(mode === 'signup' ? 'signup' : 'login');
+    }).catch(function (e) {
+      lgBusy(false);
+      lgMsg(loginReadable(e), 'err');
+    });
+  }
+
+  function lgKakaoLogin() {
+    var F = famApi();
+    if (!F || typeof F.signInWithKakao !== 'function') { lgMsg('로그인 기능을 불러오지 못했어요. 새로고침해 주세요.', 'err'); return; }
+    lgBusy(true, '카카오 로그인 화면으로 이동 중…');
+    var back = location.origin + location.pathname;
+    try {
+      F.signInWithKakao(back).catch(function (e) { lgBusy(false); lgMsg(loginReadable(e), 'err'); });
+    } catch (e) { lgBusy(false); lgMsg('카카오 로그인을 시작하지 못했어요.', 'err'); }
+  }
+
+  (function wireLogin() {
+    var form = $('lgForm');
+    if (form) form.addEventListener('submit', function (ev) { ev.preventDefault(); lgEmailAuth('login'); });
+    var up = $('lgSignup');
+    if (up) up.addEventListener('click', function () { lgEmailAuth('signup'); });
+    var kakao = $('lgKakao');
+    if (kakao) kakao.addEventListener('click', lgKakaoLogin);
+    var google = $('lgGoogle');
+    if (google) google.addEventListener('click', function () {
+      lgMsg('구글 로그인은 콘솔 연결 후 곧 열려요. 지금은 카카오나 이메일로 로그인해 주세요.');
+    });
+    var eye = $('lgEye');
+    if (eye) eye.addEventListener('click', function () {
+      var f = $('lgPass');
+      if (!f) return;
+      var showing = f.type === 'text';
+      f.type = showing ? 'password' : 'text';
+      this.textContent = showing ? '보기' : '숨기기';
+    });
+    var skip = $('lgSkip');
+    if (skip) skip.addEventListener('click', function () {
+      setLoginSkipped(true);
+      afterLogin('skip');
+    });
+  })();
+
+  /* ── 보호자 > 기기 설정 > 계정 카드 ───────────────────── */
+  function renderAccountCard() {
+    var who = $('acctWho');
+    if (!who) return;
+    var a = accountState();
+    var inBtn = $('acctLogin');
+    var outBtn = $('acctLogout');
+    if (a.signedIn) {
+      var how = a.provider === 'kakao' ? '카카오 로그인' : (a.provider === 'google' ? '구글 로그인' : '이메일 로그인');
+      who.textContent = (a.name ? a.name + ' · ' : '') + (a.email || '로그인됨') + ' · ' + how;
+      who.setAttribute('data-on', '1');
+    } else {
+      who.textContent = '로그인하지 않았어요 (이 기기에만 저장 중)';
+      who.setAttribute('data-on', '0');
+    }
+    if (inBtn) inBtn.hidden = !!a.signedIn;
+    if (outBtn) outBtn.hidden = !a.signedIn;
+    var sub = $('gsAcctSub');
+    if (sub) sub.textContent = a.signedIn ? (a.provider === 'kakao' ? '카카오 로그인됨' : '로그인됨') : '카카오 · 이메일 로그인';
+  }
+  (function wireAccountCard() {
+    var inBtn = $('acctLogin');
+    if (inBtn) inBtn.addEventListener('click', function () { showLogin(); });
+    var outBtn = $('acctLogout');
+    if (outBtn) outBtn.addEventListener('click', function () {
+      var F = famApi();
+      outBtn.disabled = true;
+      try { if (F && typeof F.logout === 'function') F.logout(); } catch (e) {}
+      outBtn.disabled = false;
+      renderAccountCard();
+      toast('로그아웃했어요');
+    });
+    var F = famApi();
+    if (F && typeof F.onStatus === 'function') {
+      try { F.onStatus(function () { renderAccountCard(); }); } catch (e) {}
+    }
+    renderAccountCard();
+  })();
+
   /* 세 칸을 고르면 만 나이를 바로 보여 준다. 아직 다 안 골랐으면 고른 칸을 그대로 둔다. */
   var obYEl = $('obBirthYear'), obMEl = $('obBirthMonth'), obDEl = $('obBirthDay');
   function onObBirth() {
@@ -10141,7 +10442,20 @@ var ART_ORDER = [
   window.addEventListener('focus', refreshExternalStudyReward);
   switchTab('home');
   window.scrollTo(0, 0);
-  if (!state.profileSet) showOnboard();
+  if (!state.profileSet) {
+    /* 카카오 로그인에서 돌아왔으면 그 결과를 먼저 본다 */
+    var lgResult = null;
+    try { lgResult = famApi() && typeof famApi().takeOAuthResult === 'function' ? famApi().takeOAuthResult() : null; } catch (e) {}
+    if (lgResult && lgResult.ok) {
+      showOnboard();
+    } else if (lgResult && !lgResult.ok) {
+      showLogin('카카오 로그인을 마치지 못했어요: ' + (lgResult.error || '알 수 없는 오류'));
+    } else if (loginSkipped()) {
+      showOnboard();
+    } else {
+      showLogin();
+    }
+  }
   startEmoji3D();
   /* 사용 시간 제한: 저장된 설정대로 잠금 화면을 먼저 맞춘다 */
   renderSleepCard();

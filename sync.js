@@ -115,9 +115,23 @@
       access_token: tok.access_token,
       refresh_token: tok.refresh_token,
       expires_at: nowMs() + (num(tok.expires_in, 3600) * 1000) - 30000,
-      user: tok.user ? { id: tok.user.id, email: tok.user.email } : null
+      user: tok.user ? userRow(tok.user) : null
     } : null;
     saveCfg();
+  }
+
+  /* 세션에 담아 둘 사용자 정보 — 이메일·이름·가입 경로(카카오/이메일) */
+  function userRow(u) {
+    if (!u || typeof u !== 'object') return null;
+    var meta = u.user_metadata || {};
+    var appm = u.app_metadata || {};
+    var idn = (u.identities && u.identities[0]) || {};
+    return {
+      id: u.id || '',
+      email: u.email || '',
+      name: meta.name || meta.nickname || meta.full_name || meta.preferred_username || '',
+      provider: appm.provider || idn.provider || 'email'
+    };
   }
 
   function signIn(email, password) {
@@ -132,6 +146,109 @@
         return syncNow(true);
       });
   }
+
+  /* ── 앱 계정: 이메일 회원가입 · 카카오 로그인 ──────────── */
+  /* 로그인한 사람이 누구인지(이메일·이름·가입 경로) 알려 준다. */
+  function account() {
+    var u = (cfg.session && cfg.session.user) || null;
+    return {
+      signedIn: signedIn(),
+      email: (u && u.email) || cfg.email || '',
+      name: (u && u.name) || '',
+      provider: (u && u.provider) || ''
+    };
+  }
+
+  /* 서버에서 사용자 정보(이메일·카카오 닉네임)를 다시 받아 세션에 채운다. */
+  function loadUser() {
+    if (!signedIn()) return Promise.resolve(null);
+    return request('GET', '/auth/v1/user')
+      .then(function (u) {
+        if (u && cfg.session) {
+          cfg.session.user = userRow(u);
+          if (u.email) cfg.email = u.email;
+          saveCfg(); emit();
+        }
+        return u;
+      })
+      .catch(function () { return null; });
+  }
+
+  /* 이메일 회원가입. 메일 확인이 켜져 있으면 세션 없이 { needsConfirm: true } 를 돌려준다. */
+  function signUp(email, password) {
+    var em = String(email || '').trim();
+    var pw = String(password || '');
+    if (!em || !pw) return Promise.reject(Object.assign(new Error('이메일과 비밀번호를 넣어 주세요'), { code: 'empty' }));
+    if (pw.length < 6) return Promise.reject(Object.assign(new Error('비밀번호는 6자 이상으로 정해 주세요'), { code: 'weak_password' }));
+    return request('POST', '/auth/v1/signup', { email: em, password: pw })
+      .then(function (res) {
+        var tok = res && res.access_token ? res : (res && res.session ? res.session : null);
+        if (tok && tok.access_token) {
+          setSession(tok);
+          if (tok.user) cfg.email = tok.user.email || em;
+          saveCfg(); emit(); startPolling();
+          return { signedIn: true, email: cfg.email };
+        }
+        return { signedIn: false, needsConfirm: true, email: em };
+      });
+  }
+
+  /* 카카오 로그인 — 카카오 계정 화면으로 보냈다가 이 페이지로 되돌아온다. */
+  function signInWithKakao(redirectTo) {
+    if (!endpoint() || !anonKey()) return Promise.reject(Object.assign(new Error('서버 주소가 설정되지 않았어요'), { code: 'no_endpoint' }));
+    var back = redirectTo;
+    if (!back && typeof location !== 'undefined') back = location.origin + location.pathname + location.search;
+    var url = endpoint() + '/auth/v1/authorize?provider=kakao&redirect_to=' + encodeURIComponent(back || '');
+    if (typeof location !== 'undefined') { location.assign(url); return Promise.resolve(true); }
+    return Promise.reject(new Error('브라우저에서만 로그인할 수 있어요'));
+  }
+
+  /*
+   * 카카오 로그인에서 돌아온 주소(#access_token=… 또는 ?error=…)를 세션으로 옮기고
+   * 주소창의 토큰은 지운다. 페이지 스크립트가 돌기 전에 한 번 실행된다.
+   */
+  var oauthResult = null;
+  function captureOAuth() {
+    if (typeof location === 'undefined') return null;
+    var hash = location.hash || '';
+    var search = location.search || '';
+    var fromHash = hash.indexOf('access_token=') >= 0 || hash.indexOf('error=') >= 0;
+    var fromSearch = search.indexOf('access_token=') >= 0 || search.indexOf('error=') >= 0 || search.indexOf('code=') >= 0;
+    if (!fromHash && !fromSearch) return null;
+    var raw = fromHash ? hash.replace(/^#/, '') : search.replace(/^\?/, '');
+    var p = {};
+    raw.split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('=');
+      var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i));
+      var v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '));
+      p[k] = v;
+    });
+    /* 주소창에서 토큰을 지운다 (뒤로가기 기록에도 남기지 않는다) */
+    try {
+      var clean = location.pathname + (fromSearch ? '' : '');
+      if (history && typeof history.replaceState === 'function') history.replaceState(null, '', clean);
+    } catch (e) { /* 주소를 못 지워도 로그인은 계속 */ }
+    if (p.error) {
+      oauthResult = { ok: false, error: p.error_description || p.error };
+      return oauthResult;
+    }
+    if (p.access_token) {
+      setSession({
+        access_token: p.access_token,
+        refresh_token: p.refresh_token,
+        expires_in: num(parseInt(p.expires_in, 10), 3600),
+        token_type: p.token_type
+      });
+      oauthResult = { ok: true, provider: 'kakao' };
+      loadUser();
+      return oauthResult;
+    }
+    oauthResult = { ok: false, error: '로그인 결과를 읽지 못했어요' };
+    return oauthResult;
+  }
+  /* 로그인 화면이 한 번만 읽어 가도록 결과를 넘겨준다 */
+  function takeOAuthResult() { var r = oauthResult; oauthResult = null; return r; }
 
   function changePassword(password) {
     if (typeof password !== 'string' || password.length < 8) {
@@ -897,6 +1014,12 @@
   /* ── 공개 API ──────────────────────────────────────────── */
   var api = {
     attach: attach,
+    signUp: signUp,
+    signInWithKakao: signInWithKakao,
+    account: account,
+    loadUser: loadUser,
+    takeOAuthResult: takeOAuthResult,
+    captureOAuth: captureOAuth,
     settings: settings,
     setLocalSettings: setLocalSettings,
     signedIn: signedIn,
@@ -923,9 +1046,13 @@
   };
   global.ByeolFamily = api;
 
+  /* 카카오 로그인에서 돌아온 주소(#access_token=…)면 화면 스크립트보다 먼저 세션으로 옮긴다 */
+  try { captureOAuth(); } catch (e) { /* 주소에 토큰이 없으면 아무 일도 하지 않는다 */ }
+
   function boot() {
     injectLock();
     buildCard();
+    if (signedIn()) loadUser();
     if (signedIn()) { startPolling(); syncNow(false); }
     else renderCard();
   }

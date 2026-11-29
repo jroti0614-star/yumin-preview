@@ -21,7 +21,26 @@
       return x && typeof x === 'object' ? x : { missionDay: '', missionDone: false, books: [] };
     } catch (e) { return { missionDay: '', missionDone: false, books: [] }; }
   }
+  /* 차(장착한 파츠 + 가진 파츠)가 바뀌면 그 시각(extra.carT)을 남기고 가족 동기화에 알린다.
+     기본 차를 만들거나 다른 기기 값을 받아 적용하는 중에는(carQuiet) 시각을 올리지 않는다.
+     그래야 새로 연 기기가 기본 차로 다른 기기의 차를 덮어쓰지 않는다. */
+  var carQuiet = 0;
+  var carSigLast = carSig();
+  function carSig() {
+    var c = extra.car;
+    if (!c || typeof c !== 'object') return '';
+    return JSON.stringify([c.paint, c.wheels, c.decal, c.light, c.accessory,
+      Array.isArray(c.owned) ? c.owned.slice().sort() : []]);
+  }
+  function familyDirty() {
+    try { if (window.ByeolFamily && typeof window.ByeolFamily.markDirty === 'function') window.ByeolFamily.markDirty(); } catch (e) {}
+  }
   function saveExtra() {
+    var sig = carSig();
+    if (sig !== carSigLast) {
+      carSigLast = sig;
+      if (!carQuiet) { extra.carT = Date.now(); familyDirty(); }
+    }
     try { localStorage.setItem(V2_KEY, JSON.stringify(extra)); } catch (e) {}
   }
   function today() {
@@ -251,7 +270,7 @@
       [['paint',c.paint],['wheels',c.wheels],['decal',c.decal],['light',c.light],['accessory',c.accessory]].forEach(function(x){
         var key=x[0]+':'+x[1]; if(c.owned.indexOf(key)<0)c.owned.push(key);
       });
-      saveExtra();
+      carQuiet++; try { saveExtra(); } finally { carQuiet--; }
     }
     var grown = false;
     always.forEach(function(key){ if(c.owned.indexOf(key)<0){ c.owned.push(key); grown = true; } });
@@ -259,7 +278,7 @@
       var key=t+':'+c[t];
       if(key.slice(-5)!==':none' && c.owned.indexOf(key)<0){ c.owned.push(key); grown = true; }
     });
-    if (grown) saveExtra();
+    if (grown) { carQuiet++; try { saveExtra(); } finally { carQuiet--; } }
   }
   function carOptions() {
     return {
@@ -340,13 +359,15 @@
       o.start(t); o.stop(t + 0.16);
     } catch (e) {}
   }
+  /* 같은 종류 층이 여러 개(앞·뒤 바퀴)여도 전부 한꺼번에 톡 튀게 한다 */
   function pop(partKey) {
-    var el = document.querySelector('.v2-stage .v2-lay[data-part="' + partKey + '"]');
-    if (!el) return;
-    el.classList.remove('is-pop');
-    void el.offsetWidth;
-    el.classList.add('is-pop');
-    window.setTimeout(function(){ el.classList.remove('is-pop'); }, 480);
+    var els = document.querySelectorAll('.v2-stage .v2-lay[data-part="' + partKey + '"]');
+    Array.prototype.forEach.call(els, function(el){
+      el.classList.remove('is-pop');
+      void el.offsetWidth;
+      el.classList.add('is-pop');
+      window.setTimeout(function(){ el.classList.remove('is-pop'); }, 480);
+    });
   }
   function say(text, ok) {
     var box = document.getElementById('v2CarMessage');
@@ -446,7 +467,7 @@
     saveExtra(); renderStage(); renderParts(true);
     if (!same) {
       clack(false);
-      if (type === 'wheels') { pop('wheels'); pop('wheels-front'); } else pop(type);
+      if (type === 'wheels') { pop('wheels'); } else pop(type);
       say('착! ' + item.label + '을(를) 붙였어요.', true);
     } else {
       say(item.label + '은(는) 이미 붙어 있어요.');
@@ -474,7 +495,7 @@
       if (c[p.type] !== item.id) { c[p.type] = item.id; }
       saveExtra(); renderStage(); renderParts(true);
       clack(false);
-      if (p.type === 'wheels') { pop('wheels'); pop('wheels-front'); } else if (p.type !== 'paint') pop(p.type);
+      if (p.type === 'wheels') { pop('wheels'); } else if (p.type !== 'paint') pop(p.type);
       say('착! ' + item.label + '을(를) 붙였어요.', true);
       return;
     }
@@ -486,7 +507,7 @@
     c[p.type] = item.id; c.preview = null;
     saveExtra(); renderStage(); renderParts(true);
     clack(false);
-    if (p.type === 'wheels') { pop('wheels'); pop('wheels-front'); } else if (p.type !== 'paint') pop(p.type);
+    if (p.type === 'wheels') { pop('wheels'); } else if (p.type !== 'paint') pop(p.type);
     say('🎉 ' + item.label + '을(를) 얻어서 내 차에 붙였어요!', true);
   }
 
@@ -817,8 +838,47 @@
       var b = e.target && e.target.closest ? e.target.closest('.tab') : null;
       if (b && b.getAttribute('data-tab') === 'home') window.setTimeout(renderHomeCar, 40);
     });
-    window.setInterval(function(){ if (document.getElementById('panelExplore') && !drag) render(); }, 3000);
+    /* 화면이 가려져 있을 때는 다시 그리지 않는다(배터리). 다시 보이면 visibilitychange 가 한 번 그려 준다 */
+    window.setInterval(function(){ if (!document.hidden && document.getElementById('panelExplore') && !drag) render(); }, 3000);
   }
+  /* ── 가족 동기화 다리 (index.html 의 syncSnapshot / applySyncBook 이 부른다) ──
+     장착한 파츠와 가진 파츠만 맞춘다. '미리 입혀 보기'(preview)는 기기별이라 뺀다.
+     한 번도 차를 바꾼 적 없는 기기는 내보내지 않는다(기본 차가 다른 기기의 차를 덮지 않게). */
+  var GARAGE_TYPES = ['paint', 'wheels', 'decal', 'light', 'accessory'];
+  function garageSnapshot() {
+    var t = Number(extra.carT) || 0;
+    if (!t) return null;
+    ensureCar();
+    var c = extra.car, out = { t: t };
+    GARAGE_TYPES.forEach(function (k) { out[k] = c[k]; });
+    out.owned = c.owned.slice().sort();
+    return out;
+  }
+  function applyGarage(g) {
+    if (!g || typeof g !== 'object') return;
+    var t = Number(g.t) || 0;
+    if (!t) return;
+    ensureCar();
+    var c = extra.car;
+    carQuiet++;
+    try {
+      if (Array.isArray(g.owned)) {
+        g.owned.forEach(function (k) {
+          if (typeof k === 'string' && k.length <= 40 && /^(paint|wheels|decal|light|accessory):[A-Za-z0-9_-]+$/.test(k) && c.owned.indexOf(k) < 0) c.owned.push(k);
+        });
+      }
+      if (t >= (Number(extra.carT) || 0)) {
+        GARAGE_TYPES.forEach(function (k) { if (typeof g[k] === 'string' && carItem(k, g[k])) c[k] = g[k]; });
+        extra.carT = t;
+      }
+      ensureCar();
+      saveExtra();
+    } finally { carQuiet--; }
+    if (document.getElementById('panelExplore') && !drag) render();
+    renderHomeCar();
+  }
+  window.ByeolGarage = { snapshot: garageSnapshot, apply: applyGarage };
+
   function wait() {
     if (document.getElementById('main') && document.querySelector('.tabbar-inner')) boot();
     else setTimeout(wait, 80);

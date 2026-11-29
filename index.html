@@ -3975,7 +3975,6 @@ var ART_ORDER = [
   'use strict';
 
   var CONFIG = {
-    parentPin: '1234',
     stickerGoal: 14,
     storageKey: 'byeol-tamheomdae-v3',
     defaultDailyCap: 2
@@ -4110,6 +4109,7 @@ var ART_ORDER = [
     level: 0,
     lessons: {},    // 'level-subject' -> { done:{1:true}, part:{3:2} }
     preview: false, // 모든 강 미리보기(테스트용)
+    storyStars: {}, // 이야기(별별 구조대)에서 이미 받은 별 — { rescue01: true } 한 편에 한 번만
     stars: 0,       // 지금까지 모은 별(총 획득)
     used: 0,        // 별 지도에 지금까지 붙여서 영구 소모한 별
     placed: 0,      // 지금 판에 붙인 별(판이 완주되면 0으로 돌아간다)
@@ -4310,6 +4310,7 @@ var ART_ORDER = [
         age: state.age, level: state.level,
         lessons: state.lessons, preview: state.preview,
         stars: state.stars, used: state.used, placed: state.placed, spent: state.spent, tickets: state.tickets,
+        storyStars: state.storyStars,
         dailyCap: state.dailyCap, daily: state.daily,
         coupons: state.coupons,
         requests: state.requests, gift: liveGift(), giftStars: state.giftStars,
@@ -4353,6 +4354,13 @@ var ART_ORDER = [
       if (s.lessons && typeof s.lessons === 'object') state.lessons = s.lessons;
       state.preview = !!s.preview;
       if (typeof s.stars === 'number') state.stars = Math.max(0, Math.floor(s.stars));
+      if (s.storyStars && typeof s.storyStars === 'object') {
+        var sst = {};
+        for (var sk in s.storyStars) {
+          if (Object.prototype.hasOwnProperty.call(s.storyStars, sk) && s.storyStars[sk] === true) sst[String(sk).slice(0, 40)] = true;
+        }
+        state.storyStars = sst;
+      }
       if (typeof s.placed === 'number') state.placed = Math.min(CONFIG.stickerGoal, Math.max(0, Math.floor(s.placed)));
       /* used가 없는 예전 저장본은 지금 판에 붙인 별 수로 대신한다(음수 방지) */
       if (typeof s.used === 'number') state.used = Math.max(0, Math.floor(s.used));
@@ -8559,12 +8567,13 @@ var ART_ORDER = [
   }
 
   /* ── 보호자 화면 들어가기 ────────────────────────────────
-     원래는 아이가 스스로 보호자 화면에 들어가지 못하도록 산수 문제를 냅니다.
-     지금은 화면을 다듬는 동안 잠시 문제 없이 들어가게 해 두었습니다.
-     다시 켜려면 TEMP_SKIP_GUARDIAN_QUIZ 를 false 로 바꾸면 됩니다.
-     (주소에 ?quiz=1 을 붙이면 이 값과 상관없이 문제를 냅니다 — 확인·테스트용)
+     아이가 스스로 보호자 화면에 들어가지 못하도록 산수 문제를 냅니다(기본값).
+     화면을 시험·수정할 때만 주소에 ?quiz=0 을 붙이면 문제 없이 바로 열립니다.
+     배포본은 주소에 아무것도 붙이지 않으므로 항상 문제가 나옵니다.
+     (?quiz=1 은 예전과 같이 '문제를 낸다'는 뜻이라 그대로 동작합니다)
      취침 잠금 화면의 '보호자 해제' 확인 문제는 이 값과 무관하게 그대로입니다. */
-  var TEMP_SKIP_GUARDIAN_QUIZ = true;
+  var TEMP_SKIP_GUARDIAN_QUIZ = false;
+  if (/[?&]quiz=0(&|$)/.test(location.search)) TEMP_SKIP_GUARDIAN_QUIZ = true;
   if (/[?&]quiz=1(&|$)/.test(location.search)) TEMP_SKIP_GUARDIAN_QUIZ = false;
 
   /** 보호자 화면으로 들어갑니다. (문제를 건너뛰는 동안에는 바로 열립니다) */
@@ -9259,8 +9268,11 @@ var ART_ORDER = [
     if (!$('guardianSheet').hidden) { closeGuardian(); }
   });
 
-  /* ── 테스트용 공개 훅 ──────────────────────────────── */
-  window.__byeol = {
+  /* ── 테스트용 공개 훅 ────────────────────────────────
+     별 지급·상태 덮어쓰기·취침 잠금 변경·보호자 퀴즈 정답 같은 시험용 함수가 많아서,
+     배포본에서는 byeol-v2.js(상점)가 실제로 쓰는 mapState·spendTickets 두 개만 연다.
+     전부 쓰려면 주소 끝에 ?debug=1 을 붙인다. */
+  var BYEOL_API = {
     state: state,
     session: SESSION,
     profile: function () {
@@ -9376,6 +9388,9 @@ var ART_ORDER = [
     sleepRelock: function () { SLEEP.unlockedKey = ''; refreshSleep(); return sleepApiState(); },
     animState: function () { return document.body.dataset.anim || 'idle'; }
   };
+  window.__byeol = /[?&]debug=1(&|$)/.test(location.search)
+    ? BYEOL_API
+    : { mapState: BYEOL_API.mapState, spendTickets: BYEOL_API.spendTickets };
 
 
   /* ─────────────────────────────────────────────────────
@@ -9900,7 +9915,7 @@ var ART_ORDER = [
      - applyBook / applySettings: 부모 폰에서 바뀐 값을 이 화면에 적용
      ══════════════════════════════════════════════════════ */
   function syncSnapshot() {
-    return {
+    var snap = {
       t: lastChangeAt || 0,
       name: state.name,
       childAge: state.childAge,
@@ -9935,6 +9950,12 @@ var ART_ORDER = [
         endsAt: (state.reward && state.reward.endsAt) || 0
       }
     };
+    /* 차고(byeol-v2.js): 한 번이라도 차를 바꾼 기기만 내보낸다 */
+    try {
+      var garage = window.ByeolGarage && window.ByeolGarage.snapshot ? window.ByeolGarage.snapshot() : null;
+      if (garage) snap.garage = garage;
+    } catch (e) {}
+    return snap;
   }
 
   function applySyncBook(book) {
@@ -9995,6 +10016,10 @@ var ART_ORDER = [
       lastChangeAt = Math.max(lastChangeAt, Number(book.t) || 0);
       saveState();
       renderAll();
+      /* 다른 기기에서 바꾼 차고(장착·가진 파츠)를 차고 화면과 홈 화면 차 그림에 반영 */
+      if (book.garage && window.ByeolGarage && window.ByeolGarage.apply) {
+        try { window.ByeolGarage.apply(book.garage); } catch (e) {}
+      }
       if (state.reward && state.reward.endsAt > Date.now()) startRewardTick();
     } finally { applyingRemote = false; }
   }
@@ -10053,6 +10078,34 @@ var ART_ORDER = [
     return true;
   }
 
+  /* ── 이야기에서 받은 별 ─────────────────────────────────
+     이야기 페이지(story-rescue-01.html)는 끝까지 마치면 localStorage 에 완료 표시를 남기고
+     "별 1개를 획득했어요!"라고 알려 준다. 그 약속을 여기서 실제 별로 바꿔 준다.
+     - 한 편에 한 번만(storyStars 에 기록) 준다. 다시 읽어도 또 주지 않는다.
+     - 이미 약속한 별이라 하루 모으기 한도(dailyCap)에는 세지 않는다. */
+  var STORY_STARS = [
+    { id: 'rescue01', key: 'rescue01-earned', title: '별별 구조대 1화' }
+  ];
+  function claimStoryStars() {
+    var got = 0;
+    try {
+      if (!state.storyStars || typeof state.storyStars !== 'object') state.storyStars = {};
+      STORY_STARS.forEach(function (s) {
+        if (state.storyStars[s.id]) return;
+        if (window.localStorage.getItem(s.key) !== 'yes') return;
+        state.storyStars[s.id] = true;
+        state.stars += 1;
+        got += 1;
+      });
+    } catch (e) { return 0; }
+    if (got) {
+      saveState();
+      renderAll();
+      toast('⭐ 별별 구조대 별 ' + got + '개를 받았어요!');
+    }
+    return got;
+  }
+
   /* ── 시작 ──────────────────────────────────────────── */
   loadState();
   /* 생년월일이 있으면 오늘 기준 만 나이·개월·연령대를 다시 계산한다 */
@@ -10067,6 +10120,10 @@ var ART_ORDER = [
     saveState();
   }
   renderAll();
+  claimStoryStars();
+  /* 이야기 페이지에서 돌아오면(뒤로가기·앱 전환) 바로 받는다 */
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) claimStoryStars(); });
+  window.addEventListener('pageshow', function () { claimStoryStars(); });
   var externalStudyBtn = $('externalStudyBtn');
   if (externalStudyBtn) externalStudyBtn.addEventListener('click', claimExternalStudyReward);
   refreshExternalStudyReward();

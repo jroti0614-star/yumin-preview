@@ -18,7 +18,8 @@
   var SUPABASE_ANON_KEY = 'sb_publishable_owTr_uL0zLT8pmG-3M_Nkg_sH_CjyMS';   /* 공개용 publishable key — RLS로 부모 계정만 접근 */
 
   var LS_KEY = 'byeol-family-sync-v1';
-  var FAMILY_ID = 'family';
+  /* 예전 공용 가족 행('family')의 주인 — 이 계정만 그 행을 그대로 쓴다 */
+  var FAMILY_OWNER_EMAIL = 'thskek11@naver.com';
   var POLL_MS = 60000;
   var PUSH_DELAY = 1500;
 
@@ -50,7 +51,7 @@
   }
 
   /* ── 저장된 연결 정보 ───────────────────────────────────── */
-  var cfg = { url: '', anonKey: '', email: '', session: null, lastSync: 0, settings: null, settingsT: 0, bookT: 0 };
+  var cfg = { url: '', anonKey: '', email: '', session: null, lastSync: 0, settings: null, settingsT: 0, bookT: 0, familyId: '' };
   (function loadCfg() {
     try {
       var raw = global.localStorage && global.localStorage.getItem(LS_KEY);
@@ -65,6 +66,7 @@
       if (o.settings && typeof o.settings === 'object') cfg.settings = o.settings;
       if (typeof o.settingsT === 'number') cfg.settingsT = o.settingsT;
       if (typeof o.bookT === 'number') cfg.bookT = o.bookT;
+      if (typeof o.familyId === 'string') cfg.familyId = o.familyId;
     } catch (e) { /* 저장본이 깨졌으면 로그인 전 상태로 시작 */ }
   })();
 
@@ -73,7 +75,8 @@
       global.localStorage.setItem(LS_KEY, JSON.stringify({
         url: cfg.url, anonKey: cfg.anonKey, email: cfg.email,
         session: cfg.session, lastSync: cfg.lastSync,
-        settings: cfg.settings, settingsT: cfg.settingsT, bookT: cfg.bookT
+        settings: cfg.settings, settingsT: cfg.settingsT, bookT: cfg.bookT,
+        familyId: cfg.familyId
       }));
     } catch (e) { /* 저장 실패해도 이번 실행은 계속 */ }
   }
@@ -81,6 +84,38 @@
   function endpoint() { return (cfg.url || SUPABASE_URL || '').replace(/\/+$/, ''); }
   function anonKey() { return cfg.anonKey || SUPABASE_ANON_KEY || ''; }
   function signedIn() { return !!(cfg.session && cfg.session.access_token && endpoint() && anonKey()); }
+
+  /* ── 이 계정의 가족 행 id ──────────────────────────────────
+     처음 화면에서 로그인한 계정 하나로 태블릿과 부모 폰이 같이 쓴다.
+     · 부모 계정(thskek11@naver.com)은 예전 공용 행 'family' 그대로 (기존 기록 보존)
+     · 카카오·구글·새 이메일 계정은 자기 계정 uid 를 행 id 로 쓴다
+       (RLS: id = auth.uid()::text 인 자기 행만 읽고 쓰기). */
+  function sessionUser() { return (cfg.session && cfg.session.user) || null; }
+  function isFamilyOwner(u) {
+    var em = String((u && u.email) || cfg.email || '').trim().toLowerCase();
+    return em === FAMILY_OWNER_EMAIL;
+  }
+  function getFamilyId() {
+    var u = sessionUser();
+    if (isFamilyOwner(u)) return 'family';
+    return (u && u.id) ? String(u.id) : '';
+  }
+
+  /* 다른 계정으로 바꿔 로그인하면 앞 계정의 설정·시각 캐시를 물려주지 않는다. */
+  function syncAccountScope() {
+    var fid = getFamilyId();
+    if (!fid) return '';
+    if (cfg.familyId && cfg.familyId !== fid) {
+      cfg.settings = null;
+      cfg.settingsT = 0;
+      cfg.bookT = 0;
+      cfg.lastSync = 0;
+      state.lastSync = 0;
+    }
+    cfg.familyId = fid;
+    saveCfg();
+    return fid;
+  }
 
   /* ── HTTP ──────────────────────────────────────────────── */
   function headers(extra) {
@@ -141,6 +176,7 @@
         setSession(tok);
         if (tok.user && tok.user.email) cfg.email = tok.user.email;
         saveCfg();
+        syncAccountScope();
         emit();
         startPolling();      /* 로그인한 뒤부터 60초마다 부모 설정을 확인한다 */
         return syncNow(true);
@@ -167,6 +203,7 @@
         if (u && cfg.session) {
           cfg.session.user = userRow(u);
           if (u.email) cfg.email = u.email;
+          syncAccountScope();
           saveCfg(); emit();
         }
         return u;
@@ -264,7 +301,7 @@
       try { pending = global.localStorage.getItem(PENDING_PROVIDER_KEY) || ''; } catch (e) {}
       try { global.localStorage.removeItem(PENDING_PROVIDER_KEY); } catch (e) {}
       oauthResult = { ok: true, provider: providerKey(pending || 'kakao') };
-      loadUser();
+      loadUser().then(syncAccountScope);
       return oauthResult;
     }
     oauthResult = { ok: false, error: '로그인 결과를 읽지 못했어요' };
@@ -290,6 +327,17 @@
         setSession(tok);
         return tok;
       });
+  }
+
+  /* 세션에 사용자 id 가 아직 없으면(SNS 로그인 직후) 서버에서 한 번 받아 온다.
+     id 를 모르면 어느 행을 읽고 쓸지 정할 수 없다. */
+  function ensureIdentity() {
+    var u = sessionUser();
+    if (u && u.id) return Promise.resolve(u);
+    return loadUser().then(function (nu) {
+      if (nu && nu.id) { syncAccountScope(); return nu; }
+      throw Object.assign(new Error('계정 정보를 읽지 못했어요'), { code: 'signed_out' });
+    });
   }
 
   function ensureToken() {
@@ -574,7 +622,7 @@
   }
 
   function rowIdPath(extra) {
-    return '/rest/v1/family_state?id=eq.' + encodeURIComponent(FAMILY_ID) + (extra || '');
+    return '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()) + (extra || '');
   }
 
   function pullOnce() {
@@ -607,7 +655,7 @@
   /* 행이 아직 없으면 만든다 (가족 1행) */
   function createRow(book) {
     var body = {
-      id: FAMILY_ID,
+      id: getFamilyId(),
       book: book || {},
       settings: settings(),
       book_updated_at: docT(book),
@@ -624,6 +672,7 @@
     var prevSettings = settings();
 
     return ensureToken()
+      .then(ensureIdentity)
       .then(function () { return pullOnce(); })
       .then(function (row) {
         if (!row) {
@@ -701,7 +750,7 @@
         state.rerun = false;   /* 실패하면 다음 60초 주기에 다시 시도한다 */
         if (e && e.code === 'signed_out') state.error = '로그인이 만료됐어요';
         else if (e && e.status === 401) { state.error = '로그인이 만료됐어요'; cfg.session = null; saveCfg(); }
-        else if (e && e.status === 403) state.error = '권한이 없어요 (부모 계정으로 로그인해 주세요)';
+        else if (e && e.status === 403) state.error = '권한이 없어요 (이 계정의 기록을 열 수 없어요)';
         else state.error = '동기화하지 못했어요 (오프라인이면 이따 다시)';
         emit();
         return false;
@@ -804,13 +853,13 @@
     cardBuilt = true;
     host.innerHTML = [
       '<h3>가족 동기화 · 부모 폰 제어</h3>',
-      '<p class="g-hint">부모 계정으로 연결하면 유민이의 별·기록이 부모님 폰과 같아지고, 부모님 폰에서 유튜브 시청 시간·잠금을 바꿀 수 있어요. 연결하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>',
+      '<p class="g-hint">처음 화면에서 로그인한 계정이 그대로 가족 동기화 계정이 돼요. 같은 계정으로 부모님 폰에서 <b>parent.html</b> 을 열면 유민이의 별·기록이 하나로 이어지고, 부모님 폰에서 유튜브 시청 시간·잠금을 바꿀 수 있어요. 연결하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>',
       '<p class="fam-state" id="famState">확인 중…</p>',
       '<div id="famLoginBox" hidden>',
       '  <label class="fam-field"><span>부모 이메일</span><input id="famEmail" type="email" inputmode="email" autocomplete="username" enterkeyhint="next" placeholder="부모 이메일"></label>',
       '  <label class="fam-field"><span>비밀번호</span><div class="fam-password-wrap"><input id="famPass" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="부모 계정 비밀번호"><button class="fam-show-pass" id="famShowPass" type="button">보기</button></div></label>',
       '  <div class="g-actions"><button class="btn primary" id="famLogin" type="button">로그인</button></div>',
-      '  <p class="g-hint">계정은 부모님 한 개를 같이 써요. 부모님 폰에서는 <b>parent.html</b> 을 열어 같은 계정으로 들어옵니다.</p>',
+      '  <p class="g-hint">처음 로그인한 계정으로 자동 연결돼요. 다른 계정으로 연결하려면 여기서 로그인하세요. 부모님 폰에서는 <b>parent.html</b> 을 열어 같은 계정으로 들어옵니다.</p>',
       '</div>',
       '<div id="famOnBox" hidden>',
       '  <p class="fam-line"><span>로그인</span><b id="famWho">—</b></p>',
@@ -956,6 +1005,11 @@
     if (!cardBuilt) buildCard();
     var st = status();
     var on = !!st.signedIn;
+    var acc = account();
+    var accLabel = acc.name ? (acc.email ? acc.name + ' · ' + acc.email : acc.name) : (acc.email || '로그인 계정');
+    var accHow = acc.provider === 'kakao' ? '카카오' : (acc.provider === 'google' ? '구글' : '이메일');
+    var famSubTop = document.getElementById('gsFamSub');
+    if (famSubTop) famSubTop.textContent = on ? (accLabel + ' · 연결됨') : '부모님 폰과 기록 맞추기';
     var loginBox = document.getElementById('famLoginBox');
     var onBox = document.getElementById('famOnBox');
     var stateEl = document.getElementById('famState');
@@ -969,7 +1023,9 @@
     }
     if (on) {
       var who = document.getElementById('famWho');
-      if (who) who.textContent = st.email || '부모 계정';
+      if (who) who.textContent = accLabel + ' · ' + accHow;
+      var famSub = document.getElementById('gsFamSub');
+      if (famSub) famSub.textContent = accLabel + ' · 연결됨';
       var last = document.getElementById('famLast');
       if (last) last.textContent = timeLabel(st.lastSync);
       var c = document.getElementById('famCfg');

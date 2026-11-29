@@ -58,6 +58,18 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
 .state{font-size:12.5px;color:var(--sub);min-height:18px;margin-top:8px;}
 .state.ok{color:var(--good);}
 .state.err{color:var(--warn);}
+/* 카카오·구글 버튼 (index.html 로그인 화면과 같은 모양) */
+.lg-oauth{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:0 0 8px;
+  padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;
+  font-size:15px;font-weight:800;color:var(--ink);}
+.lg-oauth:active{transform:scale(.99);}
+.lg-oauth[disabled]{opacity:.6;}
+.lg-kakao{background:#FEE500;border-color:#FEE500;color:#191600;}
+.lg-google{background:#fff;}
+.lg-or{display:flex;align-items:center;gap:10px;margin:12px 0 10px;color:#9a95b5;font-size:12px;}
+.lg-or::before,.lg-or::after{content:'';flex:1;height:1px;background:var(--line);}
+.acct-who{font-size:12.5px;font-weight:700;color:var(--sub);margin:0 0 10px;}
+.acct-who[data-on="1"]{color:var(--good);}
 .toggle{position:relative;width:52px;height:30px;border-radius:999px;background:#d9d5ea;border:none;padding:0;flex:0 0 auto;}
 .toggle i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;
   transition:left .18s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
@@ -77,12 +89,24 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
 <!-- 로그인 -->
 <div class="card" id="loginCard">
   <h2>부모님 로그인</h2>
-  <p class="hint">태블릿 '기기 설정 → 가족 동기화'와 같은 계정이에요.</p>
-  <label class="field"><span>이메일</span><input id="email" type="email" inputmode="email" autocomplete="username" placeholder="thskek11@naver.com"></label>
-  <label class="field"><span>비밀번호</span><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="부모 계정 비밀번호"><button class="password-toggle" id="showPassword" type="button" aria-pressed="false">보기</button></div></label>
-  <div class="btns" style="margin-top:10px;">
-    <button class="btn primary" id="loginBtn" style="flex:1;">로그인</button>
-  </div>
+  <p class="hint">태블릿에서 처음 로그인한 것과 <b>같은 계정</b>으로 들어오면 유민이 기록이 바로 이어져요.</p>
+  <button class="lg-oauth lg-kakao" id="lgKakao" type="button">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#191600" d="M12 3.4c-4.9 0-8.9 3.1-8.9 6.9 0 2.4 1.6 4.6 4 5.8-.2.7-.7 2.5-.8 2.9-.1.4.2.5.5.3.3-.1 2.6-1.8 3.1-2.2.7.1 1.4.2 2.1.2 4.9 0 8.9-3.1 8.9-6.9S16.9 3.4 12 3.4z"/></svg>
+    <span>카카오톡으로 로그인</span>
+  </button>
+  <button class="lg-oauth lg-google" id="lgGoogle" type="button">
+    <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.3 9 3.7l6.7-6.7C35.6 2.7 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.9 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v7.8h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.6-10.3 6.6-16.9z"/><path fill="#FBBC05" d="M10.4 28.2c-.5-1.4-.8-2.9-.8-4.2s.3-2.9.8-4.2l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.3l7.8-6.1z"/><path fill="#34A853" d="M24 47.5c6.2 0 11.4-2 15.2-5.6l-7.6-5.9c-2.1 1.4-4.9 2.4-7.6 2.4-6.4 0-11.7-4.4-13.6-10.3l-7.8 6.1C6.5 42.1 14.6 47.5 24 47.5z"/></svg>
+    <span>Google로 로그인</span>
+  </button>
+  <div class="lg-or"><span>또는 이메일로</span></div>
+  <form id="lgForm" novalidate>
+    <label class="field"><span>이메일</span><input id="email" type="email" inputmode="email" autocomplete="username" placeholder="thskek11@naver.com"></label>
+    <label class="field"><span>비밀번호</span><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="부모 계정 비밀번호"><button class="password-toggle" id="showPassword" type="button" aria-pressed="false">보기</button></div></label>
+    <div class="btns" style="margin-top:10px;">
+      <button class="btn primary" id="loginBtn" type="submit" style="flex:1;">로그인</button>
+      <button class="btn" id="signupBtn" type="button">회원가입</button>
+    </div>
+  </form>
   <p class="state" id="loginState"></p>
 </div>
 
@@ -200,7 +224,9 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
   'use strict';
   var SUPABASE_URL = 'https://bwdawpcdqqurfjtdnvux.supabase.co';   /* sync.js 와 같은 값 */
   var SUPABASE_ANON_KEY = 'sb_publishable_owTr_uL0zLT8pmG-3M_Nkg_sH_CjyMS';   /* 공개용 publishable key (secret 키 금지) */
-  var FAMILY_ID = 'family';
+  /* 태블릿(sync.js)과 같은 규칙: 부모 계정(thskek11)만 예전 공용 행 'family',
+     그 밖의 계정(카카오·구글·새 이메일)은 자기 계정 uid 행을 쓴다. */
+  var FAMILY_OWNER_EMAIL = 'thskek11@naver.com';
   /* 서버 주소는 위 값으로 고정합니다. 예전에는 ?api=&key= 주소 파라미터로 바꿀 수 있었지만,
      조작된 링크로 로그인 정보가 다른 서버로 보내질 수 있어 없앴습니다.
      예전에 저장돼 있던 값도 지웁니다. */
@@ -263,10 +289,49 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       access_token: tok.access_token,
       refresh_token: tok.refresh_token,
       expires_at: Date.now() + (num(tok.expires_in, 3600) * 1000) - 30000,
-      user: tok.user ? { id: tok.user.id, email: tok.user.email } : null
+      user: tok.user ? userRow(tok.user) : null
     } : null;
     if (tok && tok.user && tok.user.email) cfg.email = tok.user.email;
     save();
+  }
+
+  /* 세션에 담는 사용자 정보 — 이메일·이름·가입 경로(카카오/구글/이메일) */
+  function providerKey(p) {
+    var v = String(p || '');
+    if (v.indexOf('kakao') >= 0) return 'kakao';
+    if (v.indexOf('google') >= 0) return 'google';
+    return v || 'email';
+  }
+  function userRow(u) {
+    if (!u || typeof u !== 'object') return null;
+    var meta = u.user_metadata || {};
+    var appm = u.app_metadata || {};
+    var idn = (u.identities && u.identities[0]) || {};
+    return {
+      id: u.id || '',
+      email: u.email || '',
+      name: meta.name || meta.nickname || meta.full_name || meta.preferred_username || '',
+      provider: providerKey(appm.provider || idn.provider || 'email')
+    };
+  }
+
+  function sessionUser() { return (cfg.session && cfg.session.user) || null; }
+  function getFamilyId() {
+    var u = sessionUser();
+    if (String((u && u.email) || cfg.email || '').trim().toLowerCase() === FAMILY_OWNER_EMAIL) return 'family';
+    return (u && u.id) ? String(u.id) : '';
+  }
+
+  /* 세션에 사용자 id 가 없으면(SNS 로그인 직후) 서버에서 받아 온다 */
+  function ensureIdentity() {
+    if (sessionUser() && sessionUser().id) return Promise.resolve(sessionUser());
+    return ensureToken()
+      .then(function () { return req('GET', '/auth/v1/user'); })
+      .then(function (u) {
+        if (!u || !u.id) throw new Error('계정 정보를 읽지 못했어요');
+        if (cfg.session) { cfg.session.user = userRow(u); if (u.email) cfg.email = u.email; save(); }
+        return cfg.session.user;
+      });
   }
 
   function ensureToken() {
@@ -288,7 +353,14 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     var on = !!cfg.session;
     $('loginCard').classList.toggle('hide', on);
     $('appBox').classList.toggle('hide', !on);
-    if (on) $('hi').textContent = (cfg.email || '부모 계정') + ' 로 로그인했어요.';
+    if (on) {
+      var a = sessionUser() || {};
+      var who = a.name ? (a.email ? a.name + ' · ' + a.email : a.name) : (a.email || cfg.email || '로그인 계정');
+      var how = a.provider === 'kakao' ? '카카오' : (a.provider === 'google' ? '구글' : '이메일');
+      $('hi').textContent = who + ' (' + how + ') 로 로그인했어요.';
+    } else {
+      $('hi').textContent = '부모님 계정으로 로그인하면 유민이의 별·기록을 보고, 유튜브 시청 시간과 잠금을 바꿀 수 있어요.';
+    }
   }
 
   function render() {
@@ -367,8 +439,9 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     busy = true;
     if (!silent) state('불러오는 중…');
     return ensureToken()
+      .then(ensureIdentity)
       .then(function () {
-        return req('GET', '/rest/v1/family_state?id=eq.' + encodeURIComponent(FAMILY_ID) + '&select=book,settings,settings_updated_at');
+        return req('GET', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()) + '&select=book,settings,settings_updated_at');
       })
       .then(function (rows) {
         var row = rows && rows[0];
@@ -419,8 +492,9 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     renderBook();
     state('태블릿에 저장하는 중…');
     return ensureToken()
+      .then(ensureIdentity)
       .then(function () {
-        return req('PATCH', '/rest/v1/family_state?id=eq.' + encodeURIComponent(FAMILY_ID),
+        return req('PATCH', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()),
           { settings: next, settings_updated_at: Date.now() },
           { 'Prefer': 'return=representation' });
       })
@@ -428,7 +502,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
         if (rows && rows.length === 0) {
           /* 행이 없으면 만든다 */
           return req('POST', '/rest/v1/family_state',
-            { id: FAMILY_ID, book: book || {}, settings: next, settings_updated_at: Date.now() },
+            { id: getFamilyId(), book: book || {}, settings: next, settings_updated_at: Date.now() },
             { 'Prefer': 'return=minimal' });
         }
       })
@@ -480,25 +554,105 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     }).then(function () { btn.disabled = false; });
   });
 
-  $('loginBtn').addEventListener('click', function () {
+  /* ── 로그인: 카카오 · 구글 · 이메일 ─────────────────── */
+  function lgState(msg, kind) {
+    var el = $('loginState');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'state' + (kind ? ' ' + kind : '');
+  }
+  function lgBusy(on, text) {
+    ['loginBtn', 'signupBtn', 'lgKakao', 'lgGoogle'].forEach(function (id) {
+      var b = $(id);
+      if (b) b.disabled = !!on;
+    });
+    if (text !== undefined) lgState(text);
+  }
+  function readable(e) {
+    var d = '';
+    if (e && e.data) d = String(e.data.error_description || e.data.msg || e.data.message || e.data.error || '');
+    if (!d && e && e.message) d = String(e.message);
+    if (/already registered|already been registered|user already/i.test(d)) return '이미 가입된 이메일이에요. 비밀번호로 로그인해 주세요.';
+    if (/invalid login credentials|invalid_grant|invalid.*password/i.test(d)) return '이메일 또는 비밀번호가 맞지 않아요.';
+    if (/email not confirmed/i.test(d)) return '메일 확인이 아직이에요. 받은 메일의 확인 링크를 먼저 눌러 주세요.';
+    if (/rate limit|too many|over_email_send/i.test(d)) return '메일을 너무 많이 보냈어요. 잠시 뒤 다시 시도해 주세요.';
+    if (/weak.?password|password should|at least 6/i.test(d)) return '비밀번호는 6자 이상으로 정해 주세요.';
+    if (/signups? not allowed/i.test(d)) return '지금은 새 가입을 받지 않고 있어요.';
+    if (/provider is not enabled|unsupported provider/i.test(d)) return '이 로그인이 아직 준비되지 않았어요. 잠시 뒤 다시 시도해 주세요.';
+    return '로그인하지 못했어요. 잠시 뒤 다시 해 보세요.';
+  }
+
+  function afterAuth() {
+    lgBusy(false);
+    renderLogin();
+    pull(false);
+    startPolling();
+  }
+
+  function lgEmailAuth(mode) {
     var em = ($('email').value || '').trim();
     var pw = $('password').value || '';
-    if (!em || !pw) { $('loginState').textContent = '이메일과 비밀번호를 입력해 주세요.'; return; }
-    $('loginBtn').disabled = true;
-    $('loginState').textContent = '로그인 중…';
-    req('POST', '/auth/v1/token?grant_type=password', { email: em, password: pw })
-      .then(function (tok) {
-        $('loginBtn').disabled = false;
+    if (!em) { lgState('이메일을 넣어 주세요.', 'err'); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { lgState('이메일 형식을 확인해 주세요.', 'err'); return; }
+    if (!pw) { lgState('비밀번호를 넣어 주세요.', 'err'); return; }
+    var path = mode === 'signup' ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password';
+    var body = mode === 'signup' ? { email: em, password: pw } : { email: em, password: pw };
+    lgBusy(true, mode === 'signup' ? '가입하는 중…' : '로그인하는 중…');
+    req('POST', path, body)
+      .then(function (res) {
+        var tok = res && res.access_token ? res : (res && res.session ? res.session : null);
+        if (!tok) {
+          lgBusy(false);
+          lgState('가입 요청을 보냈어요. 받으신 메일의 확인 링크를 누른 뒤 위에서 다시 로그인해 주세요.', 'ok');
+          return;
+        }
         $('password').value = '';
         setSession(tok);
-        renderLogin();
-        pull(false);
+        if (tok.user && tok.user.email) cfg.email = tok.user.email;
+        save();
+        afterAuth();
       })
-      .catch(function () {
-        $('loginBtn').disabled = false;
-        $('loginState').textContent = '이메일 또는 비밀번호가 맞지 않아요.';
+      .catch(function (e) {
+        lgBusy(false);
+        lgState(readable(e), 'err');
       });
-  });
+  }
+
+  /* 카카오/구글: Supabase authorize 로 보냈다가 이 페이지로 돌아온다 (sync.js 와 같은 방식) */
+  var PENDING_PROVIDER_KEY = 'byeol-parent-oauth-provider';
+  function signInWithProvider(provider) {
+    var back = location.origin + location.pathname;
+    try { localStorage.setItem(PENDING_PROVIDER_KEY, provider); } catch (e) {}
+    lgBusy(true, '로그인 화면으로 이동 중…');
+    location.assign(SUPABASE_URL + '/auth/v1/authorize?provider=' + encodeURIComponent(provider)
+      + '&redirect_to=' + encodeURIComponent(back));
+  }
+
+  /* 돌아온 주소(#access_token=… / ?error=…)를 세션으로 옮기고 주소창의 토큰은 지운다 */
+  function captureOAuth() {
+    var hash = location.hash || '';
+    var search = location.search || '';
+    var fromHash = hash.indexOf('access_token=') >= 0 || hash.indexOf('error=') >= 0;
+    var fromSearch = search.indexOf('access_token=') >= 0 || search.indexOf('error=') >= 0 || search.indexOf('code=') >= 0;
+    if (!fromHash && !fromSearch) return null;
+    var raw = fromHash ? hash.replace(/^#/, '') : search.replace(/^\?/, '');
+    var p = {};
+    raw.split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('=');
+      var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i));
+      var v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '));
+      p[k] = v;
+    });
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (p.error) return { ok: false, error: p.error_description || p.error };
+    if (!p.access_token) return { ok: false, error: '로그인 결과를 읽지 못했어요' };
+    setSession({ access_token: p.access_token, refresh_token: p.refresh_token, expires_in: num(parseInt(p.expires_in, 10), 3600) });
+    var pending = '';
+    try { pending = localStorage.getItem(PENDING_PROVIDER_KEY) || ''; } catch (e) {}
+    try { localStorage.removeItem(PENDING_PROVIDER_KEY); } catch (e) {}
+    return { ok: true, provider: providerKey(pending) };
+  }
 
   $('logoutBtn').addEventListener('click', function () {
     setSession(null);
@@ -559,17 +713,39 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     push({ lockEnd: this.value || settings.lockEnd }, '잠금 끝 시각을 바꿨어요');
   });
 
-  /* ── 시작 ───────────────────────────────────────────── */
-  if (cfg.email) $('email').value = cfg.email;
-  renderLogin();
-  if (cfg.session) {
-    pull(false);
-    setInterval(function () {
+  /* ── 로그인 버튼 연결 ────────────────────────────────── */
+  var lgForm = $('lgForm');
+  if (lgForm) lgForm.addEventListener('submit', function (ev) { ev.preventDefault(); lgEmailAuth('login'); });
+  var signupBtn = $('signupBtn');
+  if (signupBtn) signupBtn.addEventListener('click', function () { lgEmailAuth('signup'); });
+  var kakaoBtn = $('lgKakao');
+  if (kakaoBtn) kakaoBtn.addEventListener('click', function () { signInWithProvider('custom:kakao-oidc'); });
+  var googleBtn = $('lgGoogle');
+  if (googleBtn) googleBtn.addEventListener('click', function () { signInWithProvider('google'); });
+
+  var pollTimer = null;
+  function startPolling() {
+    if (pollTimer || !cfg.session) return;
+    pollTimer = setInterval(function () {
       if (document.visibilityState === 'visible' && cfg.session) pull(true);
     }, 20000);
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible' && cfg.session) pull(true);
     });
+  }
+
+  /* ── 시작 ───────────────────────────────────────────── */
+  if (cfg.email) $('email').value = cfg.email;
+  var oauth = null;
+  try { oauth = captureOAuth(); } catch (e) {}
+  renderLogin();
+  if (oauth && oauth.ok) {
+    afterAuth();
+  } else if (oauth && !oauth.ok) {
+    lgState('로그인을 마치지 못했어요: ' + (oauth.error || '알 수 없는 오류'), 'err');
+  } else if (cfg.session) {
+    pull(false);
+    startPolling();
   }
 })();
 </script>

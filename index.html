@@ -1879,7 +1879,7 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
   .g-sec>summary{font-size:15px;padding:13px 14px}
 }
 </style>
-<script src="sync.js?v=20261130-3"></script>
+<script src="sync.js?v=20261130-7"></script>
 </head>
 <body>
 
@@ -2578,11 +2578,11 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
     <div class="g-panel" id="gPanelDevice" data-gpanel="device" role="tabpanel" aria-labelledby="gTabDevice" hidden>
 
     <details class="g-sec" id="gSecAccount">
-      <summary><span class="gs-title">🔑 계정</span><span class="gs-sub" id="gsAcctSub">카카오 · 이메일 로그인</span></summary>
+      <summary><span class="gs-title">🔑 계정</span><span class="gs-sub" id="gsAcctSub">카카오 · 구글 · 이메일 로그인</span></summary>
       <div class="gs-body">
         <div class="card g-card" id="accountCard">
           <h3>🔑 로그인</h3>
-          <p class="g-hint">카카오나 이메일로 로그인하면 별·진도·쿠폰 기록이 계정에 묶여 다른 기기에서도 이어져요. 로그인하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>
+          <p class="g-hint">카카오·구글·이메일 어느 쪽으로 로그인해도 별·진도·쿠폰 기록이 그 계정에 묶여 다른 기기에서도 이어지고, 부모님 폰(parent.html)과도 같은 계정으로 연결돼요. 로그인하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>
           <p class="acct-who" id="acctWho">로그인하지 않았어요 (이 기기에만 저장 중)</p>
           <div class="acct-btns">
             <button class="btn primary" id="acctLogin" type="button">로그인</button>
@@ -9466,7 +9466,9 @@ var ART_ORDER = [
     if (inBtn) inBtn.hidden = !!a.signedIn;
     if (outBtn) outBtn.hidden = !a.signedIn;
     var sub = $('gsAcctSub');
-    if (sub) sub.textContent = a.signedIn ? (a.provider === 'kakao' ? '카카오 로그인됨' : '로그인됨') : '카카오 · 이메일 로그인';
+    if (sub) sub.textContent = a.signedIn
+      ? (a.provider === 'kakao' ? '카카오 로그인됨' : (a.provider === 'google' ? '구글 로그인됨' : '이메일 로그인됨'))
+      : '카카오 · 구글 · 이메일 로그인';
   }
   (function wireAccountCard() {
     var inBtn = $('acctLogin');

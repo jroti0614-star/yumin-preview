@@ -1879,7 +1879,7 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
   .g-sec>summary{font-size:15px;padding:13px 14px}
 }
 </style>
-<script src="sync.js?v=20261130-1"></script>
+<script src="sync.js?v=20261130-2"></script>
 </head>
 <body>
 
@@ -9407,6 +9407,23 @@ var ART_ORDER = [
     } catch (e) { lgBusy(false); lgMsg('카카오 로그인을 시작하지 못했어요.', 'err'); }
   }
 
+  function lgProviderLogin(provider, label) {
+    var F = famApi();
+    if (!F || typeof F.signInWithOAuth !== 'function') { lgMsg('로그인 기능을 불러오지 못했어요. 새로고침해 주세요.', 'err'); return; }
+    /* 구글은 앱에 내장된 화면(WebView)에서 로그인을 막습니다(disallowed_useragent) */
+    var inApp = false;
+    try { inApp = !!(window.YuminLauncherBridge); } catch (e) {}
+    if (provider === 'google' && inApp) {
+      lgMsg('구글 로그인은 태블릿 앱 화면에서는 열리지 않아요(구글 정책). 폰 브라우저에서 로그인하시거나 카카오·이메일로 시작해 주세요.', 'err');
+      return;
+    }
+    lgBusy(true, label + ' 로그인 화면으로 이동 중…');
+    var back = location.origin + location.pathname;
+    try {
+      F.signInWithOAuth(provider, back).catch(function (e) { lgBusy(false); lgMsg(loginReadable(e), 'err'); });
+    } catch (e) { lgBusy(false); lgMsg(label + ' 로그인을 시작하지 못했어요.', 'err'); }
+  }
+
   (function wireLogin() {
     var form = $('lgForm');
     if (form) form.addEventListener('submit', function (ev) { ev.preventDefault(); lgEmailAuth('login'); });
@@ -9415,9 +9432,7 @@ var ART_ORDER = [
     var kakao = $('lgKakao');
     if (kakao) kakao.addEventListener('click', lgKakaoLogin);
     var google = $('lgGoogle');
-    if (google) google.addEventListener('click', function () {
-      lgMsg('구글 로그인은 콘솔 연결 후 곧 열려요. 지금은 카카오나 이메일로 로그인해 주세요.');
-    });
+    if (google) google.addEventListener('click', function () { lgProviderLogin('google', '구글'); });
     var eye = $('lgEye');
     if (eye) eye.addEventListener('click', function () {
       var f = $('lgPass');

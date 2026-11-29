@@ -194,11 +194,17 @@
   }
 
   /* 카카오 로그인 — 카카오 계정 화면으로 보냈다가 이 페이지로 되돌아온다. */
-  function signInWithKakao(redirectTo) {
+  function signInWithKakao(redirectTo) { return signInWithProvider('kakao', redirectTo); }
+
+  /* 구글 등 다른 제공자도 같은 방식(Supabase authorize → 돌아오기)으로 처리한다. */
+  var PENDING_PROVIDER_KEY = 'byeol-oauth-provider';
+  function signInWithProvider(provider, redirectTo) {
     if (!endpoint() || !anonKey()) return Promise.reject(Object.assign(new Error('서버 주소가 설정되지 않았어요'), { code: 'no_endpoint' }));
     var back = redirectTo;
     if (!back && typeof location !== 'undefined') back = location.origin + location.pathname + location.search;
-    var url = endpoint() + '/auth/v1/authorize?provider=kakao&redirect_to=' + encodeURIComponent(back || '');
+    try { global.localStorage.setItem(PENDING_PROVIDER_KEY, String(provider || '')); } catch (e) {}
+    var url = endpoint() + '/auth/v1/authorize?provider=' + encodeURIComponent(String(provider || ''))
+      + '&redirect_to=' + encodeURIComponent(back || '');
     if (typeof location !== 'undefined') { location.assign(url); return Promise.resolve(true); }
     return Promise.reject(new Error('브라우저에서만 로그인할 수 있어요'));
   }
@@ -240,7 +246,10 @@
         expires_in: num(parseInt(p.expires_in, 10), 3600),
         token_type: p.token_type
       });
-      oauthResult = { ok: true, provider: 'kakao' };
+      var pending = '';
+      try { pending = global.localStorage.getItem(PENDING_PROVIDER_KEY) || ''; } catch (e) {}
+      try { global.localStorage.removeItem(PENDING_PROVIDER_KEY); } catch (e) {}
+      oauthResult = { ok: true, provider: pending || 'kakao' };
       loadUser();
       return oauthResult;
     }
@@ -1016,6 +1025,8 @@
     attach: attach,
     signUp: signUp,
     signInWithKakao: signInWithKakao,
+    signInWithOAuth: signInWithProvider,
+    signInWithProvider: signInWithProvider,
     account: account,
     loadUser: loadUser,
     takeOAuthResult: takeOAuthResult,

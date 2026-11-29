@@ -435,7 +435,8 @@
 
   function syncNow(force) {
     if (!signedIn()) { state.error = '로그인이 필요해요'; emit(); return Promise.resolve(false); }
-    if (state.busy) return Promise.resolve(false);
+    /* 동기화 중에 바뀐 기록을 놓치지 않게, 끝나는 대로 한 번 더 돈다 */
+    if (state.busy) { state.rerun = true; return Promise.resolve(false); }
     state.busy = true; state.error = ''; emit();
     var prevSettings = settings();
 
@@ -503,14 +504,18 @@
         var chain = Promise.resolve();
         if (needPush) chain = chain.then(function () { return pushBook(merged); });
         if (lockChanged) chain = chain.then(pushSettings);
-        if (needPush && remoteSettingsT > cfg.settingsT) chain = chain.then(pushSettings);
         return chain.then(function () { return true; });
       })
       .then(function (ok) {
-        state.busy = false; state.pending = false; state.error = ''; emit(); return ok;
+        var again = state.rerun;
+        state.rerun = false;
+        state.busy = false; state.pending = !!again; state.error = ''; emit();
+        if (again) setTimeout(function () { syncNow(false); }, 0);
+        return ok;
       })
       .catch(function (e) {
         state.busy = false;
+        state.rerun = false;   /* 실패하면 다음 60초 주기에 다시 시도한다 */
         if (e && e.code === 'signed_out') state.error = '로그인이 만료됐어요';
         else if (e && e.status === 401) { state.error = '로그인이 만료됐어요'; cfg.session = null; saveCfg(); }
         else if (e && e.status === 403) state.error = '권한이 없어요 (부모 계정으로 로그인해 주세요)';
@@ -806,6 +811,11 @@
   }
 
   function logout() {
+    /* 서버에서도 이 기기의 로그인을 끊는다(실패해도 기기에서는 로그아웃한다).
+       request()는 호출 시점에 헤더를 만들므로 세션을 지우기 전에 부른다. */
+    if (signedIn()) {
+      try { request('POST', '/auth/v1/logout?scope=local', null).catch(function () {}); } catch (e) {}
+    }
     cfg.session = null;
     cfg.lastSync = 0;
     saveCfg();

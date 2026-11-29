@@ -3975,7 +3975,6 @@ var ART_ORDER = [
   'use strict';
 
   var CONFIG = {
-    parentPin: '1234',
     stickerGoal: 14,
     storageKey: 'byeol-tamheomdae-v3',
     defaultDailyCap: 2
@@ -8559,12 +8558,13 @@ var ART_ORDER = [
   }
 
   /* ── 보호자 화면 들어가기 ────────────────────────────────
-     원래는 아이가 스스로 보호자 화면에 들어가지 못하도록 산수 문제를 냅니다.
-     지금은 화면을 다듬는 동안 잠시 문제 없이 들어가게 해 두었습니다.
-     다시 켜려면 TEMP_SKIP_GUARDIAN_QUIZ 를 false 로 바꾸면 됩니다.
-     (주소에 ?quiz=1 을 붙이면 이 값과 상관없이 문제를 냅니다 — 확인·테스트용)
+     아이가 스스로 보호자 화면에 들어가지 못하도록 산수 문제를 냅니다(기본값).
+     화면을 시험·수정할 때만 주소에 ?quiz=0 을 붙이면 문제 없이 바로 열립니다.
+     배포본은 주소에 아무것도 붙이지 않으므로 항상 문제가 나옵니다.
+     (?quiz=1 은 예전과 같이 '문제를 낸다'는 뜻이라 그대로 동작합니다)
      취침 잠금 화면의 '보호자 해제' 확인 문제는 이 값과 무관하게 그대로입니다. */
-  var TEMP_SKIP_GUARDIAN_QUIZ = true;
+  var TEMP_SKIP_GUARDIAN_QUIZ = false;
+  if (/[?&]quiz=0(&|$)/.test(location.search)) TEMP_SKIP_GUARDIAN_QUIZ = true;
   if (/[?&]quiz=1(&|$)/.test(location.search)) TEMP_SKIP_GUARDIAN_QUIZ = false;
 
   /** 보호자 화면으로 들어갑니다. (문제를 건너뛰는 동안에는 바로 열립니다) */

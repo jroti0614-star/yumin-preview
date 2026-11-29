@@ -340,13 +340,15 @@
       o.start(t); o.stop(t + 0.16);
     } catch (e) {}
   }
+  /* 같은 종류 층이 여러 개(앞·뒤 바퀴)여도 전부 한꺼번에 톡 튀게 한다 */
   function pop(partKey) {
-    var el = document.querySelector('.v2-stage .v2-lay[data-part="' + partKey + '"]');
-    if (!el) return;
-    el.classList.remove('is-pop');
-    void el.offsetWidth;
-    el.classList.add('is-pop');
-    window.setTimeout(function(){ el.classList.remove('is-pop'); }, 480);
+    var els = document.querySelectorAll('.v2-stage .v2-lay[data-part="' + partKey + '"]');
+    Array.prototype.forEach.call(els, function(el){
+      el.classList.remove('is-pop');
+      void el.offsetWidth;
+      el.classList.add('is-pop');
+      window.setTimeout(function(){ el.classList.remove('is-pop'); }, 480);
+    });
   }
   function say(text, ok) {
     var box = document.getElementById('v2CarMessage');
@@ -446,7 +448,7 @@
     saveExtra(); renderStage(); renderParts(true);
     if (!same) {
       clack(false);
-      if (type === 'wheels') { pop('wheels'); pop('wheels-front'); } else pop(type);
+      if (type === 'wheels') { pop('wheels'); } else pop(type);
       say('착! ' + item.label + '을(를) 붙였어요.', true);
     } else {
       say(item.label + '은(는) 이미 붙어 있어요.');
@@ -474,7 +476,7 @@
       if (c[p.type] !== item.id) { c[p.type] = item.id; }
       saveExtra(); renderStage(); renderParts(true);
       clack(false);
-      if (p.type === 'wheels') { pop('wheels'); pop('wheels-front'); } else if (p.type !== 'paint') pop(p.type);
+      if (p.type === 'wheels') { pop('wheels'); } else if (p.type !== 'paint') pop(p.type);
       say('착! ' + item.label + '을(를) 붙였어요.', true);
       return;
     }
@@ -486,7 +488,7 @@
     c[p.type] = item.id; c.preview = null;
     saveExtra(); renderStage(); renderParts(true);
     clack(false);
-    if (p.type === 'wheels') { pop('wheels'); pop('wheels-front'); } else if (p.type !== 'paint') pop(p.type);
+    if (p.type === 'wheels') { pop('wheels'); } else if (p.type !== 'paint') pop(p.type);
     say('🎉 ' + item.label + '을(를) 얻어서 내 차에 붙였어요!', true);
   }
 
@@ -817,7 +819,8 @@
       var b = e.target && e.target.closest ? e.target.closest('.tab') : null;
       if (b && b.getAttribute('data-tab') === 'home') window.setTimeout(renderHomeCar, 40);
     });
-    window.setInterval(function(){ if (document.getElementById('panelExplore') && !drag) render(); }, 3000);
+    /* 화면이 가려져 있을 때는 다시 그리지 않는다(배터리). 다시 보이면 visibilitychange 가 한 번 그려 준다 */
+    window.setInterval(function(){ if (!document.hidden && document.getElementById('panelExplore') && !drag) render(); }, 3000);
   }
   function wait() {
     if (document.getElementById('main') && document.querySelector('.tabbar-inner')) boot();

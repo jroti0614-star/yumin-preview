@@ -277,6 +277,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       <button class="remote-call-btn" type="button" data-call="brush"><span>🪥</span>양치하자</button>
       <button class="remote-call-btn" type="button" data-call="bed"><span>🌙</span>이제 잘 시간이야</button>
       <button class="remote-call-btn" type="button" data-call="come"><span>🏃</span>엄마·아빠에게 와</button>
+      <button class="remote-call-btn" type="button" id="praiseStampBtn"><span>🏅</span>칭찬 도장 쾅!</button>
     </div>
     <div class="row" style="margin-top:6px;">
       <div class="label">음성 메시지 보낸 사람</div>
@@ -612,7 +613,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     d.bonusMinutes = clamp(num(s.bonusMinutes, 0), 0, 240);
     var rc = s.remoteCommand;
     d.remoteCommand = (rc && typeof rc === 'object' && typeof rc.id === 'string' && rc.id.length <= 90)
-      ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : 'preset',
+      ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : (rc.kind === 'praise' ? 'praise' : 'preset'),
           text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
           createdAt: num(rc.createdAt, 0) } : null;
     var vc = s.voiceClip, vd = vc && typeof vc.data === 'string' ? vc.data : '';
@@ -960,6 +961,17 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     bed: { emoji: '🌙', text: '이제 코 잘 시간이야. 꿈나라로 출동하자!' },
     come: { emoji: '🐾', text: '엄마 아빠에게 와 줄래?' }
   };
+  var praiseStampBtn = $('praiseStampBtn');
+  if (praiseStampBtn) praiseStampBtn.addEventListener('click', function () {
+    if (!settings) return;
+    var now = Date.now(), sender = $('voiceSender').value || '엄마';
+    this.disabled = true;
+    push({ remoteCommand: { id: makeCommandId(), kind: 'praise',
+      text: '유민아, 정말 잘했어! ' + sender + '가 칭찬 도장을 쾅 찍었어!', emoji: '🏅', createdAt: now } },
+      '칭찬 도장을 태블릿으로 보냈어요').then(function (ok) {
+        praiseStampBtn.disabled = !ok;
+      });
+  });
   var callButtons = document.querySelectorAll('[data-call]');
   for (var ci = 0; ci < callButtons.length; ci++) {
     callButtons[ci].addEventListener('click', function () {

@@ -412,6 +412,8 @@
   }
   function renderStage() {
     var s = shownCar();
+    var stage = document.getElementById('v2Stage');
+    if (stage) stage.setAttribute('data-scene', s.scene || 'base');
     var body = document.getElementById('v2BodyLayer');
     if (body) {
       var src = ASSET + assetOf('paint', s.paint);

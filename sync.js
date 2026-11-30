@@ -51,7 +51,7 @@
   }
 
   /* ── 저장된 연결 정보 ───────────────────────────────────── */
-  var cfg = { url: '', anonKey: '', email: '', session: null, lastSync: 0, settings: null, settingsT: 0, bookT: 0, familyId: '' };
+  var cfg = { url: '', anonKey: '', email: '', session: null, lastSync: 0, settings: null, settingsT: 0, bookT: 0, familyId: '', expired: false };
   (function loadCfg() {
     try {
       var raw = global.localStorage && global.localStorage.getItem(LS_KEY);
@@ -67,6 +67,7 @@
       if (typeof o.settingsT === 'number') cfg.settingsT = o.settingsT;
       if (typeof o.bookT === 'number') cfg.bookT = o.bookT;
       if (typeof o.familyId === 'string') cfg.familyId = o.familyId;
+      if (o.expired === true) cfg.expired = true;
     } catch (e) { /* 저장본이 깨졌으면 로그인 전 상태로 시작 */ }
   })();
 
@@ -76,7 +77,7 @@
         url: cfg.url, anonKey: cfg.anonKey, email: cfg.email,
         session: cfg.session, lastSync: cfg.lastSync,
         settings: cfg.settings, settingsT: cfg.settingsT, bookT: cfg.bookT,
-        familyId: cfg.familyId
+        familyId: cfg.familyId, expired: !!cfg.expired
       }));
     } catch (e) { /* 저장 실패해도 이번 실행은 계속 */ }
   }
@@ -144,6 +145,25 @@
     });
   }
 
+  /* ── 세션 만료와 일시 장애 구분 ─────────────────────────────
+     · 서버가 토큰을 거절한 경우(HTTP 400/401/403)에만 세션을 지우고 '만료'로 본다.
+     · 와이파이 순단(fetch 실패)이나 5xx 서버 오류는 세션을 그대로 두고
+       인터넷 오류로 알린 뒤 다음 동기화에서 저절로 이어 간다. */
+  function httpStatus(e) { return (e && typeof e.status === 'number') ? e.status : 0; }
+  function tokenRejected(e) {
+    var st = httpStatus(e);
+    return st === 400 || st === 401 || st === 403;
+  }
+  /* 세션이 만료됐다 — 이 오류만 로그아웃(세션 삭제)으로 이어진다 */
+  function expiredError(msg) {
+    return Object.assign(new Error(msg || '로그인이 만료됐어요'), { code: 'signed_out', status: 401, expired: true });
+  }
+  /* 로그인은 그대로인데 이번 동기화만 실패했다(인터넷·서버 장애) */
+  function offlineError(cause) {
+    return Object.assign(new Error('동기화하지 못했어요 (오프라인이면 이따 다시)'),
+      { code: 'offline', status: httpStatus(cause), cause: cause });
+  }
+
   /* ── 로그인/세션 ────────────────────────────────────────── */
   function setSession(tok) {
     cfg.session = tok ? {
@@ -152,7 +172,17 @@
       expires_at: nowMs() + (num(tok.expires_in, 3600) * 1000) - 30000,
       user: tok.user ? userRow(tok.user) : null
     } : null;
+    if (tok) cfg.expired = false;   /* 새 세션을 받았으니 만료 표시를 지운다 */
     saveCfg();
+  }
+
+  /* 서버가 토큰을 거절했을 때: 기기의 세션을 지우고 '만료' 표시를 남긴다 */
+  function dropExpiredSession() {
+    cfg.session = null;
+    cfg.expired = true;
+    state.error = '로그인이 만료됐어요';
+    saveCfg();
+    emit();
   }
 
   /* 세션에 담아 둘 사용자 정보 — 이메일·이름·가입 경로(카카오/이메일) */
@@ -191,12 +221,14 @@
       signedIn: signedIn(),
       email: (u && u.email) || cfg.email || '',
       name: (u && u.name) || '',
-      provider: (u && u.provider) || ''
+      provider: (u && u.provider) || '',
+      expired: !signedIn() && !!cfg.expired
     };
   }
 
-  /* 서버에서 사용자 정보(이메일·카카오 닉네임)를 다시 받아 세션에 채운다. */
-  function loadUser() {
+  /* 서버에서 사용자 정보(이메일·카카오 닉네임)를 다시 받아 세션에 채운다.
+     opts.rethrow: 일시 장애(인터넷·5xx)를 삼키지 않고 그대로 알려 준다(동기화 쪽에서 씀). */
+  function loadUser(opts) {
     if (!signedIn()) return Promise.resolve(null);
     return request('GET', '/auth/v1/user')
       .then(function (u) {
@@ -208,7 +240,14 @@
         }
         return u;
       })
-      .catch(function () { return null; });
+      .catch(function (e) {
+        /* 동기화 쪽(rethrow)에서만 알리고, 그 밖(처음 켜질 때 등)은 예전처럼 조용히 넘긴다
+           — 토큰 거절은 만료로, 나머지(인터넷·서버 장애)는 이번만 실패로 처리한다 */
+        if (opts && opts.rethrow) {
+          throw tokenRejected(e) ? expiredError('계정 정보를 읽지 못했어요') : offlineError(e);
+        }
+        return null;
+      });
   }
 
   /* 이메일 회원가입. 메일 확인이 켜져 있으면 세션 없이 { needsConfirm: true } 를 돌려준다. */
@@ -334,20 +373,25 @@
   function ensureIdentity() {
     var u = sessionUser();
     if (u && u.id) return Promise.resolve(u);
-    return loadUser().then(function (nu) {
+    return loadUser({ rethrow: true }).then(function (nu) {
       if (nu && nu.id) { syncAccountScope(); return nu; }
-      throw Object.assign(new Error('계정 정보를 읽지 못했어요'), { code: 'signed_out' });
+      /* 로그인했는데 서버가 사용자 정보를 주지 않았다(만료된 토큰) */
+      throw expiredError('계정 정보를 읽지 못했어요');
     });
   }
 
+  /* 토큰이 아직 살아 있으면 그대로, 만료됐으면 refresh 한 번.
+     refresh 가 거절된 이유가 '서버가 토큰을 거부(400/401/403)'일 때만 로그아웃하고,
+     와이파이 순단·5xx 는 세션을 남겨 두고 다음 주기에 다시 시도한다. */
   function ensureToken() {
-    if (!signedIn()) return Promise.reject(Object.assign(new Error('로그인이 필요해요'), { code: 'signed_out' }));
+    if (!signedIn()) {
+      return Promise.reject(cfg.expired ? expiredError() : Object.assign(new Error('로그인이 필요해요'), { code: 'signed_out' }));
+    }
     if (cfg.session.expires_at && cfg.session.expires_at > nowMs()) return Promise.resolve();
-    return refreshSession().catch(function () {
-      cfg.session = null;
-      saveCfg();
-      emit();
-      throw Object.assign(new Error('로그인이 만료됐어요'), { code: 'signed_out' });
+    return refreshSession().then(function () { return undefined; }).catch(function (e) {
+      if (!tokenRejected(e)) throw offlineError(e);   /* 세션 유지 — 다음 동기화에서 이어 간다 */
+      dropExpiredSession();
+      throw expiredError();
     });
   }
 
@@ -617,6 +661,7 @@
       busy: state.busy,
       pending: state.pending,
       error: state.error,
+      expired: !signedIn() && !!cfg.expired,
       settings: settings()
     };
   }
@@ -665,7 +710,10 @@
   }
 
   function syncNow(force) {
-    if (!signedIn()) { state.error = '로그인이 필요해요'; emit(); return Promise.resolve(false); }
+    if (!signedIn()) {
+      state.error = cfg.session ? '' : (cfg.expired ? '로그인이 만료됐어요' : '로그인이 필요해요');
+      emit(); return Promise.resolve(false);
+    }
     /* 동기화 중에 바뀐 기록을 놓치지 않게, 끝나는 대로 한 번 더 돈다 */
     if (state.busy) { state.rerun = true; return Promise.resolve(false); }
     state.busy = true; state.error = ''; emit();
@@ -748,10 +796,22 @@
       .catch(function (e) {
         state.busy = false;
         state.rerun = false;   /* 실패하면 다음 60초 주기에 다시 시도한다 */
-        if (e && e.code === 'signed_out') state.error = '로그인이 만료됐어요';
-        else if (e && e.status === 401) { state.error = '로그인이 만료됐어요'; cfg.session = null; saveCfg(); }
-        else if (e && e.status === 403) state.error = '권한이 없어요 (이 계정의 기록을 열 수 없어요)';
-        else state.error = '동기화하지 못했어요 (오프라인이면 이따 다시)';
+        if (e && (e.expired || (e.code === 'signed_out' && signedIn()))) {
+          /* 서버가 토큰을 거절했다 — 세션 삭제 + 만료 표시 */
+          dropExpiredSession();
+          state.error = '로그인이 만료됐어요';
+        } else if (e && e.code === 'signed_out') {
+          state.error = cfg.expired ? '로그인이 만료됐어요' : '로그인이 필요해요';
+        } else if (e && e.status === 401) {
+          /* REST 요청이 401 — 토큰이 거절됐으니 만료로 본다 */
+          dropExpiredSession();
+          state.error = '로그인이 만료됐어요';
+        } else if (e && e.status === 403) {
+          state.error = '권한이 없어요 (이 계정의 기록을 열 수 없어요)';
+        } else {
+          /* 인터넷 끊김·5xx — 세션은 그대로 두고 다음 주기에 다시 시도한다 */
+          state.error = '동기화하지 못했어요 (오프라인이면 이따 다시)';
+        }
         emit();
         return false;
       });
@@ -1018,7 +1078,8 @@
     if (stateEl) {
       stateEl.textContent = on
         ? (st.busy ? '동기화하는 중…' : (st.error || '연결됨 · 부모 폰과 같은 기록을 써요'))
-        : (endpoint() ? '아직 연결하지 않았어요 (이 태블릿에만 저장 중)' : '서버 주소가 설정되지 않았어요');
+        : (st.expired ? '로그인이 만료됐어요 (다시 로그인해 주세요)'
+          : (endpoint() ? '아직 연결하지 않았어요 (이 태블릿에만 저장 중)' : '서버 주소가 설정되지 않았어요'));
       stateEl.setAttribute('data-on', on ? '1' : '0');
     }
     if (on) {
@@ -1056,6 +1117,7 @@
       try { request('POST', '/auth/v1/logout?scope=local', null).catch(function () {}); } catch (e) {}
     }
     cfg.session = null;
+    cfg.expired = false;
     cfg.lastSync = 0;
     saveCfg();
     state.lastSync = 0; state.error = '';

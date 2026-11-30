@@ -1879,7 +1879,7 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
   .g-sec>summary{font-size:15px;padding:13px 14px}
 }
 </style>
-<script src="sync.js?v=20261130-7"></script>
+<script src="sync.js?v=20261130-10"></script>
 </head>
 <body>
 
@@ -9460,7 +9460,10 @@ var ART_ORDER = [
       who.textContent = (a.name ? a.name + ' · ' : '') + (a.email || '로그인됨') + ' · ' + how;
       who.setAttribute('data-on', '1');
     } else {
-      who.textContent = '로그인하지 않았어요 (이 기기에만 저장 중)';
+      /* 세션이 서버에서 거절돼 끊긴 경우에는 '만료'라고 알려 준다 */
+      who.textContent = a.expired
+        ? '로그인이 만료됐어요 (다시 로그인해 주세요)'
+        : '로그인하지 않았어요 (이 기기에만 저장 중)';
       who.setAttribute('data-on', '0');
     }
     if (inBtn) inBtn.hidden = !!a.signedIn;

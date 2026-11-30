@@ -145,21 +145,48 @@
   }
   function crewArtMarkup(crew) {
     if (!crew || crew === 'none') return '';
-    var head = crew === 'bunny'
-      ? '<path d="M42 48Q20 2 35 5Q57 10 56 43Q70 0 83 8Q94 24 70 51" fill="#fff" stroke="#bd9b88" stroke-width="3"/>'
-      : crew === 'rescuer'
-      ? '<path d="M28 48Q28 10 58 10Q88 10 88 48" fill="#f5b93d" stroke="#9a6928" stroke-width="4"/><path d="M22 43h72" stroke="#e58c25" stroke-width="9" stroke-linecap="round"/>'
-      : '<path d="M28 44Q12 4 32 9Q49 10 52 39Q66 4 84 11Q98 30 72 49" fill="#9a694c" stroke="#67432f" stroke-width="3"/>';
-    var face = crew === 'bunny' ? '#fff7ee' : crew === 'rescuer' ? '#f4c49c' : '#d89a68';
-    var body = crew === 'rescuer' ? '#f0a52f' : crew === 'bunny' ? '#f7f0ff' : '#5ca9df';
-    return '<div class="v2-crew-rider" aria-label="탑승 대원"><svg viewBox="0 0 112 150" role="img" aria-hidden="true">'
-      + '<path d="M15 145Q17 94 56 91Q95 94 97 145Z" fill="' + body + '" stroke="#46516c" stroke-width="4"/>'
-      + '<path d="M24 112q30 20 64 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'
-      + '<circle cx="56" cy="57" r="39" fill="' + face + '" stroke="#704e46" stroke-width="4"/>' + head
-      + '<ellipse cx="42" cy="59" rx="4" ry="6" fill="#302c3b"/><ellipse cx="70" cy="59" rx="4" ry="6" fill="#302c3b"/>'
-      + '<ellipse cx="56" cy="73" rx="13" ry="9" fill="#fff" opacity=".8"/><path d="M49 73q7 8 14 0" fill="none" stroke="#704e46" stroke-width="3" stroke-linecap="round"/>'
-      + '<circle cx="31" cy="75" r="7" fill="#f58b91" opacity=".75"/><circle cx="81" cy="75" r="7" fill="#f58b91" opacity=".75"/>'
-      + '</svg></div>';
+    var art = '';
+    if (crew === 'dorae') {
+      /* 도래: 갈색 강아지 귀와 둥근 주둥이, 파란 조끼 */
+      art = '<path d="M24 48Q0 8 15 5Q38 2 43 39M88 48Q112 8 97 5Q74 2 69 39" fill="#9a694c" stroke="#67432f" stroke-width="5" stroke-linecap="round"/>'
+        + '<circle cx="56" cy="57" r="39" fill="#d89a68" stroke="#67432f" stroke-width="4"/>'
+        + '<ellipse cx="56" cy="76" rx="21" ry="15" fill="#f5dfc9"/>'
+        + '<ellipse cx="56" cy="69" rx="7" ry="5" fill="#49332f"/>'
+        + '<path d="M56 74v8q-7 8-13 1M56 82q7 8 13 1" fill="none" stroke="#67432f" stroke-width="3" stroke-linecap="round"/>'
+        + '<path d="M15 145Q17 94 56 91Q95 94 97 145Z" fill="#42a5df" stroke="#315b83" stroke-width="4"/>'
+        + '<path d="M38 105l18 12 18-12M56 117v27" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'
+        + '<ellipse cx="41" cy="56" rx="4" ry="6" fill="#302c3b"/><ellipse cx="71" cy="56" rx="4" ry="6" fill="#302c3b"/>'
+        + '<circle cx="30" cy="76" r="7" fill="#f58b91"/><circle cx="82" cy="76" r="7" fill="#f58b91"/>';
+    } else if (crew === 'rescuer') {
+      /* 구조대원: 노란 안전모와 사람 얼굴, 주황 구조복 */
+      art = '<path d="M18 49Q18 8 56 7Q94 8 94 49Z" fill="#f4b52f" stroke="#9a6928" stroke-width="5"/>'
+        + '<path d="M12 47h88v12H12z" fill="#e88a22" stroke="#9a6928" stroke-width="4"/>'
+        + '<path d="M48 19h16v16H48z" rx="3" fill="#fff3bf"/>'
+        + '<circle cx="56" cy="65" r="34" fill="#f2c39e" stroke="#805b48" stroke-width="4"/>'
+        + '<path d="M23 57Q27 30 56 31Q85 30 89 57" fill="#513c32"/>'
+        + '<ellipse cx="43" cy="66" rx="4" ry="6" fill="#302c3b"/><ellipse cx="69" cy="66" rx="4" ry="6" fill="#302c3b"/>'
+        + '<path d="M49 82q7 7 14 0" fill="none" stroke="#805b48" stroke-width="3" stroke-linecap="round"/>'
+        + '<circle cx="31" cy="79" r="6" fill="#f58b91"/><circle cx="81" cy="79" r="6" fill="#f58b91"/>'
+        + '<path d="M13 145Q16 96 56 94Q96 96 99 145Z" fill="#f18a2c" stroke="#9b5529" stroke-width="4"/>'
+        + '<path d="M22 117h68M56 99v45" stroke="#fff2c9" stroke-width="7"/>'
+        + '<path d="M43 111l13 8 13-8" fill="none" stroke="#fff" stroke-width="4"/>';
+    } else if (crew === 'bunny') {
+      /* 토끼: 길고 흰 귀, 분홍 귀 안쪽과 앞니 */
+      art = '<path d="M37 49Q12 4 30 2Q51 1 54 46Z" fill="#fff9f4" stroke="#bd9b88" stroke-width="4"/>'
+        + '<path d="M43 42Q28 13 34 12Q44 10 48 43Z" fill="#f5a6b3"/>'
+        + '<path d="M59 46Q64 1 83 4Q101 8 75 51Z" fill="#fff9f4" stroke="#bd9b88" stroke-width="4"/>'
+        + '<path d="M66 43Q78 13 84 15Q88 18 72 45Z" fill="#f5a6b3"/>'
+        + '<circle cx="56" cy="65" r="37" fill="#fff9f4" stroke="#bd9b88" stroke-width="4"/>'
+        + '<ellipse cx="42" cy="65" rx="4" ry="6" fill="#302c3b"/><ellipse cx="70" cy="65" rx="4" ry="6" fill="#302c3b"/>'
+        + '<path d="M51 78q5-6 10 0q-5 7-10 0" fill="#ee8c9d"/>'
+        + '<path d="M56 82v5M56 87q-8 8-14 0M56 87q8 8 14 0" fill="none" stroke="#9b7772" stroke-width="3" stroke-linecap="round"/>'
+        + '<rect x="49" y="91" width="7" height="12" rx="2" fill="#fff" stroke="#bd9b88" stroke-width="1.5"/><rect x="57" y="91" width="7" height="12" rx="2" fill="#fff" stroke="#bd9b88" stroke-width="1.5"/>'
+        + '<path d="M15 145Q17 101 56 98Q95 101 97 145Z" fill="#f1e9ff" stroke="#9b8ab9" stroke-width="4"/>'
+        + '<path d="M30 118q26 17 52 0" fill="none" stroke="#d2b7f0" stroke-width="7" stroke-linecap="round"/>';
+    } else {
+      return '';
+    }
+    return '<div class="v2-crew-rider v2-crew-' + crew + '" aria-label="탑승 대원"><svg viewBox="0 0 112 150" role="img" aria-hidden="true">' + art + '</svg></div>';
   }
   function assetOf(cat, value) {
     return (cat === 'paint' ? 'paint-' : cat + '-') + value + '.webp';

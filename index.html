@@ -1926,7 +1926,7 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
   .dorae-yard.as-strip{height:84px;margin:0 2px 8px}
   .dorae-bubble{font-size:13px;padding:7px 10px;bottom:50px;max-width:168px}
 }
-@media (min-width:900px){
+@media (min-width:760px){
   .dorae-walker{width:76px}
   .dorae-yard.in-card{height:104px}
   .dorae-bubble{font-size:15px;bottom:60px;max-width:240px}
@@ -10724,7 +10724,7 @@ var ART_ORDER = [
     if (!yard) return;
     var card = document.getElementById('v2HomeCar');
     var wide = false;
-    try { wide = window.matchMedia('(min-width:900px)').matches; } catch (e) {}
+    try { wide = window.matchMedia('(min-width:760px)').matches; } catch (e) {}
     if (wide && card) {
       if (yard.parentNode !== card) card.appendChild(yard);
       yard.className = 'dorae-yard in-card';

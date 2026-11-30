@@ -334,12 +334,26 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       });
   }
 
+  /* 세션 만료를 알리는 오류 — status 401 이어야 pull/push 의 만료 분기를 탄다 */
+  function expiredError() {
+    var err = new Error('로그인이 만료됐어요');
+    err.status = 401;
+    err.expired = true;
+    return err;
+  }
+
   function ensureToken() {
-    if (!cfg.session) return Promise.reject(new Error('로그인이 필요해요'));
+    if (!cfg.session) return Promise.reject(expiredError());
     if (cfg.session.expires_at && cfg.session.expires_at > Date.now()) return Promise.resolve();
     return req('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: cfg.session.refresh_token })
       .then(function (tok) { setSession(tok); return tok; })
-      .catch(function () { setSession(null); throw new Error('로그인이 만료됐어요'); });
+      .catch(function (e) {
+        /* 서버가 토큰을 거부했을 때만 만료로 본다. 인터넷·서버 장애는 세션을 그대로 두고
+           인터넷 오류로 알려야 로그아웃되지 않는다. */
+        var st = e && e.status;
+        if (st === 400 || st === 401 || st === 403) { setSession(null); throw expiredError(); }
+        throw e;   /* 인터넷·서버 장애: 세션은 그대로 두고 인터넷 오류로 알린다 */
+      });
   }
 
   function state(msg, kind) {
@@ -458,7 +472,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       })
       .catch(function (e) {
         busy = false;
-        if (e && e.status === 401) { setSession(null); renderLogin(); state('로그인이 만료됐어요. 다시 로그인해 주세요.', 'err'); }
+        if (e && (e.status === 401 || e.expired)) expireSession('로그인이 만료됐어요. 다시 로그인해 주세요.');
         else state('불러오지 못했어요 (인터넷을 확인해 주세요).', 'err');
       });
   }
@@ -508,7 +522,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       })
       .then(function () { state(okMsg || '저장했어요 · 태블릿이 1분 안에 받아 가요', 'ok'); })
       .catch(function (e) {
-        if (e && e.status === 401) { setSession(null); renderLogin(); state('로그인이 만료됐어요.', 'err'); }
+        if (e && (e.status === 401 || e.expired)) expireSession('로그인이 만료됐어요. 다시 로그인한 뒤 바꿔 주세요.');
         else state('저장하지 못했어요. 다시 눌러 주세요.', 'err');
       });
   }
@@ -561,6 +575,20 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     el.textContent = msg || '';
     el.className = 'state' + (kind ? ' ' + kind : '');
   }
+  /* 로그인 세션이 만료되면 로그인 화면으로 돌려보내고, 왜 돌아왔는지 loginState 에 남긴다
+     (#saveState 는 #appBox 안이라 로그인 화면에서는 보이지 않는다) */
+  function expireSession(msg) {
+    setSession(null);
+    settings = null;
+    book = null;
+    busy = false;
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    renderLogin();
+    state('');
+    lgBusy(false);
+    lgState(msg || '로그인이 만료됐어요. 다시 로그인해 주세요.', 'err');
+  }
+
   function lgBusy(on, text) {
     ['loginBtn', 'signupBtn', 'lgKakao', 'lgGoogle'].forEach(function (id) {
       var b = $(id);

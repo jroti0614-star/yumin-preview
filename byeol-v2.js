@@ -134,6 +134,33 @@
   var CAT_ORDER = ['paint', 'wheels', 'decal', 'light', 'accessory', 'crew', 'scene'];
 
   function pct(v, total) { return (v / total * 100).toFixed(2) + '%'; }
+  function sceneMarkup(scene) {
+    var id = scene || 'base';
+    return '<div class="v2-scene-art" aria-hidden="true"><svg viewBox="0 0 1377 724" preserveAspectRatio="none">'
+      + '<g class="v2-scene-base"><path d="M0 505 Q180 430 360 505 T720 505 T1080 505 T1440 505 V724 H0Z" fill="#d9e6ff"/><g fill="#fff" opacity=".8"><ellipse cx="210" cy="130" rx="95" ry="28"/><ellipse cx="265" cy="112" rx="55" ry="35"/><ellipse cx="310" cy="135" rx="70" ry="24"/><ellipse cx="1110" cy="155" rx="100" ry="26"/><ellipse cx="1160" cy="132" rx="55" ry="34"/></g><g fill="#fff3a6"><circle cx="1050" cy="95" r="34"/></g></g>'
+      + '<g class="v2-scene-forest"><path d="M0 470 Q180 350 360 465 T720 465 T1080 455 T1440 455 V724 H0Z" fill="#a8d9a9"/><path d="M0 555 Q220 500 440 565 T880 560 T1320 550 V724 H0Z" fill="#75bd83"/><g fill="#347e57"><path d="M70 460l75-180 75 180z"/><path d="M112 470l63-150 63 150z"/><path d="M1160 470l82-205 82 205z"/><path d="M1230 478l70-165 70 165z"/></g><g fill="#58a96d"><circle cx="150" cy="280" r="60"/><circle cx="1240" cy="270" r="70"/><circle cx="1320" cy="330" r="48"/></g><g fill="#8c5b3c"><rect x="135" y="390" width="24" height="110" rx="8"/><rect x="1228" y="385" width="26" height="120" rx="8"/></g><g fill="#f8df75"><circle cx="340" cy="500" r="10"/><circle cx="1050" cy="525" r="9"/><circle cx="1120" cy="510" r="7"/></g></g>'
+      + '<g class="v2-scene-ocean"><path d="M0 440 Q160 400 320 440 T640 440 T960 440 T1280 440 T1600 440 V724 H0Z" fill="#9bdcf1"/><path d="M0 520 Q180 475 360 520 T720 520 T1080 520 T1440 520 V724 H0Z" fill="#48b7df"/><path d="M0 610 Q180 570 360 610 T720 610 T1080 610 T1440 610" fill="none" stroke="#e8fbff" stroke-width="18" stroke-linecap="round"/><g fill="#fff" opacity=".9"><path d="M80 495q40-25 80 0t80 0" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M1080 560q45-25 90 0t90 0" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g><g fill="#f2d18b"><path d="M0 660 Q200 620 380 660 T760 660 T1140 660 T1520 660 V724 H0Z"/></g><g stroke="#8a704e" stroke-width="18" fill="none" stroke-linecap="round"><path d="M1240 440q-10-140 10-240"/><path d="M1250 215q-90-90-150-45M1250 215q55-110 130-105M1250 215q-10-120-55-165"/></g><g fill="#46a96d"><ellipse cx="1090" cy="165" rx="95" ry="28" transform="rotate(25 1090 165)"/><ellipse cx="1370" cy="115" rx="100" ry="30" transform="rotate(-18 1370 115)"/><ellipse cx="1195" cy="55" rx="85" ry="25" transform="rotate(-48 1195 55)"/></g></g>'
+      + '<g class="v2-scene-night"><path d="M0 500 Q220 430 440 500 T880 500 T1320 500 V724 H0Z" fill="#303d70"/><path d="M0 590 Q220 540 440 590 T880 590 T1320 590 V724 H0Z" fill="#202d57"/><circle cx="1120" cy="145" r="66" fill="#fff1a8"/><circle cx="1148" cy="120" r="66" fill="#303d70"/><g fill="#fff7c9"><path d="M220 100l8 22 22 8-22 8-8 22-8-22-22-8 22-8z"/><path d="M470 190l6 17 17 6-17 6-6 17-6-17-17-6 17-6z"/><path d="M900 90l7 20 20 7-20 7-7 20-7-20-20-7 20-7z"/><circle cx="720" cy="165" r="6"/><circle cx="1300" cy="300" r="7"/><circle cx="350" cy="310" r="5"/></g><g fill="#18294d"><path d="M20 530l80-190 80 190z"/><path d="M90 540l65-155 65 155z"/><path d="M1240 535l90-215 90 215z"/></g></g>'
+      + '</svg></div>';
+  }
+  function crewArtMarkup(crew) {
+    if (!crew || crew === 'none') return '';
+    var head = crew === 'bunny'
+      ? '<path d="M42 48Q20 2 35 5Q57 10 56 43Q70 0 83 8Q94 24 70 51" fill="#fff" stroke="#bd9b88" stroke-width="3"/>'
+      : crew === 'rescuer'
+      ? '<path d="M28 48Q28 10 58 10Q88 10 88 48" fill="#f5b93d" stroke="#9a6928" stroke-width="4"/><path d="M22 43h72" stroke="#e58c25" stroke-width="9" stroke-linecap="round"/>'
+      : '<path d="M28 44Q12 4 32 9Q49 10 52 39Q66 4 84 11Q98 30 72 49" fill="#9a694c" stroke="#67432f" stroke-width="3"/>';
+    var face = crew === 'bunny' ? '#fff7ee' : crew === 'rescuer' ? '#f4c49c' : '#d89a68';
+    var body = crew === 'rescuer' ? '#f0a52f' : crew === 'bunny' ? '#f7f0ff' : '#5ca9df';
+    return '<div class="v2-crew-rider" aria-label="탑승 대원"><svg viewBox="0 0 112 150" role="img" aria-hidden="true">'
+      + '<path d="M15 145Q17 94 56 91Q95 94 97 145Z" fill="' + body + '" stroke="#46516c" stroke-width="4"/>'
+      + '<path d="M24 112q30 20 64 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'
+      + '<circle cx="56" cy="57" r="39" fill="' + face + '" stroke="#704e46" stroke-width="4"/>' + head
+      + '<ellipse cx="42" cy="59" rx="4" ry="6" fill="#302c3b"/><ellipse cx="70" cy="59" rx="4" ry="6" fill="#302c3b"/>'
+      + '<ellipse cx="56" cy="73" rx="13" ry="9" fill="#fff" opacity=".8"/><path d="M49 73q7 8 14 0" fill="none" stroke="#704e46" stroke-width="3" stroke-linecap="round"/>'
+      + '<circle cx="31" cy="75" r="7" fill="#f58b91" opacity=".75"/><circle cx="81" cy="75" r="7" fill="#f58b91" opacity=".75"/>'
+      + '</svg></div>';
+  }
   function assetOf(cat, value) {
     return (cat === 'paint' ? 'paint-' : cat + '-') + value + '.webp';
   }
@@ -178,13 +205,20 @@
       @media(max-width:820px){.v2-bench{grid-template-columns:1fr;gap:12px}}
       .v2-stage-wrap{position:relative;border-radius:20px;background:linear-gradient(180deg,#e8f0ff 0%,#f6f4ff 58%,#eef2f9 100%);overflow:hidden;box-shadow:inset 0 0 0 1px #e2e8f7}
       .v2-stage{position:relative;width:100%;aspect-ratio:1377 / 724;touch-action:manipulation;transition:background .25s}
+      .v2-scene-art{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+      .v2-scene-art svg{display:block;width:100%;height:100%}
+      .v2-scene-art g{display:none}
+      .v2-stage[data-scene="base"] .v2-scene-base,
+      .v2-stage[data-scene="forest"] .v2-scene-forest,
+      .v2-stage[data-scene="ocean"] .v2-scene-ocean,
+      .v2-stage[data-scene="night"] .v2-scene-night{display:block}
+      .v2-crew-rider{position:absolute;z-index:4;left:56.5%;top:32%;width:8.5%;height:26%;min-width:30px;max-width:105px;pointer-events:none;filter:drop-shadow(0 3px 2px #26304a55);animation:v2RideBob 2.2s ease-in-out infinite}
+      .v2-crew-rider svg{width:100%;height:100%;overflow:visible}
+      @keyframes v2RideBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
       .v2-stage[data-scene="base"]{background:linear-gradient(180deg,#e8f0ff 0%,#f6f4ff 58%,#eef2f9 100%)}
       .v2-stage[data-scene="forest"]{background:linear-gradient(180deg,#dff3e8 0%,#eff8e9 56%,#dcebdc 100%)}
       .v2-stage[data-scene="ocean"]{background:linear-gradient(180deg,#dff5ff 0%,#eafaff 56%,#d5edf5 100%)}
       .v2-stage[data-scene="night"]{background:linear-gradient(180deg,#252e59 0%,#414878 58%,#69708e 100%)}
-      .v2-crew-badge{position:absolute;z-index:7;left:4%;top:5%;display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #ffffffb8;border-radius:999px;background:#ffffffd9;color:#393453;font-size:clamp(10px,1.3vw,15px);font-weight:900;box-shadow:0 3px 10px #30305020;pointer-events:none}
-      .v2-crew-badge span{font-size:1.45em}
-      .v2-stage[data-scene="night"] .v2-crew-badge{background:#fffde8;color:#35304f}
       .v2-stage::before{content:"";position:absolute;left:6%;right:6%;bottom:1.5%;height:9%;border-radius:50%;background:radial-gradient(ellipse at center,#3d33701f,#3d337000 70%);z-index:1}
       .v2-stage::after{content:"";position:absolute;left:4%;right:4%;bottom:14%;height:3px;border-radius:99px;background:linear-gradient(90deg,#0000,#c9d3ea,#0000)}
       .v2-body{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none;user-select:none;-webkit-user-drag:none}
@@ -434,12 +468,8 @@
       var Z = ACC_ZONE[s.accessory] || ACC_ZONE.cargo;
       accZone.setAttribute('style', 'left:' + pct(Z.l, STAGE_W) + ';width:' + pct(Z.w, STAGE_W) + ';top:' + pct(Z.t, STAGE_H) + ';height:' + pct(Z.h, STAGE_H));
     }
-    var crewBadge = document.getElementById('v2CrewBadge');
-    if (crewBadge) {
-      var crew = carItem('crew', s.crew);
-      crewBadge.style.display = crew && s.crew !== 'none' ? 'flex' : 'none';
-      crewBadge.innerHTML = crew && s.crew !== 'none' ? '<span>' + crew.icon + '</span>' + esc(crew.label) : '';
-    }
+    var rider = document.getElementById('v2CrewRider');
+    if (rider) rider.innerHTML = crewArtMarkup(s.crew);
     var bal = document.getElementById('v2CouponBalance');
     if (bal) bal.textContent = '🎟️ 소원 쿠폰 ' + ticketBalance() + '장';
     ['wheels', 'decal', 'light', 'accessory'].forEach(function(cat){
@@ -753,9 +783,9 @@
       out += '<div class="v2-lay v2-z-wheels" style="' + placeStyle('wheels', s.wheels, 'rear') + '"><img src="' + ASSET + assetOf('wheels', s.wheels) + '" alt=""></div>';
       out += '<div class="v2-lay v2-z-wheels" style="' + placeStyle('wheels', s.wheels, 'front') + '"><img src="' + ASSET + assetOf('wheels', s.wheels) + '" alt=""></div>';
     }
+    out += sceneMarkup(s.scene);
     out += '<img class="v2-body" src="' + ASSET + assetOf('paint', s.paint) + '" alt="">';
-    var crew = carItem('crew', s.crew);
-    if (crew && s.crew !== 'none') out += '<div class="v2-crew-badge"><span>' + crew.icon + '</span>' + esc(crew.label) + '</div>';
+    out += crewArtMarkup(s.crew);
     if (s.decal !== 'none') out += '<div class="v2-lay v2-z-decal" style="' + placeStyle('decal', s.decal) + '"><img src="' + ASSET + assetOf('decal', s.decal) + '" alt=""></div>';
     if (s.accessory !== 'none') out += '<div class="v2-lay v2-z-accessory" style="' + placeStyle('accessory', s.accessory) + '"><img src="' + ASSET + assetOf('accessory', s.accessory) + '" alt=""></div>';
     if (s.light !== 'none') out += '<div class="v2-lay v2-z-light" style="' + placeStyle('light', s.light) + '"><img src="' + ASSET + assetOf('light', s.light) + '" alt=""></div>';
@@ -810,8 +840,9 @@
       + zone('decal', 'left:' + pct(PLACE.decal.cx - 90, STAGE_W) + ';width:' + pct(180, STAGE_W) + ';top:' + pct(PLACE.decal.cy, STAGE_H) + ';height:26%;transform:translateY(-50%)')
       + zone('light', 'left:' + pct(PLACE.light.cx - 120, STAGE_W) + ';width:' + pct(240, STAGE_W) + ';bottom:' + pct(STAGE_H - PLACE.light.bottom + 10, STAGE_H) + ';height:14%')
       + '<div class="v2-zone" data-zone="accessory" id="v2ZoneAccessory"></div>'
+      + sceneMarkup('base')
       + '<img class="v2-body" id="v2BodyLayer" src="' + ASSET + 'paint-blue.webp" alt="내가 만든 출동 차량" draggable="false">'
-      + '<div class="v2-crew-badge" id="v2CrewBadge"><span>🐾</span>도래 탑승</div>'
+      + '<div id="v2CrewRider"></div>'
       + '<div class="v2-lay v2-z-wheels" data-part="wheels" data-slot="rear"><img alt="" draggable="false"></div>'
       + '<div class="v2-lay v2-z-wheels" data-part="wheels" data-slot="front"><img alt="" draggable="false"><button type="button" class="v2-detach" aria-label="바퀴 떼기">×</button></div>'
       + '<div class="v2-lay v2-z-decal" data-part="decal"><img alt="" draggable="false"><button type="button" class="v2-detach" aria-label="스티커 떼기">×</button></div>'

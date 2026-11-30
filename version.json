@@ -1,11 +1,11 @@
 {
-  "versionCode": 25,
-  "versionName": "0.9.16",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.16-debug.apk",
-  "sha256": "c2f52596605a705423bb9ec822d1671fdbdda6b898b5c4c30fdd2cffd0bc0039",
-  "sizeBytes": 13756928,
-  "publishedAt": "2026-11-30T08:22:00+09:00",
-  "notes": "처음 켤 때 로그인 화면(카카오·구글·이메일, 로그인 없이 시작 가능) · 보호자 > 기기 설정 > 계정에서 로그인/로그아웃 · 앱 안(WebView)에서 카카오·구글·수파베이스 로그인 주소를 열도록 허용 · versionCode 25 / versionName 0.9.16",
+  "versionCode": 26,
+  "versionName": "0.9.17",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.17-debug.apk",
+  "sha256": "3aafa59592807a9011d8c2dac2ec494be63349888e58e1ad7e4a8e9db1e9b7db",
+  "sizeBytes": 14973713,
+  "publishedAt": "2026-11-30T13:10:00+09:00",
+  "notes": "보호자 탭을 산수 문제 대신 안드로이드 지문·기기 잠금(BiometricPrompt)으로 엽니다 · 지문·화면 잠금이 없거나 웹에서는 예전처럼 문제로 열림 · 보호자 > 기기 설정에 지금 인증 방식 표시 · versionCode 26 / versionName 0.9.17",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.16-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.17-debug.apk"
 }

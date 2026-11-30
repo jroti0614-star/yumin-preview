@@ -999,6 +999,14 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
   .mcard .mback i{width:38px;height:38px;font-size:22px}
 }
 
+/* ── 종료 예고 카운트다운 ─────────────────────────────── */
+.sleep-countdown{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:180;max-width:620px;margin:auto;padding:12px 15px;border:1px solid rgba(255,255,255,.72);border-radius:18px;background:rgba(25,42,75,.94);color:#fff;box-shadow:0 8px 28px rgba(15,25,55,.22);backdrop-filter:blur(12px)}
+.sleep-countdown[hidden]{display:none}
+.sleep-countdown-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px;font-weight:800}
+.sleep-countdown-time{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sleep-countdown-track{height:7px;margin-top:9px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.sleep-countdown-fill{height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#7ee7c2,#ffe17a);transform-origin:left;transition:width .8s linear}
+.sleep-countdown-note{margin:6px 0 0;font-size:11px;opacity:.86}
 /* ── 사용 시간 제한: 잠금 화면 ──────────────────────────── */
 /* 정해 둔 시간에는 모든 화면 위에 이 잠금 화면이 덮인다. */
 .sleep-lock{
@@ -2757,6 +2765,12 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
       <button class="btn primary" id="celebNext" type="button" hidden>▶ 다음 강</button>
     </div>
   </div>
+</div>
+
+<div class="sleep-countdown" id="sleepCountdown" aria-live="polite" hidden>
+  <div class="sleep-countdown-top"><span id="sleepCountdownLabel">오늘의 탐험 마무리까지</span><span class="sleep-countdown-time" id="sleepCountdownTime">--:--</span></div>
+  <div class="sleep-countdown-track"><div class="sleep-countdown-fill" id="sleepCountdownFill"></div></div>
+  <p class="sleep-countdown-note" id="sleepCountdownNote">곧 끝날 시간이야. 정리할 준비를 해 보자!</p>
 </div>
 
 <!-- ══════════════ 사용 시간 제한 (잠금 화면) ══════════════ -->
@@ -10183,6 +10197,51 @@ var ART_ORDER = [
     }
   }
 
+  /* 다음 취침 잠금까지 남은 시간을 보여 주고 단계별로 미리 알려 준다. */
+  var SLEEP_COUNTDOWN = { key: '', totalMs: 0, announced: {} };
+  function updateSleepCountdown(now) {
+    now = now || new Date();
+    var box = $('sleepCountdown');
+    if (!box) return;
+    var cfg = sleepCfg();
+    var win = sleepWindow(now);
+    if (!cfg.on || win.active || win.none) { box.hidden = true; return; }
+    var target = sleepNextStart(now);
+    if (!target) { box.hidden = true; return; }
+    var left = Math.max(0, target - now.getTime());
+    if (left <= 0) { box.hidden = true; return; }
+    var key = String(target);
+    if (SLEEP_COUNTDOWN.key !== key) {
+      SLEEP_COUNTDOWN.key = key;
+      SLEEP_COUNTDOWN.totalMs = left;
+      SLEEP_COUNTDOWN.announced = {};
+    }
+    var seconds = Math.ceil(left / 1000);
+    var minutes = Math.floor(seconds / 60);
+    var remainSeconds = seconds % 60;
+    var time = $('sleepCountdownTime');
+    if (time) time.textContent = minutes >= 60
+      ? Math.floor(minutes / 60) + '시간 ' + (minutes % 60) + '분'
+      : minutes + ':' + pad2(remainSeconds);
+    var fill = $('sleepCountdownFill');
+    if (fill) fill.style.width = Math.max(0, Math.min(100, left / Math.max(1, SLEEP_COUNTDOWN.totalMs) * 100)) + '%';
+    var label = $('sleepCountdownLabel');
+    var note = $('sleepCountdownNote');
+    var stage = seconds <= 30 ? 30 : (seconds <= 60 ? 60 : (seconds <= 300 ? 300 : 0));
+    if (label) label.textContent = '탐험 마무리까지';
+    if (note) note.textContent = stage === 30 ? '30초 남았어! 마지막으로 정리하자.'
+      : stage === 60 ? '곧 끝날 시간이야~ 정리 준비하자!'
+      : stage === 300 ? '5분 뒤에 탐험이 끝나. 천천히 마무리하자!'
+      : '남은 시간을 보면서 놀고, 끝나기 전에 정리해 보자.';
+    if (stage && !SLEEP_COUNTDOWN.announced[stage]) {
+      SLEEP_COUNTDOWN.announced[stage] = true;
+      if (stage === 300) speak('5분 뒤에 탐험이 끝나. 천천히 마무리하자!');
+      else if (stage === 60) speak('곧 끝날 시간이야. 정리 준비하자!');
+      else speak('30초 남았어. 이제 마무리하자!');
+    }
+    box.hidden = false;
+  }
+
   function renderSleepLock() {
     var w = sleepWindow();
     var rule = $('sleepRule'), left = $('sleepLeft');
@@ -10398,7 +10457,8 @@ var ART_ORDER = [
   }());
 
   /* 15초마다 잠금 시간이 되었는지 확인한다 (화면을 켜 둔 채 시간이 넘어가는 경우) */
-  SLEEP.timer = setInterval(function () { refreshSleep(); }, 15000);
+  SLEEP.timer = setInterval(function () { refreshSleep(); updateSleepCountdown(); }, 1000);
+  updateSleepCountdown();
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) refreshSleep();
   });
@@ -10519,8 +10579,112 @@ var ART_ORDER = [
     } finally { applyingRemote = false; }
   }
 
+  /* ── 부모 폰 원격 호출 / 녹음 음성 메시지 ───────────────── */
+  var remoteCallAudio = null;
+  function stopRemoteCallAudio() {
+    try { if (remoteCallAudio) { remoteCallAudio.pause(); remoteCallAudio.src = ''; } } catch (e) {}
+    remoteCallAudio = null;
+  }
+  function playRemoteCallClip(data, button) {
+    if (!data) return;
+    stopRemoteCallAudio();
+    try {
+      remoteCallAudio = new Audio(data);
+      remoteCallAudio.preload = 'auto';
+      var p = remoteCallAudio.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {
+        if (button) { button.hidden = false; button.textContent = '🔊 음성 다시 듣기'; }
+      });
+    } catch (e) {
+      if (button) { button.hidden = false; button.textContent = '🔊 음성 다시 듣기'; }
+    }
+  }
+  function showRemoteCall(cmd, voiceClip) {
+    if (!cmd || typeof cmd !== 'object' || !cmd.id) return;
+    var id = String(cmd.id).slice(0, 90), seen = '';
+    try { seen = localStorage.getItem('byeol-remote-call-seen-v1') || ''; } catch (e) {}
+    if (seen === id) return;
+    var created = Number(cmd.createdAt) || 0;
+    if (created && Date.now() - created > 12 * 60 * 60 * 1000) return;
+    try { localStorage.setItem('byeol-remote-call-seen-v1', id); } catch (e) {}
+    var old = document.getElementById('byeolRemoteCall');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    stopRemoteCallAudio();
+    var style = document.getElementById('byeolRemoteCallStyle');
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'byeolRemoteCallStyle';
+      style.textContent = '#byeolRemoteCall{position:fixed;inset:0;z-index:10020;background:rgba(26,30,58,.42);display:flex;align-items:center;justify-content:center;padding:22px;}' +
+        '#byeolRemoteCall .brc-card{width:min(440px,100%);background:#fff;border-radius:28px;padding:26px 22px 20px;text-align:center;box-shadow:0 18px 60px #17152c44;}' +
+        '#byeolRemoteCall .brc-dog{display:block;width:94px;height:94px;object-fit:contain;margin:0 auto 8px;}' +
+        '#byeolRemoteCall .brc-emoji{font-size:44px;line-height:1.2;margin-bottom:8px;}' +
+        '#byeolRemoteCall .brc-title{font-family:var(--display, sans-serif);font-size:24px;line-height:1.4;color:#282943;word-break:keep-all;}' +
+        '#byeolRemoteCall .brc-sub{font-size:13px;color:#777b91;margin:10px 0 18px;}' +
+        '#byeolRemoteCall button{border:0;border-radius:16px;padding:13px 18px;font-size:15px;font-weight:800;margin:4px;}' +
+        '#byeolRemoteCall .brc-ok{background:#7664e8;color:#fff;min-width:145px;}' +
+        '#byeolRemoteCall .brc-play{background:#f0edff;color:#5949c6;}' +
+        '#byeolRemoteCall.brc-praise{background:rgba(35,25,70,.62);overflow:hidden;}' +
+        '#byeolRemoteCall .brc-card.brc-praise-card{position:relative;overflow:hidden;border:4px solid #ffd76a;background:linear-gradient(145deg,#fffdf4,#fff1c9);}' +
+        '#byeolRemoteCall .brc-stamp{display:inline-block;margin:4px auto 12px;padding:8px 19px;border:4px double #ef4a78;border-radius:14px;color:#e43d70;font-family:var(--display,sans-serif);font-size:28px;font-weight:900;letter-spacing:2px;transform:rotate(-9deg) scale(0);animation:brcStamp .65s cubic-bezier(.2,1.6,.4,1) .15s forwards;box-shadow:0 4px 0 #efb0c2;}' +
+        '#byeolRemoteCall .brc-praise-card .brc-dog{animation:brcDance .65s ease-in-out infinite alternate;}' +
+        '#byeolRemoteCall .brc-spark{position:absolute;left:50%;top:42%;width:9px;height:15px;border-radius:3px;pointer-events:none;animation:brcBurst 1.5s ease-out forwards;}' +
+        '@keyframes brcStamp{to{transform:rotate(-9deg) scale(1);}}' +
+        '@keyframes brcDance{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-8px)}}' +
+        '@keyframes brcBurst{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.5)}75%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(560deg) scale(1)}}';
+      document.head.appendChild(style);
+    }
+    var wrap = document.createElement('div');
+    wrap.id = 'byeolRemoteCall';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    var isPraise = cmd.kind === 'praise';
+    if (isPraise) wrap.classList.add('brc-praise');
+    var card = document.createElement('div'); card.className = 'brc-card' + (isPraise ? ' brc-praise-card' : '');
+    var dog = document.createElement('img'); dog.className = 'brc-dog'; dog.src = 'assets/dorae-walker.png'; dog.alt = '도래';
+    var emoji = document.createElement('div'); emoji.className = 'brc-emoji'; emoji.textContent = cmd.emoji || (cmd.kind === 'voice' ? '💌' : '🐶');
+    if (isPraise) emoji.textContent = '🎉';
+    var stamp = null;
+    if (isPraise) { stamp = document.createElement('div'); stamp.className = 'brc-stamp'; stamp.textContent = '참 잘했어요!'; }
+    var title = document.createElement('div'); title.className = 'brc-title';
+    title.textContent = cmd.kind === 'voice' ? (cmd.text || '엄마 아빠가 음성 메시지를 보냈어!') : (cmd.text || '유민아, 출동할 시간이야!');
+    var sub = document.createElement('div'); sub.className = 'brc-sub';
+    sub.textContent = '도래가 부모님 소식을 가져왔어요';
+    var play = document.createElement('button'); play.className = 'brc-play'; play.textContent = '🔊 음성 듣기'; play.hidden = true;
+    var ok = document.createElement('button'); ok.className = 'brc-ok'; ok.textContent = '알겠어요!';
+    ok.addEventListener('click', function () {
+      stopRemoteCallAudio();
+      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+    });
+    play.addEventListener('click', function () { playRemoteCallClip(voiceClip && voiceClip.data, play); });
+    card.appendChild(dog); card.appendChild(emoji);
+    if (stamp) card.appendChild(stamp);
+    card.appendChild(title); card.appendChild(sub); card.appendChild(play); card.appendChild(ok);
+    wrap.appendChild(card); document.body.appendChild(wrap);
+    if (isPraise) {
+      var colors = ['#ff5b8a','#ffd34f','#61c9ff','#9a83ff','#69d99b','#ff9c50'];
+      for (var fi = 0; fi < 42; fi++) {
+        var spark = document.createElement('i');
+        spark.className = 'brc-spark';
+        spark.style.background = colors[fi % colors.length];
+        spark.style.setProperty('--dx', (Math.random() * 620 - 310) + 'px');
+        spark.style.setProperty('--dy', (Math.random() * 520 - 260) + 'px');
+        spark.style.animationDelay = (Math.random() * .35) + 's';
+        card.appendChild(spark);
+      }
+      speak(String(cmd.text || '유민아, 정말 잘했어! 칭찬 도장 쾅!'), 'ko-KR');
+    } else if (cmd.kind === 'voice' && voiceClip && voiceClip.data) {
+      speak(cmd.text || '엄마 아빠가 음성 메시지를 보냈어.', 'ko-KR', function () {
+        playRemoteCallClip(voiceClip.data, play);
+      });
+      play.hidden = false;
+    } else {
+      speak(String(cmd.text || '유민아, 출동할 시간이야!'), 'ko-KR');
+    }
+  }
+
   function applySyncSettings(s, extra) {
     if (!s) return;
+    try { if (s.remoteCommand) showRemoteCall(s.remoteCommand, s.voiceClip); } catch (e) {}
     applyingRemote = true;
     try {
       if (typeof s.dailyCap === 'number') state.dailyCap = Math.max(0, Math.floor(s.dailyCap));
@@ -10656,7 +10820,7 @@ var ART_ORDER = [
   });
 })();
 </script>
-<script src="byeol-v2.js?v=2.0.0-17"></script>
+<script src="byeol-v2.js?v=2.0.0-20"></script>
 <script>
 /* ── 🐶 도래: 홈 화면에서 아장아장 걸어다니고, 만지면 대답해요 ───────────── */
 (function () {

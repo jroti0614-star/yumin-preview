@@ -1000,13 +1000,54 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 }
 
 /* ── 종료 예고 카운트다운 ─────────────────────────────── */
-.sleep-countdown{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:180;max-width:620px;margin:auto;padding:12px 15px;border:1px solid rgba(255,255,255,.72);border-radius:18px;background:rgba(25,42,75,.94);color:#fff;box-shadow:0 8px 28px rgba(15,25,55,.22);backdrop-filter:blur(12px)}
+.sleep-countdown{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:180;max-width:620px;margin:auto;padding:12px 15px;border:1px solid rgba(255,255,255,.72);border-radius:18px;background:rgba(25,42,75,.94);color:#fff;box-shadow:0 8px 28px rgba(15,25,55,.22);backdrop-filter:blur(12px)}
+body[data-cd="1"] .toast{bottom:calc(196px + env(safe-area-inset-bottom))}
+body[data-cd="1"] .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .sleep-countdown[hidden]{display:none}
 .sleep-countdown-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px;font-weight:800}
 .sleep-countdown-time{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sleep-countdown-track{height:7px;margin-top:9px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
 .sleep-countdown-fill{height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#7ee7c2,#ffe17a);transform-origin:left;transition:width .8s linear}
 .sleep-countdown-note{margin:6px 0 0;font-size:11px;opacity:.86}
+/* 유튜브 키즈·취침 전 종료 예고: 도래가 남은 시간을 같이 지켜봐요 */
+.sleep-countdown[data-mode="reward"]{background:linear-gradient(120deg,rgba(46,32,86,.96),rgba(26,42,86,.96));border-color:rgba(255,225,150,.55)}
+.sleep-countdown[data-mode="reward"] .sleep-countdown-fill{background:linear-gradient(90deg,#8fd8ff,#ffe17a)}
+.sleep-countdown[data-warn="1"]{border-color:rgba(255,178,110,.85);box-shadow:0 10px 34px rgba(120,50,20,.35)}
+.sleep-countdown[data-warn="1"] .sleep-countdown-fill{background:linear-gradient(90deg,#ffb36b,#ff7b7b)}
+.sleep-countdown[data-warn="1"] .sleep-countdown-time{color:#ffe0a3}
+.sc-head{display:flex;align-items:center;gap:9px;min-width:0}
+.sc-dog{width:34px;height:34px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}
+.sc-dog[hidden]{display:none}
+.sleep-countdown[data-warn="1"] .sc-dog{animation:scHop .8s ease-in-out infinite alternate}
+@keyframes scHop{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-5px) rotate(6deg)}}
+
+/* ── 약속 쿠폰 (부모님이 정한 별 목표) ───────────────── */
+.promise-card{border:1px solid #ffe0b8;background:linear-gradient(145deg,#fffdf6,#fff5e4)}
+.promise-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.promise-head h2{margin:0}
+.promise-count{font-size:11.5px;font-weight:800;color:#a5712a;background:#fff3d6;border:1px solid #ffe0ae;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.promise-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.promise{display:flex;gap:11px;align-items:flex-start;padding:12px;border-radius:14px;background:#fff;border:1px solid #f3e3c8}
+.promise.done{border-color:#bfe6c8;background:linear-gradient(120deg,#f3fcf5,#ffffff)}
+.promise-emoji{flex:0 0 auto;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:#fff6e3}
+.promise.done .promise-emoji{background:#e9f9ee}
+.promise-body{flex:1 1 auto;min-width:0}
+.promise-title{font-size:14.5px;font-weight:800;color:#4a3a22;word-break:keep-all;line-height:1.35}
+.promise-sub{font-size:11.5px;color:#8b7857;margin-top:3px}
+.promise-track{height:8px;margin-top:8px;border-radius:99px;background:#f4ecdd;overflow:hidden}
+.promise-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#ffd27a,#ffae4d);transition:width .6s ease}
+.promise.done .promise-fill{background:linear-gradient(90deg,#8fe0a9,#4cc47c)}
+.promise-act{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.promise-btn{border:1px solid #ffcf8a;background:#fff7e8;color:#b3701d;font-size:12px;font-weight:800;border-radius:999px;padding:8px 12px;white-space:nowrap}
+.promise-btn:disabled{opacity:.5}
+.promise-flag{font-size:11px;font-weight:800;color:#2f8a5b;white-space:nowrap}
+.promise-flag.wait{color:#b3701d}
+.promise-empty{font-size:12.5px;color:#8b7857;padding:6px 2px 2px;line-height:1.55}
+@media (max-width:560px){
+  .promise{padding:11px}
+  .promise-title{font-size:14px}
+  .promise-btn{padding:7px 10px;font-size:11.5px}
+}
 /* ── 사용 시간 제한: 잠금 화면 ──────────────────────────── */
 /* 정해 둔 시간에는 모든 화면 위에 이 잠금 화면이 덮인다. */
 .sleep-lock{
@@ -2276,6 +2317,16 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
       <p>별 지도를 완주해 받은 소원 쿠폰으로 소원을 열어요</p>
     </div>
 
+    <!-- 부모님이 정한 약속(별 목표) — 도달하면 부모님께 알릴 수 있어요 -->
+    <div class="card promise-card" id="promiseCard">
+      <div class="promise-head">
+        <h2>🤝 우리 집 약속 쿠폰</h2>
+        <span class="promise-count" id="promiseCount">0개</span>
+      </div>
+      <p class="hint" style="margin-top:4px;">부모님과 정한 별 목표야. 별을 모으면 약속을 열 수 있어!</p>
+      <div class="promise-list" id="promiseList"></div>
+    </div>
+
     <div class="card shop-card">
       <div class="shop-head">
         <span>가진 소원 쿠폰</span>
@@ -2478,30 +2529,82 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
   </div>
 </div>
 
-<!-- ══════════════ 보호자 ══════════════ -->
+<!-- ══════════════ 보호자 (기기 설정만) ══════════════ -->
 <div class="sheet" id="guardianSheet" role="dialog" aria-modal="true" aria-labelledby="guardianTitle" hidden>
   <div class="sheet-head">
   <div class="sheet-top">
     <button class="icon-btn" id="guardianClose" type="button" aria-label="닫기">✕</button>
     <div class="sheet-top-text">
-      <strong id="guardianTitle">🔒 보호자</strong>
-      <small>학습 관리 · 앱 연결 · 기기 설정</small>
+      <strong id="guardianTitle">🔒 보호자 · 기기 설정</strong>
+      <small>인터넷 · 계정 · 앱 업데이트 · 화면 고정</small>
     </div>
     <span class="counter" id="guardianStars">⭐ 0</span>
-  </div>
-
-  <div class="g-tabs-wrap">
-    <div class="g-tabs" role="tablist" aria-label="보호자 화면">
-      <button class="g-tab on" id="gTabStudy" type="button" role="tab" data-gtab="study" aria-selected="true" aria-controls="gPanelStudy">학습 관리</button>
-      <button class="g-tab" id="gTabDrawer" type="button" role="tab" data-gtab="drawer" aria-selected="false" aria-controls="gPanelDrawer">앱 서랍</button>
-      <button class="g-tab" id="gTabDevice" type="button" role="tab" data-gtab="device" aria-selected="false" aria-controls="gPanelDevice">기기 설정</button>
-    </div>
   </div>
   </div>
 
   <div class="sheet-body">
 
-    <div class="g-panel" id="gPanelStudy" data-gpanel="study" role="tabpanel" aria-labelledby="gTabStudy">
+    <!-- 이 화면에는 기기에서만 할 수 있는 일만 남긴다. 시간·잠금·별·쿠폰·앱 관리는 부모님 폰(parent.html)에서. -->
+    <div class="g-panel" id="gPanelCore" data-gpanel="core" role="tabpanel" aria-label="기기 설정">
+
+      <div class="card g-card" id="coreParentNote" style="border:1px solid #dcd6fb;background:linear-gradient(140deg,#f7f5ff,#ffffff);">
+        <h3>📱 상세 관리는 부모님 폰에서 해요</h3>
+        <p class="g-hint">시간 제한·취침 잠금·유튜브 키즈 시간·별 선물·약속 쿠폰·앱 연결은 부모님 폰 화면(<b>parent.html</b>)에서 한 번에 바꿔요. 이 태블릿에는 아이가 만져서는 안 되는 <b>기기 설정만</b> 남겼어요.</p>
+        <div class="g-actions">
+          <button class="btn soft" id="coreParentLink" type="button">부모님 폰 주소 복사</button>
+        </div>
+        <p class="g-state" id="coreParentState" role="status"></p>
+      </div>
+
+      <div class="card g-card" id="corePinCard">
+        <h3>📌 화면 고정</h3>
+        <p class="g-hint"><span class="kid-name">유민이</span>가 별별 탐험대 밖으로 나가지 못하게 묶어 두는 기기 설정이에요. 켜 두면 홈·최근 앱 버튼이 막혀요.</p>
+        <div class="upd-line">
+          <span class="upd-ver">지금 상태<small id="pinStateLabel">태블릿 앱에서만 켤 수 있어요</small></span>
+          <button class="btn" id="pinToggle" type="button" disabled>켜기</button>
+        </div>
+      </div>
+
+      <div class="card g-card" id="coreNetCard">
+        <h3>📶 와이파이 · 인터넷</h3>
+        <p class="g-hint">부모님 폰과 기록을 주고받으려면 인터넷이 필요해요. 끊기면 아이 화면은 그대로 쓸 수 있어요.</p>
+        <div class="upd-line">
+          <span class="upd-ver">지금 연결<small id="netStateLabel">확인 중…</small></span>
+          <button class="btn" id="netCheckBtn" type="button">다시 확인</button>
+        </div>
+        <div class="g-actions">
+          <button class="btn" id="netSettingsBtn" type="button" hidden>태블릿 설정 열기</button>
+        </div>
+        <p class="g-state" id="netDetail" role="status"></p>
+      </div>
+
+      <div class="card g-card" id="accountCard">
+        <h3>🔑 계정</h3>
+        <p class="g-hint">부모님 폰과 <b>같은 계정</b>으로 로그인하면 별·진도·쿠폰이 하나로 이어져요. 로그인하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>
+        <p class="acct-who" id="acctWho">로그인하지 않았어요 (이 기기에만 저장 중)</p>
+        <div class="acct-btns">
+          <button class="btn primary" id="acctLogin" type="button">로그인</button>
+          <button class="btn" id="acctLogout" type="button" hidden>로그아웃</button>
+        </div>
+      </div>
+
+      <div class="card g-card" id="appUpdateCard">
+        <h3>⬆️ 앱 업데이트</h3>
+        <p class="g-hint">태블릿에 깔린 앱 버전을 확인하고, 새 버전이 있으면 여기서 바로 내려받아 설치해요. 화면은 웹에서 자동으로 새로 받아요.</p>
+        <div class="upd-line">
+          <span class="upd-ver" id="appVersionLabel">앱 버전 확인 중…</span>
+          <button class="btn" id="appUpdateCheck" type="button">앱 업데이트 확인</button>
+        </div>
+        <p class="g-state" id="appUpdateState" role="status"></p>
+        <p class="g-state" id="voiceState" role="status" hidden></p>
+        <div class="g-actions" id="appUpdateActions" hidden>
+          <button class="btn primary" id="appUpdateInstall" type="button">지금 설치</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="g-panel" id="gPanelStudy" data-gpanel="study" role="tabpanel" aria-label="학습 관리" hidden>
     <div class="card g-card" style="border:1px solid #cfe9d9;background:linear-gradient(135deg,#f2fbf5,#ffffff);">
       <h3>🌟 1년 맞춤 학습 관리</h3>
       <p class="g-hint">100편 교육과정, 영역별 학습 수준, 자동 난이도 조절과 복습 기록을 확인해요.</p>
@@ -2685,21 +2788,6 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
       </div>
     </div>
 
-    <details class="g-sec" id="gSecAccount">
-      <summary><span class="gs-title">🔑 계정</span><span class="gs-sub" id="gsAcctSub">카카오 · 구글 · 이메일 로그인</span></summary>
-      <div class="gs-body">
-        <div class="card g-card" id="accountCard">
-          <h3>🔑 로그인</h3>
-          <p class="g-hint">카카오·구글·이메일 어느 쪽으로 로그인해도 별·진도·쿠폰 기록이 그 계정에 묶여 다른 기기에서도 이어지고, 부모님 폰(parent.html)과도 같은 계정으로 연결돼요. 로그인하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>
-          <p class="acct-who" id="acctWho">로그인하지 않았어요 (이 기기에만 저장 중)</p>
-          <div class="acct-btns">
-            <button class="btn primary" id="acctLogin" type="button">로그인</button>
-            <button class="btn" id="acctLogout" type="button" hidden>로그아웃</button>
-          </div>
-        </div>
-      </div>
-    </details>
-
     <details class="g-sec" id="gSecTime" open>
       <summary><span class="gs-title">🌙 시간 · 화면 고정</span><span class="gs-sub" id="gsTimeSub">사용 시간 제한</span></summary>
       <div class="gs-body">
@@ -2720,15 +2808,6 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
             <button class="btn" id="sleepPinBtn" type="button" hidden>화면 고정 함께 켜기</button>
             <span class="g-state" id="sleepPinState" role="status"></span>
           </div>
-        </div>
-
-        <div class="card g-card" id="pinCard">
-          <h3>📌 화면 고정</h3>
-          <div class="upd-line">
-            <span class="upd-ver">지금 상태<small id="pinStateLabel">태블릿 앱에서만 켤 수 있어요</small></span>
-            <button class="btn" id="pinToggle" type="button" disabled>켜기</button>
-          </div>
-          <p class="g-hint">켜면 <span class="kid-name">유민이</span>가 별별 탐험대 안에서만 놀 수 있어요. 연결해 둔 학습 앱을 열면 화면 고정이 잠시 풀렸다가, 별별 탐험대로 돌아오면 다시 켜져요. 홈 버튼까지 막으려면 태블릿 설정에서 기본 홈 앱을 별별 탐험대로 정해 주세요. 기본은 꺼짐이에요.</p>
         </div>
       </div>
     </details>
@@ -2754,20 +2833,6 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
     <details class="g-sec" id="gSecInfo">
       <summary><span class="gs-title">🔔 업데이트 · 정보</span><span class="gs-sub" id="gsInfoSub">버전 · 녹음 · 초기화</span></summary>
       <div class="gs-body">
-        <div class="card g-card" id="appUpdateCard">
-          <h3>앱 업데이트</h3>
-          <p class="g-hint">태블릿에 깔린 앱 버전을 확인하고, 새 버전이 있으면 여기서 바로 내려받아 설치해요. 화면은 웹에서 자동으로 새로 받아요.</p>
-          <div class="upd-line">
-            <span class="upd-ver" id="appVersionLabel">앱 버전 확인 중…</span>
-            <button class="btn" id="appUpdateCheck" type="button">앱 업데이트 확인</button>
-          </div>
-          <p class="g-state" id="appUpdateState" role="status"></p>
-          <p class="g-state" id="voiceState" role="status" hidden></p>
-          <div class="g-actions" id="appUpdateActions" hidden>
-            <button class="btn primary" id="appUpdateInstall" type="button">지금 설치</button>
-          </div>
-        </div>
-
         <div class="card g-card" id="voiceCard">
           <h3>따라 말하기 녹음</h3>
           <div class="voice-list" id="voiceList"></div>
@@ -2803,7 +2868,10 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 </div>
 
 <div class="sleep-countdown" id="sleepCountdown" aria-live="polite" hidden>
-  <div class="sleep-countdown-top"><span id="sleepCountdownLabel">오늘의 탐험 마무리까지</span><span class="sleep-countdown-time" id="sleepCountdownTime">--:--</span></div>
+  <div class="sleep-countdown-top">
+    <span class="sc-head"><img class="sc-dog" id="sleepCountdownDog" src="assets/dorae-walker.png" alt="" hidden><span id="sleepCountdownLabel">오늘의 탐험 마무리까지</span></span>
+    <span class="sleep-countdown-time" id="sleepCountdownTime">--:--</span>
+  </div>
   <div class="sleep-countdown-track"><div class="sleep-countdown-fill" id="sleepCountdownFill"></div></div>
   <p class="sleep-countdown-note" id="sleepCountdownNote">곧 끝날 시간이야. 정리할 준비를 해 보자!</p>
 </div>
@@ -6144,6 +6212,10 @@ var ART_ORDER = [
       installedErr = '설치된 앱 목록을 불러오지 못했어요.';
     }
     if (!installedApps.length && !installedErr) installedErr = '태블릿에서 실행할 수 있는 앱을 찾지 못했어요.';
+    /* 부모님 폰 앱 연결 목록에 쓸 수 있게, 목록을 받으면 한 번 동기화한다 */
+    if (installedApps.length) {
+      try { if (window.ByeolFamily && typeof ByeolFamily.markDirty === 'function') ByeolFamily.markDirty(); } catch (e) {}
+    }
     return installedApps;
   }
 
@@ -6551,7 +6623,104 @@ var ART_ORDER = [
   /* ══════════════════════════════════════════════════════
      별 상점
      ══════════════════════════════════════════════════════ */
+  /* ══════════════════════════════════════════════════════
+     🤝 약속 쿠폰 — 부모님이 정한 '별 N개 = 현실 약속'
+     부모님 폰(parent.html)이 settings.promises 에 목표를 적고,
+     아이는 별을 모아 달성하면 여기서 부모님께 알린다.
+     ══════════════════════════════════════════════════════ */
+  function famPromises() {
+    var c = famCfg();
+    var list = c && Array.isArray(c.promises) ? c.promises : [];
+    return list.filter(function (p) {
+      return p && typeof p.id === 'string' && typeof p.title === 'string' && p.title;
+    }).slice(0, 8);
+  }
+  function promiseProgress(p) {
+    var need = Math.max(1, Math.floor(Number(p.need) || 10));
+    var base = Math.max(0, Math.floor(Number(p.base) || 0));
+    var cur = Math.max(0, Math.floor(state.stars || 0) - base);
+    var done = cur >= need;
+    return { cur: Math.min(cur, need), need: need, pct: Math.min(100, Math.round(cur / need * 100)), done: done, left: Math.max(0, need - cur) };
+  }
+  function promiseClaimed(p) {
+    /* 이번 목표(지난 사용 도장 이후)에 이미 부모님께 알렸는지 */
+    var since = Number(p.doneAt) || 0;
+    return (state.requests || []).some(function (r) {
+      return r && r.kind === 'promise' && r.promiseId === p.id && Number(r.time || 0) >= since;
+    });
+  }
+  function renderPromises() {
+    var box = $('promiseList');
+    if (!box) return;
+    var list = famPromises();
+    var count = $('promiseCount');
+    if (count) count.textContent = list.length ? list.length + '개' : '없어요';
+    box.innerHTML = '';
+    if (!list.length) {
+      box.appendChild(make('p', 'promise-empty', '아직 약속 쿠폰이 없어요. 부모님 폰에서 별 목표를 정해 주시면 여기에 보여요!'));
+      return;
+    }
+    list.forEach(function (p) {
+      var pr = promiseProgress(p);
+      var paid = !!Number(p.doneAt);
+      var card = make('div', 'promise' + (pr.done ? ' done' : ''));
+      card.setAttribute('data-promise', p.id);
+      var em = make('div', 'promise-emoji', p.emoji || '🎁');
+      em.setAttribute('aria-hidden', 'true');
+      var body = make('div', 'promise-body');
+      body.appendChild(make('div', 'promise-title', String(p.title).slice(0, 40)));
+      body.appendChild(make('div', 'promise-sub',
+        pr.done
+          ? (paid ? '부모님이 받으셨어요! 다음 약속을 시작해요' : '별 ' + pr.need + '개를 다 모았어! 부모님께 알려 봐')
+          : '별 ' + pr.need + '개 중 ' + pr.cur + '개 · ' + pr.left + '개 더 모으면 돼요'));
+      var track = make('div', 'promise-track');
+      var fill = make('div', 'promise-fill');
+      fill.style.width = pr.pct + '%';
+      track.appendChild(fill);
+      body.appendChild(track);
+      var act = make('div', 'promise-act');
+      if (pr.done && paid) {
+        act.appendChild(make('span', 'promise-flag', '✔ 받음'));
+      } else if (pr.done) {
+        var claimed = promiseClaimed(p);
+        var btn = make('button', 'promise-btn');
+        btn.type = 'button';
+        btn.textContent = claimed ? '알렸어요 ✓' : '부모님께 알리기';
+        btn.disabled = claimed;
+        if (!claimed) btn.addEventListener('click', function () { claimPromise(p, btn); });
+        act.appendChild(btn);
+      } else {
+        act.appendChild(make('span', 'promise-flag wait', pr.cur + ' / ' + pr.need));
+      }
+      card.appendChild(em);
+      card.appendChild(body);
+      card.appendChild(act);
+      box.appendChild(card);
+    });
+  }
+  function claimPromise(p, btn) {
+    if (!p || !p.id) return;
+    if (!Array.isArray(state.requests)) state.requests = [];
+    if (promiseClaimed(p)) { toast('이미 부모님께 알렸어요'); return; }
+    var now = Date.now();
+    state.requests.unshift({
+      id: 'pr' + now, kind: 'promise', promiseId: String(p.id).slice(0, 40),
+      name: String(p.title).slice(0, 40), emoji: p.emoji || '🎁',
+      tickets: 0, cost: 0, time: now, state: 'wait'
+    });
+    if (state.requests.length > 20) state.requests.length = 20;
+    saveState();
+    renderAll();
+    renderPromises();
+    if (btn) { btn.textContent = '알렸어요 ✓'; btn.disabled = true; }
+    burstFx({ from: btn || $('promiseList'), count: 16 });
+    toast('📣 부모님께 약속 쿠폰을 알렸어요!');
+    speak('약속을 다 지켰어요! 부모님께 알려 드렸어요.');
+    try { if (window.ByeolFamily && ByeolFamily.markDirty) ByeolFamily.markDirty(); } catch (e) {}
+  }
+
   function renderShop() {
+    renderPromises();
     $('shopStars').innerHTML = '소원 쿠폰 <b>' + state.tickets + '</b>장';
     var list = $('shopList');
     list.innerHTML = '';
@@ -6618,7 +6787,8 @@ var ART_ORDER = [
     var row = make('div', 'req-item');
     row.appendChild(make('span', 'emoji', req.emoji || '🎁'));
     var grow = make('div', 'grow');
-    grow.appendChild(make('div', null, req.name + ' · 쿠폰 ' + (req.tickets || 1) + '장'));
+    var isPromise = req.kind === 'promise';
+    grow.appendChild(make('div', null, req.name + (isPromise ? ' · 약속 쿠폰' : ' · 쿠폰 ' + (req.tickets || 1) + '장')));
     grow.appendChild(make('small', null, timeLabel(req.time)));
     row.appendChild(grow);
     if (withActions && req.state === 'wait') {
@@ -6636,7 +6806,7 @@ var ART_ORDER = [
       row.appendChild(no);
     } else {
       row.appendChild(make('span', 'req-state ' + (req.state === 'ok' ? 'ok' : req.state === 'no' ? 'no' : 'wait'),
-        req.state === 'ok' ? '사용 완료' : req.state === 'no' ? '거절됨' : '전달됨'));
+        req.state === 'ok' ? '사용 완료' : req.state === 'no' ? '거절됨' : (isPromise ? '부모님께 알림' : '전달됨')));
     }
     return row;
   }
@@ -8970,17 +9140,20 @@ var ART_ORDER = [
     }
   });
 
-  /* ── 보호자 시트 하위 탭 ──────────────────────────── */
-  /* 학습 관리(기본) · 앱 연결 · 앱 서랍 · 기기 설정. 홈에서 미연결 칸이나
-     '앱 서랍'을 누르면 PIN 확인 뒤 해당 하위 탭으로 바로 들어간다. */
-  var GUARDIAN_TABS = ['study', 'drawer', 'device'];
+  /* ── 보호자 시트 ──────────────────────────── */
+  /* 태블릿 보호자 화면은 '기기 설정' 한 장만 둔다(core).
+     시간·잠금·별·쿠폰·앱 연결은 부모님 폰(parent.html)에서 바꾼다.
+     아래 study/drawer/device 패널은 화면에 보이지 않는 예전 화면으로,
+     남아 있는 스크립트(학습 관리·앱 서랍·가족 동기화)가 깨지지 않게 DOM만 둔다. */
+  var GUARDIAN_TABS = ['core', 'study', 'drawer', 'device'];
   var DEVICE_SECS = ['gSecTime', 'gSecApps', 'gSecFam', 'gSecInfo'];
-  var guardianTab = 'study';
-  var guardianJump = null;   // { tab: 'device' | 'drawer', key: 'hangul' | '', sec: 'gSecApps' }
+  var guardianTab = 'core';
+  var guardianJump = null;   // { tab: 'core' }
 
   function setGuardianTab(name, keepScroll) {
-    if (name === 'launch' || name === 'apps') name = 'device';   /* 앱 연결은 기기 설정 안으로 */
-    if (GUARDIAN_TABS.indexOf(name) < 0) name = 'study';
+    if (name === 'launch' || name === 'apps') name = 'core';   /* 앱 연결 → 부모님 폰 안내 */
+    if (name === 'study' || name === 'drawer' || name === 'device') name = 'core';
+    if (GUARDIAN_TABS.indexOf(name) < 0) name = 'core';
     guardianTab = name;
     var tabs = document.querySelectorAll('.g-tab');
     for (var i = 0; i < tabs.length; i++) {
@@ -9013,28 +9186,18 @@ var ART_ORDER = [
 
   function applyGuardianJump(jump) {
     if (!jump) return;
-    var tab = (jump.tab === 'launch' || jump.tab === 'apps') ? 'device' : jump.tab;
-    setGuardianTab(tab, true);
+    setGuardianTab('core', true);
     var sheet = $('guardianSheet');
-    if (tab === 'device') openDeviceSection(jump.sec || 'gSecApps');
-    var card = $(tab === 'drawer' ? 'appDrawerCard' : 'launcherAdminCard');
-    if (!card) { sheet.scrollTop = 0; return; }
-    var row = null;
-    if (tab === 'device' && jump.key) row = card.querySelector('.la-row[data-la="' + jump.key + '"]');
-    var target = row || card;
-
-    /* 고정 헤더 높이만큼 띄워 그 칸이 화면 위쪽에 오게 한다 */
-    var top = target.getBoundingClientRect().top - sheet.getBoundingClientRect().top + sheet.scrollTop - 74;
-    sheet.scrollTop = Math.max(0, top);
-    flashGuardianTarget(target);   /* 검색창에 저절로 포커스를 주지 않는다 — 키보드가 올라오지 않게 */
+    if (sheet) sheet.scrollTop = 0;
+    if (jump.tab === 'launch' || jump.tab === 'apps') {
+      toast('앱 연결은 부모님 폰(parent.html) > 앱·계정에서 바꿔요');
+    }
   }
 
   function jumpGuardian(tab, key) {
-    var jump = { tab: tab === 'drawer' ? 'drawer' : 'device', key: key || '', sec: 'gSecApps' };
+    var jump = { tab: 'core' };
     if (!$('guardianSheet').hidden) { applyGuardianJump(jump); return; }
-    enterGuardian(jump.tab === 'drawer'
-      ? '앱 서랍은 어른만 열 수 있어요. 문제를 풀어 주세요.'
-      : '연결할 앱을 고르려면 어른 확인이 필요해요. 문제를 풀어 주세요.', jump);
+    enterGuardian('앱 연결은 부모님 폰에서 해요. 보호자 확인이 필요해요.', jump);
   }
 
   /* 보호자 시트 상단 하위 탭 */
@@ -9054,13 +9217,14 @@ var ART_ORDER = [
     renderGuardian();
     renderGuardianAuth();
     updVersionLabel();
+    renderCoreGuardian();
     $('guardianSheet').hidden = false;
     document.body.style.overflow = 'hidden';
-    setGuardianTab(jump ? jump.tab : 'study', true);
+    setGuardianTab('core', true);
     $('guardianSheet').scrollTop = 0;
-    $('childState').textContent = '';
-    $('giftState').textContent = '';
-    $('resetState').textContent = '';
+    if ($('childState')) $('childState').textContent = '';
+    if ($('giftState')) $('giftState').textContent = '';
+    if ($('resetState')) $('resetState').textContent = '';
     if (jump) setTimeout(function () { applyGuardianJump(jump); }, 50);
   }
   function closeGuardian() {
@@ -9070,6 +9234,103 @@ var ART_ORDER = [
     refreshSleep();   /* 보호자 화면을 닫으면 잠금 시간이면 잠금 화면이 다시 덮칩니다 */
   }
   $('guardianClose').addEventListener('click', closeGuardian);
+
+  /* ── 보호자 > 기기 설정(한 장) ──────────────────────────── */
+  /* 여기 남는 것은 기기에서만 할 수 있는 일 네 가지다:
+     화면 고정 · 와이파이/인터넷 확인 · 계정 로그인/로그아웃 · 앱 업데이트 확인. */
+  function parentPageUrl() {
+    var p = String(location.pathname || '/');
+    p = p.replace(/index\.html$/, '');
+    if (p.charAt(p.length - 1) !== '/') p = p.slice(0, p.lastIndexOf('/') + 1);
+    return location.origin + p + 'parent.html';
+  }
+  function netKindLabel() {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!c) return '';
+    var t = String(c.effectiveType || c.type || '');
+    var map = { 'slow-2g': '아주 느림', '2g': '느림', '3g': '보통', '4g': '좋음', wifi: '와이파이', ethernet: '유선', cellular: '모바일 데이터' };
+    return map[t] || t;
+  }
+  function netSay(msg, kind) {
+    var el = $('netDetail');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'g-state' + (kind ? ' ' + kind : '');
+  }
+  function renderCoreGuardian() {
+    var label = $('netStateLabel');
+    if (label) {
+      var kind = netKindLabel();
+      label.textContent = navigator.onLine
+        ? ('연결됨' + (kind ? ' · ' + kind : ''))
+        : '인터넷이 끊겨 있어요';
+    }
+    var st = $('netSettingsBtn');
+    if (st) st.hidden = !(window.YuminLauncherBridge && typeof window.YuminLauncherBridge.launchApp === 'function');
+  }
+
+  (function wireCoreGuardian() {
+    var link = $('coreParentLink');
+    if (link) link.addEventListener('click', function () {
+      var url = parentPageUrl();
+      var done = function (ok) {
+        var el = $('coreParentState');
+        if (!el) return;
+        el.textContent = ok ? '부모님 폰 주소를 복사했어요: ' + url : '주소: ' + url + ' (길게 눌러 복사해 주세요)';
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); });
+          return;
+        }
+      } catch (e) {}
+      done(false);
+    });
+
+    var check = $('netCheckBtn');
+    if (check) check.addEventListener('click', function () {
+      if (!navigator.onLine) { netSay('인터넷이 끊겨 있어요. 태블릿 설정에서 와이파이를 확인해 주세요.', 'err'); renderCoreGuardian(); return; }
+      check.disabled = true;
+      netSay('인터넷을 확인하는 중…');
+      var done = function (ok) {
+        check.disabled = false;
+        renderCoreGuardian();
+        var F = window.ByeolFamily;
+        var s = null;
+        try { s = F && typeof F.status === 'function' ? F.status() : null; } catch (e) {}
+        if (!ok) { netSay('인터넷에 연결되지 않아요. 와이파이를 확인해 주세요.', 'err'); return; }
+        if (s && s.signedIn) {
+          netSay('인터넷 연결됨 · 마지막 동기화 ' + (s.lastSync ? new Date(s.lastSync).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '아직 없음'), 'ok');
+        } else {
+          netSay('인터넷 연결됨 · 계정 로그인은 되어 있지 않아요', 'ok');
+        }
+      };
+      fetch('web-build.json?net=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { done(!!r); })
+        .catch(function () { done(false); });
+    });
+
+    var settingsBtn = $('netSettingsBtn');
+    if (settingsBtn) settingsBtn.addEventListener('click', function () {
+      var bridge = window.YuminLauncherBridge;
+      if (!bridge || typeof bridge.launchApp !== 'function') { netSay('태블릿 앱에서만 설정을 열 수 있어요.'); return; }
+      /* 설치된 앱 목록에서 '설정'을 찾아 열고, 없으면 기본 설정 패키지로 연다 */
+      var pkg = 'com.android.settings', name = '설정';
+      try {
+        var apps = loadInstalledApps(false) || [];
+        for (var i = 0; i < apps.length; i++) {
+          if (/설정|settings/i.test(apps[i].label)) { pkg = apps[i].pkg; name = apps[i].label; break; }
+        }
+      } catch (e) {}
+      try {
+        bridge.launchApp(pkg, name);
+        netSay('태블릿 설정을 열었어요. 와이파이를 확인한 뒤 별별 탐험대로 돌아오세요.');
+      } catch (e) { netSay('설정을 열지 못했어요. 태블릿 설정 > 네트워크에서 확인해 주세요.', 'err'); }
+    });
+
+    window.addEventListener('online', renderCoreGuardian);
+    window.addEventListener('offline', renderCoreGuardian);
+  })();
 
   /* 기기 설정 접이식 섹션: 펼친 상태를 이번 실행 동안 기억한다 */
   (function () {
@@ -10234,17 +10495,80 @@ var ART_ORDER = [
 
   /* 다음 취침 잠금까지 남은 시간을 보여 주고 단계별로 미리 알려 준다. */
   var SLEEP_COUNTDOWN = { key: '', totalMs: 0, announced: {} };
+  var REWARD_COUNTDOWN = { key: '', announced: {} };
+
+  function cdPaint(mode, label, seconds, totalMs, note, warn) {
+    var box = $('sleepCountdown');
+    if (!box) return;
+    box.setAttribute('data-mode', mode);
+    box.setAttribute('data-warn', warn ? '1' : '0');
+    var time = $('sleepCountdownTime');
+    if (time) {
+      var m = Math.floor(seconds / 60), s = seconds % 60;
+      time.textContent = m >= 60
+        ? Math.floor(m / 60) + '시간 ' + (m % 60) + '분'
+        : m + ':' + pad2(s);
+    }
+    var fill = $('sleepCountdownFill');
+    if (fill) fill.style.width = Math.max(0, Math.min(100, seconds * 1000 / Math.max(1000, totalMs) * 100)) + '%';
+    var lab = $('sleepCountdownLabel');
+    if (lab) lab.textContent = label;
+    var nt = $('sleepCountdownNote');
+    if (nt) nt.textContent = note;
+    var dog = $('sleepCountdownDog');
+    if (dog) dog.hidden = !warn;
+    box.hidden = false;
+    document.body.setAttribute('data-cd', '1');
+  }
+  function cdHide() {
+    var box = $('sleepCountdown');
+    if (box) box.hidden = true;
+    document.body.removeAttribute('data-cd');
+  }
+
+  /* 유튜브 키즈(보상)를 보는 동안 남은 시간 게이지 + 1분 전 도래 알림.
+     다른 앱(유튜브 키즈)이 화면을 덮고 있으면 이 게이지는 보이지 않는다 —
+     태블릿으로 돌아오면 남은 시간이 그대로 보인다. */
+  function updateRewardCountdown(now) {
+    var box = $('sleepCountdown');
+    if (!box) return false;
+    var r = state.reward;
+    if (!r || typeof r !== 'object') return false;
+    var endsAt = Number(r.endsAt) || 0;
+    if (endsAt <= 0 || endsAt <= now.getTime()) return false;
+    /* 보상 창을 열어 둔 동안에는 그 안의 타이머로 충분하다 */
+    if ($('rewardModal') && !$('rewardModal').hidden) { cdHide(); return true; }
+    var info = rewardInfo();
+    var totalMs = Math.max(1000, (info.minutes || 20) * 60000);
+    var leftSec = Math.ceil((endsAt - now.getTime()) / 1000);
+    var key = 'r' + endsAt;
+    if (REWARD_COUNTDOWN.key !== key) { REWARD_COUNTDOWN.key = key; REWARD_COUNTDOWN.announced = {}; }
+    var warn = leftSec <= 60;
+    var note = warn
+      ? '곧 끝날 시간이야~ 정리 준비하자!'
+      : (leftSec <= 300 ? '5분 남았어. 마무리할 준비를 해 보자!' : '남은 시간만큼 보고, 끝나면 스스로 끄자!');
+    cdPaint('reward', '🎬 유튜브 키즈 시간', leftSec, totalMs, note, warn);
+    if (warn && !REWARD_COUNTDOWN.announced[60]) {
+      REWARD_COUNTDOWN.announced[60] = true;
+      speak('곧 끝날 시간이야. 정리 준비하자!', 'ko-KR');
+    } else if (leftSec <= 300 && !warn && !REWARD_COUNTDOWN.announced[300]) {
+      REWARD_COUNTDOWN.announced[300] = true;
+      speak('5분 뒤에 유튜브 키즈 시간이 끝나. 정리 준비하자!', 'ko-KR');
+    }
+    return true;
+  }
+
   function updateSleepCountdown(now) {
     now = now || new Date();
     var box = $('sleepCountdown');
     if (!box) return;
     var cfg = sleepCfg();
     var win = sleepWindow(now);
-    if (!cfg.on || win.active || win.none) { box.hidden = true; return; }
+    if (!cfg.on || win.active || win.none) { cdHide(); return; }
     var target = sleepNextStart(now);
-    if (!target) { box.hidden = true; return; }
+    if (!target) { cdHide(); return; }
     var left = Math.max(0, target - now.getTime());
-    if (left <= 0) { box.hidden = true; return; }
+    if (left <= 0) { cdHide(); return; }
     var key = String(target);
     if (SLEEP_COUNTDOWN.key !== key) {
       SLEEP_COUNTDOWN.key = key;
@@ -10252,29 +10576,28 @@ var ART_ORDER = [
       SLEEP_COUNTDOWN.announced = {};
     }
     var seconds = Math.ceil(left / 1000);
-    var minutes = Math.floor(seconds / 60);
-    var remainSeconds = seconds % 60;
-    var time = $('sleepCountdownTime');
-    if (time) time.textContent = minutes >= 60
-      ? Math.floor(minutes / 60) + '시간 ' + (minutes % 60) + '분'
-      : minutes + ':' + pad2(remainSeconds);
-    var fill = $('sleepCountdownFill');
-    if (fill) fill.style.width = Math.max(0, Math.min(100, left / Math.max(1, SLEEP_COUNTDOWN.totalMs) * 100)) + '%';
-    var label = $('sleepCountdownLabel');
-    var note = $('sleepCountdownNote');
     var stage = seconds <= 30 ? 30 : (seconds <= 60 ? 60 : (seconds <= 300 ? 300 : 0));
-    if (label) label.textContent = '탐험 마무리까지';
-    if (note) note.textContent = stage === 30 ? '30초 남았어! 마지막으로 정리하자.'
+    var note = stage === 30 ? '30초 남았어! 마지막으로 정리하자.'
       : stage === 60 ? '곧 끝날 시간이야~ 정리 준비하자!'
       : stage === 300 ? '5분 뒤에 탐험이 끝나. 천천히 마무리하자!'
       : '남은 시간을 보면서 놀고, 끝나기 전에 정리해 보자.';
+    cdPaint('sleep', '🌙 탐험 마무리까지', seconds, SLEEP_COUNTDOWN.totalMs, note, stage === 30 || stage === 60);
     if (stage && !SLEEP_COUNTDOWN.announced[stage]) {
       SLEEP_COUNTDOWN.announced[stage] = true;
       if (stage === 300) speak('5분 뒤에 탐험이 끝나. 천천히 마무리하자!');
       else if (stage === 60) speak('곧 끝날 시간이야. 정리 준비하자!');
       else speak('30초 남았어. 이제 마무리하자!');
     }
-    box.hidden = false;
+  }
+
+  /* 화면에 뜨는 종료 예고는 하나뿐 — 보상(유튜브) 시간이 돌고 있으면 그것부터. */
+  function updateEndCountdown(now) {
+    now = now || new Date();
+    var box = $('sleepCountdown');
+    if (!box) return;
+    var showingReward = false;
+    try { showingReward = updateRewardCountdown(now); } catch (e) {}
+    if (!showingReward) updateSleepCountdown(now);
   }
 
   function renderSleepLock() {
@@ -10492,8 +10815,8 @@ var ART_ORDER = [
   }());
 
   /* 15초마다 잠금 시간이 되었는지 확인한다 (화면을 켜 둔 채 시간이 넘어가는 경우) */
-  SLEEP.timer = setInterval(function () { refreshSleep(); updateSleepCountdown(); }, 1000);
-  updateSleepCountdown();
+  SLEEP.timer = setInterval(function () { refreshSleep(); updateEndCountdown(); }, 1000);
+  updateEndCountdown();
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) refreshSleep();
   });
@@ -10538,7 +10861,16 @@ var ART_ORDER = [
         lessons: (state.reward && state.reward.lessons) || 0,
         sessions: (state.reward && state.reward.sessions) || 0,
         endsAt: (state.reward && state.reward.endsAt) || 0
-      }
+      },
+      /* 부모님 폰에서 앱을 고를 수 있게, 이 태블릿에 깔린 앱 목록을 함께 보낸다
+         (목록이 없으면 브리지가 없는 웹 미리보기 — 보내지 않는다) */
+      apps: (function () {
+        try {
+          var list = installedApps || loadInstalledApps(false) || [];
+          if (!list.length) return undefined;
+          return list.slice(0, 120).map(function (a) { return { pkg: String(a.pkg).slice(0, 80), label: String(a.label).slice(0, 40) }; });
+        } catch (e) { return undefined; }
+      })()
     };
     /* 차고(byeol-v2.js): 한 번이라도 차를 바꾼 기기만 내보낸다 */
     try {
@@ -10628,13 +10960,35 @@ var ART_ORDER = [
       remoteCallAudio.preload = 'auto';
       var p = remoteCallAudio.play();
       if (p && typeof p.catch === 'function') p.catch(function () {
-        if (button) { button.hidden = false; button.textContent = '🔊 음성 다시 듣기'; }
+        if (button) { button.hidden = false; button.textContent = '🔊 다시 듣기'; }
       });
     } catch (e) {
-      if (button) { button.hidden = false; button.textContent = '🔊 음성 다시 듣기'; }
+      if (button) { button.hidden = false; button.textContent = '🔊 다시 듣기'; }
     }
   }
-  function showRemoteCall(cmd, voiceClip) {
+  /* 부모님이 저장해 둔 목소리(엄마/아빠) 중 이 호출에 쓸 녹음을 고른다.
+     · cmd.useVoice('mom'|'dad') 가 있으면 그것
+     · 없으면 보낸 사람(엄마/아빠) 의 목소리
+     · 그 목소리가 없으면 한 번 보낸 음성(voiceClip) → 없으면 TTS */
+  function senderVoiceKey(sender, useVoice) {
+    var v = String(useVoice || '');
+    if (v === 'mom' || v === 'dad') return v;
+    var s = String(sender || '');
+    if (/아빠|dad|father/i.test(s)) return 'dad';
+    if (/엄마|mom|mother|맘/i.test(s)) return 'mom';
+    return '';
+  }
+  function voiceClipFor(s, cmd) {
+    try {
+      var key = senderVoiceKey(cmd && cmd.sender, cmd && cmd.useVoice);
+      var voices = s && s.voices;
+      if (key && voices && voices[key] && voices[key].data) return voices[key];
+    } catch (e) {}
+    return null;
+  }
+  /* 도래 호출 오버레이 — 부모님의 부름·칭찬을 아이 화면에 크게 보여 준다.
+     한 번 본 명령(같은 id)은 다시 띄우지 않고, 칭찬 보너스 별도 한 번만 준다. */
+  function showRemoteCall(cmd, voiceClip, voice) {
     if (!cmd || typeof cmd !== 'object' || !cmd.id) return;
     var id = String(cmd.id).slice(0, 90), seen = '';
     try { seen = localStorage.getItem('byeol-remote-call-seen-v1') || ''; } catch (e) {}
@@ -10645,84 +10999,189 @@ var ART_ORDER = [
     var old = document.getElementById('byeolRemoteCall');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     stopRemoteCallAudio();
+
+    var isPraise = cmd.kind === 'praise';
+    var isVoice = cmd.kind === 'voice';
+    var kind = String(cmd.preset || '');
+    var phrase = String(cmd.text || '');
+    var sender = String(cmd.sender || '');
+    var bonusStars = Math.max(0, Math.min(5, Math.floor(Number(cmd.stars) || 0)));
+    var emoji = cmd.emoji || (isVoice ? '💌' : (isPraise ? '🏅' : '🐶'));
+    var titleText = isPraise
+      ? (phrase || (sender ? sender + '가 칭찬 도장을 쾅 찍었어!' : '정말 잘했어! 칭찬 도장 쾅!'))
+      : (phrase || (isVoice ? '음성 메시지가 도착했어!' : '도래가 부르고 있어!'));
+    var subText = isPraise
+      ? (sender ? sender + '가 보냈어요 · 도래가 같이 축하해요' : '도래가 같이 축하해요')
+      : (isVoice ? '도래가 부모님 목소리를 가져왔어요' : (sender ? sender + '가 불렀어요 · 도래가 먼저 달려왔어요' : '도래가 먼저 달려왔어요'));
+    /* 칭찬 보너스 별은 명령을 처음 받은 이 순간에만 더한다 */
+    if (isPraise && bonusStars > 0) {
+      state.giftStars = giftStarsLeft() + bonusStars;
+      try { saveState(); } catch (e) {}
+    }
+
     var style = document.getElementById('byeolRemoteCallStyle');
     if (!style) {
       style = document.createElement('style');
       style.id = 'byeolRemoteCallStyle';
-      style.textContent = '#byeolRemoteCall{position:fixed;inset:0;z-index:10020;background:rgba(26,30,58,.42);display:flex;align-items:center;justify-content:center;padding:22px;}' +
-        '#byeolRemoteCall .brc-card{width:min(440px,100%);background:#fff;border-radius:28px;padding:26px 22px 20px;text-align:center;box-shadow:0 18px 60px #17152c44;}' +
-        '#byeolRemoteCall .brc-dog{display:block;width:94px;height:94px;object-fit:contain;margin:0 auto 8px;}' +
-        '#byeolRemoteCall .brc-emoji{font-size:44px;line-height:1.2;margin-bottom:8px;}' +
-        '#byeolRemoteCall .brc-title{font-family:var(--display, sans-serif);font-size:24px;line-height:1.4;color:#282943;word-break:keep-all;}' +
-        '#byeolRemoteCall .brc-sub{font-size:13px;color:#777b91;margin:10px 0 18px;}' +
-        '#byeolRemoteCall button{border:0;border-radius:16px;padding:13px 18px;font-size:15px;font-weight:800;margin:4px;}' +
-        '#byeolRemoteCall .brc-ok{background:#7664e8;color:#fff;min-width:145px;}' +
-        '#byeolRemoteCall .brc-play{background:#f0edff;color:#5949c6;}' +
-        '#byeolRemoteCall.brc-praise{background:rgba(35,25,70,.62);overflow:hidden;}' +
-        '#byeolRemoteCall .brc-card.brc-praise-card{position:relative;overflow:hidden;border:4px solid #ffd76a;background:linear-gradient(145deg,#fffdf4,#fff1c9);}' +
-        '#byeolRemoteCall .brc-stamp{display:inline-block;margin:4px auto 12px;padding:8px 19px;border:4px double #ef4a78;border-radius:14px;color:#e43d70;font-family:var(--display,sans-serif);font-size:28px;font-weight:900;letter-spacing:2px;transform:rotate(-9deg) scale(0);animation:brcStamp .65s cubic-bezier(.2,1.6,.4,1) .15s forwards;box-shadow:0 4px 0 #efb0c2;}' +
-        '#byeolRemoteCall .brc-praise-card .brc-dog{animation:brcDance .65s ease-in-out infinite alternate;}' +
-        '#byeolRemoteCall .brc-spark{position:absolute;left:50%;top:42%;width:9px;height:15px;border-radius:3px;pointer-events:none;animation:brcBurst 1.5s ease-out forwards;}' +
-        '@keyframes brcStamp{to{transform:rotate(-9deg) scale(1);}}' +
-        '@keyframes brcDance{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-8px)}}' +
-        '@keyframes brcBurst{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.5)}75%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(560deg) scale(1)}}';
+      style.textContent = [
+        '#byeolRemoteCall{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;padding:18px;',
+        'background:radial-gradient(120% 90% at 50% 0%,rgba(120,108,214,.42),rgba(28,26,58,.62));backdrop-filter:blur(7px);}',
+        '#byeolRemoteCall .brc-card{position:relative;overflow:hidden;width:min(460px,100%);border-radius:30px;padding:26px 22px 20px;text-align:center;',
+        'background:linear-gradient(160deg,#fffdf9,#f4f0ff 58%,#eef8ff);border:2px solid #ffffff;box-shadow:0 26px 70px rgba(20,14,60,.34);',
+        'animation:brcIn .34s cubic-bezier(.2,1.5,.4,1) both;font-family:var(--display,sans-serif);}',
+        '#byeolRemoteCall .brc-badge{position:absolute;left:50%;top:-1px;transform:translate(-50%,0);padding:5px 14px;border-radius:0 0 14px 14px;',
+        'background:#7c6cf0;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.02em;font-family:system-ui,sans-serif;}',
+        '#byeolRemoteCall .brc-dog{position:relative;display:block;width:118px;height:118px;object-fit:contain;margin:12px auto 2px;',
+        'filter:drop-shadow(0 10px 14px rgba(70,50,130,.22));animation:brcBob 1.5s ease-in-out infinite;}',
+        '#byeolRemoteCall .brc-emoji{position:absolute;left:calc(50% + 44px);top:52px;font-size:34px;line-height:1;',
+        'animation:brcTilt 1.1s ease-in-out infinite alternate;filter:drop-shadow(0 4px 6px rgba(80,60,120,.22));}',
+        '#byeolRemoteCall .brc-title{margin:8px 2px 0;font-size:25px;line-height:1.36;color:#2f2b52;word-break:keep-all;}',
+        '#byeolRemoteCall .brc-sub{margin:9px 0 16px;font-size:12.5px;color:#7b7699;font-family:system-ui,sans-serif;line-height:1.5;}',
+        '#byeolRemoteCall .brc-stamp{display:inline-block;margin:2px auto 8px;padding:7px 18px;border:4px double #ef4a78;border-radius:14px;',
+        'color:#e43d70;font-size:25px;font-weight:900;letter-spacing:2px;transform:rotate(-9deg) scale(0);',
+        'animation:brcStamp .6s cubic-bezier(.2,1.6,.4,1) .1s forwards;box-shadow:0 4px 0 #efb0c2;font-family:var(--display,sans-serif);}',
+        '#byeolRemoteCall .brc-stars{display:inline-flex;align-items:center;gap:5px;margin:2px 0 12px;padding:7px 14px;border-radius:999px;',
+        'background:#fff2c9;border:1.5px solid #ffd76a;color:#8a5c12;font-size:14px;font-weight:900;font-family:system-ui,sans-serif;}',
+        '#byeolRemoteCall .brc-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;font-family:system-ui,sans-serif;}',
+        '#byeolRemoteCall button{border:0;border-radius:16px;padding:14px 20px;font-size:15px;font-weight:800;min-height:52px;cursor:pointer;}',
+        '#byeolRemoteCall .brc-ok{background:linear-gradient(135deg,#7c6cf0,#5f4fd6);color:#fff;min-width:170px;box-shadow:0 8px 18px -8px rgba(90,70,220,.9);}',
+        '#byeolRemoteCall .brc-ok:active{transform:translateY(2px);}',
+        '#byeolRemoteCall .brc-play{background:#efeaff;color:#5747c4;}',
+        '#byeolRemoteCall.brc-praise{background:radial-gradient(120% 90% at 50% 0%,rgba(255,196,92,.42),rgba(52,24,74,.66));}',
+        '#byeolRemoteCall .brc-card.brc-praise-card{border:3px solid #ffd76a;background:linear-gradient(150deg,#fffdf3,#fff3d1 62%,#ffe9ef);}',
+        '#byeolRemoteCall .brc-card.brc-praise-card .brc-dog{animation:brcDance .62s ease-in-out infinite alternate;}',
+        '#byeolRemoteCall .brc-spark{position:absolute;left:50%;top:40%;width:9px;height:15px;border-radius:3px;pointer-events:none;',
+        'animation:brcBurst 1.6s ease-out forwards;z-index:2;}',
+        '#byeolRemoteCall .brc-ring{position:absolute;left:50%;top:36%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;',
+        'border:3px solid rgba(255,255,255,.85);opacity:0;animation:brcRing 1.3s ease-out .1s both;}',
+        '@keyframes brcIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}',
+        '@keyframes brcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}',
+        '@keyframes brcTilt{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}',
+        '@keyframes brcStamp{to{transform:rotate(-9deg) scale(1);}}',
+        '@keyframes brcDance{from{transform:rotate(-9deg) translateY(0)}to{transform:rotate(9deg) translateY(-9px)}}',
+        '@keyframes brcBurst{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.5)}75%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(560deg) scale(1)}}',
+        '@keyframes brcRing{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(7)}}',
+        '@media (max-width:400px){#byeolRemoteCall .brc-title{font-size:22px}#byeolRemoteCall .brc-dog{width:104px;height:104px}}'
+      ].join('');
       document.head.appendChild(style);
     }
     var wrap = document.createElement('div');
     wrap.id = 'byeolRemoteCall';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
-    var isPraise = cmd.kind === 'praise';
+    wrap.setAttribute('aria-label', isPraise ? '부모님 칭찬' : '부모님 호출');
     if (isPraise) wrap.classList.add('brc-praise');
-    var card = document.createElement('div'); card.className = 'brc-card' + (isPraise ? ' brc-praise-card' : '');
-    var dog = document.createElement('img'); dog.className = 'brc-dog'; dog.src = 'assets/dorae-walker.png'; dog.alt = '도래';
-    var emoji = document.createElement('div'); emoji.className = 'brc-emoji'; emoji.textContent = cmd.emoji || (cmd.kind === 'voice' ? '💌' : '🐶');
-    if (isPraise) emoji.textContent = '🎉';
-    var stamp = null;
-    if (isPraise) { stamp = document.createElement('div'); stamp.className = 'brc-stamp'; stamp.textContent = '참 잘했어요!'; }
-    var title = document.createElement('div'); title.className = 'brc-title';
-    title.textContent = cmd.kind === 'voice' ? (cmd.text || '엄마 아빠가 음성 메시지를 보냈어!') : (cmd.text || '유민아, 출동할 시간이야!');
-    var sub = document.createElement('div'); sub.className = 'brc-sub';
-    sub.textContent = '도래가 부모님 소식을 가져왔어요';
-    var play = document.createElement('button'); play.className = 'brc-play'; play.textContent = '🔊 음성 듣기'; play.hidden = true;
-    var ok = document.createElement('button'); ok.className = 'brc-ok'; ok.textContent = '알겠어요!';
+    var card = document.createElement('div');
+    card.className = 'brc-card' + (isPraise ? ' brc-praise-card' : '');
+    var badge = document.createElement('div');
+    badge.className = 'brc-badge';
+    badge.textContent = isPraise ? '🎉 칭찬 도장' : (isVoice ? '💌 음성 메시지' : '📣 부모님 호출');
+    var dog = document.createElement('img');
+    dog.className = 'brc-dog'; dog.src = 'assets/dorae-walker.png'; dog.alt = '도래';
+    var emojiEl = document.createElement('div');
+    emojiEl.className = 'brc-emoji'; emojiEl.textContent = emoji;
+    emojiEl.setAttribute('aria-hidden', 'true');
+    var title = document.createElement('div');
+    title.className = 'brc-title'; title.textContent = titleText;
+    var sub = document.createElement('div');
+    sub.className = 'brc-sub'; sub.textContent = subText;
+    card.appendChild(badge);
+    card.appendChild(dog);
+    card.appendChild(emojiEl);
+    if (isPraise) {
+      var stamp = document.createElement('div');
+      stamp.className = 'brc-stamp'; stamp.textContent = '참 잘했어요!';
+      card.appendChild(stamp);
+    }
+    card.appendChild(title);
+    card.appendChild(sub);
+    if (isPraise && bonusStars > 0) {
+      var stars = document.createElement('div');
+      stars.className = 'brc-stars';
+      stars.textContent = '⭐ 별 +' + bonusStars + ' · 별 지도에 붙일 수 있어요';
+      card.appendChild(stars);
+    }
+    var actions = document.createElement('div');
+    actions.className = 'brc-actions';
+    var play = document.createElement('button');
+    play.className = 'brc-play'; play.type = 'button'; play.textContent = '🔊 다시 듣기'; play.hidden = true;
+    var ok = document.createElement('button');
+    ok.className = 'brc-ok'; ok.type = 'button';
+    ok.textContent = isPraise ? '좋아! 고마워 ❤️' : '알겠어요!';
     ok.addEventListener('click', function () {
       stopRemoteCallAudio();
       if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
     });
-    play.addEventListener('click', function () { playRemoteCallClip(voiceClip && voiceClip.data, play); });
-    card.appendChild(dog); card.appendChild(emoji);
-    if (stamp) card.appendChild(stamp);
-    card.appendChild(title); card.appendChild(sub); card.appendChild(play); card.appendChild(ok);
-    wrap.appendChild(card); document.body.appendChild(wrap);
+    play.addEventListener('click', function () {
+      var clip = voice && voice.data ? voice.data : (voiceClip && voiceClip.data);
+      playRemoteCallClip(clip, play);
+    });
+    actions.appendChild(play);
+    actions.appendChild(ok);
+    card.appendChild(actions);
+    wrap.appendChild(card);
+    document.body.appendChild(wrap);
+
     if (isPraise) {
-      var colors = ['#ff5b8a','#ffd34f','#61c9ff','#9a83ff','#69d99b','#ff9c50'];
-      for (var fi = 0; fi < 42; fi++) {
+      var colors = ['#ff5b8a', '#ffd34f', '#61c9ff', '#9a83ff', '#69d99b', '#ff9c50'];
+      for (var fi = 0; fi < 46; fi++) {
         var spark = document.createElement('i');
         spark.className = 'brc-spark';
         spark.style.background = colors[fi % colors.length];
-        spark.style.setProperty('--dx', (Math.random() * 620 - 310) + 'px');
-        spark.style.setProperty('--dy', (Math.random() * 520 - 260) + 'px');
-        spark.style.animationDelay = (Math.random() * .35) + 's';
+        spark.style.setProperty('--dx', (Math.random() * 640 - 320) + 'px');
+        spark.style.setProperty('--dy', (Math.random() * 520 - 250) + 'px');
+        spark.style.animationDelay = (Math.random() * .4) + 's';
         card.appendChild(spark);
       }
-      speak(String(cmd.text || '유민아, 정말 잘했어! 칭찬 도장 쾅!'), 'ko-KR');
-    } else if (cmd.kind === 'voice' && voiceClip && voiceClip.data) {
-      speak(cmd.text || '엄마 아빠가 음성 메시지를 보냈어.', 'ko-KR', function () {
-        playRemoteCallClip(voiceClip.data, play);
-      });
+      var ring = document.createElement('i');
+      ring.className = 'brc-ring';
+      card.appendChild(ring);
+      try {
+        saveState(); renderAll();
+        toast('🏅 부모님 칭찬 도장' + (bonusStars ? ' · 별 +' + bonusStars : ''));
+      } catch (e) {}
+    }
+
+    /* 소리: 방금 보낸 음성 메시지 → 저장된 부모님 목소리 → TTS 순서 */
+    var clip = (cmd.kind === 'voice' && voiceClip && voiceClip.data) ? voiceClip
+      : ((voice && voice.data) ? voice : ((voiceClip && voiceClip.data) ? voiceClip : null));
+    if (clip) {
       play.hidden = false;
+      playRemoteCallClip(clip.data, play);
+      if (isVoice) {
+        /* 음성 메시지는 말로 한 번 더 안내하지 않는다 — 들려주는 목소리가 본문이다 */
+      }
     } else {
-      speak(String(cmd.text || '유민아, 출동할 시간이야!'), 'ko-KR');
+      speak(titleText, 'ko-KR');
     }
   }
 
   function applySyncSettings(s, extra) {
     if (!s) return;
-    try { if (s.remoteCommand) showRemoteCall(s.remoteCommand, s.voiceClip); } catch (e) {}
+    try {
+      if (s.remoteCommand) showRemoteCall(s.remoteCommand, s.voiceClip, voiceClipFor(s, s.remoteCommand));
+    } catch (e) {}
     applyingRemote = true;
     try {
       if (typeof s.dailyCap === 'number') state.dailyCap = Math.max(0, Math.floor(s.dailyCap));
+      /* 부모님 폰에서 고른 앱 연결(홈 4간 + 유튜브 키즈)을 그대로 반영한다 */
+      if (s.slots && typeof s.slots === 'object') {
+        var slotChanged = false;
+        LAUNCH_SLOTS.concat([REWARD_SLOT]).forEach(function (slot) {
+          var v = s.slots[slot.key];
+          if (!v || typeof v !== 'object') return;
+          var name = String(v.name || '').slice(0, 24);
+          var pkg = String(v.pkg || '').slice(0, 80);
+          var cur = state.launcher[slot.key] || { name: '', pkg: '' };
+          if (cur.name === name && cur.pkg === pkg) return;
+          state.launcher[slot.key] = { name: name, pkg: pkg };
+          slotChanged = true;
+        });
+        if (slotChanged) {
+          try { renderLauncher(); } catch (e) {}
+          try { renderLaunchAdmin(); } catch (e) {}
+        }
+      }
       /* 사용 시간 제한(잠금 시작·끝)은 기기 안의 잠금 설정에도 그대로 넣는다 */
       if (state.lock && typeof state.lock === 'object') {
         state.lock.on = !!s.lockOn;
@@ -10739,6 +11198,7 @@ var ART_ORDER = [
       }
       saveState();
       renderAll();
+      if (typeof renderPromises === 'function') { try { renderPromises(); } catch (e) {} }
       if (state.reward && state.reward.endsAt > Date.now()) startRewardTick();
       if (window.ByeolFamily && typeof window.ByeolFamily.refreshLock === 'function') {
         try { window.ByeolFamily.refreshLock(); } catch (e) {}

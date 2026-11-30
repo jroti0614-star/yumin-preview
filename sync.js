@@ -35,8 +35,69 @@
     bonusDate: '',          /* 오늘만 연장한 날짜 */
     bonusMinutes: 0,        /* 오늘만 연장한 시간(분) */
     remoteCommand: null,     /* 부모 폰에서 보낸 1회성 호출 */
-    voiceClip: null          /* 부모가 녹음한 짧은 음성 */
+    voiceClip: null,          /* 부모가 방금 녹음한 짧은 음성(1회용) */
+    voices: null,             /* 저장해 둔 엄마·아빠 목소리 {mom,dad} */
+    promises: null,           /* 약속 쿠폰 목표 [{id,emoji,title,need,base,createdAt,doneAt}] */
+    slots: null               /* 부모 폰에서 고른 런처 앱 연결 {hangul,math,lang,library,reward} */
   };
+
+  /* ── 부모 폰과 주고받는 새 설정값 다듬기 ─────────────────── */
+  function cleanClip(v) {
+    if (!v || typeof v !== 'object') return null;
+    var d = typeof v.data === 'string' ? v.data : '';
+    if (!d || d.length > 200000) return null;
+    if (!/^data:audio\/(?:webm|mp4|ogg|mpeg|aac|m4a|x-m4a)(?:;[^,]*)?;base64,/.test(d)) return null;
+    return {
+      data: d,
+      type: String(v.type || 'audio/webm').slice(0, 48),
+      duration: Math.min(8, Math.max(0, num(v.duration, 0))),
+      updatedAt: num(v.updatedAt, 0)
+    };
+  }
+  function normalizeVoices(v) {
+    var out = { mom: null, dad: null };
+    if (v && typeof v === 'object') {
+      out.mom = cleanClip(v.mom);
+      out.dad = cleanClip(v.dad);
+    }
+    return out;
+  }
+  function normalizePromises(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [], seen = {};
+    for (var i = 0; i < list.length && out.length < 8; i++) {
+      var p = list[i];
+      if (!p || typeof p !== 'object') continue;
+      var id = String(p.id || '').slice(0, 40);
+      var title = String(p.title || '').slice(0, 40);
+      if (!id || !title || seen[id]) continue;
+      seen[id] = 1;
+      out.push({
+        id: id,
+        emoji: String(p.emoji || '🎁').slice(0, 12),
+        title: title,
+        need: Math.min(50, Math.max(1, Math.round(num(p.need, 10)))),
+        base: Math.max(0, Math.round(num(p.base, 0))),
+        createdAt: num(p.createdAt, 0),
+        doneAt: num(p.doneAt, 0),
+        doneCount: Math.min(99, Math.max(0, Math.round(num(p.doneCount, 0))))
+      });
+    }
+    return out;
+  }
+  function normalizeSlots(s) {
+    if (!s || typeof s !== 'object') return null;
+    var out = {}, any = false;
+    ['hangul', 'math', 'lang', 'library', 'reward'].forEach(function (k) {
+      var v = s[k];
+      if (!v || typeof v !== 'object') return;
+      var name = String(v.name || '').slice(0, 24), pkg = String(v.pkg || '').slice(0, 80);
+      /* 빈 칸도 그대로 담는다 — 부모님이 연결을 해제한 것이 태블릿에 전달되게 */
+      out[k] = { name: name, pkg: pkg };
+      any = true;
+    });
+    return any ? out : null;
+  }
 
   function p2(n) { return n < 10 ? '0' + n : '' + n; }
   function todayStr() {
@@ -423,7 +484,10 @@
       var rc = s.remoteCommand;
       out.remoteCommand = (rc && typeof rc === 'object' && typeof rc.id === 'string' && rc.id.length <= 90)
         ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : (rc.kind === 'praise' ? 'praise' : 'preset'),
+            preset: String(rc.preset || '').slice(0, 16), sender: String(rc.sender || '').slice(0, 10),
+            useVoice: (rc.useVoice === 'mom' || rc.useVoice === 'dad') ? rc.useVoice : '',
             text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
+            stars: Math.min(5, Math.max(0, Math.round(num(rc.stars, 0)))),
             createdAt: num(rc.createdAt, 0) } : null;
       var vc = s.voiceClip;
       var vd = vc && typeof vc.data === 'string' ? vc.data : '';
@@ -432,6 +496,9 @@
             duration: Math.min(3.5, Math.max(0, num(vc.duration, 0))), updatedAt: num(vc.updatedAt, 0) } : null;
       out.syncedAt = num(s.syncedAt, 0);
     }
+    out.voices = normalizeVoices(s && s.voices);
+    out.promises = normalizePromises(s && s.promises);
+    out.slots = normalizeSlots(s && s.slots);
     return out;
   }
 
@@ -615,6 +682,25 @@
     return out;
   }
 
+  function mergeApps(a, b) {
+    function clean(list) {
+      if (!Array.isArray(list)) return null;
+      var out = [], seen = {};
+      for (var i = 0; i < list.length && out.length < 120; i++) {
+        var it = list[i];
+        if (!it || typeof it !== 'object') continue;
+        var pkg = String(it.pkg || '').slice(0, 80), label = String(it.label || '').slice(0, 40);
+        if (!pkg || !label || seen[pkg]) continue;
+        seen[pkg] = 1;
+        out.push({ pkg: pkg, label: label });
+      }
+      return out.length ? out : null;
+    }
+    /* 태블릿이 마지막으로 보낸 목록을 쓴다. 목록 없는 기기(웹)가 덮어쓰지 않는다. */
+    var na = docT(a) >= docT(b) ? clean(a && a.apps) : clean(b && b.apps);
+    return na || clean(a && a.apps) || clean(b && b.apps) || undefined;
+  }
+
   function mergeBook(local, remote) {
     if (!remote || typeof remote !== 'object') return local;
     if (!local || typeof local !== 'object') return remote;
@@ -652,6 +738,8 @@
       reward: mergeReward(local.reward, remote.reward)
     };
     if (garage) book.garage = garage;   /* 차고를 한 번도 안 바꿨으면 키를 아예 넣지 않는다 */
+    var apps = mergeApps(local, remote);
+    if (apps) book.apps = apps;   /* 부모님 폰에서 앱을 고를 때 쓰는 설치 앱 목록 */
     return book;
   }
 

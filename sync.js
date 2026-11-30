@@ -427,7 +427,7 @@
             createdAt: num(rc.createdAt, 0) } : null;
       var vc = s.voiceClip;
       var vd = vc && typeof vc.data === 'string' ? vc.data : '';
-      out.voiceClip = (vd.length <= 120000 && /^data:audio\\/(?:webm|mp4|ogg|mpeg)(?:;[^,]*)?;base64,/.test(vd))
+      out.voiceClip = (vd.length <= 140000 && /^data:audio\/(?:webm|mp4|ogg|mpeg)(?:;[^,]*)?;base64,/.test(vd))
         ? { data: vd, type: String(vc.type || 'audio/webm').slice(0, 48),
             duration: Math.min(3.5, Math.max(0, num(vc.duration, 0))), updatedAt: num(vc.updatedAt, 0) } : null;
       out.syncedAt = num(s.syncedAt, 0);

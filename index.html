@@ -10595,6 +10595,12 @@ var ART_ORDER = [
     now = now || new Date();
     var box = $('sleepCountdown');
     if (!box) return;
+    /* 학습·축하 창이 떠 있으면 게이지를 감춘다 — 문제 버튼을 가리지 않게 */
+    var overlays = ['quizSheet', 'celebrateModal', 'launchModal', 'rewardModal', 'appPickModal', 'pinModal'];
+    for (var oi = 0; oi < overlays.length; oi++) {
+      var ov = $(overlays[oi]);
+      if (ov && !ov.hidden) { cdHide(); return; }
+    }
     var showingReward = false;
     try { showingReward = updateRewardCountdown(now); } catch (e) {}
     if (!showingReward) updateSleepCountdown(now);

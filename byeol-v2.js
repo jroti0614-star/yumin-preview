@@ -131,7 +131,8 @@
   };
   var CAT_LABEL = { police:'진화', paint:'색상', wheels:'바퀴', decal:'스티커', light:'경광등', accessory:'장비', crew:'대원', scene:'배경' };
   var CAT_ICON = { police:'🚓', paint:'🎨', wheels:'🛞', decal:'✨', light:'🚨', accessory:'🧰', crew:'🧑‍🚒', scene:'🌄' };
-  var CAT_ORDER = ['police', 'paint', 'wheels', 'decal', 'light', 'accessory', 'crew', 'scene'];
+  /* 자주 만지는 순서: 색 → 대원 → 진화 → 장비 → 바퀴 → 경광등 → 스티커 → 배경 */
+  var CAT_ORDER = ['paint', 'crew', 'police', 'accessory', 'wheels', 'light', 'decal', 'scene'];
 
   function pct(v, total) { return (v / total * 100).toFixed(2) + '%'; }
   /* ─── 2026-12-01 리뉴얼: 배경 테마 · 3D 탑승 대원 · 경찰차 진화 ───
@@ -142,8 +143,8 @@
   var CREW_IDS = ['dorae', 'robot', 'block', 'fairy'];
   /* 모델별 운전석 창문 상자(무대 %) — 대원은 이 상자 안에서만 보이게 잘린다 */
   var CABIN = {
-    patrol:  { left: 46.4, top: 26.8, width: 12.4, height: 16.6, zoom: 126, shift: -6 },
-    special: { left: 48.6, top: 25.4, width: 12.2, height: 13.6, zoom: 122, shift: -4 }
+    patrol:  { left: 46.4, top: 26.8, width: 12.4, height: 16.6, zoom: 102, shift: -3 },
+    special: { left: 43.7, top: 25.8, width: 10.3, height: 17.2, zoom: 108, shift: -4 }
   };
   var MODEL_LABEL = { patrol: '', special: '2단계 · 특수 경찰차', robot: '3단계 · 변신 경찰 로봇' };
   function sceneMarkup(scene) {
@@ -205,6 +206,7 @@
       .v2-homecar-art .v2-mini{width:100%}
       .v2-homecar-copy{flex:1;min-width:0}.v2-homecar-copy strong{display:block;font-size:16px}.v2-homecar-copy small{display:block;color:#77718f;font-size:12px;margin-top:4px;line-height:1.4}
       .v2-homecar-go{font-size:12px;font-weight:800;color:#5548bb;white-space:nowrap}
+      @media(min-width:900px){.v2-homecar{padding:10px 18px;gap:18px}.v2-homecar-art{flex:0 0 clamp(168px,17%,215px)}.v2-homecar-copy strong{font-size:18px}.v2-homecar-copy small{font-size:12.5px}}
       @media(max-width:520px){.v2-homecar{gap:10px;padding:10px 12px}.v2-homecar-art{flex:0 0 118px}.v2-homecar-copy strong{font-size:14px}.v2-homecar-copy small{font-size:11px}.v2-homecar-go{font-size:11px}}
 
       /* ── 조립 스테이지 ─────────────────────────── */
@@ -351,7 +353,7 @@
       /* 탑승 대원: 운전석 창문 상자에 맞춰 잘라 앉힌다 */
       .v2-cabin{position:absolute;z-index:4;overflow:hidden;pointer-events:none;border-radius:40% 44% 10% 8% / 46% 52% 8% 8%}
       .v2-cabin img{position:absolute;left:50%;top:0;transform:translateX(-50%);height:auto;max-width:none;display:block;filter:drop-shadow(0 2px 2px #17233a55)}
-      .v2-cabin::after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,#ffffff5e 0%,#ffffff10 34%,#ffffff00 52%,#ffffff33 82%,#ffffff00 100%);pointer-events:none}
+      .v2-cabin::after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,#ffffff33 0%,#ffffff0d 34%,#ffffff00 52%,#ffffff1a 82%,#ffffff00 100%);pointer-events:none}
       /* 변신 단계: 큼직한 3D 그림 + 옆에 선 대원 */
       .v2-stage-hero{position:absolute;inset:0;z-index:3;pointer-events:none;display:none}
       .v2-stage-hero-img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 10px #17233a33)}
@@ -363,6 +365,7 @@
       .v2-companion{display:none;position:absolute;left:4.5%;bottom:7%;height:33%;z-index:5;pointer-events:none;filter:drop-shadow(0 8px 7px #17233a44);animation:v2RideBob 2.6s ease-in-out infinite}
       .v2-companion img{display:block;height:100%;width:auto;max-width:none}
       .v2-stage[data-police="robot"] .v2-companion{display:block}
+      .v2-stage[data-police="special"] .v2-cabin::after{display:none}
       .v2-stage-badge{display:none;position:absolute;right:2.4%;top:3.4%;z-index:7;font-size:clamp(10px,1.1vw,13px);font-weight:900;color:#fff;padding:6px 12px;border-radius:999px;letter-spacing:-.2px;background:linear-gradient(135deg,#2f5bd4,#6f8ff0);box-shadow:0 4px 12px #22408f4d;pointer-events:none}
       .v2-stage[data-police="special"] .v2-stage-badge,.v2-stage[data-police="robot"] .v2-stage-badge{display:block}
       .v2-stage[data-police="robot"] .v2-stage-badge{background:linear-gradient(135deg,#c8372d,#f0764b)}
@@ -694,7 +697,7 @@
       if (item.price > ticketBalance()) {
         say('쿠폰이 ' + item.price + '장 필요해요. 지금은 ' + ticketBalance() + '장이 있어요.', false);
       } else {
-        say('미리보기예요. 쿠폰 ' + item.price + '장으로 붙일 수 있어요.', false);
+        say('미리보기예요. 쿠폰 ' + item.price + '장으로 ' + (type === 'police' ? '변신' : '붙일') + ' 수 있어요.', false);
         var b = document.getElementById('v2CarAction');
         if (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
       }
@@ -747,7 +750,7 @@
     saveExtra(); renderStage(); renderParts(true);
     clack(false);
     if (p.type === 'wheels') { pop('wheels'); } else if (p.type !== 'paint') pop(p.type);
-    say('🎉 ' + item.label + '을(를) 얻었어요! ' + actWord(p.type, item), true);
+    say(p.type === 'police' ? ('🎉 ' + actWord(p.type, item)) : ('🎉 ' + item.label + '을(를) 얻어서 내 차에 붙였어요!'), true);
   }
 
   /* ── 파츠 보관함 ───────────────────────────────── */
@@ -1066,7 +1069,15 @@
     var s = equippedCar(), desc = document.getElementById('v2HomeCarDesc');
     if (desc) {
       var parts = [];
-      var pItem = carItem('paint', s.paint); parts.push(pItem ? pItem.label : '내 차');
+      var model = s.police || 'patrol';
+      var pItem = carItem('paint', s.paint);
+      parts.push(model === 'patrol' ? (pItem ? pItem.label : '내 차') : (MODEL_LABEL[model] || pItem.label));
+      if (model !== 'patrol') {
+        if (s.crew !== 'none') { var c0 = carItem('crew', s.crew); if (c0) parts.push(c0.label); }
+        var sc0 = carItem('scene', s.scene); if (sc0 && s.scene !== 'base') parts.push(sc0.label);
+        desc.textContent = parts.join(' · ');
+        return;
+      }
       if (s.wheels !== 'none') { var w = carItem('wheels', s.wheels); if (w) parts.push(w.label); }
       if (s.light !== 'none') { var l = carItem('light', s.light); if (l) parts.push(l.label); }
       if (s.accessory !== 'none') { var a = carItem('accessory', s.accessory); if (a) parts.push(a.label); }
@@ -1139,9 +1150,19 @@
       </div>`;
     main.appendChild(panel);
     var tab = document.createElement('button'); tab.className = 'tab'; tab.type = 'button'; tab.dataset.tab = 'explore'; tab.innerHTML = '<span aria-hidden="true">🚓</span><b>차고</b>';
-    var guardian = nav.querySelector('[data-tab="guardian"]');
-    nav.insertBefore(tab, guardian || null);
+    var board = nav.querySelector('[data-tab="board"]');
+    nav.insertBefore(tab, board || null);
     tab.addEventListener('click', function(){ switchExplore(); });
+    /* 아이가 가장 자주 쓰는 순서로 정리: 홈 → 차고 → 별 지도 → 소원 쿠폰 → 학습 */
+    var TAB_ORDER = ['home', 'explore', 'board', 'shop', 'learn', 'guardian'];
+    Array.prototype.slice.call(nav.children).sort(function(a, b){
+      var ia = TAB_ORDER.indexOf(a.getAttribute('data-tab')), ib = TAB_ORDER.indexOf(b.getAttribute('data-tab'));
+      if (ia < 0) ia = 99;
+      if (ib < 0) ib = 99;
+      return ia - ib;
+    }).forEach(function(el){ nav.appendChild(el); });
+    /* 탭이 5~6개여도 한 줄에 고르게 */
+    nav.style.gridTemplateColumns = 'repeat(' + Math.max(4, nav.children.length) + ',1fr)';
     bindGarage();
     render();
   }

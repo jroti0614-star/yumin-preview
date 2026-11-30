@@ -1886,6 +1886,40 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
   .pk-icon{width:46px;height:46px;font-size:23px}
   .g-sec>summary{font-size:15px;padding:13px 14px}
 }
+/* ══ 2026-12-01 홈 화면 정리: 출동 차량·학습 앱이 주인공, 한 화면에 담기 ══ */
+@media (min-width:900px){
+  #panelHome{display:flex;flex-direction:column;gap:12px;height:calc(100dvh - 200px);min-height:520px}
+  #panelHome .v2-homecar{flex:0 0 auto;margin:0}
+  #panelHome .home-dash{flex:1 1 auto;height:auto;min-height:0}
+  #panelHome .home-side{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
+  #panelHome .home-side::-webkit-scrollbar{display:none}
+  #panelHome .home-side>*{flex:0 0 auto;min-height:auto;align-self:stretch}
+  #panelHome .home-side>.home-cheer{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+  #panelHome .home-foot{margin-top:0}
+  #panelHome .home-foot .home-reward{flex:1 1 100%;margin-top:0}
+  /* 인사말은 한 줄로 줄여 학습 앱 타일 자리를 넓힌다 */
+  #panelHome .launch-hero{display:flex;margin:0 4px 0;align-items:baseline;gap:10px}
+  #panelHome .launch-title{font-size:19px;letter-spacing:-.2px}
+  #panelHome .launch-sub{font-size:12px;margin:0;color:var(--muted)}
+  #panelHome .home-stars{justify-content:center}
+  #panelHome .hs-bar{flex:0 0 10px;height:10px}
+  #panelHome .home-main{gap:10px}
+  #panelHome .launch-grid{grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;flex:1 1 auto;min-height:0}
+  #panelHome .launch-tile{padding:9px 16px;gap:3px;border-radius:22px}
+  #panelHome .lt-icon{width:clamp(52px,8.6vh,84px);height:clamp(52px,8.6vh,84px);border-radius:22px;font-size:clamp(24px,4vh,40px)}
+  #panelHome .lt-name{font-size:clamp(18px,2.5vh,26px)}
+  #panelHome .lt-app,#panelHome .lt-go{font-size:11.5px;min-height:0}
+  #panelHome .external-study-card{margin:0;padding:9px 14px;border-radius:16px}
+  #panelHome .home-reward{padding:10px 16px;border-radius:18px}
+  #panelHome .home-reward .hr-ico{width:44px;height:44px;flex:0 0 44px;border-radius:14px;font-size:24px}
+  #panelHome .home-side{gap:8px}
+  #panelHome .home-side>.card{padding:12px 16px;border-radius:18px;min-height:auto}
+  #panelHome .hw-clock{font-size:34px}
+  #panelHome .card.home-cheer .hc-line{font-size:15px}
+  .home-side .home-today-line{margin:0;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px;box-shadow:var(--shadow)}
+  .home-side .home-today-line .htl-go{margin-left:auto}
+  .home-side .home-today-line strong{font-size:15px}
+}
 </style>
 <style>
 /* ── 🐶 도래 마당 (홈): 도래가 걸어다니고, 만지면 대답해요 ─────────────── */
@@ -2087,12 +2121,6 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
           </div>
         </div>
 
-        <div class="home-today-line">
-          <span class="htl-badge" aria-hidden="true">✨ 오늘의 학습</span>
-          <strong id="launchTodayTitle">한글 별 1강</strong>
-          <small id="launchTodaySub">글자를 만나 볼까?</small>
-          <button class="htl-go" id="launchTodayGo" type="button">학습 열기 ›</button>
-        </div>
         </div>
       </div>
 
@@ -2115,6 +2143,13 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
           <div class="hs-bar" aria-hidden="true"><i id="hsBar"></i></div>
           <p class="hs-next" id="hsNext">소원 쿠폰까지 14개</p>
         </section>
+
+        <div class="home-today-line" id="homeTodayLine">
+          <span class="htl-badge" aria-hidden="true">✨ 오늘의 학습</span>
+          <strong id="launchTodayTitle">한글 별 1강</strong>
+          <small id="launchTodaySub">글자를 만나 볼까?</small>
+          <button class="htl-go" id="launchTodayGo" type="button">학습 열기 ›</button>
+        </div>
 
         <section class="card home-cheer" id="homeCheer">
           <span class="hc-badge"><span aria-hidden="true">💬</span> <span class="kid-name">유민이</span> 응원 한마디</span>
@@ -10820,7 +10855,7 @@ var ART_ORDER = [
   });
 })();
 </script>
-<script src="byeol-v2.js?v=2.1.0-1"></script>
+<script src="byeol-v2.js?v=2.1.0-2"></script>
 <script>
 /* ── 🐶 도래: 홈 화면에서 아장아장 걸어다니고, 만지면 대답해요 ───────────── */
 (function () {

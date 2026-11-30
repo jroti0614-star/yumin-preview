@@ -9,20 +9,21 @@
 <title>별별 탐험대 · 부모님</title>
 <style>
 :root{
-  --bg:#f5f3ff; --card:#ffffff; --ink:#2b2748; --sub:#6f6b8a; --line:#e7e2f6;
-  --accent:#6c5ce7; --accent-soft:#eeeaff; --good:#2f8a5b; --warn:#d1495b;
+  --bg:#f4f2ff; --card:#ffffff; --ink:#2b2748; --sub:#6f6b8a; --line:#e7e2f6;
+  --accent:#6c5ce7; --accent-soft:#eeeaff; --good:#2f8a5b; --warn:#d1495b; --gold:#b3701d;
 }
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
   font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
   -webkit-text-size-adjust:100%;}
-body{padding:18px 16px 40px;max-width:560px;margin:0 auto;}
-h1{font-size:20px;margin:0 0 2px;letter-spacing:-.02em;}
-.sub{font-size:13px;color:var(--sub);margin:0 0 16px;line-height:1.5;}
+body{padding:0 0 44px;max-width:600px;margin:0 auto;}
+h1{font-size:19px;margin:0;letter-spacing:-.02em;}
+h3{font-size:14px;margin:0 0 6px;}
+.sub{font-size:13px;color:var(--sub);margin:0;line-height:1.5;}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px;
   box-shadow:0 6px 18px rgba(80,60,160,.06);}
 .card h2{font-size:15px;margin:0 0 4px;letter-spacing:-.01em;}
-.card p.hint{font-size:12.5px;color:var(--sub);margin:4px 0 10px;line-height:1.5;}
+.card p.hint{font-size:12.5px;color:var(--sub);margin:4px 0 10px;line-height:1.55;}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;
   border-top:1px solid #f1eefb;}
 .row:first-of-type{border-top:none;}
@@ -43,22 +44,42 @@ button{-webkit-appearance:none;appearance:none;font:inherit;cursor:pointer;}
 .btn[disabled]{opacity:.5;}
 .btn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
 .btns{display:flex;flex-wrap:wrap;gap:8px;}
-input[type=email],input[type=password],input[type=time]{width:100%;padding:14px 13px;border-radius:12px;
-  border:1.5px solid var(--line);font-size:17px;background:#fff;color:var(--ink);min-height:50px;}
+input[type=email],input[type=password],input[type=time],input[type=text]{width:100%;padding:13px;
+  border-radius:12px;border:1.5px solid var(--line);font-size:16px;background:#fff;color:var(--ink);min-height:48px;}
 .password-wrap{display:flex;align-items:stretch;gap:7px;}
 .password-wrap input{flex:1;min-width:0;}
 .password-toggle{border:1px solid var(--line);background:#f7f5ff;border-radius:12px;padding:0 13px;
   color:var(--accent);font-size:13px;font-weight:700;white-space:nowrap;}
 label.field{display:block;margin:8px 0;}
 label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:4px;}
-.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
-.tile{background:var(--accent-soft);border-radius:14px;padding:12px;}
-.tile b{display:block;font-size:20px;letter-spacing:-.02em;}
-.tile span{font-size:11.5px;color:var(--sub);}
 .state{font-size:12.5px;color:var(--sub);min-height:18px;margin-top:8px;}
 .state.ok{color:var(--good);}
 .state.err{color:var(--warn);}
-/* 카카오·구글 버튼 (index.html 로그인 화면과 같은 모양) */
+.hide{display:none!important;}
+
+/* ── 머리말 · 요약 · 탭 ─────────────────────────────── */
+.app-head{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#f7f5ff 76%,rgba(247,245,255,.92));
+  backdrop-filter:blur(10px);padding:14px 16px 0;border-bottom:1px solid #ece7fb;}
+.head-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.head-top .who{font-size:11.5px;font-weight:700;color:var(--good);text-align:right;max-width:52%;line-height:1.4;}
+.summary-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px;}
+.sum{background:#fff;border:1px solid var(--line);border-radius:13px;padding:8px 7px;text-align:center;}
+.sum b{display:block;font-size:16px;letter-spacing:-.02em;}
+.sum span{font-size:10.5px;color:var(--sub);}
+.sync-line{font-size:11px;color:#8d88a8;margin:8px 0 0;line-height:1.45;min-height:15px;}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0 0;}
+.tab{position:relative;border:1px solid transparent;background:transparent;border-radius:13px 13px 0 0;
+  padding:9px 2px 10px;font-size:11px;font-weight:800;color:#8b86a6;line-height:1.3;}
+.tab span{display:block;font-size:16px;margin-bottom:2px;}
+.tab.on{background:#fff;color:#4b3fc0;border-color:var(--line);border-bottom-color:#fff;box-shadow:0 -4px 14px rgba(90,70,180,.07);}
+main{padding:14px 16px 0;}
+.panel{display:none;}
+.panel:not([hidden]){display:block;animation:pfade .18s ease;}
+@keyframes pfade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.group-title{font-size:12px;font-weight:800;color:#8b86a6;margin:16px 4px 8px;letter-spacing:.01em;}
+.foot{font-size:11.5px;color:#9a95b5;line-height:1.65;margin:14px 4px 0;text-align:center;}
+
+/* ── 로그인 ───────────────────────────────────────── */
 .lg-oauth{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:0 0 8px;
   padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;
   font-size:15px;font-weight:800;color:var(--ink);}
@@ -68,23 +89,96 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
 .lg-google{background:#fff;}
 .lg-or{display:flex;align-items:center;gap:10px;margin:12px 0 10px;color:#9a95b5;font-size:12px;}
 .lg-or::before,.lg-or::after{content:'';flex:1;height:1px;background:var(--line);}
+
+/* ── 원격 호출 ────────────────────────────────────── */
+.call-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 4px;}
+.call-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:76px;
+  border:1px solid #e6e1fa;border-radius:16px;padding:12px 13px;background:linear-gradient(150deg,#fff,#f8f6ff);
+  color:#3b3658;text-align:left;}
+.call-btn:active{transform:scale(.985);}
+.call-btn span{font-size:24px;line-height:1;}
+.call-btn b{font-size:13.5px;font-weight:800;}
+.call-btn small{font-size:10.5px;color:#8a86a8;line-height:1.35;}
+.call-btn[disabled]{opacity:.55;}
+.sender-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 2px;border-top:1px solid #f1eefb;margin-top:8px;}
+.sender-row .label{font-size:13px;font-weight:700;}
+.chiprow{display:flex;gap:6px;flex-wrap:wrap;}
+.row.stack{flex-direction:column;align-items:stretch;gap:8px;}
+.row.stack .chiprow{margin-top:2px;}
+.chipbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:700;color:var(--sub);}
+.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.praise-card{border:1px solid #f0d99b;background:linear-gradient(145deg,#fffdf5,#fff8e6);}
+.praise-stamp-btn{width:100%;min-height:66px;border:1px solid #e8c66d;border-radius:16px;
+  background:linear-gradient(110deg,#fff1bd,#ffe39a);color:#684b12;font-size:16px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 3px 0 #e8cf91;}
+.praise-stamp-btn span{font-size:27px;}
+.praise-stamp-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #e8cf91;}
+.praise-stamp-btn[disabled]{opacity:.6;}
+
+/* ── 녹음 ─────────────────────────────────────────── */
+.rec-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.rec-actions .btn{flex:1;min-width:104px;}
+.rec-state{font-size:12px;line-height:1.5;color:var(--sub);min-height:18px;margin-top:9px;}
+.rec-state.rec{color:var(--warn);font-weight:700;}
+.rec-state.ok{color:var(--good);}
+.voice-row{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:15px;margin-top:10px;background:#fdfcff;}
+.vr-head{display:flex;align-items:center;gap:10px;}
+.vr-emoji{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--accent-soft);}
+.vr-head b{display:block;font-size:14px;}
+.vr-head small{display:block;font-size:11.5px;color:var(--sub);margin-top:2px;}
+.vr-head small.on{color:var(--good);font-weight:700;}
+.vr-btns{display:flex;flex-wrap:wrap;gap:7px;}
+.vr-btns .btn{flex:1;min-width:86px;font-size:12.5px;padding:9px 10px;}
+
+/* ── 약속 쿠폰 ────────────────────────────────────── */
+.promise-form{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fffdf8;margin:10px 0 4px;}
+.emoji-pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.emoji-pick button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;}
+.emoji-pick button.on{border-color:var(--accent);background:var(--accent-soft);}
+.promise-row{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid #f3e3c8;border-radius:14px;background:#fff;margin-top:9px;}
+.promise-row .pemo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:20px;background:#fff6e3;flex:0 0 auto;}
+.promise-row .pbody{flex:1 1 auto;min-width:0;}
+.promise-row .ptitle{font-size:14px;font-weight:800;color:#4a3a22;word-break:keep-all;line-height:1.35;}
+.promise-row .psub{font-size:11.5px;color:#8b7857;margin-top:3px;line-height:1.45;}
+.ptrack{height:8px;margin-top:7px;border-radius:99px;background:#f4ecdd;overflow:hidden;}
+.pfill{height:100%;border-radius:inherit;background:linear-gradient(90deg,#ffd27a,#ffae4d);}
+.pfill.done{background:linear-gradient(90deg,#8fe0a9,#4cc47c);}
+.promise-row .pact{display:flex;flex-direction:column;gap:5px;flex:0 0 auto;}
+.mini{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 11px;font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap;}
+.mini.ok{border-color:#bfe6c8;background:#f2fbf5;color:#2f8a5b;}
+.mini.warn{border-color:#ffd8a8;background:#fff8ec;color:var(--gold);}
+.claim-row{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid #f1eefb;font-size:13px;}
+.claim-row:first-child{border-top:none;}
+.claim-row .grow{flex:1 1 auto;min-width:0;}
+.claim-row small{display:block;color:var(--sub);font-size:11px;margin-top:2px;}
+
+/* ── 앱 연결 ──────────────────────────────────────── */
+.slot-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1eefb;}
+.slot-row:first-of-type{border-top:none;}
+.slot-row .semo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:var(--accent-soft);flex:0 0 auto;}
+.slot-row .sbody{flex:1 1 auto;min-width:0;}
+.slot-row .stitle{font-size:13.5px;font-weight:800;}
+.slot-row .scur{font-size:11.5px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.slot-row select{max-width:46%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 6px;font-size:12.5px;color:var(--ink);}
+.slot-row select:disabled{opacity:.5;}
+.upd-line{display:flex;align-items:center;justify-content:space-between;gap:10px;}
 .acct-who{font-size:12.5px;font-weight:700;color:var(--sub);margin:0 0 10px;}
 .acct-who[data-on="1"]{color:var(--good);}
+
+/* ── 토글 ─────────────────────────────────────────── */
 .toggle{position:relative;width:52px;height:30px;border-radius:999px;background:#d9d5ea;border:none;padding:0;flex:0 0 auto;}
 .toggle i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;
   transition:left .18s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
 .toggle[aria-pressed=true]{background:var(--accent);}
 .toggle[aria-pressed=true] i{left:25px;}
-.chiprow{display:flex;gap:6px;flex-wrap:wrap;}
-.chipbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--sub);}
-.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
-/* ── 화면 잠금 (Face ID / 지문 + 4자리 PIN) ── */
+
+/* ── 화면 잠금 ────────────────────────────────────── */
 #lockBox{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;
   justify-content:center;padding:20px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .lock-card{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:22px;
   padding:22px 18px 16px;box-shadow:0 14px 38px rgba(80,60,160,.14);text-align:center;}
 .lock-emoji{font-size:34px;line-height:1;}
-.lock-card h2{font-size:17px;margin:10px 0 6px;letter-spacing:-.01em;}
+.lock-card h2{font-size:17px;margin:10px 0 6px;}
 .lock-card p.hint{font-size:12.5px;color:var(--sub);margin:0 0 14px;line-height:1.5;}
 .pin-dots{display:flex;justify-content:center;gap:12px;margin:6px 0 14px;}
 .pin-dot{width:14px;height:14px;border-radius:50%;background:#e6e1fa;transition:background .12s;}
@@ -97,169 +191,317 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
 .keypad button.key-empty{visibility:hidden;}
 .lock-card .state{margin-top:10px;}
 .lock-card .btn{width:100%;padding:13px;font-size:14.5px;}
-.hide{display:none!important;}
-.foot{font-size:11.5px;color:#9a95b5;line-height:1.6;margin-top:6px;text-align:center;}
+
+/* ── 토스트 ───────────────────────────────────────── */
+#pToast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  background:#2b2748;color:#fff;padding:11px 17px;border-radius:14px;font-size:13px;font-weight:700;
+  box-shadow:0 12px 30px rgba(20,14,50,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;max-width:88vw;text-align:center;}
+#pToast.on{opacity:1;transform:translate(-50%,0);}
 </style>
 </head>
 <body>
-<h1>별별 탐험대 · 부모님</h1>
-<p class="sub" id="hi">부모님 계정으로 로그인하면 유민이의 별·기록을 보고, 유튜브 시청 시간과 잠금을 바꿀 수 있어요.</p>
 
-<!-- 로그인 -->
-<div class="card" id="loginCard">
-  <h2>부모님 로그인</h2>
-  <p class="hint">태블릿에서 처음 로그인한 것과 <b>같은 계정</b>으로 들어오면 유민이 기록이 바로 이어져요.</p>
-  <button class="lg-oauth lg-kakao" id="lgKakao" type="button">
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#191600" d="M12 3.4c-4.9 0-8.9 3.1-8.9 6.9 0 2.4 1.6 4.6 4 5.8-.2.7-.7 2.5-.8 2.9-.1.4.2.5.5.3.3-.1 2.6-1.8 3.1-2.2.7.1 1.4.2 2.1.2 4.9 0 8.9-3.1 8.9-6.9S16.9 3.4 12 3.4z"/></svg>
-    <span>카카오톡으로 로그인</span>
-  </button>
-  <button class="lg-oauth lg-google" id="lgGoogle" type="button">
-    <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.3 9 3.7l6.7-6.7C35.6 2.7 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.9 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v7.8h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.6-10.3 6.6-16.9z"/><path fill="#FBBC05" d="M10.4 28.2c-.5-1.4-.8-2.9-.8-4.2s.3-2.9.8-4.2l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.3l7.8-6.1z"/><path fill="#34A853" d="M24 47.5c6.2 0 11.4-2 15.2-5.6l-7.6-5.9c-2.1 1.4-4.9 2.4-7.6 2.4-6.4 0-11.7-4.4-13.6-10.3l-7.8 6.1C6.5 42.1 14.6 47.5 24 47.5z"/></svg>
-    <span>Google로 로그인</span>
-  </button>
-  <div class="lg-or"><span>또는 이메일로</span></div>
-  <form id="lgForm" novalidate>
-    <label class="field"><span>이메일</span><input id="email" type="email" inputmode="email" autocomplete="username" placeholder="thskek11@naver.com"></label>
-    <label class="field"><span>비밀번호</span><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="부모 계정 비밀번호"><button class="password-toggle" id="showPassword" type="button" aria-pressed="false">보기</button></div></label>
-    <div class="btns" style="margin-top:10px;">
-      <button class="btn primary" id="loginBtn" type="submit" style="flex:1;">로그인</button>
-      <button class="btn" id="signupBtn" type="button">회원가입</button>
-    </div>
-  </form>
-  <p class="state" id="loginState"></p>
-</div>
+<header class="app-head">
+  <div class="head-top">
+    <h1>별별 탐험대 · 부모님</h1>
+    <span class="who" id="headWho"></span>
+  </div>
+  <div class="summary-strip" id="summaryStrip">
+    <div class="sum"><b id="sumStars">–</b><span>모은 별</span></div>
+    <div class="sum"><b id="sumMap">–</b><span>별 지도</span></div>
+    <div class="sum"><b id="sumLearn">–</b><span>오늘 학습</span></div>
+    <div class="sum"><b id="sumCoupon">–</b><span>소원 쿠폰</span></div>
+  </div>
+  <p class="sync-line" id="syncLine">부모님 계정으로 로그인하면 유민이 기록이 여기로 이어져요.</p>
+  <nav class="tabs" role="tablist" aria-label="부모님 메뉴">
+    <button class="tab on" type="button" role="tab" data-ptab="call" aria-selected="true"><span>📣</span>호출·칭찬</button>
+    <button class="tab" type="button" role="tab" data-ptab="time" aria-selected="false"><span>🕒</span>시간·취침</button>
+    <button class="tab" type="button" role="tab" data-ptab="wish" aria-selected="false"><span>🎙️</span>쿠폰·목소리</button>
+    <button class="tab" type="button" role="tab" data-ptab="acct" aria-selected="false"><span>⚙️</span>앱·계정</button>
+  </nav>
+</header>
 
-<!-- 요약 -->
-<div id="appBox" class="hide">
-  <div class="card">
-    <h2 id="kidTitle">유민이의 오늘</h2>
-    <p class="hint" id="syncLine">기록을 불러오는 중…</p>
-    <div class="summary">
-      <div class="tile"><b id="sumStars">0</b><span>모은 별</span></div>
-      <div class="tile"><b id="sumMap">0 / 14</b><span>별 지도</span></div>
-      <div class="tile"><b id="sumLearn">0회</b><span>오늘 마친 학습</span></div>
-      <div class="tile"><b id="sumCoupon">0장</b><span>소원 쿠폰</span></div>
+<main>
+  <!-- 로그인 -->
+  <section class="panel on" id="loginPanel">
+    <div class="card" id="loginCard">
+      <h2>부모님 로그인</h2>
+      <p class="hint">태블릿에서 처음 로그인한 것과 <b>같은 계정</b>으로 들어오면 유민이 기록이 바로 이어져요.</p>
+      <button class="lg-oauth lg-kakao" id="lgKakao" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#191600" d="M12 3.4c-4.9 0-8.9 3.1-8.9 6.9 0 2.4 1.6 4.6 4 5.8-.2.7-.7 2.5-.8 2.9-.1.4.2.5.5.3.3-.1 2.6-1.8 3.1-2.2.7.1 1.4.2 2.1.2 4.9 0 8.9-3.1 8.9-6.9S16.9 3.4 12 3.4z"/></svg>
+        <span>카카오톡으로 로그인</span>
+      </button>
+      <button class="lg-oauth lg-google" id="lgGoogle" type="button">
+        <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.3 9 3.7l6.7-6.7C35.6 2.7 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.9 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v7.8h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.6-10.3 6.6-16.9z"/><path fill="#FBBC05" d="M10.4 28.2c-.5-1.4-.8-2.9-.8-4.2s.3-2.9.8-4.2l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.3l7.8-6.1z"/><path fill="#34A853" d="M24 47.5c6.2 0 11.4-2 15.2-5.6l-7.6-5.9c-2.1 1.4-4.9 2.4-7.6 2.4-6.4 0-11.7-4.4-13.6-10.3l-7.8 6.1C6.5 42.1 14.6 47.5 24 47.5z"/></svg>
+        <span>Google로 로그인</span>
+      </button>
+      <div class="lg-or"><span>또는 이메일로</span></div>
+      <form id="lgForm" novalidate>
+        <label class="field"><span>이메일</span><input id="email" type="email" inputmode="email" autocomplete="username" placeholder="thskek11@naver.com"></label>
+        <label class="field"><span>비밀번호</span><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="부모 계정 비밀번호"><button class="password-toggle" id="showPassword" type="button" aria-pressed="false">보기</button></div></label>
+        <div class="btns" style="margin-top:10px;">
+          <button class="btn primary" id="loginBtn" type="submit" style="flex:1;">로그인</button>
+          <button class="btn" id="signupBtn" type="button">회원가입</button>
+        </div>
+      </form>
+      <p class="state" id="loginState"></p>
     </div>
-    <p class="hint" id="ytLine" style="margin-top:12px;"></p>
-    <div class="btns">
-      <button class="btn soft" id="refreshBtn">새로고침</button>
-      <button class="btn" id="logoutBtn">로그아웃</button>
+    <p class="foot">부모님 폰에서만 쓰는 화면이에요. 아래 탭에서 호출·칭찬, 시간·취침, 쿠폰·목소리, 앱·계정을 한 번에 바꿀 수 있어요.</p>
+  </section>
+
+  <!-- ══════════ 1. 호출 · 칭찬 ══════════ -->
+  <section class="panel" id="panelCall" hidden>
+    <div class="card">
+      <h2>📣 유민이 부르기</h2>
+      <p class="hint">누르면 태블릿에 도래가 나타나고, <b>녹음해 둔 엄마·아빠 목소리</b>로 알려 줘요. 목소리가 없으면 다정한 목소리로 읽어 줘요.</p>
+      <div class="call-grid" id="callGrid">
+        <button class="call-btn" type="button" data-call="meal" data-phrase="식탁으로 출동할 시간이야!"><span>🍚</span><b>밥 먹자</b><small>식탁으로 출동!</small></button>
+        <button class="call-btn" type="button" data-call="brush" data-phrase="반짝반짝 양치할 시간이야!"><span>🪥</span><b>양치하자</b><small>이를 반짝반짝</small></button>
+        <button class="call-btn" type="button" data-call="bed" data-phrase="이제 꿈나라로 출발할 시간이야!"><span>🌙</span><b>잘 시간이야</b><small>꿈나라 출발</small></button>
+        <button class="call-btn" type="button" data-call="come" data-phrase="엄마 아빠에게 와 줄래?"><span>🐾</span><b>이리 와</b><small>안아 줄게</small></button>
+        <button class="call-btn" type="button" data-call="clean" data-phrase="장난감 정리하고 도래랑 산책하자!"><span>🧺</span><b>정리하자</b><small>장난감 정리</small></button>
+        <button class="call-btn" type="button" data-call="wash" data-phrase="따뜻한 물로 씻고 파자!"><span>🛁</span><b>씻자</b><small>따뜻하게 씻고</small></button>
+      </div>
+      <div class="sender-row">
+        <span class="label">보내는 사람</span>
+        <div class="chiprow" id="senderChips">
+          <button class="chipbtn on" type="button" data-sender="엄마">엄마</button>
+          <button class="chipbtn" type="button" data-sender="아빠">아빠</button>
+        </div>
+      </div>
+      <p class="state" id="callState"></p>
     </div>
-    <p class="state" id="saveState"></p>
-    <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px;">
-      <button class="btn soft" id="openPasswordChange" type="button">비밀번호 변경</button>
+
+    <div class="card praise-card">
+      <h2>🏅 칭찬 도장</h2>
+      <p class="hint">태블릿에 칭찬 도장이 쾅 찍히고 폭죽이 터져요. 보너스 별은 바로 유민이 별이 돼요.</p>
+      <div class="sender-row" style="border-top:none;margin-top:0;padding-top:0;">
+        <span class="label">보너스 별</span>
+        <div class="chiprow" id="praiseBonusChips">
+          <button class="chipbtn" type="button" data-bonus-star="0">없음</button>
+          <button class="chipbtn on" type="button" data-bonus-star="1">⭐ 1</button>
+          <button class="chipbtn" type="button" data-bonus-star="3">⭐ 3</button>
+          <button class="chipbtn" type="button" data-bonus-star="5">⭐ 5</button>
+        </div>
+      </div>
+      <button class="praise-stamp-btn" type="button" id="praiseStampBtn" style="margin-top:12px;"><span>🏅</span>칭찬 도장 쾅!</button>
+      <p class="state" id="praiseState"></p>
+    </div>
+
+    <div class="card">
+      <h2>💌 목소리 한마디 보내기</h2>
+      <p class="hint">짧게 녹음해 바로 보내요. 저장하지 않고 한 번만 들려줘요. (최대 5초)</p>
+      <div class="rec-actions">
+        <button class="btn primary" id="recBtn" type="button">🎙️ 녹음</button>
+        <button class="btn" id="recStop" type="button" disabled>중지</button>
+        <button class="btn soft" id="recPlay" type="button" disabled>▶️ 미리 듣기</button>
+        <button class="btn" id="recSend" type="button" disabled>보내기</button>
+      </div>
+      <p class="rec-state" id="recState" role="status">아직 녹음하지 않았어요.</p>
+    </div>
+  </section>
+
+  <!-- ══════════ 2. 시간 · 취침 ══════════ -->
+  <section class="panel" id="panelTime" hidden>
+    <div class="card">
+      <h2>🎬 유튜브 키즈</h2>
+      <p class="hint">학습을 마치면 열리는 보상이에요. 바꾼 값은 태블릿이 1분 안에 받아 가요.</p>
+      <div class="row">
+        <div class="label">한 번에 보는 시간<small>5분 단위로 조절</small></div>
+        <div class="stepper">
+          <button class="rnd" type="button" data-step="ytMinutes" data-delta="-5">−</button>
+          <b id="ytMinutesVal">20분</b>
+          <button class="rnd" type="button" data-step="ytMinutes" data-delta="5">+</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="label">오늘만 연장<small>지금 보고 있으면 바로 늘어나요</small></div>
+        <div class="btns">
+          <button class="btn soft" type="button" data-bonus="10">+10분</button>
+          <button class="btn soft" type="button" data-bonus="20">+20분</button>
+        </div>
+      </div>
+      <div class="row stack">
+        <div class="label">하루 시청 횟수<small>다 채우면 그날은 더 열리지 않아요</small></div>
+        <div class="chiprow" id="ytMaxChips">
+          <button class="chipbtn" type="button" data-ytmax="0">제한 없음</button>
+          <button class="chipbtn" type="button" data-ytmax="1">1회</button>
+          <button class="chipbtn" type="button" data-ytmax="2">2회</button>
+          <button class="chipbtn" type="button" data-ytmax="3">3회</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="label">보상 조건<small>학습 몇 회를 마치면 열지</small></div>
+        <div class="stepper">
+          <button class="rnd" type="button" data-step="rewardNeed" data-delta="-1">−</button>
+          <b id="rewardNeedVal">2회</b>
+          <button class="rnd" type="button" data-step="rewardNeed" data-delta="1">+</button>
+        </div>
+      </div>
+      <p class="hint" id="todayBonus" style="margin-top:8px;"></p>
+    </div>
+
+    <div class="card">
+      <h2>🌟 별 지도</h2>
+      <div class="row">
+        <div class="label">하루에 모을 수 있는 별<small>0이면 제한 없음 · 별 지도에 붙이는 것은 제한 없음</small></div>
+        <div class="stepper">
+          <button class="rnd" type="button" data-step="dailyCap" data-delta="-1">−</button>
+          <b id="dailyCapVal">2개</b>
+          <button class="rnd" type="button" data-step="dailyCap" data-delta="1">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🌙 사용 시간 제한 · 취침</h2>
+      <p class="hint">정한 시간에는 태블릿에 잠금 화면이 떠서 학습·앱 실행이 막혀요. 끝나기 5분·1분 전에 도래가 미리 알려 줘요.</p>
+      <div class="row">
+        <div class="label">시간 제한 켜기</div>
+        <button class="toggle" id="lockToggle" type="button" aria-pressed="false" aria-label="사용 시간 제한"><i></i></button>
+      </div>
+      <div class="row">
+        <div class="label">잠금 시작</div>
+        <input id="lockStart" type="time" style="width:132px;" value="21:00">
+      </div>
+      <div class="row">
+        <div class="label">잠금 끝</div>
+        <input id="lockEnd" type="time" style="width:132px;" value="07:00">
+      </div>
+      <div class="row">
+        <div class="label">지금 잠금<small>지금 바로 태블릿을 잠가요</small></div>
+        <button class="toggle" id="remoteToggle" type="button" aria-pressed="false" aria-label="지금 잠금"><i></i></button>
+      </div>
+      <p class="state" id="timeState"></p>
+    </div>
+  </section>
+
+  <!-- ══════════ 3. 쿠폰 · 목소리 ══════════ -->
+  <section class="panel" id="panelWish" hidden>
+    <div class="card">
+      <h2>🎙️ 엄마 · 아빠 목소리</h2>
+      <p class="hint">한 번 저장해 두면 <b>호출·칭찬·취침</b> 때 태블릿이 이 목소리로 말해요. 저장하지 않으면 다정한 목소리(TTS)로 읽어 줘요.</p>
+
+      <div class="voice-row" data-voice="mom">
+        <div class="vr-head">
+          <span class="vr-emoji" aria-hidden="true">👩</span>
+          <div><b>엄마 목소리</b><small id="voiceStateMom">아직 저장하지 않았어요</small></div>
+        </div>
+        <div class="vr-btns">
+          <button class="btn primary" type="button" data-vrec="mom">🎙️ 녹음</button>
+          <button class="btn" type="button" data-vplay="mom" disabled>▶️ 듣기</button>
+          <button class="btn soft" type="button" data-vsave="mom" disabled>저장</button>
+          <button class="btn danger" type="button" data-vdel="mom" hidden>삭제</button>
+        </div>
+      </div>
+
+      <div class="voice-row" data-voice="dad">
+        <div class="vr-head">
+          <span class="vr-emoji" aria-hidden="true">👨</span>
+          <div><b>아빠 목소리</b><small id="voiceStateDad">아직 저장하지 않았어요</small></div>
+        </div>
+        <div class="vr-btns">
+          <button class="btn primary" type="button" data-vrec="dad">🎙️ 녹음</button>
+          <button class="btn" type="button" data-vplay="dad" disabled>▶️ 듣기</button>
+          <button class="btn soft" type="button" data-vsave="dad" disabled>저장</button>
+          <button class="btn danger" type="button" data-vdel="dad" hidden>삭제</button>
+        </div>
+      </div>
+      <p class="rec-state" id="voiceRecState" role="status"></p>
+    </div>
+
+    <div class="card">
+      <h2>🤝 약속 쿠폰</h2>
+      <p class="hint">“별 10개 모으면 아이스크림”처럼 현실 약속을 정해 두면, 유민이 <b>소원 쿠폰</b> 탭에서 진행률을 보며 모아요. 다 모으면 부모님께 알려요.</p>
+
+      <div class="promise-form">
+        <div class="emoji-pick" id="pEmojiChips" role="group" aria-label="약속 그림">
+          <button class="on" type="button" data-pemoji="🍦">🍦</button>
+          <button type="button" data-pemoji="🎠">🎠</button>
+          <button type="button" data-pemoji="🍿">🍿</button>
+          <button type="button" data-pemoji="🎡">🎡</button>
+          <button type="button" data-pemoji="🎲">🎲</button>
+          <button type="button" data-pemoji="📚">📚</button>
+          <button type="button" data-pemoji="🧸">🧸</button>
+          <button type="button" data-pemoji="🎁">🎁</button>
+        </div>
+        <label class="field" style="margin-top:4px;"><span>약속 이름</span><input id="pTitle" type="text" maxlength="24" placeholder="예) 아이스크림 먹기"></label>
+        <div class="row" style="border-top:none;padding-top:4px;">
+          <div class="label">필요한 별<small>지금부터 이만큼 더 모으면 돼요</small></div>
+          <div class="stepper">
+            <button class="rnd" type="button" data-pstep="-1">−</button>
+            <b id="pNeedVal">10개</b>
+            <button class="rnd" type="button" data-pstep="1">+</button>
+          </div>
+        </div>
+        <div class="btns" style="margin-top:8px;">
+          <button class="btn primary" id="pAdd" type="button" style="flex:1;">＋ 약속 추가</button>
+        </div>
+        <p class="state" id="promiseState"></p>
+      </div>
+
+      <div id="pList"></div>
+
+      <h3 style="margin-top:16px;">아이가 연 약속</h3>
+      <div id="pClaims"><p class="hint" style="margin:2px 0;">아직 연 약속이 없어요.</p></div>
+    </div>
+  </section>
+
+  <!-- ══════════ 4. 앱 · 계정 ══════════ -->
+  <section class="panel" id="panelAcct" hidden>
+    <div class="card">
+      <h2>🧩 홈 화면 앱 연결</h2>
+      <p class="hint">태블릿 홈의 <b>한글 · 수학 · 언어 · 도서관</b> 칸과 <b>유튜브 키즈</b> 보상에 열 앱을 골라요. 태블릿이 보낸 설치 앱 목록에서 고르면 1분 안에 적용돼요.</p>
+      <div id="appSlots"></div>
+      <p class="state" id="appState"></p>
+    </div>
+
+    <div class="card" id="lockCard">
+      <h2>🔒 부모님 화면 잠금</h2>
+      <p class="hint">유민이가 이 폰을 열어 부모님 화면을 건드리지 못하게 <b>Face ID·지문</b> 또는 <b>4자리 PIN</b>으로 잠가요. 잠금은 지금 이 기기(브라우저)에만 걸려요.</p>
+      <div class="row">
+        <div class="label">화면 잠금<small id="lockSub">꺼져 있어요</small></div>
+        <button class="toggle" id="lockEnableToggle" type="button" aria-pressed="false" aria-label="화면 잠금"><i></i></button>
+      </div>
+      <div id="lockSetup" class="hide" style="margin-top:6px;">
+        <p class="hint" id="lockBioLine"></p>
+        <label class="field"><span>백업 PIN (숫자 4자리)</span><input id="pinA" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
+        <label class="field"><span>PIN 한 번 더</span><input id="pinB" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
+        <div class="btns">
+          <button class="btn primary" id="lockSetupBio" type="button">Face ID / 지문 등록하고 켜기</button>
+          <button class="btn" id="lockSetupPin" type="button">PIN만으로 켜기</button>
+          <button class="btn" id="lockSetupCancel" type="button">취소</button>
+        </div>
+        <p class="state" id="lockSetupState"></p>
+      </div>
+      <div class="btns hide" id="lockOnBox" style="margin-top:12px;">
+        <button class="btn soft" id="lockNowBtn" type="button">지금 잠그기</button>
+        <button class="btn danger" id="lockRemoveBtn" type="button">잠금 끄기</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔑 계정</h2>
+      <p class="acct-who" id="acctWho">로그인하지 않았어요</p>
+      <div class="btns">
+        <button class="btn soft" id="refreshBtn" type="button">새로고침</button>
+        <button class="btn" id="openPasswordChange" type="button">비밀번호 변경</button>
+        <button class="btn danger" id="logoutBtn" type="button">로그아웃</button>
+      </div>
       <div id="passwordChangeBox" class="hide" style="margin-top:10px;">
         <label class="field"><span>새 비밀번호</span><input id="newPassword" type="password" autocomplete="new-password" placeholder="새 비밀번호 8자 이상"></label>
         <label class="field"><span>새 비밀번호 확인</span><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="새 비밀번호 다시 입력"></label>
         <div class="btns"><button class="btn primary" id="savePassword" type="button">변경 저장</button><button class="btn" id="cancelPasswordChange" type="button">취소</button></div>
         <p class="state" id="passwordChangeState"></p>
       </div>
+      <p class="state" id="saveState"></p>
     </div>
-  </div>
 
-  <!-- 화면 잠금 (Face ID / 지문 + 4자리 백업 PIN) -->
-  <div class="card" id="lockCard">
-    <h2>🔒 화면 잠금</h2>
-    <p class="hint">아이가 폰을 열어 이 화면을 건드리지 못하게 <b>Face ID·지문</b> 또는 <b>4자리 PIN</b>으로 잠가요. 잠금은 지금 이 기기(브라우저)에만 걸려요.</p>
-    <div class="row">
-      <div class="label">화면 잠금<small id="lockSub">꺼져 있어요</small></div>
-      <button class="toggle" id="lockEnableToggle" type="button" aria-pressed="false" aria-label="화면 잠금"><i></i></button>
-    </div>
-    <div id="lockSetup" class="hide" style="margin-top:6px;">
-      <p class="hint" id="lockBioLine"></p>
-      <label class="field"><span>백업 PIN (숫자 4자리)</span><input id="pinA" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
-      <label class="field"><span>PIN 한 번 더</span><input id="pinB" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
-      <div class="btns">
-        <button class="btn primary" id="lockSetupBio" type="button">Face ID / 지문 등록하고 켜기</button>
-        <button class="btn" id="lockSetupPin" type="button">PIN만으로 켜기</button>
-        <button class="btn" id="lockSetupCancel" type="button">취소</button>
-      </div>
-      <p class="state" id="lockSetupState"></p>
-    </div>
-    <div class="btns hide" id="lockOnBox" style="margin-top:12px;">
-      <button class="btn soft" id="lockNowBtn" type="button">지금 잠그기</button>
-      <button class="btn danger" id="lockRemoveBtn" type="button">잠금 끄기</button>
-    </div>
-  </div>
+    <p class="foot">바꾼 값은 태블릿이 화면에 떠 있는 동안 약 10초마다, 또는 앱을 다시 열 때 적용돼요.<br>태블릿이 꺼져 있어도 다음에 켜질 때 이 값으로 시작해요.</p>
+  </section>
+</main>
 
-  <!-- 유튜브 키즈 -->
-  <div class="card">
-    <h2>유튜브 키즈</h2>
-    <p class="hint">학습을 마치면 열리는 보상이에요. 바꾼 값은 태블릿이 1분 안에 받아 가요.</p>
-    <div class="row">
-      <div class="label">한 번에 보는 시간<small>5분 단위로 조절</small></div>
-      <div class="stepper">
-        <button class="rnd" data-step="ytMinutes" data-delta="-5">−</button>
-        <b id="ytMinutesVal">20분</b>
-        <button class="rnd" data-step="ytMinutes" data-delta="5">+</button>
-      </div>
-    </div>
-    <div class="row">
-      <div class="label">오늘만 연장<small>지금 보고 있으면 바로 늘어나요</small></div>
-      <div class="btns">
-        <button class="btn soft" data-bonus="10">+10분</button>
-        <button class="btn soft" data-bonus="20">+20분</button>
-      </div>
-    </div>
-    <div class="row">
-      <div class="label">하루 시청 횟수<small>다 채우면 그날은 더 열리지 않아요</small></div>
-      <div class="chiprow" id="ytMaxChips">
-        <button class="chipbtn" data-ytmax="0">제한 없음</button>
-        <button class="chipbtn" data-ytmax="1">1회</button>
-        <button class="chipbtn" data-ytmax="2">2회</button>
-        <button class="chipbtn" data-ytmax="3">3회</button>
-      </div>
-    </div>
-    <div class="row">
-      <div class="label">보상 조건<small>학습 몇 회를 마치면 열지</small></div>
-      <div class="stepper">
-        <button class="rnd" data-step="rewardNeed" data-delta="-1">−</button>
-        <b id="rewardNeedVal">2회</b>
-        <button class="rnd" data-step="rewardNeed" data-delta="1">+</button>
-      </div>
-    </div>
-    <p class="hint" id="todayBonus"></p>
-  </div>
-
-  <!-- 별 지도 -->
-  <div class="card">
-    <h2>별 지도</h2>
-    <div class="row">
-      <div class="label">하루에 모을 수 있는 별<small>0이면 제한 없음 · 별 지도에 붙이는 것은 제한 없음</small></div>
-      <div class="stepper">
-        <button class="rnd" data-step="dailyCap" data-delta="-1">−</button>
-        <b id="dailyCapVal">2개</b>
-        <button class="rnd" data-step="dailyCap" data-delta="1">+</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 사용 시간 제한 -->
-  <div class="card">
-    <h2>사용 시간 제한</h2>
-    <p class="hint">정한 시간에는 태블릿에 잠금 화면이 떠서 학습·앱 실행이 막혀요.</p>
-    <div class="row">
-      <div class="label">시간 제한 켜기</div>
-      <button class="toggle" id="lockToggle" aria-pressed="false" aria-label="사용 시간 제한"><i></i></button>
-    </div>
-    <div class="row">
-      <div class="label">잠금 시작</div>
-      <input id="lockStart" type="time" style="width:130px;" value="21:00">
-    </div>
-    <div class="row">
-      <div class="label">잠금 끝</div>
-      <input id="lockEnd" type="time" style="width:130px;" value="07:00">
-    </div>
-    <div class="row">
-      <div class="label">지금 잠금<small>지금 바로 태블릿을 잠가요</small></div>
-      <button class="toggle" id="remoteToggle" aria-pressed="false" aria-label="지금 잠금"><i></i></button>
-    </div>
-  </div>
-
-  <p class="foot">바꾼 값은 태블릿이 화면에 떠 있는 동안 60초마다, 또는 앱을 다시 열 때 적용돼요.<br>태블릿이 꺼져 있어도 다음에 켜질 때 이 값으로 시작해요.</p>
-</div>
-
-<!-- 화면 잠금 카드 (Face ID / 지문 · 4자리 백업 PIN) -->
+<!-- 화면 잠금 -->
 <div id="lockBox" class="hide" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
   <div class="lock-card">
     <div class="lock-emoji" aria-hidden="true">🔒</div>
@@ -271,15 +513,9 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
         <i class="pin-dot"></i><i class="pin-dot"></i><i class="pin-dot"></i><i class="pin-dot"></i>
       </div>
       <div class="keypad" id="lockPad">
-        <button type="button" data-key="1">1</button>
-        <button type="button" data-key="2">2</button>
-        <button type="button" data-key="3">3</button>
-        <button type="button" data-key="4">4</button>
-        <button type="button" data-key="5">5</button>
-        <button type="button" data-key="6">6</button>
-        <button type="button" data-key="7">7</button>
-        <button type="button" data-key="8">8</button>
-        <button type="button" data-key="9">9</button>
+        <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+        <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+        <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
         <button type="button" class="key-empty" tabindex="-1">·</button>
         <button type="button" data-key="0">0</button>
         <button type="button" data-key="del" class="key-del">지우기</button>
@@ -290,26 +526,21 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
   </div>
 </div>
 
+<div id="pToast" role="status" aria-live="polite"></div>
+
 <script>
 /* ══════════════════════════════════════════════════════════════
-   별별 탐험대 · 부모 폰 원격 제어 (parent.html)
-   같은 Supabase 가족 행(family_state)을 읽고 부모 설정(settings)을 씁니다.
+   별별 탐험대 · 부모 폰 (parent.html)
+   같은 Supabase 가족 행(family_state)의 settings 를 쓰고 book 을 읽습니다.
+   · 호출·칭찬·음성  · 시간·취침  · 약속 쿠폰·목소리  · 앱·계정
    ══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
   var SUPABASE_URL = 'https://bwdawpcdqqurfjtdnvux.supabase.co';   /* sync.js 와 같은 값 */
-  var SUPABASE_ANON_KEY = 'sb_publishable_owTr_uL0zLT8pmG-3M_Nkg_sH_CjyMS';   /* 공개용 publishable key (secret 키 금지) */
-  /* 태블릿(sync.js)과 같은 규칙: 부모 계정(thskek11)만 예전 공용 행 'family',
-     그 밖의 계정(카카오·구글·새 이메일)은 자기 계정 uid 행을 쓴다. */
+  var SUPABASE_ANON_KEY = 'sb_publishable_owTr_uL0zLT8pmG-3M_Nkg_sH_CjyMS';   /* 공개용 publishable key */
   var FAMILY_OWNER_EMAIL = 'thskek11@naver.com';
-  /* 서버 주소는 위 값으로 고정합니다. 예전에는 ?api=&key= 주소 파라미터로 바꿀 수 있었지만,
-     조작된 링크로 로그인 정보가 다른 서버로 보내질 수 있어 없앴습니다.
-     예전에 저장돼 있던 값도 지웁니다. */
-  try {
-    localStorage.removeItem('byeol-family-api');
-    localStorage.removeItem('byeol-family-key');
-  } catch (e) {}
   var LS_KEY = 'byeol-parent-v1';
+  var TAB_KEY = 'byeol-parent-tab-v1';
 
   var cfg = { session: null, lastSync: 0, email: '' };
   try {
@@ -323,20 +554,35 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       }
     }
   } catch (e) {}
+  try {
+    localStorage.removeItem('byeol-family-api');
+    localStorage.removeItem('byeol-family-key');
+  } catch (e) {}
 
   function save() {
     try { localStorage.setItem(LS_KEY, JSON.stringify(cfg)); } catch (e) {}
   }
 
-  var settings = null;   /* 서버의 부모 설정 */
-  var book = null;       /* 아이 기록 */
+  var settings = null;
+  var book = null;
   var busy = false;
+  var draft = { emoji: '🍦', need: 10, sender: '엄마', praiseStars: 1 };
 
   function $(id) { return document.getElementById(id); }
   function p2(n) { return n < 10 ? '0' + n : '' + n; }
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   function clamp(n, a, b) { return Math.min(b, Math.max(a, Math.round(n))); }
   function num(v, d) { return typeof v === 'number' && isFinite(v) ? v : d; }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('pToast');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.classList.add('on');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 2600);
+  }
 
   function headers(extra) {
     var h = { 'apikey': SUPABASE_ANON_KEY, 'Content-Type': 'application/json' };
@@ -370,7 +616,6 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     save();
   }
 
-  /* 세션에 담는 사용자 정보 — 이메일·이름·가입 경로(카카오/구글/이메일) */
   function providerKey(p) {
     var v = String(p || '');
     if (v.indexOf('kakao') >= 0) return 'kakao';
@@ -397,7 +642,6 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     return (u && u.id) ? String(u.id) : '';
   }
 
-  /* 세션에 사용자 id 가 없으면(SNS 로그인 직후) 서버에서 받아 온다 */
   function ensureIdentity() {
     if (sessionUser() && sessionUser().id) return Promise.resolve(sessionUser());
     return ensureToken()
@@ -409,7 +653,6 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       });
   }
 
-  /* 세션 만료를 알리는 오류 — status 401 이어야 pull/push 의 만료 분기를 탄다 */
   function expiredError() {
     var err = new Error('로그인이 만료됐어요');
     err.status = 401;
@@ -423,11 +666,9 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     return req('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: cfg.session.refresh_token })
       .then(function (tok) { setSession(tok); return tok; })
       .catch(function (e) {
-        /* 서버가 토큰을 거부했을 때만 만료로 본다. 인터넷·서버 장애는 세션을 그대로 두고
-           인터넷 오류로 알려야 로그아웃되지 않는다. */
         var st = e && e.status;
         if (st === 400 || st === 401 || st === 403) { setSession(null); throw expiredError(); }
-        throw e;   /* 인터넷·서버 장애: 세션은 그대로 두고 인터넷 오류로 알린다 */
+        throw e;
       });
   }
 
@@ -438,39 +679,154 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     el.className = 'state' + (kind ? ' ' + kind : '');
   }
 
+  /* ── 설정 다듬기 (sync.js 와 같은 규칙) ───────────────── */
+  function cleanClip(v) {
+    if (!v || typeof v !== 'object') return null;
+    var d = typeof v.data === 'string' ? v.data : '';
+    if (!d || d.length > 200000) return null;
+    if (!/^data:audio\/(?:webm|mp4|ogg|mpeg|aac|m4a|x-m4a)(?:;[^,]*)?;base64,/.test(d)) return null;
+    return {
+      data: d, type: String(v.type || 'audio/webm').slice(0, 48),
+      duration: Math.min(8, Math.max(0, num(v.duration, 0))), updatedAt: num(v.updatedAt, 0)
+    };
+  }
+  function normalizeVoices(v) {
+    var out = { mom: null, dad: null };
+    if (v && typeof v === 'object') { out.mom = cleanClip(v.mom); out.dad = cleanClip(v.dad); }
+    return out;
+  }
+  function normalizePromises(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [], seen = {};
+    for (var i = 0; i < list.length && out.length < 8; i++) {
+      var p = list[i];
+      if (!p || typeof p !== 'object') continue;
+      var id = String(p.id || '').slice(0, 40), title = String(p.title || '').slice(0, 40);
+      if (!id || !title || seen[id]) continue;
+      seen[id] = 1;
+      out.push({
+        id: id, emoji: String(p.emoji || '🎁').slice(0, 12), title: title,
+        need: Math.min(50, Math.max(1, Math.round(num(p.need, 10)))),
+        base: Math.max(0, Math.round(num(p.base, 0))),
+        createdAt: num(p.createdAt, 0), doneAt: num(p.doneAt, 0),
+        doneCount: Math.min(99, Math.max(0, Math.round(num(p.doneCount, 0))))
+      });
+    }
+    return out;
+  }
+  function normalizeSlots(s) {
+    if (!s || typeof s !== 'object') return null;
+    var out = {}, any = false;
+    ['hangul', 'math', 'lang', 'library', 'reward'].forEach(function (k) {
+      var v = s[k];
+      if (!v || typeof v !== 'object') return;
+      var name = String(v.name || '').slice(0, 24), pkg = String(v.pkg || '').slice(0, 80);
+      out[k] = { name: name, pkg: pkg };
+      any = true;
+    });
+    return any ? out : null;
+  }
+
+  function normalize(s) {
+    var d = {
+      ytMinutes: 20, ytDailySessions: 0, rewardNeed: 2, dailyCap: 2,
+      lockOn: false, lockStart: '21:00', lockEnd: '07:00',
+      remoteLock: false, bonusDate: '', bonusMinutes: 0,
+      remoteCommand: null, voiceClip: null, voices: { mom: null, dad: null },
+      promises: [], slots: null, syncedAt: 0
+    };
+    if (!s || typeof s !== 'object') return d;
+    d.ytMinutes = clamp(num(s.ytMinutes, 20), 5, 180);
+    d.ytDailySessions = clamp(num(s.ytDailySessions, 0), 0, 9);
+    d.rewardNeed = clamp(num(s.rewardNeed, 2), 1, 5);
+    d.dailyCap = clamp(num(s.dailyCap, 2), 0, 10);
+    d.lockOn = !!s.lockOn;
+    d.lockStart = /^\d\d:\d\d$/.test(s.lockStart) ? s.lockStart : '21:00';
+    d.lockEnd = /^\d\d:\d\d$/.test(s.lockEnd) ? s.lockEnd : '07:00';
+    d.remoteLock = !!s.remoteLock;
+    d.bonusDate = typeof s.bonusDate === 'string' ? s.bonusDate : '';
+    d.bonusMinutes = clamp(num(s.bonusMinutes, 0), 0, 240);
+    var rc = s.remoteCommand;
+    d.remoteCommand = (rc && typeof rc === 'object' && typeof rc.id === 'string' && rc.id.length <= 90)
+      ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : (rc.kind === 'praise' ? 'praise' : 'preset'),
+          preset: String(rc.preset || '').slice(0, 16), sender: String(rc.sender || '').slice(0, 10),
+          useVoice: (rc.useVoice === 'mom' || rc.useVoice === 'dad') ? rc.useVoice : '',
+          text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
+          stars: Math.min(5, Math.max(0, Math.round(num(rc.stars, 0)))),
+          createdAt: num(rc.createdAt, 0) } : null;
+    d.voiceClip = cleanClip(s.voiceClip);
+    d.voices = normalizeVoices(s.voices);
+    d.promises = normalizePromises(s.promises);
+    d.slots = normalizeSlots(s.slots);
+    d.syncedAt = num(s.syncedAt, 0);
+    return d;
+  }
+
+  /* ── 화면 ─────────────────────────────────────────────── */
+  var PTABS = ['call', 'time', 'wish', 'acct'];
+  var curTab = 'call';
+  try { var savedTab = localStorage.getItem(TAB_KEY) || ''; if (PTABS.indexOf(savedTab) >= 0) curTab = savedTab; } catch (e) {}
+
+  function setTab(name) {
+    if (PTABS.indexOf(name) < 0) name = 'call';
+    curTab = name;
+    try { localStorage.setItem(TAB_KEY, name); } catch (e) {}
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-ptab') === name;
+      tabs[i].classList.toggle('on', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    var panels = document.querySelectorAll('.panel[data-ptab-panel]');
+    if (panels.length) {
+      for (var j = 0; j < panels.length; j++) panels[j].hidden = panels[j].getAttribute('data-ptab-panel') !== name;
+    }
+    var map = { call: 'panelCall', time: 'panelTime', wish: 'panelWish', acct: 'panelAcct' };
+    var loggedIn = !!cfg.session && !lockShown;
+    PTABS.forEach(function (k) {
+      var el = $(map[k]);
+      if (el) el.hidden = !loggedIn || (k !== name);
+    });
+    if ($('loginPanel')) $('loginPanel').hidden = loggedIn;
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
+  }
+
   function renderLogin() {
     var on = !!cfg.session;
     if (!on) clearLockScreen();
-    $('loginCard').classList.toggle('hide', on || lockShown);
-    $('appBox').classList.toggle('hide', !on || lockShown);
+    if ($('loginCard')) $('loginCard').classList.toggle('hide', on || lockShown);
+    if ($('loginPanel')) $('loginPanel').hidden = on || lockShown;
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.disabled = !on;
+      t.style.opacity = on ? '' : '.45';
+    });
     if (on) {
       var a = sessionUser() || {};
-      var who = a.name ? (a.email ? a.name + ' · ' + a.email : a.name) : (a.email || cfg.email || '로그인 계정');
       var how = a.provider === 'kakao' ? '카카오' : (a.provider === 'google' ? '구글' : '이메일');
-      $('hi').textContent = who + ' (' + how + ') 로 로그인했어요.';
+      var who = a.name ? a.name : (a.email || cfg.email || '로그인 계정');
+      $('headWho').textContent = who + ' · ' + how;
+      if ($('acctWho')) {
+        $('acctWho').textContent = (a.email || cfg.email || '') + ' · ' + how + ' 로그인';
+        $('acctWho').setAttribute('data-on', '1');
+      }
     } else {
-      $('hi').textContent = '부모님 계정으로 로그인하면 유민이의 별·기록을 보고, 유튜브 시청 시간과 잠금을 바꿀 수 있어요.';
+      $('headWho').textContent = '로그인 전';
+      if ($('acctWho')) {
+        $('acctWho').textContent = '로그인하지 않았어요 (기록을 보려면 로그인해 주세요)';
+        $('acctWho').setAttribute('data-on', '0');
+      }
     }
   }
 
-  function render() {
-    if (!settings) return;
-    $('ytMinutesVal').textContent = settings.ytMinutes + '분';
-    $('rewardNeedVal').textContent = settings.rewardNeed + '회';
-    $('dailyCapVal').textContent = settings.dailyCap ? settings.dailyCap + '개' : '제한 없음';
-    $('lockStart').value = settings.lockStart;
-    $('lockEnd').value = settings.lockEnd;
-    setToggle($('lockToggle'), !!settings.lockOn);
-    setToggle($('remoteToggle'), !!settings.remoteLock);
-    var chips = document.querySelectorAll('#ytMaxChips [data-ytmax]');
-    for (var i = 0; i < chips.length; i++) {
-      chips[i].classList.toggle('on', Number(chips[i].getAttribute('data-ytmax')) === settings.ytDailySessions);
-    }
-    var bonusToday = settings.bonusDate === todayStr() ? settings.bonusMinutes : 0;
-    $('todayBonus').textContent = bonusToday ? '오늘 ' + bonusToday + '분 더 연장했어요.' : '오늘은 연장하지 않았어요.';
+  function setToggle(btn, on) {
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
-
-  /* 성을 뺀 이름으로 부른다 (정유민 → 유민이) */
+  function timeLabel(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    return p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
   function given(name) {
     var s = String(name || '').trim();
     if (!s) return '유민';
@@ -484,45 +840,317 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     return s.slice(1);
   }
 
-  function renderBook() {
+  function renderSummary() {
     var b = book || {};
-    var name = (typeof b.name === 'string' && b.name.trim()) ? b.name.trim() : '유민이';
-    $('kidTitle').textContent = given(name) + '이의 오늘';
-    $('sumStars').textContent = num(b.stars, 0) + '개';
-    $('sumMap').textContent = num(b.placed, 0) + ' / 14';
+    if ($('sumStars')) $('sumStars').textContent = (num(b.stars, 0) + '개');
+    if ($('sumMap')) $('sumMap').textContent = (num(b.placed, 0) + '/14');
     var r = b.reward && typeof b.reward === 'object' ? b.reward : {};
     var today = todayStr();
-    var lessons = (r.date === today) ? num(r.lessons, 0) : 0;
-    var sessions = (r.date === today) ? num(r.sessions, 0) : 0;
-    $('sumLearn').textContent = lessons + '회';
+    if ($('sumLearn')) $('sumLearn').textContent = ((r.date === today) ? num(r.lessons, 0) : 0) + '회';
     var tickets = num(b.tickets, 0);
-    var coupons = Array.isArray(b.coupons) ? b.coupons.length : 0;
-    $('sumCoupon').textContent = (tickets ? tickets + '장' : (coupons ? coupons + '장' : '0장'));
-    var running = num(r.endsAt, 0) > Date.now();
+    if ($('sumCoupon')) $('sumCoupon').textContent = tickets + '장';
+  }
+
+  function renderBook() {
+    renderSummary();
+    var b = book || {};
+    var name = (typeof b.name === 'string' && b.name.trim()) ? b.name.trim() : '유민이';
+    var r = b.reward && typeof b.reward === 'object' ? b.reward : {};
+    var today = todayStr();
+    var sessions = (r.date === today) ? num(r.sessions, 0) : 0;
     var maxS = settings ? settings.ytDailySessions : 0;
-    var line = '오늘 유튜브 키즈 ' + sessions + '회 봤어요';
-    if (maxS) line += ' / 하루 ' + maxS + '회';
-    if (running) {
-      var left = Math.ceil((num(r.endsAt, 0) - Date.now()) / 60000);
-      line += ' · 지금 보는 중 (약 ' + left + '분 남음)';
-    } else if (maxS && sessions >= maxS) {
-      line += ' · 오늘 몫을 다 마쳤어요';
+    var line = given(name) + '이 · 오늘 유튜브 키즈 ' + sessions + '회';
+    if (maxS) line += ' / ' + maxS + '회';
+    if (num(r.endsAt, 0) > Date.now()) {
+      line += ' · 지금 보는 중 (약 ' + Math.ceil((num(r.endsAt, 0) - Date.now()) / 60000) + '분 남음)';
     }
-    if (settings && settings.remoteLock) line += ' · 🔒 지금 잠금 중';
-    $('ytLine').textContent = line;
+    if (settings && settings.remoteLock) line += ' · 🔒 지금 잠금';
+    $('syncLine').textContent = line;
   }
 
-  function setToggle(btn, on) {
-    if (!btn) return;
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  function render() {
+    if (!settings) return;
+    setToggle($('lockToggle'), !!settings.lockOn);
+    setToggle($('remoteToggle'), !!settings.remoteLock);
+    $('ytMinutesVal').textContent = settings.ytMinutes + '분';
+    $('rewardNeedVal').textContent = settings.rewardNeed + '회';
+    $('dailyCapVal').textContent = settings.dailyCap ? settings.dailyCap + '개' : '제한 없음';
+    if (document.activeElement !== $('lockStart')) $('lockStart').value = settings.lockStart;
+    if (document.activeElement !== $('lockEnd')) $('lockEnd').value = settings.lockEnd;
+    var chips = document.querySelectorAll('#ytMaxChips [data-ytmax]');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('on', Number(chips[i].getAttribute('data-ytmax')) === settings.ytDailySessions);
+    }
+    var bonusToday = settings.bonusDate === todayStr() ? settings.bonusMinutes : 0;
+    $('todayBonus').textContent = bonusToday ? '오늘 ' + bonusToday + '분 더 연장했어요.' : '오늘은 연장하지 않았어요.';
+    renderVoices();
+    renderPromises();
+    renderClaims();
+    renderSlots();
+    var hasClip = !!(settings.voiceClip && settings.voiceClip.data);
+    if ($('recSend')) $('recSend').disabled = !hasClip || !!rec.active;
   }
 
-  function timeLabel(ts) {
-    if (!ts) return '';
-    var d = new Date(ts);
-    return p2(d.getHours()) + ':' + p2(d.getMinutes());
+  /* ── 목소리 ───────────────────────────────────────────── */
+  var rec = { active: false, key: '', chunks: [], media: null, timer: null, draft: { mom: '', dad: '', msg: '' }, audio: null };
+  function voiceLabel(key) {
+    var clip = settings && settings.voices ? settings.voices[key] : null;
+    if (clip && clip.data) return '저장됨 · ' + (clip.updatedAt ? timeLabel(clip.updatedAt) : '녹음 있음');
+    return '아직 저장하지 않았어요';
+  }
+  function renderVoices() {
+    ['mom', 'dad'].forEach(function (k) {
+      var el = $('voiceState' + (k === 'mom' ? 'Mom' : 'Dad'));
+      if (!el) return;
+      var clip = settings && settings.voices ? settings.voices[k] : null;
+      el.textContent = voiceLabel(k);
+      el.classList.toggle('on', !!(clip && clip.data));
+      var play = document.querySelector('[data-vplay="' + k + '"]');
+      if (play) play.disabled = !(rec.draft[k] || (clip && clip.data));
+      var save = document.querySelector('[data-vsave="' + k + '"]');
+      if (save) save.disabled = !rec.draft[k];
+      var del = document.querySelector('[data-vdel="' + k + '"]');
+      if (del) del.hidden = !(clip && clip.data);
+      var rb = document.querySelector('[data-vrec="' + k + '"]');
+      if (rb) rb.disabled = rec.active && rec.key !== k;
+    });
+    if ($('recPlay')) $('recPlay').disabled = !rec.draft.msg;
+    if ($('recSend')) $('recSend').disabled = !rec.draft.msg && !(settings && settings.voiceClip && settings.voiceClip.data);
+  }
+  function recStateMsg(msg, kind) {
+    var el = $('voiceRecState');
+    if (el) { el.textContent = msg || ''; el.className = 'rec-state' + (kind ? ' ' + kind : ''); }
+    var el2 = $('recState');
+    if (el2 && rec.key === 'msg') { el2.textContent = msg || ''; el2.className = 'rec-state' + (kind ? ' ' + kind : ''); }
+  }
+  function stopTracks() {
+    try { if (rec.media) rec.media.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    rec.media = null;
+  }
+  function startRec(key) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      recStateMsg('이 브라우저에서는 녹음을 지원하지 않아요. 최신 Safari나 Chrome에서 열어 주세요.', 'rec'); return;
+    }
+    if (rec.active) return;
+    rec.key = key; rec.chunks = [];
+    recStateMsg('마이크 권한을 기다리는 중…');
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+      .then(function (stream) {
+        rec.media = stream;
+        var opts = {};
+        var cand = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'];
+        for (var i = 0; i < cand.length; i++) {
+          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(cand[i])) { opts.mimeType = cand[i]; break; }
+        }
+        var mr = new MediaRecorder(stream, opts);
+        rec.recorder = mr;
+        mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) rec.chunks.push(ev.data); };
+        mr.onerror = function () { recStateMsg('녹음 중 문제가 생겼어요. 다시 시도해 주세요.', 'rec'); };
+        mr.onstop = function () {
+          stopTracks();
+          var type = (mr && mr.mimeType) || 'audio/webm';
+          var blob = new Blob(rec.chunks, { type: type });
+          rec.active = false;
+          rec.recorder = null;
+          if (!blob.size) { recStateMsg('녹음된 소리가 없어요. 마이크 권한을 확인해 주세요.', 'rec'); renderVoices(); return; }
+          if (blob.size > 120000) { recStateMsg('녹음이 너무 길어요. 5초 안으로 다시 해 주세요.', 'rec'); renderVoices(); return; }
+          var reader = new FileReader();
+          reader.onload = function () {
+            rec.draft[rec.key] = String(reader.result || '');
+            var label = rec.key === 'mom' ? '엄마 목소리' : (rec.key === 'dad' ? '아빠 목소리' : '음성 메시지');
+            recStateMsg(label + ' 녹음 완료! 들어 보고 저장해 주세요.', 'ok');
+            renderVoices();
+          };
+          reader.onerror = function () { recStateMsg('녹음 파일을 읽지 못했어요.', 'rec'); };
+          reader.readAsDataURL(blob);
+        };
+        mr.start();
+        rec.active = true;
+        recStateMsg('🔴 녹음 중… 5초 뒤 자동으로 멈춰요.', 'rec');
+        renderVoices();
+        rec.timer = setTimeout(stopRec, 5000);
+      })
+      .catch(function () {
+        rec.active = false;
+        recStateMsg('마이크 권한을 허용한 뒤 다시 눌러 주세요.', 'rec');
+        renderVoices();
+      });
+  }
+  function stopRec() {
+    if (rec.timer) { clearTimeout(rec.timer); rec.timer = null; }
+    if (rec.recorder && rec.recorder.state !== 'inactive') { try { rec.recorder.stop(); } catch (e) {} }
+    if ($('recStop')) $('recStop').disabled = true;
+  }
+  function playDraft(key) {
+    var data = rec.draft[key] || (settings && settings.voices && settings.voices[key] ? settings.voices[key].data : '');
+    if (!data) return;
+    try {
+      if (rec.audio) { rec.audio.pause(); rec.audio.src = ''; }
+      rec.audio = new Audio(data);
+      rec.audio.play().catch(function () { recStateMsg('미리 듣기를 시작하지 못했어요. 다시 눌러 주세요.', 'rec'); });
+    } catch (e) { recStateMsg('미리 듣기를 시작하지 못했어요.', 'rec'); }
+  }
+  function clipFromDraft(key) {
+    var data = rec.draft[key];
+    if (!data) return null;
+    return { data: data, type: (data.match(/^data:([^;]+)/) || [])[1] || 'audio/webm', duration: 5, updatedAt: Date.now() };
   }
 
+  function renderPromises() {
+    var box = $('pList');
+    if (!box) return;
+    box.innerHTML = '';
+    var list = settings ? settings.promises : [];
+    if (!list.length) {
+      box.innerHTML = '<p class="hint" style="margin:8px 0 0;">아직 정한 약속이 없어요. 위에서 첫 약속을 만들어 주세요.</p>';
+      return;
+    }
+    var stars = num(book && book.stars, 0);
+    list.forEach(function (p) {
+      var cur = Math.max(0, stars - p.base);
+      var done = cur >= p.need;
+      var paid = !!p.doneAt;
+      var row = document.createElement('div');
+      row.className = 'promise-row';
+      var em = document.createElement('div');
+      em.className = 'pemo'; em.textContent = p.emoji || '🎁';
+      var body = document.createElement('div');
+      body.className = 'pbody';
+      var t = document.createElement('div');
+      t.className = 'ptitle'; t.textContent = p.title;
+      var sub = document.createElement('div');
+      sub.className = 'psub';
+      sub.textContent = paid
+        ? '받음 · 지난번에 ' + p.need + '개를 채워 사용했어요' + (done ? '' : ' · 다음 목표까지 ' + (p.need - cur) + '개')
+        : (done ? '달성! 유민이가 부모님께 알릴 수 있어요' : '별 ' + Math.min(cur, p.need) + ' / ' + p.need + ' · ' + (p.need - cur) + '개 남음');
+      var track = document.createElement('div');
+      track.className = 'ptrack';
+      var fill = document.createElement('div');
+      fill.className = 'pfill' + (done ? ' done' : '');
+      fill.style.width = Math.min(100, Math.round(Math.min(cur, p.need) / p.need * 100)) + '%';
+      track.appendChild(fill);
+      body.appendChild(t); body.appendChild(sub); body.appendChild(track);
+      var act = document.createElement('div');
+      act.className = 'pact';
+      if (done) {
+        var okBtn = document.createElement('button');
+        okBtn.type = 'button'; okBtn.className = 'mini ok'; okBtn.textContent = '사용 완료';
+        okBtn.addEventListener('click', function () { finishPromise(p.id); });
+        act.appendChild(okBtn);
+      }
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button'; delBtn.className = 'mini'; delBtn.textContent = '삭제';
+      delBtn.addEventListener('click', function () { removePromise(p.id); });
+      act.appendChild(delBtn);
+      row.appendChild(em); row.appendChild(body); row.appendChild(act);
+      box.appendChild(row);
+    });
+  }
+
+  function renderClaims() {
+    var box = $('pClaims');
+    if (!box) return;
+    box.innerHTML = '';
+    var reqs = (book && Array.isArray(book.requests)) ? book.requests.filter(function (r) {
+      return r && (r.kind === 'promise' || r.kind === 'coupon');
+    }) : [];
+    if (!reqs.length) {
+      box.innerHTML = '<p class="hint" style="margin:2px 0;">아직 연 약속이 없어요.</p>';
+      return;
+    }
+    var promises = settings ? settings.promises : [];
+    reqs.slice(0, 12).forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'claim-row';
+      var em = document.createElement('span');
+      em.textContent = r.emoji || '🎁';
+      var grow = document.createElement('div');
+      grow.className = 'grow';
+      var name = document.createElement('div');
+      name.textContent = r.name + (r.kind === 'promise' ? ' · 약속 쿠폰' : ' · 소원 쿠폰');
+      var small = document.createElement('small');
+      small.textContent = timeLabel(r.time) + (r.kind === 'promise' ? '' : ' · 쿠폰 ' + (r.tickets || 1) + '장');
+      grow.appendChild(name); grow.appendChild(small);
+      row.appendChild(em); row.appendChild(grow);
+      if (r.kind === 'promise') {
+        var p = null;
+        for (var i = 0; i < promises.length; i++) if (promises[i].id === r.promiseId) { p = promises[i]; break; }
+        var done = p && Number(p.doneAt) >= Number(r.time || 0);
+        var tag = document.createElement('button');
+        tag.type = 'button';
+        tag.className = 'mini' + (done ? '' : ' ok');
+        tag.textContent = done ? '사용 완료' : '사용 완료 처리';
+        tag.disabled = !!done;
+        if (!done && p) tag.addEventListener('click', function () { finishPromise(p.id); });
+        row.appendChild(tag);
+      } else {
+        var w = document.createElement('span');
+        w.className = 'mini';
+        w.textContent = '태블릿에서 사용';
+        row.appendChild(w);
+      }
+      box.appendChild(row);
+    });
+  }
+
+  var SLOTS = [
+    { key: 'hangul', emoji: '✏️', title: '한글' },
+    { key: 'math', emoji: '🔢', title: '수학' },
+    { key: 'lang', emoji: '🔤', title: '언어' },
+    { key: 'library', emoji: '📚', title: '도서관' },
+    { key: 'reward', emoji: '🎬', title: '유튜브 키즈 (보상)' }
+  ];
+  function renderSlots() {
+    var box = $('appSlots');
+    if (!box) return;
+    box.innerHTML = '';
+    var apps = (book && Array.isArray(book.apps)) ? book.apps : [];
+    var slots = (settings && settings.slots) || {};
+    SLOTS.forEach(function (slot) {
+      var cur = slots[slot.key] || { name: '', pkg: '' };
+      var row = document.createElement('div');
+      row.className = 'slot-row';
+      var em = document.createElement('div');
+      em.className = 'semo'; em.textContent = slot.emoji;
+      var body = document.createElement('div');
+      body.className = 'sbody';
+      var t = document.createElement('div');
+      t.className = 'stitle'; t.textContent = slot.title;
+      var curEl = document.createElement('div');
+      curEl.className = 'scur';
+      curEl.textContent = cur.name ? cur.name : '아직 연결 안 했어요';
+      body.appendChild(t); body.appendChild(curEl);
+      var sel = document.createElement('select');
+      sel.setAttribute('aria-label', slot.title + '에 연결할 앱');
+      var opt0 = document.createElement('option');
+      opt0.value = ''; opt0.textContent = apps.length ? '앱 고르기' : '목록 기다리는 중';
+      sel.appendChild(opt0);
+      apps.forEach(function (a) {
+        var o = document.createElement('option');
+        o.value = a.pkg; o.textContent = a.label;
+        if (a.pkg === cur.pkg) o.selected = true;
+        sel.appendChild(o);
+      });
+      if (!apps.length) sel.disabled = true;
+      sel.addEventListener('change', function () {
+        var pkg = this.value || '';
+        var name = '';
+        for (var i = 0; i < apps.length; i++) if (apps[i].pkg === pkg) { name = apps[i].label; break; }
+        var next = Object.assign({}, slots);
+        next[slot.key] = { name: name, pkg: pkg };
+        push({ slots: next }, pkg ? slot.title + ' 칸에 ' + name + ' 연결했어요' : slot.title + ' 칸 연결을 풀었어요');
+      });
+      row.appendChild(em); row.appendChild(body); row.appendChild(sel);
+      box.appendChild(row);
+    });
+    if ($('appState')) {
+      $('appState').textContent = apps.length
+        ? '태블릿이 보낸 앱 ' + apps.length + '개에서 고를 수 있어요.'
+        : '태블릿에서 앱 목록을 아직 받지 못했어요. 태블릿을 켜 두면 잠시 뒤 채워져요.';
+    }
+  }
+
+  /* ── 서버 ─────────────────────────────────────────────── */
   function pull(silent) {
     if (busy) return Promise.resolve();
     if (!cfg.session) return Promise.resolve();
@@ -535,7 +1163,12 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       })
       .then(function (rows) {
         var row = rows && rows[0];
-        if (!row) { state('아직 태블릿이 동기화하지 않았어요.', 'err'); return; }
+        if (!row) {
+          state('아직 태블릿이 동기화하지 않았어요. 태블릿을 켜 두면 이어져요.', 'err');
+          renderSummary(); renderBook(); renderPromises(); renderClaims(); renderSlots();
+          busy = false;
+          return;
+        }
         book = row.book || {};
         settings = normalize(row.settings || {});
         cfg.lastSync = Date.now();
@@ -543,7 +1176,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
         render();
         renderBook();
         $('syncLine').textContent = '마지막 확인 ' + timeLabel(cfg.lastSync) + ' · 태블릿과 같은 계정으로 보고 있어요';
-        state('');
+        if ($('saveState')) state('');
         busy = false;
       })
       .catch(function (e) {
@@ -553,33 +1186,12 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       });
   }
 
-  function normalize(s) {
-    var d = {
-      ytMinutes: 20, ytDailySessions: 0, rewardNeed: 2, dailyCap: 2,
-      lockOn: false, lockStart: '21:00', lockEnd: '07:00',
-      remoteLock: false, bonusDate: '', bonusMinutes: 0
-    };
-    if (!s || typeof s !== 'object') return d;
-    d.ytMinutes = clamp(num(s.ytMinutes, 20), 5, 180);
-    d.ytDailySessions = clamp(num(s.ytDailySessions, 0), 0, 9);
-    d.rewardNeed = clamp(num(s.rewardNeed, 2), 1, 5);
-    d.dailyCap = clamp(num(s.dailyCap, 2), 0, 10);
-    d.lockOn = !!s.lockOn;
-    d.lockStart = /^\d\d:\d\d$/.test(s.lockStart) ? s.lockStart : '21:00';
-    d.lockEnd = /^\d\d:\d\d$/.test(s.lockEnd) ? s.lockEnd : '07:00';
-    d.remoteLock = !!s.remoteLock;
-    d.bonusDate = typeof s.bonusDate === 'string' ? s.bonusDate : '';
-    d.bonusMinutes = clamp(num(s.bonusMinutes, 0), 0, 240);
-    return d;
-  }
-
   function push(patch, okMsg) {
-    if (!settings) return Promise.resolve();
+    if (!settings) return Promise.resolve(false);
     var next = normalize(Object.assign({}, settings, patch || {}));
     next.syncedAt = Date.now();
     settings = next;
     render();
-    renderBook();
     state('태블릿에 저장하는 중…');
     return ensureToken()
       .then(ensureIdentity)
@@ -590,20 +1202,24 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       })
       .then(function (rows) {
         if (rows && rows.length === 0) {
-          /* 행이 없으면 만든다 */
           return req('POST', '/rest/v1/family_state',
             { id: getFamilyId(), book: book || {}, settings: next, settings_updated_at: Date.now() },
             { 'Prefer': 'return=minimal' });
         }
       })
-      .then(function () { state(okMsg || '저장했어요 · 태블릿이 1분 안에 받아 가요', 'ok'); })
+      .then(function () {
+        state(okMsg || '저장했어요 · 태블릿이 10초 안에 받아 가요', 'ok');
+        if (okMsg) toast(okMsg);
+        return true;
+      })
       .catch(function (e) {
         if (e && (e.status === 401 || e.expired)) expireSession('로그인이 만료됐어요. 다시 로그인한 뒤 바꿔 주세요.');
         else state('저장하지 못했어요. 다시 눌러 주세요.', 'err');
+        return false;
       });
   }
 
-  /* ── 로그인 ─────────────────────────────────────────── */
+  /* ── 로그인 ───────────────────────────────────────────── */
   if ($('email')) $('email').value = cfg.email || '';
   $('showPassword').addEventListener('click', function () {
     var field = $('password');
@@ -639,20 +1255,18 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       $('passwordChangeBox').classList.add('hide');
       $('passwordChangeState').textContent = '비밀번호를 변경했어요.';
       state('비밀번호를 변경했어요.', 'ok');
+      toast('비밀번호를 변경했어요');
     }).catch(function () {
       $('passwordChangeState').textContent = '변경하지 못했어요. 다시 로그인한 뒤 시도해 주세요.';
     }).then(function () { btn.disabled = false; });
   });
 
-  /* ── 로그인: 카카오 · 구글 · 이메일 ─────────────────── */
   function lgState(msg, kind) {
     var el = $('loginState');
     if (!el) return;
     el.textContent = msg || '';
     el.className = 'state' + (kind ? ' ' + kind : '');
   }
-  /* 로그인 세션이 만료되면 로그인 화면으로 돌려보내고, 왜 돌아왔는지 loginState 에 남긴다
-     (#saveState 는 #appBox 안이라 로그인 화면에서는 보이지 않는다) */
   function expireSession(msg) {
     setSession(null);
     settings = null;
@@ -664,8 +1278,8 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     state('');
     lgBusy(false);
     lgState(msg || '로그인이 만료됐어요. 다시 로그인해 주세요.', 'err');
+    setTab('call');
   }
-
   function lgBusy(on, text) {
     ['loginBtn', 'signupBtn', 'lgKakao', 'lgGoogle'].forEach(function (id) {
       var b = $(id);
@@ -692,6 +1306,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     reloadLock();
     renderLogin();
     if (cfg.session && lockEnabled()) { showLock(''); return; }
+    setTab(curTab);
     pull(false);
     startPolling();
   }
@@ -703,7 +1318,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { lgState('이메일 형식을 확인해 주세요.', 'err'); return; }
     if (!pw) { lgState('비밀번호를 넣어 주세요.', 'err'); return; }
     var path = mode === 'signup' ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password';
-    var body = mode === 'signup' ? { email: em, password: pw } : { email: em, password: pw };
+    var body = { email: em, password: pw };
     lgBusy(true, mode === 'signup' ? '가입하는 중…' : '로그인하는 중…');
     req('POST', path, body)
       .then(function (res) {
@@ -725,7 +1340,6 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       });
   }
 
-  /* 카카오/구글: Supabase authorize 로 보냈다가 이 페이지로 돌아온다 (sync.js 와 같은 방식) */
   var PENDING_PROVIDER_KEY = 'byeol-parent-oauth-provider';
   function signInWithProvider(provider) {
     var back = location.origin + location.pathname;
@@ -735,7 +1349,6 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       + '&redirect_to=' + encodeURIComponent(back));
   }
 
-  /* 돌아온 주소(#access_token=… / ?error=…)를 세션으로 옮기고 주소창의 토큰은 지운다 */
   function captureOAuth() {
     var hash = location.hash || '';
     var search = location.search || '';
@@ -769,10 +1382,12 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     state('');
     lgState('');
     lgBusy(false);
+    setTab('call');
+    toast('로그아웃했어요');
   });
   $('refreshBtn').addEventListener('click', function () { pull(false); });
 
-  /* ── 조절 버튼 ──────────────────────────────────────── */
+  /* ── 조절 버튼 ────────────────────────────────────────── */
   var steps = document.querySelectorAll('[data-step]');
   for (var i = 0; i < steps.length; i++) {
     steps[i].addEventListener('click', function () {
@@ -787,9 +1402,9 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     });
   }
 
-  var chips = document.querySelectorAll('#ytMaxChips [data-ytmax]');
-  for (var c = 0; c < chips.length; c++) {
-    chips[c].addEventListener('click', function () {
+  var ytChips = document.querySelectorAll('#ytMaxChips [data-ytmax]');
+  for (var c = 0; c < ytChips.length; c++) {
+    ytChips[c].addEventListener('click', function () {
       var v = Number(this.getAttribute('data-ytmax')) || 0;
       push({ ytDailySessions: v }, v ? '하루 ' + v + '회로 저장했어요' : '하루 횟수 제한을 풀었어요');
     });
@@ -823,44 +1438,209 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     push({ lockEnd: this.value || settings.lockEnd }, '잠금 끝 시각을 바꿨어요');
   });
 
-  /* ── 로그인 버튼 연결 ────────────────────────────────── */
+  /* ── 호출 · 칭찬 ──────────────────────────────────────── */
+  function makeCommandId() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return 'cmd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
+  }
+  var senderChips = document.querySelectorAll('#senderChips [data-sender]');
+  for (var s = 0; s < senderChips.length; s++) {
+    senderChips[s].addEventListener('click', function () {
+      draft.sender = this.getAttribute('data-sender');
+      for (var k = 0; k < senderChips.length; k++) senderChips[k].classList.toggle('on', senderChips[k] === this);
+    });
+  }
+  var praiseChips = document.querySelectorAll('#praiseBonusChips [data-bonus-star]');
+  for (var ps = 0; ps < praiseChips.length; ps++) {
+    praiseChips[ps].addEventListener('click', function () {
+      draft.praiseStars = Number(this.getAttribute('data-bonus-star')) || 0;
+      for (var k = 0; k < praiseChips.length; k++) praiseChips[k].classList.toggle('on', praiseChips[k] === this);
+    });
+  }
+
+  function sendCommand(cmd, okMsg) {
+    cmd.id = makeCommandId();
+    cmd.createdAt = Date.now();
+    cmd.sender = draft.sender;
+    cmd.useVoice = draft.sender === '아빠' ? 'dad' : 'mom';
+    return push({ remoteCommand: cmd }, okMsg);
+  }
+
+  var callBtns = document.querySelectorAll('[data-call]');
+  for (var ci = 0; ci < callBtns.length; ci++) {
+    callBtns[ci].addEventListener('click', function () {
+      if (!settings) { toast('먼저 로그인해 주세요'); return; }
+      var phrase = this.getAttribute('data-phrase');
+      var btn = this;
+      btn.disabled = true;
+      sendCommand({
+        kind: 'preset', preset: this.getAttribute('data-call'),
+        text: phrase, emoji: this.querySelector('span') ? this.querySelector('span').textContent : '🐶'
+      }, '호출을 태블릿으로 보냈어요').then(function (ok) {
+        btn.disabled = false;
+        $('callState').textContent = ok ? draft.sender + ' 호출을 보냈어요. 태블릿이 온라인이면 10초 안에 울려요.' : '';
+        $('callState').className = 'state' + (ok ? ' ok' : ' err');
+      });
+    });
+  }
+
+  $('praiseStampBtn').addEventListener('click', function () {
+    if (!settings) { toast('먼저 로그인해 주세요'); return; }
+    var btn = this;
+    btn.disabled = true;
+    sendCommand({
+      kind: 'praise', emoji: '🏅', stars: draft.praiseStars,
+      text: draft.sender + '가 칭찬 도장을 쾅 찍었어!'
+    }, '칭찬 도장을 보냈어요').then(function (ok) {
+      btn.disabled = false;
+      $('praiseState').textContent = ok
+        ? '칭찬 도장을 보냈어요' + (draft.praiseStars ? ' · 별 +' + draft.praiseStars : '')
+        : '';
+      $('praiseState').className = 'state' + (ok ? ' ok' : ' err');
+    });
+  });
+
+  /* 방금 녹음한 음성 한 번 보내기 */
+  $('recBtn').addEventListener('click', function () { startRec('msg'); });
+  $('recStop').addEventListener('click', function () { stopRec(); });
+  $('recPlay').addEventListener('click', function () { playDraft('msg'); });
+  $('recSend').addEventListener('click', function () {
+    if (!settings) return;
+    var clip = clipFromDraft('msg');
+    if (!clip) { toast('먼저 녹음해 주세요'); return; }
+    var btn = this;
+    btn.disabled = true;
+    push({ voiceClip: clip, remoteCommand: {
+      id: makeCommandId(), kind: 'voice', emoji: '💌', sender: draft.sender,
+      useVoice: '', stars: 0, createdAt: Date.now(),
+      text: draft.sender + '가 음성 메시지를 보냈어. 들어 보자!'
+    } }, '음성 메시지를 보냈어요').then(function (ok) {
+      btn.disabled = !ok;
+      $('recState').textContent = ok ? '음성 메시지를 보냈어요. 태블릿이 10초 안에 들려줘요.' : '전송에 실패했어요. 다시 보내 주세요.';
+      $('recState').className = 'rec-state' + (ok ? ' ok' : ' rec');
+    });
+  });
+
+  /* ── 목소리 저장 ──────────────────────────────────────── */
+  ['mom', 'dad'].forEach(function (key) {
+    var rb = document.querySelector('[data-vrec="' + key + '"]');
+    if (rb) rb.addEventListener('click', function () { startRec(key); });
+    var pb = document.querySelector('[data-vplay="' + key + '"]');
+    if (pb) pb.addEventListener('click', function () { playDraft(key); });
+    var sb = document.querySelector('[data-vsave="' + key + '"]');
+    if (sb) sb.addEventListener('click', function () {
+      if (!settings) return;
+      var clip = clipFromDraft(key);
+      if (!clip) { toast('먼저 녹음해 주세요'); return; }
+      var voices = Object.assign({ mom: null, dad: null }, settings.voices || {});
+      voices[key] = clip;
+      var btn = this;
+      btn.disabled = true;
+      push({ voices: voices }, (key === 'mom' ? '엄마' : '아빠') + ' 목소리를 저장했어요').then(function (ok) {
+        btn.disabled = !ok;
+        if (ok) { rec.draft[key] = ''; renderVoices(); }
+      });
+    });
+    var db = document.querySelector('[data-vdel="' + key + '"]');
+    if (db) db.addEventListener('click', function () {
+      if (!settings) return;
+      var voices = Object.assign({ mom: null, dad: null }, settings.voices || {});
+      voices[key] = null;
+      rec.draft[key] = '';
+      push({ voices: voices }, (key === 'mom' ? '엄마' : '아빠') + ' 목소리를 지웠어요');
+    });
+  });
+
+  /* ── 약속 쿠폰 ────────────────────────────────────────── */
+  var pEmojiBtns = document.querySelectorAll('#pEmojiChips [data-pemoji]');
+  for (var pe = 0; pe < pEmojiBtns.length; pe++) {
+    pEmojiBtns[pe].addEventListener('click', function () {
+      draft.emoji = this.getAttribute('data-pemoji') || '🎁';
+      for (var k = 0; k < pEmojiBtns.length; k++) pEmojiBtns[k].classList.toggle('on', pEmojiBtns[k] === this);
+    });
+  }
+  var pSteps = document.querySelectorAll('[data-pstep]');
+  for (var pst = 0; pst < pSteps.length; pst++) {
+    pSteps[pst].addEventListener('click', function () {
+      draft.need = clamp(draft.need + Number(this.getAttribute('data-pstep')), 1, 50);
+      $('pNeedVal').textContent = draft.need + '개';
+    });
+  }
+  $('pAdd').addEventListener('click', function () {
+    if (!settings) { toast('먼저 로그인해 주세요'); return; }
+    var title = ($('pTitle').value || '').trim();
+    if (!title) { $('promiseState').textContent = '약속 이름을 적어 주세요.'; $('promiseState').className = 'state err'; return; }
+    var stars = num(book && book.stars, 0);
+    var list = (settings.promises || []).slice();
+    if (list.length >= 8) { $('promiseState').textContent = '약속은 8개까지 정할 수 있어요.'; return; }
+    list.push({
+      id: 'p' + Date.now().toString(36), emoji: draft.emoji, title: title.slice(0, 40),
+      need: draft.need, base: stars, createdAt: Date.now(), doneAt: 0, doneCount: 0
+    });
+    var btn = this;
+    btn.disabled = true;
+    push({ promises: list }, '약속 쿠폰을 만들었어요').then(function (ok) {
+      btn.disabled = false;
+      if (ok) {
+        $('pTitle').value = '';
+        $('promiseState').textContent = '약속을 만들었어요. 유민이 소원 쿠폰 탭에 보여요.';
+        $('promiseState').className = 'state ok';
+      }
+    });
+  });
+  function finishPromise(id) {
+    if (!settings) return;
+    var stars = num(book && book.stars, 0);
+    var list = (settings.promises || []).map(function (p) {
+      if (p.id !== id) return p;
+      return Object.assign({}, p, { doneAt: Date.now(), doneCount: (p.doneCount || 0) + 1, base: stars });
+    });
+    push({ promises: list }, '약속을 사용 완료로 정리했어요');
+  }
+  function removePromise(id) {
+    if (!settings) return;
+    var list = (settings.promises || []).filter(function (p) { return p.id !== id; });
+    push({ promises: list }, '약속을 지웠어요');
+  }
+
+  /* ── 로그인 버튼 ──────────────────────────────────────── */
   var lgForm = $('lgForm');
   if (lgForm) lgForm.addEventListener('submit', function (ev) { ev.preventDefault(); lgEmailAuth('login'); });
-  var signupBtn = $('signupBtn');
-  if (signupBtn) signupBtn.addEventListener('click', function () { lgEmailAuth('signup'); });
-  var kakaoBtn = $('lgKakao');
-  if (kakaoBtn) kakaoBtn.addEventListener('click', function () { signInWithProvider('custom:kakao-oidc'); });
-  var googleBtn = $('lgGoogle');
-  if (googleBtn) googleBtn.addEventListener('click', function () { signInWithProvider('google'); });
+  if ($('signupBtn')) $('signupBtn').addEventListener('click', function () { lgEmailAuth('signup'); });
+  if ($('lgKakao')) $('lgKakao').addEventListener('click', function () { signInWithProvider('custom:kakao-oidc'); });
+  if ($('lgGoogle')) $('lgGoogle').addEventListener('click', function () { signInWithProvider('google'); });
 
   var pollTimer = null;
-  function startPolling() {    if (pollTimer || !cfg.session) return;
+  function startPolling() {
+    if (pollTimer || !cfg.session) return;
     pollTimer = setInterval(function () {
       if (document.visibilityState === 'visible' && cfg.session && !lockShown) pull(true);
-    }, 20000);
+    }, 10000);
   }
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && cfg.session && !lockShown) pull(true);
   });
-
-  /* 카카오·구글 화면에서 뒤로 돌아오면(bfcache) 버튼이 '이동 중' 상태로 남지 않게 */
   window.addEventListener('pageshow', function (ev) {
     if (!ev.persisted) return;
     if (!cfg.session) { lgBusy(false); lgState(''); }
   });
 
-  /* ══ 화면 잠금 (Face ID / 지문 + 4자리 백업 PIN) ═══════════════
-     · 잠금 설정은 이 기기(브라우저)의 localStorage 에 계정별로만 저장한다.
-     · iOS Safari(홈 화면 추가 포함)는 click 핸들러 안에서 곧바로
-       navigator.credentials.create / get 을 불러야 하므로, 버튼 핸들러에서
-       await 없이 바로 호출하고 나머지 처리는 그 뒤에 붙인다. */
+  /* 탭 버튼 */
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      if (!cfg.session) { lgState('로그인하면 이 메뉴를 쓸 수 있어요.', 'err'); return; }
+      setTab(this.getAttribute('data-ptab'));
+    });
+  });
+
+  /* ══ 화면 잠금 (Face ID / 지문 + 4자리 백업 PIN) ═══════════════ */
   var LOCK_KEY = 'byeol-parent-lock-v1';
-  var RELOCK_MS = 30000;          /* 30초 넘게 숨겼다 돌아오면 다시 잠근다 */
-  var lock = null;                /* {salt, hash, credId, bio, addedAt} */
-  var bioAvailable = false;       /* 이 기기에서 생체인증을 쓸 수 있는지 */
-  var authenticating = false;     /* 생체인증 창이 떠 있는 동안 true */
-  var lastAuthAt = 0;             /* 생체인증 창이 닫힌 시각 */
-  var hiddenAt = 0;               /* 화면을 숨긴 시각 */
+  var RELOCK_MS = 30000;
+  var lock = null;
+  var bioAvailable = false;
+  var authenticating = false;
+  var lastAuthAt = 0;
+  var hiddenAt = 0;
   var pinBuf = '';
   var lockShown = false;
   var setupOpen = false;
@@ -870,7 +1650,6 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     var e = String((u && u.email) || cfg.email || '').trim().toLowerCase();
     return e ? LOCK_KEY + ':' + e : '';
   }
-
   function reloadLock() {
     lock = null;
     var k = lockAccountKey();
@@ -878,18 +1657,14 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     try {
       var o = JSON.parse(localStorage.getItem(k) || 'null');
       if (o && typeof o === 'object' && o.hash && o.salt) {
-        lock = {
-          salt: String(o.salt), hash: String(o.hash),
-          credId: typeof o.credId === 'string' ? o.credId : '',
-          bio: !!o.bio, addedAt: num(o.addedAt, 0)
-        };
+        lock = { salt: String(o.salt), hash: String(o.hash), credId: typeof o.credId === 'string' ? o.credId : '', bio: !!o.bio, addedAt: num(o.addedAt, 0) };
       }
     } catch (e) { lock = null; }
   }
-  function saveLock(rec) {
+  function saveLock(rec2) {
     var k = lockAccountKey();
     if (!k) return false;
-    try { localStorage.setItem(k, JSON.stringify(rec)); return true; } catch (e) { return false; }
+    try { localStorage.setItem(k, JSON.stringify(rec2)); return true; } catch (e) { return false; }
   }
   function removeLock() {
     var k = lockAccountKey();
@@ -898,7 +1673,6 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
   }
   function lockEnabled() { return !!(lock && lock.hash && lock.salt); }
 
-  /* ── base64url · 난수 · PIN 해시 ─────────────────────── */
   function b64u(bytes) {
     var b = new Uint8Array(bytes), s = '';
     for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
@@ -917,8 +1691,6 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     else for (var i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
     return a;
   }
-  /* PIN 원문 대신 솔트를 붙인 SHA-256 만 저장한다.
-     4자리라 기기 안에서는 돌려 맞출 수 있으니, '아이 손을 막는' 수준의 잠금이다. */
   function hashPin(pin, salt) {
     var text = String(salt) + ':' + String(pin);
     if (window.crypto && window.crypto.subtle && window.TextEncoder) {
@@ -936,7 +1708,6 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
     return diff === 0;
   }
-
   function checkBio() {
     try {
       if (!window.PublicKeyCredential || !window.crypto) return Promise.resolve(false);
@@ -946,8 +1717,6 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
         .catch(function () { return false; });
     } catch (e) { return Promise.resolve(false); }
   }
-
-  /* ── 잠금 화면 ───────────────────────────────────────── */
   function lockMsg(id, msg, kind) {
     var el = $(id);
     if (!el) return;
@@ -975,14 +1744,13 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     }
     if ($('lockSetupBio')) $('lockSetupBio').classList.toggle('hide', !bioAvailable);
   }
-
   function showLock(msg) {
     if (!lockEnabled()) return;
     lockShown = true;
     pinBuf = '';
     renderDots();
-    if ($('appBox')) $('appBox').classList.add('hide');
-    if ($('loginCard')) $('loginCard').classList.add('hide');
+    document.querySelectorAll('.panel').forEach(function (p) { p.hidden = true; });
+    if ($('loginPanel')) $('loginPanel').hidden = true;
     if ($('lockBox')) $('lockBox').classList.remove('hide');
     if ($('lockBioBtn')) $('lockBioBtn').classList.toggle('hide', !lock.bio);
     if ($('lockPinWrap')) $('lockPinWrap').classList.toggle('hide', !!lock.bio);
@@ -1018,7 +1786,8 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     authenticating = false;
     hideLock();
     lockMsg('lockState', '');
-    renderLogin();          /* 세션이 있으면 #appBox 를 다시 보여 준다 */
+    renderLogin();
+    setTab(curTab);
     if (cfg.session) { pull(true); startPolling(); }
   }
   function verifyPin() {
@@ -1036,8 +1805,6 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       lockMsg('lockState', 'PIN을 확인하지 못했어요. 다시 시도해 주세요.', 'err');
     });
   }
-
-  /* ── 잠금 켜기 · 끄기 ────────────────────────────────── */
   function pinInputCheck() {
     var a = String(($('pinA') && $('pinA').value) || '').replace(/\D/g, '');
     var b = String(($('pinB') && $('pinB').value) || '').replace(/\D/g, '');
@@ -1049,16 +1816,15 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     var salt = b64u(randomBytes(16));
     lockMsg('lockSetupState', '잠그는 중…');
     return hashPin(pin, salt).then(function (h) {
-      var rec = { v: 1, salt: salt, hash: h, credId: credId || '', bio: !!credId, addedAt: Date.now() };
-      if (!saveLock(rec)) throw new Error('저장하지 못했어요');
-      lock = { salt: salt, hash: h, credId: credId || '', bio: !!credId, addedAt: rec.addedAt };
+      var rec2 = { v: 1, salt: salt, hash: h, credId: credId || '', bio: !!credId, addedAt: Date.now() };
+      if (!saveLock(rec2)) throw new Error('저장하지 못했어요');
+      lock = { salt: salt, hash: h, credId: credId || '', bio: !!credId, addedAt: rec2.addedAt };
       setupOpen = false;
       if ($('pinA')) $('pinA').value = '';
       if ($('pinB')) $('pinB').value = '';
       lastAuthAt = Date.now();
       renderLockSettings();
-      lockMsg('lockSetupState', (credId ? 'Face ID / 지문과 4자리 PIN' : '4자리 PIN') +
-        '으로 잠갔어요. [지금 잠그기]를 누르면 바로 잠겨요.', 'ok');
+      lockMsg('lockSetupState', (credId ? 'Face ID / 지문과 4자리 PIN' : '4자리 PIN') + '으로 잠갔어요. [지금 잠그기]를 누르면 바로 잠겨요.', 'ok');
     }).catch(function () {
       lockMsg('lockSetupState', '잠금을 켜지 못했어요. 다시 시도해 주세요.', 'err');
     });
@@ -1070,8 +1836,6 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     renderLockSettings();
     lockMsg('lockSetupState', '화면 잠금을 껐어요.', 'ok');
   }
-
-  /* 생체인증 등록 — 클릭 제스처 안에서 곧바로 create() 를 부른다 */
   function onSetupBio() {
     var chk = pinInputCheck();
     if (!chk.pin) { lockMsg('lockSetupState', chk.msg, 'err'); return; }
@@ -1080,29 +1844,18 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       return;
     }
     var email = String((sessionUser() && sessionUser().email) || cfg.email || 'parent');
-    var opt = {
-      publicKey: {
-        challenge: randomBytes(32),
-        rp: { id: location.hostname, name: '별별 탐험대 부모님' },
-        user: { id: randomBytes(16), name: email, displayName: '별별 탐험대 부모님' },
-        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-        authenticatorSelection: {
-          authenticatorAttachment: 'platform', userVerification: 'required',
-          residentKey: 'preferred', requireResidentKey: false
-        },
-        timeout: 60000,
-        attestation: 'none'
-      }
-    };
+    var opt = { publicKey: {
+      challenge: randomBytes(32),
+      rp: { id: location.hostname, name: '별별 탐험대 부모님' },
+      user: { id: randomBytes(16), name: email, displayName: '별별 탐험대 부모님' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred', requireResidentKey: false },
+      timeout: 60000, attestation: 'none'
+    } };
     authenticating = true;
     var p;
-    try {
-      p = navigator.credentials.create(opt);
-    } catch (e) {
-      authenticating = false;
-      lockMsg('lockSetupState', '생체인증을 시작하지 못했어요. [PIN만으로 켜기]를 눌러 주세요.', 'err');
-      return;
-    }
+    try { p = navigator.credentials.create(opt); }
+    catch (e) { authenticating = false; lockMsg('lockSetupState', '생체인증을 시작하지 못했어요. [PIN만으로 켜기]를 눌러 주세요.', 'err'); return; }
     lockMsg('lockSetupState', 'Face ID / 지문을 등록하는 중…');
     Promise.resolve(p).then(function (cred) {
       authenticating = false;
@@ -1115,31 +1868,20 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       lockMsg('lockSetupState', '생체인증을 마치지 못했어요. 다시 시도하거나 [PIN만으로 켜기]를 눌러 주세요.', 'err');
     });
   }
-
-  /* 생체인증으로 잠금 풀기 — 클릭 제스처 안에서 곧바로 get() 을 부른다 */
   function onLockBio() {
     if (!lockEnabled() || !lock.credId) { revealPin('4자리 PIN으로 열어 주세요.'); return; }
     if (!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.get)) {
-      revealPin('이 브라우저에서는 생체인증을 쓸 수 없어요. 4자리 PIN으로 열어 주세요.');
-      return;
+      revealPin('이 브라우저에서는 생체인증을 쓸 수 없어요. 4자리 PIN으로 열어 주세요.'); return;
     }
-    var opt = {
-      publicKey: {
-        challenge: randomBytes(32),
-        allowCredentials: [{ type: 'public-key', id: fromB64u(lock.credId) }],
-        userVerification: 'required',
-        timeout: 60000
-      }
-    };
+    var opt = { publicKey: {
+      challenge: randomBytes(32),
+      allowCredentials: [{ type: 'public-key', id: fromB64u(lock.credId) }],
+      userVerification: 'required', timeout: 60000
+    } };
     authenticating = true;
     var p;
-    try {
-      p = navigator.credentials.get(opt);
-    } catch (e) {
-      authenticating = false;
-      revealPin('생체인증을 시작하지 못했어요. 4자리 PIN으로 열어 주세요.');
-      return;
-    }
+    try { p = navigator.credentials.get(opt); }
+    catch (e) { authenticating = false; revealPin('생체인증을 시작하지 못했어요. 4자리 PIN으로 열어 주세요.'); return; }
     lockMsg('lockState', 'Face ID / 지문을 확인하는 중…');
     Promise.resolve(p).then(function (cred) {
       authenticating = false;
@@ -1200,8 +1942,6 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       renderDots();
       if (pinBuf.length === 4) verifyPin();
     });
-
-    /* 30초 넘게 숨겼다 돌아오면 다시 잠근다. 생체인증 창이 떠 있던 순간은 건너뛴다. */
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'hidden') {
         if (cfg.session && lockEnabled() && !lockShown) hiddenAt = Date.now();
@@ -1217,7 +1957,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     });
   }
 
-  /* ── 시작 ───────────────────────────────────────────── */
+  /* ── 시작 ─────────────────────────────────────────────── */
   if (cfg.email) $('email').value = cfg.email;
   var oauth = null;
   try { oauth = captureOAuth(); } catch (e) {}
@@ -1226,12 +1966,13 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
   renderLockSettings();
   checkBio().then(function (ok) { bioAvailable = ok; renderLockSettings(); });
   renderLogin();
+  setTab(curTab);
   if (oauth && oauth.ok) {
     afterAuth();
   } else if (oauth && !oauth.ok) {
     lgState('로그인을 마치지 못했어요: ' + (oauth.error || '알 수 없는 오류'), 'err');
   } else if (cfg.session && lockEnabled()) {
-    showLock('');          /* 이미 로그인된 기기 — 잠금 해제 카드부터 보여 준다 */
+    showLock('');
   } else if (cfg.session) {
     pull(false);
     startPolling();

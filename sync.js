@@ -579,7 +579,9 @@
      장착한 파츠는 '차고를 마지막으로 바꾼 시각(t)'이 더 최근인 쪽을 따르고,
      가진 파츠(owned)는 합집합으로 합친다(한쪽에서 산 파츠가 사라지지 않게).
      같은 모양으로 만들어야 JSON 비교가 같아서 괜한 업로드가 생기지 않는다. */
-  var GARAGE_TYPES = ['paint', 'wheels', 'decal', 'light', 'accessory'];
+  /* 2026-12-01: 차고에 탑승 대원(crew)·차고 배경(scene)·경찰차 진화(police)가 붙어
+     기기 사이 동기화에서도 그대로 따라가도록 종류를 늘렸다. */
+  var GARAGE_TYPES = ['police', 'paint', 'wheels', 'decal', 'light', 'accessory', 'crew', 'scene'];
   function cleanGarage(g) {
     if (!g || typeof g !== 'object') return null;
     var t = num(g.t, 0);

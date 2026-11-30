@@ -29,7 +29,7 @@
   function carSig() {
     var c = extra.car;
     if (!c || typeof c !== 'object') return '';
-    return JSON.stringify([c.paint, c.wheels, c.decal, c.light, c.accessory,
+    return JSON.stringify([c.paint, c.wheels, c.decal, c.light, c.accessory, c.crew, c.scene,
       Array.isArray(c.owned) ? c.owned.slice().sort() : []]);
   }
   function familyDirty() {
@@ -129,9 +129,9 @@
     antenna: { l: 105, t: 180, w: 110, h: 150 },
     cargo: { l: 585, t: 55, w: 235, h: 105 }
   };
-  var CAT_LABEL = { paint:'차체 색상', wheels:'바퀴', decal:'스티커', light:'경광등', accessory:'추가 장비' };
-  var CAT_ICON = { paint:'🎨', wheels:'🛞', decal:'✨', light:'🚨', accessory:'🧰' };
-  var CAT_ORDER = ['paint', 'wheels', 'decal', 'light', 'accessory'];
+  var CAT_LABEL = { paint:'차체 색상', wheels:'바퀴', decal:'스티커', light:'경광등', accessory:'추가 장비', crew:'탑승 대원', scene:'차고 배경' };
+  var CAT_ICON = { paint:'🎨', wheels:'🛞', decal:'✨', light:'🚨', accessory:'🧰', crew:'🧑‍🚒', scene:'🌄' };
+  var CAT_ORDER = ['paint', 'wheels', 'decal', 'light', 'accessory', 'crew', 'scene'];
 
   function pct(v, total) { return (v / total * 100).toFixed(2) + '%'; }
   function assetOf(cat, value) {
@@ -177,7 +177,14 @@
       .v2-bench{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
       @media(max-width:820px){.v2-bench{grid-template-columns:1fr;gap:12px}}
       .v2-stage-wrap{position:relative;border-radius:20px;background:linear-gradient(180deg,#e8f0ff 0%,#f6f4ff 58%,#eef2f9 100%);overflow:hidden;box-shadow:inset 0 0 0 1px #e2e8f7}
-      .v2-stage{position:relative;width:100%;aspect-ratio:1377 / 724;touch-action:manipulation}
+      .v2-stage{position:relative;width:100%;aspect-ratio:1377 / 724;touch-action:manipulation;transition:background .25s}
+      .v2-stage[data-scene="base"]{background:linear-gradient(180deg,#e8f0ff 0%,#f6f4ff 58%,#eef2f9 100%)}
+      .v2-stage[data-scene="forest"]{background:linear-gradient(180deg,#dff3e8 0%,#eff8e9 56%,#dcebdc 100%)}
+      .v2-stage[data-scene="ocean"]{background:linear-gradient(180deg,#dff5ff 0%,#eafaff 56%,#d5edf5 100%)}
+      .v2-stage[data-scene="night"]{background:linear-gradient(180deg,#252e59 0%,#414878 58%,#69708e 100%)}
+      .v2-crew-badge{position:absolute;z-index:7;left:4%;top:5%;display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #ffffffb8;border-radius:999px;background:#ffffffd9;color:#393453;font-size:clamp(10px,1.3vw,15px);font-weight:900;box-shadow:0 3px 10px #30305020;pointer-events:none}
+      .v2-crew-badge span{font-size:1.45em}
+      .v2-stage[data-scene="night"] .v2-crew-badge{background:#fffde8;color:#35304f}
       .v2-stage::before{content:"";position:absolute;left:6%;right:6%;bottom:1.5%;height:9%;border-radius:50%;background:radial-gradient(ellipse at center,#3d33701f,#3d337000 70%);z-index:1}
       .v2-stage::after{content:"";position:absolute;left:4%;right:4%;bottom:14%;height:3px;border-radius:99px;background:linear-gradient(90deg,#0000,#c9d3ea,#0000)}
       .v2-body{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none;user-select:none;-webkit-user-drag:none}
@@ -259,7 +266,9 @@
     if (!c.decal) c.decal='star';
     if (!c.light) c.light='redblue';
     if (!c.accessory) c.accessory='none';
-    var always=['paint:blue','wheels:standard','wheels:none','decal:star','decal:none','light:redblue','light:none','accessory:none'];
+    if (!c.crew) c.crew='dorae';
+    if (!c.scene) c.scene='base';
+    var always=['paint:blue','wheels:standard','wheels:none','decal:star','decal:none','light:redblue','light:none','accessory:none','crew:dorae','crew:none','scene:base'];
     if (!Array.isArray(c.owned)) {
       c.owned=always.slice();
       var n=completedLessons();
@@ -274,7 +283,7 @@
     }
     var grown = false;
     always.forEach(function(key){ if(c.owned.indexOf(key)<0){ c.owned.push(key); grown = true; } });
-    ['paint','wheels','decal','light','accessory'].forEach(function(t){
+    ['paint','wheels','decal','light','accessory','crew','scene'].forEach(function(t){
       var key=t+':'+c[t];
       if(key.slice(-5)!==':none' && c.owned.indexOf(key)<0){ c.owned.push(key); grown = true; }
     });
@@ -313,6 +322,18 @@
         {id:'spoiler',label:'레이싱 스포일러',price:2,icon:'🏁'},
         {id:'antenna',label:'통신 안테나',price:2,icon:'📡'},
         {id:'cargo',label:'구조 장비',price:3,icon:'🧰'}
+      ],
+      crew:[
+        {id:'none',label:'대원 쉬기',price:0,icon:'➖'},
+        {id:'dorae',label:'도래 탑승',price:0,icon:'🐾'},
+        {id:'rescuer',label:'꼬마 구조대원',price:3,icon:'🧑‍🚒'},
+        {id:'bunny',label:'아기 토끼 친구',price:2,icon:'🐰'}
+      ],
+      scene:[
+        {id:'base',label:'별빛 차고',price:0,icon:'🌟'},
+        {id:'forest',label:'초록 숲 차고',price:2,icon:'🌳'},
+        {id:'ocean',label:'푸른 바다 차고',price:2,icon:'🌊'},
+        {id:'night',label:'야간 순찰 차고',price:3,icon:'🌙'}
       ]
     };
   }
@@ -410,6 +431,12 @@
     if (accZone) {
       var Z = ACC_ZONE[s.accessory] || ACC_ZONE.cargo;
       accZone.setAttribute('style', 'left:' + pct(Z.l, STAGE_W) + ';width:' + pct(Z.w, STAGE_W) + ';top:' + pct(Z.t, STAGE_H) + ';height:' + pct(Z.h, STAGE_H));
+    }
+    var crewBadge = document.getElementById('v2CrewBadge');
+    if (crewBadge) {
+      var crew = carItem('crew', s.crew);
+      crewBadge.style.display = crew && s.crew !== 'none' ? 'flex' : 'none';
+      crewBadge.innerHTML = crew && s.crew !== 'none' ? '<span>' + crew.icon + '</span>' + esc(crew.label) : '';
     }
     var bal = document.getElementById('v2CouponBalance');
     if (bal) bal.textContent = '🎟️ 소원 쿠폰 ' + ticketBalance() + '장';
@@ -538,9 +565,10 @@
       var previewing = p && p.type === tab && p.value === item.id;
       var badge = owned ? (on ? (item.id === 'none' ? '없음' : '장착') : '보유') : ('🎟️ ' + item.price);
       var badgeClass = owned ? (on ? (item.id === 'none' ? 'is-none' : 'is-on') : 'is-own') : 'is-locked';
-      var pic = item.id === 'none'
+      var visualOnly = tab === 'crew' || tab === 'scene';
+      var pic = item.id === 'none' && !visualOnly
         ? '<span class="v2-none" aria-hidden="true">∅</span>'
-        : '<img src="' + ASSET + assetOf(tab, item.id) + '" alt="" draggable="false">';
+        : (visualOnly ? '<span class="v2-none" aria-hidden="true">' + item.icon + '</span>' : '<img src="' + ASSET + assetOf(tab, item.id) + '" alt="" draggable="false">');
       return '<button type="button" class="v2-part-card' + (on ? ' on' : '') + (owned ? '' : ' locked') + '" data-type="' + tab + '" data-value="' + item.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(item.label) + '">'
         + '<span class="v2-pc-img">' + pic + '</span>'
         + '<b>' + esc(item.label) + '</b>'
@@ -566,7 +594,10 @@
   function beginDrag(e, cfg) {
     var g = document.createElement('div');
     g.className = 'v2-ghost';
-    g.innerHTML = '<img src="' + ASSET + assetOf(cfg.type, cfg.value) + '" alt="">';
+    var ghostItem = carItem(cfg.type, cfg.value);
+    g.innerHTML = (cfg.type === 'crew' || cfg.type === 'scene')
+      ? '<span style="display:block;text-align:center;font-size:52px">' + (ghostItem ? ghostItem.icon : '✨') + '</span>'
+      : '<img src="' + ASSET + assetOf(cfg.type, cfg.value) + '" alt="">';
     document.body.appendChild(g);
     drag.ghost = g;
     drag.moved = true;
@@ -721,10 +752,12 @@
       out += '<div class="v2-lay v2-z-wheels" style="' + placeStyle('wheels', s.wheels, 'front') + '"><img src="' + ASSET + assetOf('wheels', s.wheels) + '" alt=""></div>';
     }
     out += '<img class="v2-body" src="' + ASSET + assetOf('paint', s.paint) + '" alt="">';
+    var crew = carItem('crew', s.crew);
+    if (crew && s.crew !== 'none') out += '<div class="v2-crew-badge"><span>' + crew.icon + '</span>' + esc(crew.label) + '</div>';
     if (s.decal !== 'none') out += '<div class="v2-lay v2-z-decal" style="' + placeStyle('decal', s.decal) + '"><img src="' + ASSET + assetOf('decal', s.decal) + '" alt=""></div>';
     if (s.accessory !== 'none') out += '<div class="v2-lay v2-z-accessory" style="' + placeStyle('accessory', s.accessory) + '"><img src="' + ASSET + assetOf('accessory', s.accessory) + '" alt=""></div>';
     if (s.light !== 'none') out += '<div class="v2-lay v2-z-light" style="' + placeStyle('light', s.light) + '"><img src="' + ASSET + assetOf('light', s.light) + '" alt=""></div>';
-    return '<div class="v2-mini v2-stage" aria-hidden="true">' + out + '</div>';
+    return '<div class="v2-mini v2-stage" data-scene="' + esc(s.scene || 'base') + '" aria-hidden="true">' + out + '</div>';
   }
   function makeHomeCarCard() {
     if (document.getElementById('v2HomeCar')) return;
@@ -748,6 +781,8 @@
       if (s.wheels !== 'none') { var w = carItem('wheels', s.wheels); if (w) parts.push(w.label); }
       if (s.light !== 'none') { var l = carItem('light', s.light); if (l) parts.push(l.label); }
       if (s.accessory !== 'none') { var a = carItem('accessory', s.accessory); if (a) parts.push(a.label); }
+      if (s.crew !== 'none') { var crew = carItem('crew', s.crew); if (crew) parts.push(crew.label); }
+      var scene = carItem('scene', s.scene); if (scene && s.scene !== 'base') parts.push(scene.label);
       desc.textContent = parts.join(' · ');
     }
   }
@@ -774,6 +809,7 @@
       + zone('light', 'left:' + pct(PLACE.light.cx - 120, STAGE_W) + ';width:' + pct(240, STAGE_W) + ';bottom:' + pct(STAGE_H - PLACE.light.bottom + 10, STAGE_H) + ';height:14%')
       + '<div class="v2-zone" data-zone="accessory" id="v2ZoneAccessory"></div>'
       + '<img class="v2-body" id="v2BodyLayer" src="' + ASSET + 'paint-blue.webp" alt="내가 만든 출동 차량" draggable="false">'
+      + '<div class="v2-crew-badge" id="v2CrewBadge"><span>🐾</span>도래 탑승</div>'
       + '<div class="v2-lay v2-z-wheels" data-part="wheels" data-slot="rear"><img alt="" draggable="false"></div>'
       + '<div class="v2-lay v2-z-wheels" data-part="wheels" data-slot="front"><img alt="" draggable="false"><button type="button" class="v2-detach" aria-label="바퀴 떼기">×</button></div>'
       + '<div class="v2-lay v2-z-decal" data-part="decal"><img alt="" draggable="false"><button type="button" class="v2-detach" aria-label="스티커 떼기">×</button></div>'
@@ -844,7 +880,7 @@
   /* ── 가족 동기화 다리 (index.html 의 syncSnapshot / applySyncBook 이 부른다) ──
      장착한 파츠와 가진 파츠만 맞춘다. '미리 입혀 보기'(preview)는 기기별이라 뺀다.
      한 번도 차를 바꾼 적 없는 기기는 내보내지 않는다(기본 차가 다른 기기의 차를 덮지 않게). */
-  var GARAGE_TYPES = ['paint', 'wheels', 'decal', 'light', 'accessory'];
+  var GARAGE_TYPES = ['paint', 'wheels', 'decal', 'light', 'accessory', 'crew', 'scene'];
   function garageSnapshot() {
     var t = Number(extra.carT) || 0;
     if (!t) return null;
@@ -864,7 +900,7 @@
     try {
       if (Array.isArray(g.owned)) {
         g.owned.forEach(function (k) {
-          if (typeof k === 'string' && k.length <= 40 && /^(paint|wheels|decal|light|accessory):[A-Za-z0-9_-]+$/.test(k) && c.owned.indexOf(k) < 0) c.owned.push(k);
+          if (typeof k === 'string' && k.length <= 40 && /^(paint|wheels|decal|light|accessory|crew|scene):[A-Za-z0-9_-]+$/.test(k) && c.owned.indexOf(k) < 0) c.owned.push(k);
         });
       }
       if (t >= (Number(extra.carT) || 0)) {

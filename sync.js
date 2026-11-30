@@ -422,7 +422,7 @@
       out.bonusMinutes = Math.min(240, Math.max(0, Math.round(num(s.bonusMinutes, 0))));
       var rc = s.remoteCommand;
       out.remoteCommand = (rc && typeof rc === 'object' && typeof rc.id === 'string' && rc.id.length <= 90)
-        ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : 'preset',
+        ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : (rc.kind === 'praise' ? 'praise' : 'preset'),
             text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
             createdAt: num(rc.createdAt, 0) } : null;
       var vc = s.voiceClip;

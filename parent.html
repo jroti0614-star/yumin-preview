@@ -616,7 +616,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
           text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
           createdAt: num(rc.createdAt, 0) } : null;
     var vc = s.voiceClip, vd = vc && typeof vc.data === 'string' ? vc.data : '';
-    d.voiceClip = (vd.length <= 120000 && /^data:audio\\/(?:webm|mp4|ogg|mpeg)(?:;[^,]*)?;base64,/.test(vd))
+    d.voiceClip = (vd.length <= 140000 && /^data:audio\/(?:webm|mp4|ogg|mpeg)(?:;[^,]*)?;base64,/.test(vd))
       ? { data: vd, type: String(vc.type || 'audio/webm').slice(0, 48),
           duration: Math.min(3.5, Math.max(0, num(vc.duration, 0))), updatedAt: num(vc.updatedAt, 0) } : null;
     return d;
@@ -645,10 +645,11 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
             { 'Prefer': 'return=minimal' });
         }
       })
-      .then(function () { state(okMsg || '저장했어요 · 태블릿이 1분 안에 받아 가요', 'ok'); })
+      .then(function () { state(okMsg || '저장했어요 · 태블릿이 10초 안에 받아 가요', 'ok'); return true; })
       .catch(function (e) {
         if (e && (e.status === 401 || e.expired)) expireSession('로그인이 만료됐어요. 다시 로그인한 뒤 바꿔 주세요.');
         else state('저장하지 못했어요. 다시 눌러 주세요.', 'err');
+        return false;
       });
   }
 
@@ -903,7 +904,9 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
         voiceRecorder.onstop = function () {
           try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
           voiceStream = null;
-          var blob = new Blob(voiceChunks, { type: voiceRecorder && voiceRecorder.mimeType || 'audio/webm' });
+          var recType = voiceRecorder && voiceRecorder.mimeType || 'audio/webm';
+          var blob = new Blob(voiceChunks, { type: recType });
+          voiceRecorder = null;
           if (!blob.size) { voiceStatus('녹음된 소리가 없어요. 마이크 권한을 확인해 주세요.', 'err'); $('recordVoiceBtn').disabled = false; return; }
           if (blob.size > 90000) { voiceStatus('파일이 너무 커요. 조용한 곳에서 짧게 다시 녹음해 주세요.', 'err'); $('recordVoiceBtn').disabled = false; return; }
           var reader = new FileReader();
@@ -943,10 +946,13 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     var clip = { data: voicePreviewData, type: (voicePreviewData.match(/^data:([^;]+)/) || [])[1] || 'audio/webm',
       duration: 3, updatedAt: now };
     var command = { id: makeCommandId(), kind: 'voice', text: sender + '가 음성 메시지를 보냈어. 들어 보자!', emoji: '💌', createdAt: now };
-    this.disabled = true;
+    var sendBtn = this;
+    sendBtn.disabled = true;
     voiceStatus('태블릿으로 음성을 보내는 중…');
-    push({ voiceClip: clip, remoteCommand: command }, '음성 메시지를 태블릿으로 보냈어요');
-    voiceStatus('보내기 요청을 저장했어요. 태블릿이 온라인이면 약 10초 안에 확인해요.', 'ok');
+    push({ voiceClip: clip, remoteCommand: command }, '음성 메시지를 태블릿으로 보냈어요').then(function (ok) {
+      sendBtn.disabled = !ok;
+      voiceStatus(ok ? '음성 메시지를 보냈어요. 태블릿이 온라인이면 약 10초 안에 확인해요.' : '전송에 실패했어요. 인터넷 연결을 확인하고 다시 보내 주세요.', ok ? 'ok' : 'err');
+    });
   });
   var callTexts = {
     meal: { emoji: '🍚', text: '밥 먹을 시간이야. 식탁으로 출동하자!' },

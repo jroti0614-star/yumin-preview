@@ -10616,7 +10616,8 @@ var ART_ORDER = [
       style.id = 'byeolRemoteCallStyle';
       style.textContent = '#byeolRemoteCall{position:fixed;inset:0;z-index:10020;background:rgba(26,30,58,.42);display:flex;align-items:center;justify-content:center;padding:22px;}' +
         '#byeolRemoteCall .brc-card{width:min(440px,100%);background:#fff;border-radius:28px;padding:26px 22px 20px;text-align:center;box-shadow:0 18px 60px #17152c44;}' +
-        '#byeolRemoteCall .brc-emoji{font-size:54px;line-height:1.2;margin-bottom:10px;}' +
+        '#byeolRemoteCall .brc-dog{display:block;width:94px;height:94px;object-fit:contain;margin:0 auto 8px;}' +
+        '#byeolRemoteCall .brc-emoji{font-size:44px;line-height:1.2;margin-bottom:8px;}' +
         '#byeolRemoteCall .brc-title{font-family:var(--display, sans-serif);font-size:24px;line-height:1.4;color:#282943;word-break:keep-all;}' +
         '#byeolRemoteCall .brc-sub{font-size:13px;color:#777b91;margin:10px 0 18px;}' +
         '#byeolRemoteCall button{border:0;border-radius:16px;padding:13px 18px;font-size:15px;font-weight:800;margin:4px;}' +
@@ -10629,6 +10630,7 @@ var ART_ORDER = [
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
     var card = document.createElement('div'); card.className = 'brc-card';
+    var dog = document.createElement('img'); dog.className = 'brc-dog'; dog.src = 'assets/dorae-walker.png'; dog.alt = '도래';
     var emoji = document.createElement('div'); emoji.className = 'brc-emoji'; emoji.textContent = cmd.emoji || (cmd.kind === 'voice' ? '💌' : '🐶');
     var title = document.createElement('div'); title.className = 'brc-title';
     title.textContent = cmd.kind === 'voice' ? (cmd.text || '엄마 아빠가 음성 메시지를 보냈어!') : (cmd.text || '유민아, 출동할 시간이야!');
@@ -10641,7 +10643,7 @@ var ART_ORDER = [
       if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
     });
     play.addEventListener('click', function () { playRemoteCallClip(voiceClip && voiceClip.data, play); });
-    card.appendChild(emoji); card.appendChild(title); card.appendChild(sub); card.appendChild(play); card.appendChild(ok);
+    card.appendChild(dog); card.appendChild(emoji); card.appendChild(title); card.appendChild(sub); card.appendChild(play); card.appendChild(ok);
     wrap.appendChild(card); document.body.appendChild(wrap);
     if (cmd.kind === 'voice' && voiceClip && voiceClip.data) {
       speak(cmd.text || '엄마 아빠가 음성 메시지를 보냈어.', 'ko-KR', function () {

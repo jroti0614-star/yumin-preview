@@ -78,6 +78,25 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
 .chiprow{display:flex;gap:6px;flex-wrap:wrap;}
 .chipbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--sub);}
 .chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+/* ── 화면 잠금 (Face ID / 지문 + 4자리 PIN) ── */
+#lockBox{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;
+  justify-content:center;padding:20px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.lock-card{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:22px;
+  padding:22px 18px 16px;box-shadow:0 14px 38px rgba(80,60,160,.14);text-align:center;}
+.lock-emoji{font-size:34px;line-height:1;}
+.lock-card h2{font-size:17px;margin:10px 0 6px;letter-spacing:-.01em;}
+.lock-card p.hint{font-size:12.5px;color:var(--sub);margin:0 0 14px;line-height:1.5;}
+.pin-dots{display:flex;justify-content:center;gap:12px;margin:6px 0 14px;}
+.pin-dot{width:14px;height:14px;border-radius:50%;background:#e6e1fa;transition:background .12s;}
+.pin-dot.on{background:var(--accent);}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.keypad button{height:54px;border-radius:15px;border:1px solid var(--line);background:#fff;
+  font-size:21px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:center;}
+.keypad button:active{background:var(--accent-soft);}
+.keypad button.key-del{font-size:15px;color:var(--sub);}
+.keypad button.key-empty{visibility:hidden;}
+.lock-card .state{margin-top:10px;}
+.lock-card .btn{width:100%;padding:13px;font-size:14.5px;}
 .hide{display:none!important;}
 .foot{font-size:11.5px;color:#9a95b5;line-height:1.6;margin-top:6px;text-align:center;}
 </style>
@@ -135,6 +154,31 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
         <div class="btns"><button class="btn primary" id="savePassword" type="button">변경 저장</button><button class="btn" id="cancelPasswordChange" type="button">취소</button></div>
         <p class="state" id="passwordChangeState"></p>
       </div>
+    </div>
+  </div>
+
+  <!-- 화면 잠금 (Face ID / 지문 + 4자리 백업 PIN) -->
+  <div class="card" id="lockCard">
+    <h2>🔒 화면 잠금</h2>
+    <p class="hint">아이가 폰을 열어 이 화면을 건드리지 못하게 <b>Face ID·지문</b> 또는 <b>4자리 PIN</b>으로 잠가요. 잠금은 지금 이 기기(브라우저)에만 걸려요.</p>
+    <div class="row">
+      <div class="label">화면 잠금<small id="lockSub">꺼져 있어요</small></div>
+      <button class="toggle" id="lockEnableToggle" type="button" aria-pressed="false" aria-label="화면 잠금"><i></i></button>
+    </div>
+    <div id="lockSetup" class="hide" style="margin-top:6px;">
+      <p class="hint" id="lockBioLine"></p>
+      <label class="field"><span>백업 PIN (숫자 4자리)</span><input id="pinA" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
+      <label class="field"><span>PIN 한 번 더</span><input id="pinB" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
+      <div class="btns">
+        <button class="btn primary" id="lockSetupBio" type="button">Face ID / 지문 등록하고 켜기</button>
+        <button class="btn" id="lockSetupPin" type="button">PIN만으로 켜기</button>
+        <button class="btn" id="lockSetupCancel" type="button">취소</button>
+      </div>
+      <p class="state" id="lockSetupState"></p>
+    </div>
+    <div class="btns hide" id="lockOnBox" style="margin-top:12px;">
+      <button class="btn soft" id="lockNowBtn" type="button">지금 잠그기</button>
+      <button class="btn danger" id="lockRemoveBtn" type="button">잠금 끄기</button>
     </div>
   </div>
 
@@ -213,6 +257,37 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
   </div>
 
   <p class="foot">바꾼 값은 태블릿이 화면에 떠 있는 동안 60초마다, 또는 앱을 다시 열 때 적용돼요.<br>태블릿이 꺼져 있어도 다음에 켜질 때 이 값으로 시작해요.</p>
+</div>
+
+<!-- 화면 잠금 카드 (Face ID / 지문 · 4자리 백업 PIN) -->
+<div id="lockBox" class="hide" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-card">
+    <div class="lock-emoji" aria-hidden="true">🔒</div>
+    <h2 id="lockTitle">부모님 화면이 잠겨 있어요</h2>
+    <p class="hint" id="lockHint">Face ID 또는 지문으로 열어 주세요.</p>
+    <button class="btn primary" id="lockBioBtn" type="button">Face ID / 지문으로 열기</button>
+    <div id="lockPinWrap" class="hide" style="margin-top:16px;">
+      <div class="pin-dots" id="lockDots" role="status" aria-label="PIN 자리">
+        <i class="pin-dot"></i><i class="pin-dot"></i><i class="pin-dot"></i><i class="pin-dot"></i>
+      </div>
+      <div class="keypad" id="lockPad">
+        <button type="button" data-key="1">1</button>
+        <button type="button" data-key="2">2</button>
+        <button type="button" data-key="3">3</button>
+        <button type="button" data-key="4">4</button>
+        <button type="button" data-key="5">5</button>
+        <button type="button" data-key="6">6</button>
+        <button type="button" data-key="7">7</button>
+        <button type="button" data-key="8">8</button>
+        <button type="button" data-key="9">9</button>
+        <button type="button" class="key-empty" tabindex="-1">·</button>
+        <button type="button" data-key="0">0</button>
+        <button type="button" data-key="del" class="key-del">지우기</button>
+      </div>
+    </div>
+    <p class="state" id="lockState" role="alert"></p>
+    <button class="btn soft" id="lockPinToggle" type="button" style="margin-top:4px;">PIN으로 열기</button>
+  </div>
 </div>
 
 <script>
@@ -365,8 +440,9 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
 
   function renderLogin() {
     var on = !!cfg.session;
-    $('loginCard').classList.toggle('hide', on);
-    $('appBox').classList.toggle('hide', !on);
+    if (!on) clearLockScreen();
+    $('loginCard').classList.toggle('hide', on || lockShown);
+    $('appBox').classList.toggle('hide', !on || lockShown);
     if (on) {
       var a = sessionUser() || {};
       var who = a.name ? (a.email ? a.name + ' · ' + a.email : a.name) : (a.email || cfg.email || '로그인 계정');
@@ -583,6 +659,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     book = null;
     busy = false;
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    clearLockScreen();
     renderLogin();
     state('');
     lgBusy(false);
@@ -612,7 +689,9 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
 
   function afterAuth() {
     lgBusy(false);
+    reloadLock();
     renderLogin();
+    if (cfg.session && lockEnabled()) { showLock(''); return; }
     pull(false);
     startPolling();
   }
@@ -685,6 +764,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
   $('logoutBtn').addEventListener('click', function () {
     setSession(null);
     settings = null; book = null;
+    clearLockScreen();
     renderLogin();
     state('');
     lgState('');
@@ -756,12 +836,12 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
   var pollTimer = null;
   function startPolling() {    if (pollTimer || !cfg.session) return;
     pollTimer = setInterval(function () {
-      if (document.visibilityState === 'visible' && cfg.session) pull(true);
+      if (document.visibilityState === 'visible' && cfg.session && !lockShown) pull(true);
     }, 20000);
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible' && cfg.session) pull(true);
-    });
   }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && cfg.session && !lockShown) pull(true);
+  });
 
   /* 카카오·구글 화면에서 뒤로 돌아오면(bfcache) 버튼이 '이동 중' 상태로 남지 않게 */
   window.addEventListener('pageshow', function (ev) {
@@ -769,15 +849,389 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     if (!cfg.session) { lgBusy(false); lgState(''); }
   });
 
+  /* ══ 화면 잠금 (Face ID / 지문 + 4자리 백업 PIN) ═══════════════
+     · 잠금 설정은 이 기기(브라우저)의 localStorage 에 계정별로만 저장한다.
+     · iOS Safari(홈 화면 추가 포함)는 click 핸들러 안에서 곧바로
+       navigator.credentials.create / get 을 불러야 하므로, 버튼 핸들러에서
+       await 없이 바로 호출하고 나머지 처리는 그 뒤에 붙인다. */
+  var LOCK_KEY = 'byeol-parent-lock-v1';
+  var RELOCK_MS = 30000;          /* 30초 넘게 숨겼다 돌아오면 다시 잠근다 */
+  var lock = null;                /* {salt, hash, credId, bio, addedAt} */
+  var bioAvailable = false;       /* 이 기기에서 생체인증을 쓸 수 있는지 */
+  var authenticating = false;     /* 생체인증 창이 떠 있는 동안 true */
+  var lastAuthAt = 0;             /* 생체인증 창이 닫힌 시각 */
+  var hiddenAt = 0;               /* 화면을 숨긴 시각 */
+  var pinBuf = '';
+  var lockShown = false;
+  var setupOpen = false;
+
+  function lockAccountKey() {
+    var u = sessionUser();
+    var e = String((u && u.email) || cfg.email || '').trim().toLowerCase();
+    return e ? LOCK_KEY + ':' + e : '';
+  }
+
+  function reloadLock() {
+    lock = null;
+    var k = lockAccountKey();
+    if (!k) return;
+    try {
+      var o = JSON.parse(localStorage.getItem(k) || 'null');
+      if (o && typeof o === 'object' && o.hash && o.salt) {
+        lock = {
+          salt: String(o.salt), hash: String(o.hash),
+          credId: typeof o.credId === 'string' ? o.credId : '',
+          bio: !!o.bio, addedAt: num(o.addedAt, 0)
+        };
+      }
+    } catch (e) { lock = null; }
+  }
+  function saveLock(rec) {
+    var k = lockAccountKey();
+    if (!k) return false;
+    try { localStorage.setItem(k, JSON.stringify(rec)); return true; } catch (e) { return false; }
+  }
+  function removeLock() {
+    var k = lockAccountKey();
+    if (k) { try { localStorage.removeItem(k); } catch (e) {} }
+    lock = null;
+  }
+  function lockEnabled() { return !!(lock && lock.hash && lock.salt); }
+
+  /* ── base64url · 난수 · PIN 해시 ─────────────────────── */
+  function b64u(bytes) {
+    var b = new Uint8Array(bytes), s = '';
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function fromB64u(str) {
+    var s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s), b = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    return b;
+  }
+  function randomBytes(n) {
+    var a = new Uint8Array(n);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
+    else for (var i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
+    return a;
+  }
+  /* PIN 원문 대신 솔트를 붙인 SHA-256 만 저장한다.
+     4자리라 기기 안에서는 돌려 맞출 수 있으니, '아이 손을 막는' 수준의 잠금이다. */
+  function hashPin(pin, salt) {
+    var text = String(salt) + ':' + String(pin);
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+        .then(function (d) { return 'sha256:' + b64u(d); });
+    }
+    var h = 2166136261;
+    for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return Promise.resolve('fnv:' + h.toString(16));
+  }
+  function sameHash(a, b) {
+    a = String(a || ''); b = String(b || '');
+    if (a.length !== b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  }
+
+  function checkBio() {
+    try {
+      if (!window.PublicKeyCredential || !window.crypto) return Promise.resolve(false);
+      if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable !== 'function') return Promise.resolve(false);
+      return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
+        .then(function (v) { return !!v; })
+        .catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
+
+  /* ── 잠금 화면 ───────────────────────────────────────── */
+  function lockMsg(id, msg, kind) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'state' + (kind ? ' ' + kind : '');
+  }
+  function renderDots() {
+    var dots = document.querySelectorAll('#lockDots .pin-dot');
+    for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i < pinBuf.length);
+  }
+  function renderLockSettings() {
+    var on = lockEnabled();
+    if ($('lockEnableToggle')) setToggle($('lockEnableToggle'), on);
+    if ($('lockSub')) {
+      $('lockSub').textContent = on
+        ? (lock.bio ? 'Face ID / 지문 + 4자리 PIN' : '4자리 PIN') + '으로 잠겨 있어요'
+        : '꺼져 있어요 · 켜면 이 기기에서만 잠겨요';
+    }
+    if ($('lockSetup')) $('lockSetup').classList.toggle('hide', on || !setupOpen);
+    if ($('lockOnBox')) $('lockOnBox').classList.toggle('hide', !on);
+    if ($('lockBioLine')) {
+      $('lockBioLine').textContent = bioAvailable
+        ? '이 기기는 Face ID / 지문을 쓸 수 있어요. 먼저 백업용 4자리 PIN을 정해 주세요.'
+        : '이 브라우저에서는 생체인증을 쓸 수 없어 4자리 PIN으로 잠가요.';
+    }
+    if ($('lockSetupBio')) $('lockSetupBio').classList.toggle('hide', !bioAvailable);
+  }
+
+  function showLock(msg) {
+    if (!lockEnabled()) return;
+    lockShown = true;
+    pinBuf = '';
+    renderDots();
+    if ($('appBox')) $('appBox').classList.add('hide');
+    if ($('loginCard')) $('loginCard').classList.add('hide');
+    if ($('lockBox')) $('lockBox').classList.remove('hide');
+    if ($('lockBioBtn')) $('lockBioBtn').classList.toggle('hide', !lock.bio);
+    if ($('lockPinWrap')) $('lockPinWrap').classList.toggle('hide', !!lock.bio);
+    if ($('lockPinToggle')) $('lockPinToggle').classList.toggle('hide', !lock.bio);
+    if ($('lockHint')) {
+      $('lockHint').textContent = lock.bio
+        ? 'Face ID 또는 지문으로 열어 주세요. 안 되면 4자리 PIN으로 열 수 있어요.'
+        : '4자리 PIN으로 열어 주세요.';
+    }
+    lockMsg('lockState', msg || '');
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function hideLock() {
+    lockShown = false;
+    pinBuf = '';
+    renderDots();
+    if ($('lockBox')) $('lockBox').classList.add('hide');
+  }
+  function clearLockScreen() {
+    hideLock();
+    lockMsg('lockState', '');
+  }
+  function revealPin(msg) {
+    if ($('lockPinWrap')) $('lockPinWrap').classList.remove('hide');
+    if ($('lockPinToggle')) $('lockPinToggle').classList.add('hide');
+    pinBuf = '';
+    renderDots();
+    lockMsg('lockState', msg || '4자리 PIN을 입력해 주세요.', msg ? 'err' : '');
+  }
+  function unlockDone() {
+    lastAuthAt = Date.now();
+    hiddenAt = 0;
+    authenticating = false;
+    hideLock();
+    lockMsg('lockState', '');
+    renderLogin();          /* 세션이 있으면 #appBox 를 다시 보여 준다 */
+    if (cfg.session) { pull(true); startPolling(); }
+  }
+  function verifyPin() {
+    if (!lockEnabled()) { unlockDone(); return; }
+    var pin = pinBuf;
+    lockMsg('lockState', '확인 중…');
+    hashPin(pin, lock.salt).then(function (h) {
+      if (sameHash(h, lock.hash)) { unlockDone(); return; }
+      pinBuf = '';
+      renderDots();
+      lockMsg('lockState', 'PIN이 맞지 않아요. 다시 입력해 주세요.', 'err');
+    }).catch(function () {
+      pinBuf = '';
+      renderDots();
+      lockMsg('lockState', 'PIN을 확인하지 못했어요. 다시 시도해 주세요.', 'err');
+    });
+  }
+
+  /* ── 잠금 켜기 · 끄기 ────────────────────────────────── */
+  function pinInputCheck() {
+    var a = String(($('pinA') && $('pinA').value) || '').replace(/\D/g, '');
+    var b = String(($('pinB') && $('pinB').value) || '').replace(/\D/g, '');
+    if (!/^\d{4}$/.test(a)) return { msg: 'PIN은 숫자 4자리로 정해 주세요.' };
+    if (a !== b) return { msg: 'PIN이 서로 달라요. 다시 입력해 주세요.' };
+    return { pin: a };
+  }
+  function enableLockWith(pin, credId) {
+    var salt = b64u(randomBytes(16));
+    lockMsg('lockSetupState', '잠그는 중…');
+    return hashPin(pin, salt).then(function (h) {
+      var rec = { v: 1, salt: salt, hash: h, credId: credId || '', bio: !!credId, addedAt: Date.now() };
+      if (!saveLock(rec)) throw new Error('저장하지 못했어요');
+      lock = { salt: salt, hash: h, credId: credId || '', bio: !!credId, addedAt: rec.addedAt };
+      setupOpen = false;
+      if ($('pinA')) $('pinA').value = '';
+      if ($('pinB')) $('pinB').value = '';
+      lastAuthAt = Date.now();
+      renderLockSettings();
+      lockMsg('lockSetupState', (credId ? 'Face ID / 지문과 4자리 PIN' : '4자리 PIN') +
+        '으로 잠갔어요. [지금 잠그기]를 누르면 바로 잠겨요.', 'ok');
+    }).catch(function () {
+      lockMsg('lockSetupState', '잠금을 켜지 못했어요. 다시 시도해 주세요.', 'err');
+    });
+  }
+  function offLock() {
+    removeLock();
+    setupOpen = false;
+    hideLock();
+    renderLockSettings();
+    lockMsg('lockSetupState', '화면 잠금을 껐어요.', 'ok');
+  }
+
+  /* 생체인증 등록 — 클릭 제스처 안에서 곧바로 create() 를 부른다 */
+  function onSetupBio() {
+    var chk = pinInputCheck();
+    if (!chk.pin) { lockMsg('lockSetupState', chk.msg, 'err'); return; }
+    if (!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create)) {
+      lockMsg('lockSetupState', '이 브라우저에서는 생체인증을 쓸 수 없어요. [PIN만으로 켜기]를 눌러 주세요.', 'err');
+      return;
+    }
+    var email = String((sessionUser() && sessionUser().email) || cfg.email || 'parent');
+    var opt = {
+      publicKey: {
+        challenge: randomBytes(32),
+        rp: { id: location.hostname, name: '별별 탐험대 부모님' },
+        user: { id: randomBytes(16), name: email, displayName: '별별 탐험대 부모님' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: {
+          authenticatorAttachment: 'platform', userVerification: 'required',
+          residentKey: 'preferred', requireResidentKey: false
+        },
+        timeout: 60000,
+        attestation: 'none'
+      }
+    };
+    authenticating = true;
+    var p;
+    try {
+      p = navigator.credentials.create(opt);
+    } catch (e) {
+      authenticating = false;
+      lockMsg('lockSetupState', '생체인증을 시작하지 못했어요. [PIN만으로 켜기]를 눌러 주세요.', 'err');
+      return;
+    }
+    lockMsg('lockSetupState', 'Face ID / 지문을 등록하는 중…');
+    Promise.resolve(p).then(function (cred) {
+      authenticating = false;
+      lastAuthAt = Date.now();
+      if (!cred || !cred.rawId) throw new Error('no credential');
+      return enableLockWith(chk.pin, b64u(cred.rawId));
+    }).catch(function () {
+      authenticating = false;
+      lastAuthAt = Date.now();
+      lockMsg('lockSetupState', '생체인증을 마치지 못했어요. 다시 시도하거나 [PIN만으로 켜기]를 눌러 주세요.', 'err');
+    });
+  }
+
+  /* 생체인증으로 잠금 풀기 — 클릭 제스처 안에서 곧바로 get() 을 부른다 */
+  function onLockBio() {
+    if (!lockEnabled() || !lock.credId) { revealPin('4자리 PIN으로 열어 주세요.'); return; }
+    if (!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.get)) {
+      revealPin('이 브라우저에서는 생체인증을 쓸 수 없어요. 4자리 PIN으로 열어 주세요.');
+      return;
+    }
+    var opt = {
+      publicKey: {
+        challenge: randomBytes(32),
+        allowCredentials: [{ type: 'public-key', id: fromB64u(lock.credId) }],
+        userVerification: 'required',
+        timeout: 60000
+      }
+    };
+    authenticating = true;
+    var p;
+    try {
+      p = navigator.credentials.get(opt);
+    } catch (e) {
+      authenticating = false;
+      revealPin('생체인증을 시작하지 못했어요. 4자리 PIN으로 열어 주세요.');
+      return;
+    }
+    lockMsg('lockState', 'Face ID / 지문을 확인하는 중…');
+    Promise.resolve(p).then(function (cred) {
+      authenticating = false;
+      lastAuthAt = Date.now();
+      if (!cred) throw new Error('no credential');
+      unlockDone();
+    }).catch(function () {
+      authenticating = false;
+      lastAuthAt = Date.now();
+      revealPin('생체인증을 마치지 못했어요. 4자리 PIN으로 열어 주세요.');
+    });
+  }
+
+  function initLockUI() {
+    if ($('lockEnableToggle')) $('lockEnableToggle').addEventListener('click', function () {
+      if (lockEnabled()) { offLock(); return; }
+      setupOpen = !setupOpen;
+      lockMsg('lockSetupState', '');
+      renderLockSettings();
+      if (setupOpen && $('pinA')) { try { $('pinA').focus(); } catch (e) {} }
+    });
+    ['pinA', 'pinB'].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      el.addEventListener('input', function () {
+        this.value = String(this.value || '').replace(/\D/g, '').slice(0, 4);
+      });
+    });
+    if ($('lockSetupBio')) $('lockSetupBio').addEventListener('click', onSetupBio);
+    if ($('lockSetupPin')) $('lockSetupPin').addEventListener('click', function () {
+      var chk = pinInputCheck();
+      if (!chk.pin) { lockMsg('lockSetupState', chk.msg, 'err'); return; }
+      enableLockWith(chk.pin, '');
+    });
+    if ($('lockSetupCancel')) $('lockSetupCancel').addEventListener('click', function () {
+      setupOpen = false;
+      if ($('pinA')) $('pinA').value = '';
+      if ($('pinB')) $('pinB').value = '';
+      lockMsg('lockSetupState', '');
+      renderLockSettings();
+    });
+    if ($('lockNowBtn')) $('lockNowBtn').addEventListener('click', function () {
+      if (!lockEnabled()) return;
+      showLock('지금 잠갔어요. 잠금을 풀어 주세요.');
+    });
+    if ($('lockRemoveBtn')) $('lockRemoveBtn').addEventListener('click', offLock);
+    if ($('lockBioBtn')) $('lockBioBtn').addEventListener('click', onLockBio);
+    if ($('lockPinToggle')) $('lockPinToggle').addEventListener('click', function () { revealPin(''); });
+    if ($('lockPad')) $('lockPad').addEventListener('click', function (ev) {
+      var t = ev.target;
+      var btn = (t && t.closest) ? t.closest('[data-key]') : null;
+      if (!btn) return;
+      var k = btn.getAttribute('data-key');
+      if (k === 'del') { pinBuf = pinBuf.slice(0, -1); renderDots(); return; }
+      if (!/^\d$/.test(k || '')) return;
+      if (pinBuf.length >= 4) return;
+      pinBuf += k;
+      renderDots();
+      if (pinBuf.length === 4) verifyPin();
+    });
+
+    /* 30초 넘게 숨겼다 돌아오면 다시 잠근다. 생체인증 창이 떠 있던 순간은 건너뛴다. */
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') {
+        if (cfg.session && lockEnabled() && !lockShown) hiddenAt = Date.now();
+        return;
+      }
+      if (!hiddenAt) return;
+      var away = Date.now() - hiddenAt;
+      hiddenAt = 0;
+      if (!cfg.session || !lockEnabled() || lockShown) return;
+      if (authenticating) return;
+      if (Date.now() - lastAuthAt < 3000) return;
+      if (away >= RELOCK_MS) showLock('다시 잠갔어요. 잠금을 풀어 주세요.');
+    });
+  }
+
   /* ── 시작 ───────────────────────────────────────────── */
   if (cfg.email) $('email').value = cfg.email;
   var oauth = null;
   try { oauth = captureOAuth(); } catch (e) {}
+  initLockUI();
+  reloadLock();
+  renderLockSettings();
+  checkBio().then(function (ok) { bioAvailable = ok; renderLockSettings(); });
   renderLogin();
   if (oauth && oauth.ok) {
     afterAuth();
   } else if (oauth && !oauth.ok) {
     lgState('로그인을 마치지 못했어요: ' + (oauth.error || '알 수 없는 오류'), 'err');
+  } else if (cfg.session && lockEnabled()) {
+    showLock('');          /* 이미 로그인된 기기 — 잠금 해제 카드부터 보여 준다 */
   } else if (cfg.session) {
     pull(false);
     startPolling();

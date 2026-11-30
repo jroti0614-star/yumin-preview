@@ -216,7 +216,7 @@
       .v2-stage[data-scene="forest"] .v2-scene-forest,
       .v2-stage[data-scene="ocean"] .v2-scene-ocean,
       .v2-stage[data-scene="night"] .v2-scene-night{display:block}
-      .v2-crew-rider{position:absolute;z-index:4;left:56.5%;top:32%;width:8.5%;height:26%;min-width:30px;max-width:105px;pointer-events:none;filter:drop-shadow(0 3px 2px #26304a55);animation:v2RideBob 2.2s ease-in-out infinite}
+      .v2-crew-rider{position:absolute;z-index:4;left:54.8%;top:29%;width:11.5%;height:31%;min-width:42px;max-width:142px;pointer-events:none;filter:drop-shadow(0 3px 2px #26304a55);animation:v2RideBob 2.2s ease-in-out infinite}
       .v2-crew-rider svg{width:100%;height:100%;overflow:visible}
       @keyframes v2RideBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
       .v2-stage[data-scene="base"]{background:linear-gradient(180deg,#e8f0ff 0%,#f6f4ff 58%,#eef2f9 100%)}

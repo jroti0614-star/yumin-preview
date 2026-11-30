@@ -4,7 +4,7 @@
    - 로그인 전에는 아무 것도 하지 않습니다. 앱은 예전처럼
      localStorage('byeol-tamheomdae-v3')만으로 100% 동작합니다.
    - 부모 계정(Supabase, 가족 공용 1개)으로 로그인하면 아이 기록(book)과
-     부모 설정(settings)을 서버에 올리고, 화면이 떠 있는 동안 60초마다
+     부모 설정(settings)을 서버에 올리고, 화면이 떠 있는 동안 10초마다
      내려받아 부모 폰에서 바꾼 값을 적용합니다.
    - 부모 폰은 parent.html 에서 같은 계정으로 들어옵니다.
    - anon key 는 공개되어도 되는 키입니다(RLS로 로그인한 부모 계정만 읽기·쓰기).
@@ -20,7 +20,7 @@
   var LS_KEY = 'byeol-family-sync-v1';
   /* 예전 공용 가족 행('family')의 주인 — 이 계정만 그 행을 그대로 쓴다 */
   var FAMILY_OWNER_EMAIL = 'thskek11@naver.com';
-  var POLL_MS = 60000;
+  var POLL_MS = 10000;
   var PUSH_DELAY = 1500;
 
   var DEFAULTS = {
@@ -33,7 +33,9 @@
     lockEnd: '07:00',
     remoteLock: false,      /* 부모가 지금 잠금 */
     bonusDate: '',          /* 오늘만 연장한 날짜 */
-    bonusMinutes: 0         /* 오늘만 연장한 시간(분) */
+    bonusMinutes: 0,        /* 오늘만 연장한 시간(분) */
+    remoteCommand: null,     /* 부모 폰에서 보낸 1회성 호출 */
+    voiceClip: null          /* 부모가 녹음한 짧은 음성 */
   };
 
   function p2(n) { return n < 10 ? '0' + n : '' + n; }
@@ -418,6 +420,16 @@
       out.remoteLock = !!s.remoteLock;
       out.bonusDate = typeof s.bonusDate === 'string' ? s.bonusDate : '';
       out.bonusMinutes = Math.min(240, Math.max(0, Math.round(num(s.bonusMinutes, 0))));
+      var rc = s.remoteCommand;
+      out.remoteCommand = (rc && typeof rc === 'object' && typeof rc.id === 'string' && rc.id.length <= 90)
+        ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : (rc.kind === 'praise' ? 'praise' : 'preset'),
+            text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
+            createdAt: num(rc.createdAt, 0) } : null;
+      var vc = s.voiceClip;
+      var vd = vc && typeof vc.data === 'string' ? vc.data : '';
+      out.voiceClip = (vd.length <= 140000 && /^data:audio\/(?:webm|mp4|ogg|mpeg)(?:;[^,]*)?;base64,/.test(vd))
+        ? { data: vd, type: String(vc.type || 'audio/webm').slice(0, 48),
+            duration: Math.min(3.5, Math.max(0, num(vc.duration, 0))), updatedAt: num(vc.updatedAt, 0) } : null;
       out.syncedAt = num(s.syncedAt, 0);
     }
     return out;
@@ -567,7 +579,9 @@
      장착한 파츠는 '차고를 마지막으로 바꾼 시각(t)'이 더 최근인 쪽을 따르고,
      가진 파츠(owned)는 합집합으로 합친다(한쪽에서 산 파츠가 사라지지 않게).
      같은 모양으로 만들어야 JSON 비교가 같아서 괜한 업로드가 생기지 않는다. */
-  var GARAGE_TYPES = ['paint', 'wheels', 'decal', 'light', 'accessory'];
+  /* 2026-12-01: 차고에 탑승 대원(crew)·차고 배경(scene)·경찰차 진화(police)가 붙어
+     기기 사이 동기화에서도 그대로 따라가도록 종류를 늘렸다. */
+  var GARAGE_TYPES = ['police', 'paint', 'wheels', 'decal', 'light', 'accessory', 'crew', 'scene'];
   function cleanGarage(g) {
     if (!g || typeof g !== 'object') return null;
     var t = num(g.t, 0);

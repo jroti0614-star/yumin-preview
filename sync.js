@@ -682,6 +682,38 @@
     return out;
   }
 
+  /* ── 태블릿 상태(presence) ─────────────────────────────
+     태블릿이 지금 무엇을 하는지(온라인·외부 앱·오프라인)를 book.presence 에 남기고
+     부모 폰이 그 값을 읽어 상단 배지로 보여 준다.
+     별·진도처럼 합쳐야 하는 기록이 아니라 '마지막으로 알린 상태' 하나라서,
+     더 나중에 알린(updatedAt 이 큰) 쪽을 그대로 쓴다. */
+  var PRESENCE_STATES = { online: 1, away: 1, offline: 1 };
+  function presenceTime(v) {
+    var t = 0;
+    if (typeof v === 'string') t = Date.parse(v);
+    else if (typeof v === 'number') t = v;
+    return (isFinite(t) && t > 0) ? t : 0;
+  }
+  function cleanPresence(p) {
+    if (!p || typeof p !== 'object') return null;
+    var st = String(p.state || '');
+    if (!PRESENCE_STATES[st]) return null;
+    var t = presenceTime(p.updatedAt);
+    if (!t) return null;
+    return {
+      state: st,
+      activity: String(p.activity || '').slice(0, 40),
+      appName: String(p.appName || '').slice(0, 30),
+      updatedAt: new Date(t).toISOString()
+    };
+  }
+  function mergePresence(a, b) {
+    var pa = cleanPresence(a), pb = cleanPresence(b);
+    if (!pa) return pb;
+    if (!pb) return pa;
+    return presenceTime(pa.updatedAt) >= presenceTime(pb.updatedAt) ? pa : pb;
+  }
+
   function mergeApps(a, b) {
     function clean(list) {
       if (!Array.isArray(list)) return null;
@@ -740,6 +772,8 @@
     if (garage) book.garage = garage;   /* 차고를 한 번도 안 바꿨으면 키를 아예 넣지 않는다 */
     var apps = mergeApps(local, remote);
     if (apps) book.apps = apps;   /* 부모님 폰에서 앱을 고를 때 쓰는 설치 앱 목록 */
+    var presence = mergePresence(local.presence, remote.presence);
+    if (presence) book.presence = presence;   /* 부모님 폰 상단의 태블릿 상태 배지 */
     return book;
   }
 

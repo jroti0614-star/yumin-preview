@@ -2019,7 +2019,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))
   .dorae-bubble{transition:none}
 }
 </style>
-<script src="sync.js?v=20261130-10"></script>
+<script src="sync.js?v=20261201-5"></script>
 </head>
 <body>
 
@@ -5870,7 +5870,7 @@ var ART_ORDER = [
       try { launched = bridge.launchApp(cfg.pkg || app, app) !== false; }
       catch (e) { launched = false; }
       /* 앱이 설치되어 있지 않으면 브리지가 false 를 돌려준다(안드로이드 쪽에서 안내 토스트도 띄운다) */
-      if (launched) { toast(app + ' 실행 중...'); return; }
+      if (launched) { toast(app + ' 실행 중...'); presenceExternalApp(app, 'learn'); return; }
       showLaunchMissing(slot, app);
       return;
     }
@@ -6125,6 +6125,7 @@ var ART_ORDER = [
     if (launched) {
       closeRewardModal();
       toast(app.name + ' · ' + rewardMinutes() + '분 시작!');
+      presenceExternalApp(app.name, 'watch');
     } else {
       closeRewardModal();
       $('launchEmoji').textContent = '🎬';
@@ -6918,7 +6919,7 @@ var ART_ORDER = [
     if (hasBridge) {
       var launched = false;
       try { launched = bridge.launchApp(app.pkg, app.label) !== false; } catch (e) { launched = false; }
-      if (launched) { toast(app.label + ' 실행 중...'); return; }
+      if (launched) { toast(app.label + ' 실행 중...'); presenceExternalApp(app.label, 'app'); return; }
     }
     $('launchEmoji').textContent = '📦';
     $('launchTitle').textContent = hasBridge ? (app.label + ' 앱을 열지 못했어요') : (app.label + ' · 미리보기');
@@ -7156,6 +7157,7 @@ var ART_ORDER = [
     if (name === 'learn') renderHero();
     if (name === 'board') renderBoard();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    presenceRefresh();          /* 부모님 폰 배지: 지금 보는 화면 */
   }
   var tabBtns = document.querySelectorAll('.tab');
   for (var tb = 0; tb < tabBtns.length; tb++) {
@@ -7203,6 +7205,7 @@ var ART_ORDER = [
     $('quizSheet').scrollTop = 0;
     var no = Number(lessonNo) || currentLesson(sub.id);
     startLesson(Math.max(1, Math.min(LESSON_MAX, no)), true);
+    presenceRefresh();          /* 부모님 폰 배지: '한글 학습 중' */
   }
 
   function setCounter() {
@@ -7589,6 +7592,7 @@ var ART_ORDER = [
     document.body.style.overflow = '';
     SESSION.step = 'idle';
     if (!skipRender) renderAll();
+    presenceRefresh();          /* 학습을 끝내고 돌아온 화면으로 */
   }
   /* 뒤로 가기 = 홈으로 (강 목록은 보호자 탭의 '강 바로 열기'에서만) */
   $('quizHome').addEventListener('click', function () {
@@ -10829,6 +10833,173 @@ var ART_ORDER = [
   window.addEventListener('pageshow', function () { refreshSleep(); });
 
   /* ══════════════════════════════════════════════════════
+     [부모님 폰] 태블릿 온라인·활동 상태 (presence)
+     - 부모님 폰(parent.html) 상단 배지에 지금 태블릿이 무엇을 하는지 보여 준다.
+       { state:'online'|'away'|'offline', activity, appName, updatedAt:ISO }
+     - 화면이 켜져 있는 동안 25초마다 updatedAt 을 새로 찍는다(하트비트).
+     - 외부 학습 앱·유튜브 키즈를 열면 state:'away' 로 두고, 화면이 가려져도
+       '앱 이용 중'이 유지되게 한다(그 동안은 웹이 하트비트를 못 보낸다).
+     - 화면이 꺼지거나 앱을 나가면 state:'offline' 으로 남긴다.
+     ══════════════════════════════════════════════════════ */
+  var PRESENCE_LS = 'byeol-presence-v1';
+  var PRESENCE_BEAT = 25000;                 /* 켜져 있는 동안 25초마다 */
+  var PRESENCE_AWAY_MAX = 25 * 60 * 1000;    /* 외부 앱을 연 뒤 이만큼은 '앱 이용 중' */
+  var PRESENCE = {
+    state: 'online', activity: '홈 화면', appName: '',
+    updatedAt: 0, ext: null, beat: null, started: false
+  };
+
+  (function presenceLoad() {
+    try {
+      var o = JSON.parse(window.localStorage.getItem(PRESENCE_LS) || 'null');
+      if (!o || typeof o !== 'object') return;
+      var ext = o.ext;
+      if (ext && typeof ext === 'object' && ext.name && Number(ext.at) > 0) {
+        var at = Number(ext.at);
+        if (Date.now() - at <= PRESENCE_AWAY_MAX) {
+          PRESENCE.ext = {
+            name: String(ext.name).slice(0, 30),
+            activity: String(ext.activity || '').slice(0, 40),
+            at: at
+          };
+          PRESENCE.state = 'away';
+          PRESENCE.activity = PRESENCE.ext.activity;
+          PRESENCE.appName = PRESENCE.ext.name;
+          PRESENCE.updatedAt = Number(o.updatedAt) || at;
+        }
+      }
+    } catch (e) { /* 저장본이 깨졌으면 홈 화면부터 시작 */ }
+  })();
+
+  function presenceSave() {
+    try {
+      window.localStorage.setItem(PRESENCE_LS, JSON.stringify({
+        state: PRESENCE.state, activity: PRESENCE.activity, appName: PRESENCE.appName,
+        updatedAt: PRESENCE.updatedAt, ext: PRESENCE.ext
+      }));
+    } catch (e) {}
+  }
+
+  /* 지금 화면에서 하는 일을 짧은 말로 (부모님 폰 배지에 그대로 나온다) */
+  function presenceBaseActivity() {
+    var lg = $('loginScreen');
+    if (lg && !lg.hidden) return '로그인 화면';
+    var ob = $('onboardScreen');
+    if (ob && !ob.hidden) return '첫 설정 중';
+    var sheet = $('quizSheet');
+    if (sheet && !sheet.hidden && SESSION && SESSION.step !== 'idle') {
+      var sub = SUBJECTS[SESSION.sub] || SUBJECTS[0];
+      var name = String(sub.title || '').replace(/\s*별$/, '');
+      return name + ' 학습 중';
+    }
+    var sleep = $('sleepLock');
+    if (sleep && !sleep.hidden) return '쉬는 시간(잠금)';
+    if (famLocked()) return '쉬는 시간(잠금)';
+    var tab = (document.body && document.body.getAttribute('data-tab')) || 'home';
+    if (tab === 'explore') return '차고 구경 중';
+    if (tab === 'board') return '별 지도 보는 중';
+    if (tab === 'shop') return '소원 쿠폰 보는 중';
+    if (tab === 'learn') return '학습 화면';
+    if (tab === 'guardian') return '보호자 화면';
+    return '홈 화면';
+  }
+
+  function presenceSet(nextState, activity, appName) {
+    PRESENCE.state = nextState || 'online';
+    PRESENCE.activity = String(activity || '').slice(0, 40);
+    PRESENCE.appName = String(appName || '').slice(0, 30);
+    PRESENCE.updatedAt = Date.now();
+    presenceSave();
+    if (window.ByeolFamily && typeof window.ByeolFamily.markDirty === 'function') {
+      try { window.ByeolFamily.markDirty(); } catch (e) {}
+    }
+  }
+
+  /* 화면 상태가 바뀌었을 때(탭 이동·학습 시작/끝) 곧바로 반영한다 */
+  function presenceRefresh() {
+    if (!PRESENCE) return;                    /* 아직 준비 전(첫 화면 그리기 중) */
+    if (PRESENCE.ext) return;                 /* 외부 앱이 화면을 덮고 있다 */
+    var act = presenceBaseActivity();
+    var st = document.hidden ? 'offline' : 'online';
+    if (PRESENCE.state === st && PRESENCE.activity === act && PRESENCE.updatedAt) return;
+    presenceSet(st, act, '');
+  }
+
+  /* 외부 학습 앱·유튜브 키즈를 열었다 — 돌아올 때까지 '앱 이용 중' */
+  function presenceExternalApp(name, kind) {
+    var label = String(name || '앱').slice(0, 30);
+    var suffix = kind === 'learn' ? ' 학습 중' : (kind === 'watch' ? ' 시청 중' : ' 이용 중');
+    PRESENCE.ext = { name: label, activity: label + suffix, at: Date.now() };
+    presenceSet('away', PRESENCE.ext.activity, label);
+  }
+
+  function presenceOnShow() {
+    PRESENCE.ext = null;                      /* 외부 앱에서 돌아왔다 */
+    presenceSet('online', presenceBaseActivity(), '');
+  }
+
+  function presenceOnHide() {
+    if (PRESENCE.ext && Date.now() - PRESENCE.ext.at <= PRESENCE_AWAY_MAX) {
+      /* 외부 학습·유튜브 앱이 화면을 덮은 것 — '앱 이용 중'을 그대로 남긴다 */
+      presenceSet('away', PRESENCE.ext.activity, PRESENCE.ext.name);
+    } else {
+      PRESENCE.ext = null;
+      presenceSet('offline', '화면 꺼짐', '');
+    }
+    /* 화면이 가려진 뒤에도 이 한 번은 서버에 남겨야 부모님이 바로 안다 */
+    if (window.ByeolFamily && typeof window.ByeolFamily.syncNow === 'function'
+      && typeof window.ByeolFamily.signedIn === 'function' && window.ByeolFamily.signedIn()) {
+      try { window.ByeolFamily.syncNow(false); } catch (e) {}
+    }
+  }
+
+  function presenceTick() {
+    if (document.hidden) return;
+    if (PRESENCE.ext) {
+      if (Date.now() - PRESENCE.ext.at > PRESENCE_AWAY_MAX) PRESENCE.ext = null;
+      else { presenceSet('away', PRESENCE.ext.activity, PRESENCE.ext.name); return; }
+    }
+    presenceSet('online', presenceBaseActivity(), '');
+  }
+
+  function presenceStart() {
+    if (PRESENCE.started) return;
+    PRESENCE.started = true;
+    if (PRESENCE.ext) presenceSet('away', PRESENCE.ext.activity, PRESENCE.ext.name);
+    else presenceSet(document.hidden ? 'offline' : 'online', presenceBaseActivity(), '');
+    PRESENCE.beat = setInterval(presenceTick, PRESENCE_BEAT);
+  }
+
+  /* 서버에 올릴 값 — 부모님 폰이 이 값을 읽는다 */
+  function presenceSnapshot() {
+    return {
+      state: PRESENCE.state,
+      activity: PRESENCE.activity,
+      appName: PRESENCE.appName,
+      updatedAt: new Date(PRESENCE.updatedAt || Date.now()).toISOString()
+    };
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) presenceOnHide(); else presenceOnShow();
+  });
+  window.addEventListener('pagehide', presenceOnHide);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) presenceOnShow(); });
+  /* 차고 탭은 byeol-v2.js 가 body[data-tab] 을 직접 바꾼다 */
+  (function presenceWatchTab() {
+    if (!window.MutationObserver || !document.body) return;
+    var last = document.body.getAttribute('data-tab');
+    try {
+      new MutationObserver(function () {
+        var now = document.body.getAttribute('data-tab');
+        if (now === last) return;
+        last = now;
+        presenceRefresh();
+      }).observe(document.body, { attributes: true, attributeFilter: ['data-tab'] });
+    } catch (e) {}
+  })();
+
+  /* ══════════════════════════════════════════════════════
      [가족 동기화] sync.js 와 잇는 다리
      - getBook: 서버에 올릴 아이 기록 (기기별 설정인 launcher·preview는 빼낸다)
      - applyBook / applySettings: 부모 폰에서 바뀐 값을 이 화면에 적용
@@ -10883,6 +11054,8 @@ var ART_ORDER = [
       var garage = window.ByeolGarage && window.ByeolGarage.snapshot ? window.ByeolGarage.snapshot() : null;
       if (garage) snap.garage = garage;
     } catch (e) {}
+    /* 부모님 폰 상단 배지: 지금 태블릿이 무엇을 하는지 */
+    try { snap.presence = presenceSnapshot(); } catch (e) {}
     return snap;
   }
 
@@ -11316,6 +11489,7 @@ var ART_ORDER = [
   if (window.ByeolFamily && typeof window.ByeolFamily.attach === 'function') {
     try { window.ByeolFamily.attach(window.ByeolFamilyApp); } catch (e) {}
   }
+  presenceStart();          /* 부모님 폰 배지: 25초 하트비트 시작 */
   recLoad().then(function () {
     if (!$('guardianSheet').hidden) renderVoices();
   });

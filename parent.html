@@ -67,6 +67,17 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
 .sum b{display:block;font-size:16px;letter-spacing:-.02em;}
 .sum span{font-size:10.5px;color:var(--sub);}
 .sync-line{font-size:11px;color:#8d88a8;margin:8px 0 0;line-height:1.45;min-height:15px;}
+/* ── 태블릿 상태 배지 (온라인 · 앱 이용 중 · 오프라인) ── */
+.presence-row{display:flex;margin-top:9px;}
+.presence-pill{display:inline-flex;align-items:center;gap:5px;max-width:100%;
+  border:1px solid var(--line);border-radius:999px;padding:4px 11px;
+  font-size:11.5px;font-weight:800;line-height:1.35;letter-spacing:-.01em;
+  background:#fff;color:var(--sub);}
+.presence-pill[hidden]{display:none;}
+.presence-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.presence-pill[data-kind="on"]{background:#eefaf2;border-color:#c8ebd6;color:#1e7a4d;}
+.presence-pill[data-kind="app"]{background:#eef4ff;border-color:#cfdffc;color:#2c58b5;}
+.presence-pill[data-kind="off"]{background:#f5f4f9;border-color:#e6e3f0;color:#7c7796;}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0 0;}
 .tab{position:relative;border:1px solid transparent;background:transparent;border-radius:13px 13px 0 0;
   padding:9px 2px 10px;font-size:11px;font-weight:800;color:#8b86a6;line-height:1.3;}
@@ -206,6 +217,7 @@ main{padding:14px 16px 0;}
     <h1>별별 탐험대 · 부모님</h1>
     <span class="who" id="headWho"></span>
   </div>
+  <p class="presence-row"><span class="presence-pill" id="presenceBadge" data-kind="off" role="status" hidden><span id="presenceText">태블릿 상태 확인 중</span></span></p>
   <div class="summary-strip" id="summaryStrip">
     <div class="sum"><b id="sumStars">–</b><span>모은 별</span></div>
     <div class="sum"><b id="sumMap">–</b><span>별 지도</span></div>
@@ -816,6 +828,7 @@ main{padding:14px 16px 0;}
         $('acctWho').setAttribute('data-on', '0');
       }
     }
+    renderPresence();
   }
 
   function setToggle(btn, on) {
@@ -866,6 +879,46 @@ main{padding:14px 16px 0;}
     }
     if (settings && settings.remoteLock) line += ' · 🔒 지금 잠금';
     $('syncLine').textContent = line;
+  }
+
+  /* ── 태블릿 상태 배지 ─────────────────────────────────
+     태블릿이 book.presence 에 남긴 값을 읽어 한 줄로 보여 준다.
+     · 🟢 온라인 · 활동    — 75초 안에 하트비트(25초 주기)가 왔을 때
+     · 🔵 앱 이용 중 · 앱  — 외부 학습·유튜브 앱이 화면을 덮고 있을 때
+     · ⚫ 오프라인 (N분 전) — 화면이 꺼졌거나 기록이 오래됐을 때 */
+  var PRESENCE_FRESH = 75000;
+  var PRESENCE_AWAY_MAX = 25 * 60 * 1000;
+  function presenceAgo(ms) {
+    var m = Math.floor(Math.max(0, ms) / 60000);
+    return m < 1 ? '방금' : (m + '분 전');
+  }
+  function presenceView() {
+    var p = book && book.presence;
+    if (!p || typeof p !== 'object') return null;
+    var t = Date.parse(String(p.updatedAt || ''));
+    if (!isFinite(t) || t <= 0) return null;
+    var ago = Date.now() - t;
+    if (ago < 0) ago = 0;                 /* 태블릿 시계가 조금 빨라도 온라인으로 */
+    var state = String(p.state || '');
+    var activity = String(p.activity || '').trim();
+    var appName = String(p.appName || '').trim();
+    if (state === 'away' && ago <= PRESENCE_AWAY_MAX && appName) {
+      return { kind: 'app', text: '앱 이용 중 · ' + appName };
+    }
+    if (state === 'online' && ago <= PRESENCE_FRESH) {
+      return { kind: 'on', text: '온라인' + (activity ? ' · ' + activity : '') };
+    }
+    return { kind: 'off', text: '오프라인 (' + presenceAgo(ago) + ')' };
+  }
+  function renderPresence() {
+    var pill = $('presenceBadge'), txt = $('presenceText');
+    if (!pill || !txt) return;
+    if (!cfg.session) { pill.hidden = true; return; }
+    pill.hidden = false;
+    var v = presenceView();
+    var mark = !v ? '⚫ ' : (v.kind === 'on' ? '🟢 ' : (v.kind === 'app' ? '🔵 ' : '⚫ '));
+    pill.setAttribute('data-kind', v ? v.kind : 'off');
+    txt.textContent = mark + (v ? v.text : '오프라인 (기록 없음)');
   }
 
   function render() {
@@ -1165,7 +1218,7 @@ main{padding:14px 16px 0;}
         var row = rows && rows[0];
         if (!row) {
           state('아직 태블릿이 동기화하지 않았어요. 태블릿을 켜 두면 이어져요.', 'err');
-          renderSummary(); renderBook(); renderPromises(); renderClaims(); renderSlots();
+          renderSummary(); renderBook(); renderPresence(); renderPromises(); renderClaims(); renderSlots();
           busy = false;
           return;
         }
@@ -1175,6 +1228,7 @@ main{padding:14px 16px 0;}
         save();
         render();
         renderBook();
+        renderPresence();
         $('syncLine').textContent = '마지막 확인 ' + timeLabel(cfg.lastSync) + ' · 태블릿과 같은 계정으로 보고 있어요';
         if ($('saveState')) state('');
         busy = false;
@@ -1617,6 +1671,10 @@ main{padding:14px 16px 0;}
       if (document.visibilityState === 'visible' && cfg.session && !lockShown) pull(true);
     }, 10000);
   }
+  /* 상태 배지는 'N분 전'이 흘러가므로, 새 기록이 없어도 10초마다 다시 세어 쓴다 */
+  setInterval(function () {
+    if (document.visibilityState === 'visible') renderPresence();
+  }, 10000);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && cfg.session && !lockShown) pull(true);
   });

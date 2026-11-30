@@ -99,6 +99,18 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
 .lock-card .btn{width:100%;padding:13px;font-size:14.5px;}
 .hide{display:none!important;}
 .foot{font-size:11.5px;color:#9a95b5;line-height:1.6;margin-top:6px;text-align:center;}
+
+/* ── 부모 원격 호출 · 3초 음성 메시지 ── */
+.remote-call-card{border:1px solid #e7e2fa;background:linear-gradient(145deg,#fff,#f8f6ff);}
+.remote-call-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0;}
+.remote-call-btn{border:1px solid #e4def8;background:#fff;border-radius:16px;padding:13px 9px;text-align:left;color:#3b3658;font-weight:800;font-size:14px;min-height:64px;}
+.remote-call-btn span{display:block;font-size:23px;margin-bottom:4px;}
+.remote-call-btn:active{transform:scale(.98);}
+.voice-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.voice-actions .btn{flex:1;min-width:110px;}
+.voice-state{font-size:12px;line-height:1.5;color:var(--sub);min-height:18px;margin-top:9px;}
+.remote-call-card select{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 12px;font-size:14px;color:var(--ink);}
+
 </style>
 </head>
 <body>
@@ -254,6 +266,30 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
       <div class="label">지금 잠금<small>지금 바로 태블릿을 잠가요</small></div>
       <button class="toggle" id="remoteToggle" aria-pressed="false" aria-label="지금 잠금"><i></i></button>
     </div>
+  </div>
+
+  <!-- 부모 원격 호출 · 음성 메시지 -->
+  <div class="card remote-call-card" id="remoteCallCard">
+    <h2>📣 유민이 부르기</h2>
+    <p class="hint">태블릿에 도래 알림이 나타나고 음성으로 알려 줘요. 태블릿이 인터넷에 연결되어 있고 화면이 켜져 있어야 해요.</p>
+    <div class="remote-call-grid">
+      <button class="remote-call-btn" type="button" data-call="meal"><span>🍚</span>밥 먹자</button>
+      <button class="remote-call-btn" type="button" data-call="brush"><span>🪥</span>양치하자</button>
+      <button class="remote-call-btn" type="button" data-call="bed"><span>🌙</span>이제 잘 시간이야</button>
+      <button class="remote-call-btn" type="button" data-call="come"><span>🏃</span>엄마·아빠에게 와</button>
+    </div>
+    <div class="row" style="margin-top:6px;">
+      <div class="label">음성 메시지 보낸 사람</div>
+      <select id="voiceSender"><option value="엄마">엄마</option><option value="아빠">아빠</option></select>
+    </div>
+    <p class="hint" style="margin-top:10px;">최대 3초까지 녹음할 수 있어요. 녹음한 목소리는 호출과 함께 태블릿으로 전송돼요.</p>
+    <div class="voice-actions">
+      <button class="btn primary" id="recordVoiceBtn" type="button">🎙️ 3초 녹음</button>
+      <button class="btn" id="stopVoiceBtn" type="button" disabled>녹음 중지</button>
+      <button class="btn soft" id="previewVoiceBtn" type="button" disabled>미리 듣기</button>
+      <button class="btn" id="sendVoiceBtn" type="button" disabled>음성 보내기</button>
+    </div>
+    <p class="voice-state" id="voiceState" role="status">녹음 전이에요.</p>
   </div>
 
   <p class="foot">바꾼 값은 태블릿이 화면에 떠 있는 동안 60초마다, 또는 앱을 다시 열 때 적용돼요.<br>태블릿이 꺼져 있어도 다음에 켜질 때 이 값으로 시작해요.</p>
@@ -468,6 +504,9 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     }
     var bonusToday = settings.bonusDate === todayStr() ? settings.bonusMinutes : 0;
     $('todayBonus').textContent = bonusToday ? '오늘 ' + bonusToday + '분 더 연장했어요.' : '오늘은 연장하지 않았어요.';
+    var hasClip = !!(settings.voiceClip && settings.voiceClip.data);
+    $('sendVoiceBtn').disabled = !hasClip || !!voiceRecorder;
+    $('previewVoiceBtn').disabled = !voicePreviewData;
   }
 
   /* 성을 뺀 이름으로 부른다 (정유민 → 유민이) */
@@ -557,7 +596,8 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     var d = {
       ytMinutes: 20, ytDailySessions: 0, rewardNeed: 2, dailyCap: 2,
       lockOn: false, lockStart: '21:00', lockEnd: '07:00',
-      remoteLock: false, bonusDate: '', bonusMinutes: 0
+      remoteLock: false, bonusDate: '', bonusMinutes: 0,
+      remoteCommand: null, voiceClip: null
     };
     if (!s || typeof s !== 'object') return d;
     d.ytMinutes = clamp(num(s.ytMinutes, 20), 5, 180);
@@ -570,6 +610,15 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     d.remoteLock = !!s.remoteLock;
     d.bonusDate = typeof s.bonusDate === 'string' ? s.bonusDate : '';
     d.bonusMinutes = clamp(num(s.bonusMinutes, 0), 0, 240);
+    var rc = s.remoteCommand;
+    d.remoteCommand = (rc && typeof rc === 'object' && typeof rc.id === 'string' && rc.id.length <= 90)
+      ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : 'preset',
+          text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
+          createdAt: num(rc.createdAt, 0) } : null;
+    var vc = s.voiceClip, vd = vc && typeof vc.data === 'string' ? vc.data : '';
+    d.voiceClip = (vd.length <= 120000 && /^data:audio\\/(?:webm|mp4|ogg|mpeg)(?:;[^,]*)?;base64,/.test(vd))
+      ? { data: vd, type: String(vc.type || 'audio/webm').slice(0, 48),
+          duration: Math.min(3.5, Math.max(0, num(vc.duration, 0))), updatedAt: num(vc.updatedAt, 0) } : null;
     return d;
   }
 
@@ -814,6 +863,110 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
     if (!settings) return;
     push({ remoteLock: !settings.remoteLock }, settings.remoteLock ? '잠금을 풀었어요' : '지금 태블릿을 잠갔어요');
   });
+  /* ── 부모 원격 호출 / 3초 음성 녹음 ───────────────────── */
+  function makeCommandId() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return 'call-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
+  }
+  function voiceStatus(msg, kind) {
+    var el = $('voiceState');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.style.color = kind === 'err' ? 'var(--warn)' : (kind === 'ok' ? 'var(--good)' : 'var(--sub)');
+  }
+  var voiceRecorder = null, voiceStream = null, voiceChunks = [], voicePreviewData = '', voicePreviewAudio = null, voiceRecordTimer = null;
+  function stopVoiceRecording() {
+    if (voiceRecordTimer) { clearTimeout(voiceRecordTimer); voiceRecordTimer = null; }
+    if (voiceRecorder && voiceRecorder.state !== 'inactive') {
+      try { voiceRecorder.stop(); } catch (e) {}
+    }
+    $('stopVoiceBtn').disabled = true;
+    $('recordVoiceBtn').disabled = false;
+  }
+  $('recordVoiceBtn').addEventListener('click', function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      voiceStatus('이 브라우저에서는 녹음을 지원하지 않아요. 최신 Safari나 Chrome에서 열어 주세요.', 'err'); return;
+    }
+    this.disabled = true;
+    voiceStatus('마이크 권한을 기다리는 중…');
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+      .then(function (stream) {
+        voiceStream = stream; voiceChunks = []; voicePreviewData = '';
+        var opts = {};
+        var candidates = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'];
+        for (var i = 0; i < candidates.length; i++) {
+          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(candidates[i])) { opts.mimeType = candidates[i]; break; }
+        }
+        voiceRecorder = new MediaRecorder(stream, opts);
+        voiceRecorder.ondataavailable = function (ev) { if (ev.data && ev.data.size) voiceChunks.push(ev.data); };
+        voiceRecorder.onerror = function () { voiceStatus('녹음 중 문제가 생겼어요. 다시 시도해 주세요.', 'err'); };
+        voiceRecorder.onstop = function () {
+          try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+          voiceStream = null;
+          var blob = new Blob(voiceChunks, { type: voiceRecorder && voiceRecorder.mimeType || 'audio/webm' });
+          if (!blob.size) { voiceStatus('녹음된 소리가 없어요. 마이크 권한을 확인해 주세요.', 'err'); $('recordVoiceBtn').disabled = false; return; }
+          if (blob.size > 90000) { voiceStatus('파일이 너무 커요. 조용한 곳에서 짧게 다시 녹음해 주세요.', 'err'); $('recordVoiceBtn').disabled = false; return; }
+          var reader = new FileReader();
+          reader.onload = function () {
+            voicePreviewData = String(reader.result || '');
+            $('previewVoiceBtn').disabled = !voicePreviewData;
+            $('sendVoiceBtn').disabled = !voicePreviewData;
+            voiceStatus('녹음 완료! 미리 들어보고 보내기를 눌러 주세요.', 'ok');
+          };
+          reader.onerror = function () { voiceStatus('녹음 파일을 읽지 못했어요.', 'err'); };
+          reader.readAsDataURL(blob);
+          $('recordVoiceBtn').disabled = false;
+        };
+        voiceRecorder.start();
+        $('stopVoiceBtn').disabled = false;
+        voiceStatus('🔴 녹음 중… 3초 후 자동으로 멈춰요.');
+        voiceRecordTimer = setTimeout(stopVoiceRecording, 3000);
+      })
+      .catch(function () {
+        $('recordVoiceBtn').disabled = false;
+        voiceStatus('마이크 권한을 허용한 뒤 다시 눌러 주세요.', 'err');
+      });
+  });
+  $('stopVoiceBtn').addEventListener('click', stopVoiceRecording);
+  $('previewVoiceBtn').addEventListener('click', function () {
+    if (!voicePreviewData) return;
+    try {
+      if (voicePreviewAudio) { voicePreviewAudio.pause(); voicePreviewAudio.src = ''; }
+      voicePreviewAudio = new Audio(voicePreviewData);
+      voicePreviewAudio.play().catch(function () { voiceStatus('미리 듣기를 시작하지 못했어요. 다시 눌러 주세요.', 'err'); });
+    } catch (e) { voiceStatus('미리 듣기를 시작하지 못했어요.', 'err'); }
+  });
+  $('sendVoiceBtn').addEventListener('click', function () {
+    if (!settings || !voicePreviewData || voiceRecorder) return;
+    var sender = $('voiceSender').value || '엄마';
+    var now = Date.now();
+    var clip = { data: voicePreviewData, type: (voicePreviewData.match(/^data:([^;]+)/) || [])[1] || 'audio/webm',
+      duration: 3, updatedAt: now };
+    var command = { id: makeCommandId(), kind: 'voice', text: sender + '가 음성 메시지를 보냈어. 들어 보자!', emoji: '💌', createdAt: now };
+    this.disabled = true;
+    voiceStatus('태블릿으로 음성을 보내는 중…');
+    push({ voiceClip: clip, remoteCommand: command }, '음성 메시지를 태블릿으로 보냈어요');
+    voiceStatus('보내기 요청을 저장했어요. 태블릿이 온라인이면 약 10초 안에 확인해요.', 'ok');
+  });
+  var callTexts = {
+    meal: { emoji: '🍚', text: '밥 먹을 시간이야. 식탁으로 출동하자!' },
+    brush: { emoji: '🪥', text: '반짝반짝 양치할 시간이야!' },
+    bed: { emoji: '🌙', text: '이제 코 잘 시간이야. 꿈나라로 출동하자!' },
+    come: { emoji: '🐾', text: '엄마 아빠에게 와 줄래?' }
+  };
+  var callButtons = document.querySelectorAll('[data-call]');
+  for (var ci = 0; ci < callButtons.length; ci++) {
+    callButtons[ci].addEventListener('click', function () {
+      if (!settings) return;
+      var item = callTexts[this.getAttribute('data-call')];
+      if (!item) return;
+      var now = Date.now(), sender = $('voiceSender').value || '엄마';
+      push({ remoteCommand: { id: makeCommandId(), kind: 'preset',
+        text: sender + '가 불렀어! ' + item.text, emoji: item.emoji, createdAt: now } },
+        '호출을 태블릿으로 보냈어요');
+    });
+  }
+
   $('lockStart').addEventListener('change', function () {
     if (!settings) return;
     push({ lockStart: this.value || settings.lockStart }, '잠금 시작 시각을 바꿨어요');
@@ -837,7 +990,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
   function startPolling() {    if (pollTimer || !cfg.session) return;
     pollTimer = setInterval(function () {
       if (document.visibilityState === 'visible' && cfg.session && !lockShown) pull(true);
-    }, 20000);
+    }, 10000);
   }
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && cfg.session && !lockShown) pull(true);

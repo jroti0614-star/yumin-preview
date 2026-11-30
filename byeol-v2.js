@@ -350,7 +350,7 @@
   function equippedCar() {
     ensureCar();
     var c = extra.car;
-    return { paint:c.paint, wheels:c.wheels, decal:c.decal, light:c.light, accessory:c.accessory };
+    return { paint:c.paint, wheels:c.wheels, decal:c.decal, light:c.light, accessory:c.accessory, crew:c.crew, scene:c.scene };
   }
   function shownCar() {
     var s = equippedCar(), p = extra.car.preview;

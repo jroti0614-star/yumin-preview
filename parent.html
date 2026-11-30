@@ -890,7 +890,11 @@ main{padding:14px 16px 0;}
   var PRESENCE_AWAY_MAX = 25 * 60 * 1000;
   function presenceAgo(ms) {
     var m = Math.floor(Math.max(0, ms) / 60000);
-    return m < 1 ? '방금' : (m + '분 전');
+    if (m < 1) return '방금';
+    if (m < 60) return m + '분 전';
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + '시간 전';
+    return '하루 넘게 전';
   }
   function presenceView() {
     var p = book && book.presence;

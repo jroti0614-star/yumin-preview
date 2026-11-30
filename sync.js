@@ -20,7 +20,7 @@
   var LS_KEY = 'byeol-family-sync-v1';
   /* 예전 공용 가족 행('family')의 주인 — 이 계정만 그 행을 그대로 쓴다 */
   var FAMILY_OWNER_EMAIL = 'thskek11@naver.com';
-  var POLL_MS = 60000;
+  var POLL_MS = 10000;
   var PUSH_DELAY = 1500;
 
   var DEFAULTS = {
@@ -33,7 +33,9 @@
     lockEnd: '07:00',
     remoteLock: false,      /* 부모가 지금 잠금 */
     bonusDate: '',          /* 오늘만 연장한 날짜 */
-    bonusMinutes: 0         /* 오늘만 연장한 시간(분) */
+    bonusMinutes: 0,        /* 오늘만 연장한 시간(분) */
+    remoteCommand: null,     /* 부모 폰에서 보낸 1회성 호출 */
+    voiceClip: null          /* 부모가 녹음한 짧은 음성 */
   };
 
   function p2(n) { return n < 10 ? '0' + n : '' + n; }
@@ -418,6 +420,16 @@
       out.remoteLock = !!s.remoteLock;
       out.bonusDate = typeof s.bonusDate === 'string' ? s.bonusDate : '';
       out.bonusMinutes = Math.min(240, Math.max(0, Math.round(num(s.bonusMinutes, 0))));
+      var rc = s.remoteCommand;
+      out.remoteCommand = (rc && typeof rc === 'object' && typeof rc.id === 'string' && rc.id.length <= 90)
+        ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : 'preset',
+            text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
+            createdAt: num(rc.createdAt, 0) } : null;
+      var vc = s.voiceClip;
+      var vd = vc && typeof vc.data === 'string' ? vc.data : '';
+      out.voiceClip = (vd.length <= 120000 && /^data:audio\\/(?:webm|mp4|ogg|mpeg)(?:;[^,]*)?;base64,/.test(vd))
+        ? { data: vd, type: String(vc.type || 'audio/webm').slice(0, 48),
+            duration: Math.min(3.5, Math.max(0, num(vc.duration, 0))), updatedAt: num(vc.updatedAt, 0) } : null;
       out.syncedAt = num(s.syncedAt, 0);
     }
     return out;

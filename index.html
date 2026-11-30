@@ -1879,6 +1879,63 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
   .g-sec>summary{font-size:15px;padding:13px 14px}
 }
 </style>
+<style>
+/* ── 🐶 도래 마당 (홈): 도래가 걸어다니고, 만지면 대답해요 ─────────────── */
+#v2HomeCar{position:relative}
+.dorae-yard{position:relative;pointer-events:none;z-index:2}
+.dorae-yard.as-strip{height:92px;margin:0 2px 10px}
+.dorae-yard.in-card{position:absolute;right:78px;bottom:4px;width:44%;height:100px;margin:0}
+.dorae-walker{position:absolute;left:0;bottom:0;width:70px;height:100%;padding:0;border:0;background:none;
+  pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  z-index:1;will-change:transform}
+.dorae-flip{position:absolute;left:0;right:0;bottom:0;display:block;transform-origin:50% 94%}
+.dorae-art{display:block;transform-origin:50% 94%;will-change:transform}
+.dorae-art img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.dorae-shadow{position:absolute;left:50%;bottom:1px;width:62%;height:8px;margin-left:-31%;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(96,76,150,.22),rgba(96,76,150,0) 72%)}
+.dorae-bubble{position:absolute;left:calc(100% - 12px);bottom:56px;max-width:210px;padding:8px 12px;
+  border-radius:14px;background:#fff;border:1px solid #e6e0f8;color:#4c3f7e;
+  font-family:var(--display);font-size:14px;line-height:1.25;white-space:nowrap;
+  box-shadow:0 10px 20px -12px rgba(70,50,130,.55);
+  opacity:0;transform:translateY(6px) scale(.86);transform-origin:0 100%;
+  transition:opacity .16s ease,transform .22s cubic-bezier(.2,1.5,.45,1);pointer-events:none;z-index:2}
+.dorae-bubble:after{content:'';position:absolute;left:-5px;bottom:9px;width:9px;height:9px;background:#fff;
+  border-left:1px solid #e6e0f8;border-bottom:1px solid #e6e0f8;transform:rotate(45deg)}
+.dorae-bubble.show{opacity:1;transform:translateY(0) scale(1)}
+.dorae-walker.is-left .dorae-bubble{left:auto;right:calc(100% - 12px);transform-origin:100% 100%}
+.dorae-walker.is-left .dorae-bubble:after{left:auto;right:-5px;transform:rotate(225deg)}
+@keyframes dorae-bob{
+  0%{transform:translateY(0) rotate(-1.8deg)}
+  25%{transform:translateY(-3.5px) rotate(1.4deg)}
+  50%{transform:translateY(0) rotate(2deg)}
+  75%{transform:translateY(-3.5px) rotate(-1.2deg)}
+  100%{transform:translateY(0) rotate(-1.8deg)}
+}
+@keyframes dorae-hop{
+  0%,100%{transform:translateY(0) rotate(0) scale(1)}
+  14%{transform:translateY(-15px) rotate(-5deg) scale(1.02)}
+  30%{transform:translateY(0) rotate(2deg) scaleY(.96)}
+  46%{transform:translateY(-10px) rotate(5deg) scale(1.01)}
+  62%{transform:translateY(0) rotate(-2deg) scaleY(.97)}
+  80%{transform:translateY(-4px) rotate(2deg)}
+}
+.dorae-walker.is-walking .dorae-art{animation:dorae-bob .66s ease-in-out infinite}
+.dorae-walker.is-happy .dorae-art{animation:dorae-hop .9s cubic-bezier(.3,1.3,.5,1) 2}
+@media (max-width:640px){
+  .dorae-walker{width:62px}
+  .dorae-yard.as-strip{height:84px;margin:0 2px 8px}
+  .dorae-bubble{font-size:13px;padding:7px 10px;bottom:50px;max-width:168px}
+}
+@media (min-width:900px){
+  .dorae-walker{width:76px}
+  .dorae-yard.in-card{height:104px}
+  .dorae-bubble{font-size:15px;bottom:60px;max-width:240px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dorae-walker.is-walking .dorae-art,.dorae-walker.is-happy .dorae-art{animation:none}
+  .dorae-bubble{transition:none}
+}
+</style>
 <script src="sync.js?v=20261130-10"></script>
 </head>
 <body>
@@ -10600,5 +10657,212 @@ var ART_ORDER = [
 })();
 </script>
 <script src="byeol-v2.js?v=2.0.0-17"></script>
+<script>
+/* ── 🐶 도래: 홈 화면에서 아장아장 걸어다니고, 만지면 대답해요 ───────────── */
+(function () {
+  var LINES = [
+    '멍! 같이 출동하자!',
+    '오늘도 별 모으러 가자!',
+    '최고야!',
+    '도래도 유민이랑 같이 갈래!',
+    '쓰다듬어 줘서 고마워!'
+  ];
+  var HELLO = '안녕! 나는 도래야';
+  var SPEED = 40;
+  var yard = null, walker = null, flip = null, bubble = null;
+  var x = 0, dir = 1, maxX = 0, rafId = 0, lastT = 0, dogW = 70, mode = '';
+  var pauseUntil = 0, bubbleUntil = 0, happyUntil = 0;
+  var actx = null;
+
+  function reduced() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    catch (e) { return false; }
+  }
+  function homeShown() {
+    var p = document.getElementById('panelHome');
+    return !!p && !p.hidden;
+  }
+  function gateOpen() {
+    var l = document.getElementById('loginScreen'), o = document.getElementById('onboardScreen');
+    return !!((l && !l.hidden) || (o && !o.hidden));
+  }
+  function sleeping() {
+    var el = document.getElementById('sleepLock');
+    return !!el && !el.hidden;
+  }
+  function canMove() {
+    return !document.hidden && !gateOpen() && homeShown() && !sleeping() && !reduced();
+  }
+
+  function build() {
+    var dash = document.querySelector('#panelHome .home-dash');
+    if (!dash || document.getElementById('doraeYard')) return false;
+    yard = document.createElement('div');
+    yard.id = 'doraeYard';
+    yard.className = 'dorae-yard as-strip';
+    yard.setAttribute('aria-hidden', 'true');
+    yard.innerHTML = '<button class="dorae-walker" id="doraeWalker" type="button" tabindex="-1" aria-label="도래와 인사하기">' +
+      '<span class="dorae-flip" id="doraeFlip"><span class="dorae-art"><img src="assets/dorae-walker.png" alt="" draggable="false"></span></span>' +
+      '<span class="dorae-shadow"></span>' +
+      '<span class="dorae-bubble" id="doraeBubble"></span>' +
+      '</button>';
+    dash.parentNode.insertBefore(yard, dash);
+    walker = document.getElementById('doraeWalker');
+    flip = document.getElementById('doraeFlip');
+    bubble = document.getElementById('doraeBubble');
+    walker.addEventListener('click', onTap);
+    window.addEventListener('resize', function () { place(); });
+    window.addEventListener('orientationchange', function () { window.setTimeout(place, 260); });
+    place();
+    x = Math.round(maxX / 2);
+    face(); apply();
+    return true;
+  }
+
+  /* 태블릿: 출동 차량 카드의 빈 오른쪽 바닥에서 걷고, 좁은 화면: 카드 아래 마당에서 걷는다 */
+  function place() {
+    if (!yard) return;
+    var card = document.getElementById('v2HomeCar');
+    var wide = false;
+    try { wide = window.matchMedia('(min-width:900px)').matches; } catch (e) {}
+    if (wide && card) {
+      if (yard.parentNode !== card) card.appendChild(yard);
+      yard.className = 'dorae-yard in-card';
+      mode = 'card';
+    } else {
+      var base = card && card.parentNode ? card : document.querySelector('#panelHome .home-dash');
+      if (base && base.parentNode && base.nextSibling !== yard) base.parentNode.insertBefore(yard, base.nextSibling);
+      yard.className = 'dorae-yard as-strip';
+      mode = 'strip';
+    }
+    measure();
+  }
+
+  function measure() {
+    if (!yard) return;
+    var w = yard.clientWidth || 0;
+    dogW = walker.offsetWidth || 70;
+    maxX = Math.max(0, w - dogW);
+    if (x > maxX) x = maxX;
+    face(); apply();
+  }
+
+  function face() {
+    flip.style.transform = 'scaleX(' + (dir < 0 ? -1 : 1) + ')';
+    walker.classList.toggle('is-left', x > maxX * 0.55);
+  }
+  function apply() {
+    walker.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+  }
+
+  function tick(t) {
+    rafId = window.requestAnimationFrame(tick);
+    var now = (t && t > 0) ? t : Date.now();
+    var dt = lastT ? Math.min(64, now - lastT) : 16;
+    lastT = now;
+    var moving = false;
+    if (canMove() && maxX > 0 && now >= pauseUntil) {
+      x += dir * SPEED * dt / 1000;
+      if (x >= maxX) { x = maxX; dir = -1; pauseUntil = now + 900 + Math.random() * 1300; face(); }
+      else if (x <= 0) { x = 0; dir = 1; pauseUntil = now + 700 + Math.random() * 1100; face(); }
+      moving = true;
+      apply();
+    }
+    if (walker.classList.contains('is-walking') !== moving) walker.classList.toggle('is-walking', moving);
+    if (bubbleUntil && now > bubbleUntil) hideBubble();
+    if (happyUntil && now > happyUntil) { walker.classList.remove('is-happy'); happyUntil = 0; }
+  }
+
+  function showBubble(text, ms) {
+    if (!bubble) return;
+    bubble.textContent = text;
+    walker.classList.toggle('is-left', x > maxX * 0.5);
+    bubble.classList.add('show');
+    bubbleUntil = Date.now() + ms;
+  }
+  function hideBubble() {
+    bubbleUntil = 0;
+    if (!bubble) return;
+    bubble.classList.remove('show');
+    bubble.textContent = '';
+  }
+
+  function onTap(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (e && e.stopPropagation) e.stopPropagation();
+    var now = Date.now();
+    pauseUntil = now + 2000;
+    happyUntil = now + 1820;
+    walker.classList.remove('is-happy');
+    void walker.offsetWidth;
+    walker.classList.add('is-happy');
+    walker.classList.remove('is-walking');
+    showBubble(LINES[Math.floor(Math.random() * LINES.length)], 2200);
+    blip();
+  }
+
+  /* 가벼운 터치 소리(멍 + 반짝) — 기존 효과음·음성과 따로 노는 작은 WebAudio */
+  function blip() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = actx || new AC();
+      if (actx.state === 'suspended') actx.resume();
+      var t = actx.currentTime;
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(640, t);
+      o.frequency.exponentialRampToValueAtTime(1180, t + 0.07);
+      o.frequency.exponentialRampToValueAtTime(760, t + 0.16);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.085, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + 0.22);
+      var o2 = actx.createOscillator(), g2 = actx.createGain();
+      o2.type = 'sine';
+      o2.frequency.setValueAtTime(1760, t + 0.12);
+      g2.gain.setValueAtTime(0.0001, t + 0.12);
+      g2.gain.exponentialRampToValueAtTime(0.045, t + 0.15);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      o2.connect(g2); g2.connect(actx.destination);
+      o2.start(t + 0.12); o2.stop(t + 0.34);
+    } catch (e) {}
+  }
+
+  function hello() {
+    var seen = false;
+    try { seen = window.sessionStorage.getItem('dorae-hello') === '1'; } catch (e) {}
+    if (seen) return;
+    try { window.sessionStorage.setItem('dorae-hello', '1'); } catch (e) {}
+    window.setTimeout(function () {
+      if (canMove() && bubbleUntil === 0 && !happyUntil) showBubble(HELLO, 2600);
+    }, 1500);
+  }
+
+  function start() {
+    if (!build()) return;
+    hello();
+    rafId = window.requestAnimationFrame(tick);
+  }
+
+  function wait() {
+    if (document.getElementById('main') && document.querySelector('.tabbar-inner')) start();
+    else window.setTimeout(wait, 100);
+  }
+  wait();
+
+  if (/[?&]debug=1/.test(window.location.search)) {
+    window.__dorae = {
+      tap: function () { onTap(null); return bubble ? bubble.textContent : ''; },
+      state: function () {
+        return { x: x, dir: dir, maxX: maxX, mode: mode, walking: walker ? walker.className : '',
+          bubble: bubble ? bubble.textContent : '', bubbleShown: !!(bubble && bubble.classList.contains('show')),
+          raf: rafId, img: (function () { var i = walker && walker.querySelector('img'); return i ? i.naturalWidth : 0; })() };
+      }
+    };
+  }
+})();
+</script>
 </body>
 </html>

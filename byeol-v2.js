@@ -313,6 +313,46 @@
       .v2-ghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%) rotate(-6deg) scale(1.08);filter:drop-shadow(0 10px 14px #2b235033);width:110px}
       .v2-ghost img{display:block;width:100%;height:auto}
       .v2-dragging .v2-cat,.v2-dragging .v2-homecar{opacity:.9}
+      /* 차고 리뉴얼: 차량 전시 공간을 키우고 조작부를 명확하게 */
+      .v2-garage{margin-top:12px;padding:clamp(12px,2.5vw,22px);border:1px solid #dce5f5;border-radius:26px;background:linear-gradient(155deg,#ffffff 0%,#f7f9ff 55%,#f1f5ff 100%);box-shadow:0 12px 34px #34466b12}
+      .v2-garage-head{align-items:center;margin-bottom:12px}
+      .v2-garage-head h2{font-size:clamp(20px,3vw,25px);letter-spacing:-.5px}
+      .v2-garage-head p{font-size:12px;color:#687795;font-weight:600}
+      .v2-coupon{background:#fff4d9;color:#8b5b0a;border:1px solid #f4dfad;padding:8px 12px}
+      .v2-bench{grid-template-columns:minmax(0,1.45fr) minmax(250px,.8fr);gap:14px;margin-top:0}
+      .v2-stage-wrap{border:5px solid #fff;border-radius:24px;background:#dce9f7;box-shadow:0 8px 24px #263d6420,inset 0 0 0 1px #d9e3f2}
+      .v2-stage{aspect-ratio:1377 / 790}
+      .v2-stage::before{height:12%;bottom:0;background:radial-gradient(ellipse at center,#263d6429,#263d6400 72%)}
+      .v2-stage::after{bottom:13%;height:5px;background:linear-gradient(90deg,#0000,#a9b9d4,#0000)}
+      .v2-parts{padding:12px;border:1px solid #e2e8f4;border-radius:20px;background:#ffffffd9;box-shadow:0 5px 16px #34466b0b}
+      .v2-cats{gap:7px;padding:2px 2px 10px}
+      .v2-cat{border-radius:13px;padding:9px 11px;background:#f7f8fc;border-color:#e5eaf3}
+      .v2-cat.on{background:#e9eaff;border-color:#7773e8;color:#4541b4}
+      .v2-part-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .v2-part-card{min-height:112px;border-radius:17px;border-color:#e6eaf3;background:#fff;padding:9px 7px}
+      .v2-part-card.on{border-color:#7773e8;box-shadow:0 5px 15px #7773e826}
+      .v2-pc-img{height:66px}
+      .v2-pc-img img{max-height:66px}
+      .v2-part-card b{font-size:12px}
+      .v2-pc-badge{font-size:10px;padding:3px 8px}
+      .v2-hint{padding:9px 10px;margin-top:9px;border-radius:12px;background:#f5f7fc;color:#71809b}
+      .v2-car-actions{margin-top:12px}
+      .v2-car-actions .v2-btn{min-height:46px;border-radius:15px;padding:12px 18px}
+      .v2-car-actions #v2CarAction{flex:1;background:linear-gradient(135deg,#665be5,#8b70ef);box-shadow:0 5px 14px #665be536}
+      .v2-car-message{padding:0 4px;color:#66738d}
+      @media(max-width:820px){
+        .v2-bench{grid-template-columns:1fr;gap:10px}
+        .v2-stage{aspect-ratio:1377 / 760}
+        .v2-parts{padding:10px;border-radius:18px}
+        .v2-cats{margin:0 -2px}
+        .v2-part-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+        .v2-part-card{min-height:104px;padding:7px 4px}
+        .v2-pc-img{height:57px}
+        .v2-pc-img img{max-height:57px}
+        .v2-part-card b{font-size:10px}
+        .v2-car-actions{position:sticky;bottom:6px;z-index:20;padding:8px;border-radius:17px;background:#ffffffed;box-shadow:0 3px 18px #263d6422;backdrop-filter:blur(8px)}
+      }
+      @media(max-width:390px){.v2-part-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
       @media(prefers-reduced-motion:reduce){.v2-lay.is-pop img,.v2-zone.on{animation:none}}
     `;
     var st=document.createElement('style');st.id='byeolV2Style';st.textContent=css;document.head.appendChild(st);

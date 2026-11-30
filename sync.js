@@ -18,7 +18,8 @@
   var SUPABASE_ANON_KEY = 'sb_publishable_owTr_uL0zLT8pmG-3M_Nkg_sH_CjyMS';   /* 공개용 publishable key — RLS로 부모 계정만 접근 */
 
   var LS_KEY = 'byeol-family-sync-v1';
-  var FAMILY_ID = 'family';
+  /* 예전 공용 가족 행('family')의 주인 — 이 계정만 그 행을 그대로 쓴다 */
+  var FAMILY_OWNER_EMAIL = 'thskek11@naver.com';
   var POLL_MS = 60000;
   var PUSH_DELAY = 1500;
 
@@ -50,7 +51,7 @@
   }
 
   /* ── 저장된 연결 정보 ───────────────────────────────────── */
-  var cfg = { url: '', anonKey: '', email: '', session: null, lastSync: 0, settings: null, settingsT: 0, bookT: 0 };
+  var cfg = { url: '', anonKey: '', email: '', session: null, lastSync: 0, settings: null, settingsT: 0, bookT: 0, familyId: '', expired: false };
   (function loadCfg() {
     try {
       var raw = global.localStorage && global.localStorage.getItem(LS_KEY);
@@ -65,6 +66,8 @@
       if (o.settings && typeof o.settings === 'object') cfg.settings = o.settings;
       if (typeof o.settingsT === 'number') cfg.settingsT = o.settingsT;
       if (typeof o.bookT === 'number') cfg.bookT = o.bookT;
+      if (typeof o.familyId === 'string') cfg.familyId = o.familyId;
+      if (o.expired === true) cfg.expired = true;
     } catch (e) { /* 저장본이 깨졌으면 로그인 전 상태로 시작 */ }
   })();
 
@@ -73,7 +76,8 @@
       global.localStorage.setItem(LS_KEY, JSON.stringify({
         url: cfg.url, anonKey: cfg.anonKey, email: cfg.email,
         session: cfg.session, lastSync: cfg.lastSync,
-        settings: cfg.settings, settingsT: cfg.settingsT, bookT: cfg.bookT
+        settings: cfg.settings, settingsT: cfg.settingsT, bookT: cfg.bookT,
+        familyId: cfg.familyId, expired: !!cfg.expired
       }));
     } catch (e) { /* 저장 실패해도 이번 실행은 계속 */ }
   }
@@ -81,6 +85,38 @@
   function endpoint() { return (cfg.url || SUPABASE_URL || '').replace(/\/+$/, ''); }
   function anonKey() { return cfg.anonKey || SUPABASE_ANON_KEY || ''; }
   function signedIn() { return !!(cfg.session && cfg.session.access_token && endpoint() && anonKey()); }
+
+  /* ── 이 계정의 가족 행 id ──────────────────────────────────
+     처음 화면에서 로그인한 계정 하나로 태블릿과 부모 폰이 같이 쓴다.
+     · 부모 계정(thskek11@naver.com)은 예전 공용 행 'family' 그대로 (기존 기록 보존)
+     · 카카오·구글·새 이메일 계정은 자기 계정 uid 를 행 id 로 쓴다
+       (RLS: id = auth.uid()::text 인 자기 행만 읽고 쓰기). */
+  function sessionUser() { return (cfg.session && cfg.session.user) || null; }
+  function isFamilyOwner(u) {
+    var em = String((u && u.email) || cfg.email || '').trim().toLowerCase();
+    return em === FAMILY_OWNER_EMAIL;
+  }
+  function getFamilyId() {
+    var u = sessionUser();
+    if (isFamilyOwner(u)) return 'family';
+    return (u && u.id) ? String(u.id) : '';
+  }
+
+  /* 다른 계정으로 바꿔 로그인하면 앞 계정의 설정·시각 캐시를 물려주지 않는다. */
+  function syncAccountScope() {
+    var fid = getFamilyId();
+    if (!fid) return '';
+    if (cfg.familyId && cfg.familyId !== fid) {
+      cfg.settings = null;
+      cfg.settingsT = 0;
+      cfg.bookT = 0;
+      cfg.lastSync = 0;
+      state.lastSync = 0;
+    }
+    cfg.familyId = fid;
+    saveCfg();
+    return fid;
+  }
 
   /* ── HTTP ──────────────────────────────────────────────── */
   function headers(extra) {
@@ -109,15 +145,58 @@
     });
   }
 
+  /* ── 세션 만료와 일시 장애 구분 ─────────────────────────────
+     · 서버가 토큰을 거절한 경우(HTTP 400/401/403)에만 세션을 지우고 '만료'로 본다.
+     · 와이파이 순단(fetch 실패)이나 5xx 서버 오류는 세션을 그대로 두고
+       인터넷 오류로 알린 뒤 다음 동기화에서 저절로 이어 간다. */
+  function httpStatus(e) { return (e && typeof e.status === 'number') ? e.status : 0; }
+  function tokenRejected(e) {
+    var st = httpStatus(e);
+    return st === 400 || st === 401 || st === 403;
+  }
+  /* 세션이 만료됐다 — 이 오류만 로그아웃(세션 삭제)으로 이어진다 */
+  function expiredError(msg) {
+    return Object.assign(new Error(msg || '로그인이 만료됐어요'), { code: 'signed_out', status: 401, expired: true });
+  }
+  /* 로그인은 그대로인데 이번 동기화만 실패했다(인터넷·서버 장애) */
+  function offlineError(cause) {
+    return Object.assign(new Error('동기화하지 못했어요 (오프라인이면 이따 다시)'),
+      { code: 'offline', status: httpStatus(cause), cause: cause });
+  }
+
   /* ── 로그인/세션 ────────────────────────────────────────── */
   function setSession(tok) {
     cfg.session = tok ? {
       access_token: tok.access_token,
       refresh_token: tok.refresh_token,
       expires_at: nowMs() + (num(tok.expires_in, 3600) * 1000) - 30000,
-      user: tok.user ? { id: tok.user.id, email: tok.user.email } : null
+      user: tok.user ? userRow(tok.user) : null
     } : null;
+    if (tok) cfg.expired = false;   /* 새 세션을 받았으니 만료 표시를 지운다 */
     saveCfg();
+  }
+
+  /* 서버가 토큰을 거절했을 때: 기기의 세션을 지우고 '만료' 표시를 남긴다 */
+  function dropExpiredSession() {
+    cfg.session = null;
+    cfg.expired = true;
+    state.error = '로그인이 만료됐어요';
+    saveCfg();
+    emit();
+  }
+
+  /* 세션에 담아 둘 사용자 정보 — 이메일·이름·가입 경로(카카오/이메일) */
+  function userRow(u) {
+    if (!u || typeof u !== 'object') return null;
+    var meta = u.user_metadata || {};
+    var appm = u.app_metadata || {};
+    var idn = (u.identities && u.identities[0]) || {};
+    return {
+      id: u.id || '',
+      email: u.email || '',
+      name: meta.name || meta.nickname || meta.full_name || meta.preferred_username || '',
+      provider: providerKey(appm.provider || idn.provider || 'email')
+    };
   }
 
   function signIn(email, password) {
@@ -127,11 +206,148 @@
         setSession(tok);
         if (tok.user && tok.user.email) cfg.email = tok.user.email;
         saveCfg();
+        syncAccountScope();
         emit();
         startPolling();      /* 로그인한 뒤부터 60초마다 부모 설정을 확인한다 */
         return syncNow(true);
       });
   }
+
+  /* ── 앱 계정: 이메일 회원가입 · 카카오 로그인 ──────────── */
+  /* 로그인한 사람이 누구인지(이메일·이름·가입 경로) 알려 준다. */
+  function account() {
+    var u = (cfg.session && cfg.session.user) || null;
+    return {
+      signedIn: signedIn(),
+      email: (u && u.email) || cfg.email || '',
+      name: (u && u.name) || '',
+      provider: (u && u.provider) || '',
+      expired: !signedIn() && !!cfg.expired
+    };
+  }
+
+  /* 서버에서 사용자 정보(이메일·카카오 닉네임)를 다시 받아 세션에 채운다.
+     opts.rethrow: 일시 장애(인터넷·5xx)를 삼키지 않고 그대로 알려 준다(동기화 쪽에서 씀). */
+  function loadUser(opts) {
+    if (!signedIn()) return Promise.resolve(null);
+    return request('GET', '/auth/v1/user')
+      .then(function (u) {
+        if (u && cfg.session) {
+          cfg.session.user = userRow(u);
+          if (u.email) cfg.email = u.email;
+          syncAccountScope();
+          saveCfg(); emit();
+        }
+        return u;
+      })
+      .catch(function (e) {
+        /* 동기화 쪽(rethrow)에서만 알리고, 그 밖(처음 켜질 때 등)은 예전처럼 조용히 넘긴다
+           — 토큰 거절은 만료로, 나머지(인터넷·서버 장애)는 이번만 실패로 처리한다 */
+        if (opts && opts.rethrow) {
+          throw tokenRejected(e) ? expiredError('계정 정보를 읽지 못했어요') : offlineError(e);
+        }
+        return null;
+      });
+  }
+
+  /* 이메일 회원가입. 메일 확인이 켜져 있으면 세션 없이 { needsConfirm: true } 를 돌려준다. */
+  function signUp(email, password) {
+    var em = String(email || '').trim();
+    var pw = String(password || '');
+    if (!em || !pw) return Promise.reject(Object.assign(new Error('이메일과 비밀번호를 넣어 주세요'), { code: 'empty' }));
+    if (pw.length < 6) return Promise.reject(Object.assign(new Error('비밀번호는 6자 이상으로 정해 주세요'), { code: 'weak_password' }));
+    return request('POST', '/auth/v1/signup', { email: em, password: pw })
+      .then(function (res) {
+        var tok = res && res.access_token ? res : (res && res.session ? res.session : null);
+        if (tok && tok.access_token) {
+          setSession(tok);
+          if (tok.user) cfg.email = tok.user.email || em;
+          saveCfg(); emit(); startPolling();
+          return { signedIn: true, email: cfg.email };
+        }
+        return { signedIn: false, needsConfirm: true, email: em };
+      });
+  }
+
+  /*
+   * 카카오 로그인 — 카카오 계정 화면으로 보냈다가 이 페이지로 되돌아온다.
+   * Supabase 기본 Kakao 제공자는 account_email 동의항목까지 요청하는데,
+   * 개인 개발자 앱은 그 항목 권한이 없어 KOE205 로 막힌다. 그래서 닉네임만 받는
+   * 카카오 OpenID Connect 를 Supabase 커스텀 제공자(custom:kakao-oidc)로 붙여 쓴다.
+   */
+  var KAKAO_PROVIDER = 'custom:kakao-oidc';
+  function signInWithKakao(redirectTo) { return signInWithProvider(KAKAO_PROVIDER, redirectTo); }
+
+  /* 제공자 이름을 화면에 쓸 짧은 이름으로 (custom:kakao-oidc → kakao) */
+  function providerKey(p) {
+    var v = String(p || '');
+    if (v.indexOf('kakao') >= 0) return 'kakao';
+    if (v.indexOf('google') >= 0) return 'google';
+    return v || 'email';
+  }
+
+  /* 구글 등 다른 제공자도 같은 방식(Supabase authorize → 돌아오기)으로 처리한다. */
+  var PENDING_PROVIDER_KEY = 'byeol-oauth-provider';
+  function signInWithProvider(provider, redirectTo) {
+    if (!endpoint() || !anonKey()) return Promise.reject(Object.assign(new Error('서버 주소가 설정되지 않았어요'), { code: 'no_endpoint' }));
+    var back = redirectTo;
+    if (!back && typeof location !== 'undefined') back = location.origin + location.pathname + location.search;
+    try { global.localStorage.setItem(PENDING_PROVIDER_KEY, String(provider || '')); } catch (e) {}
+    var url = endpoint() + '/auth/v1/authorize?provider=' + encodeURIComponent(String(provider || ''))
+      + '&redirect_to=' + encodeURIComponent(back || '');
+    if (typeof location !== 'undefined') { location.assign(url); return Promise.resolve(true); }
+    return Promise.reject(new Error('브라우저에서만 로그인할 수 있어요'));
+  }
+
+  /*
+   * 카카오 로그인에서 돌아온 주소(#access_token=… 또는 ?error=…)를 세션으로 옮기고
+   * 주소창의 토큰은 지운다. 페이지 스크립트가 돌기 전에 한 번 실행된다.
+   */
+  var oauthResult = null;
+  function captureOAuth() {
+    if (typeof location === 'undefined') return null;
+    var hash = location.hash || '';
+    var search = location.search || '';
+    var fromHash = hash.indexOf('access_token=') >= 0 || hash.indexOf('error=') >= 0;
+    var fromSearch = search.indexOf('access_token=') >= 0 || search.indexOf('error=') >= 0 || search.indexOf('code=') >= 0;
+    if (!fromHash && !fromSearch) return null;
+    var raw = fromHash ? hash.replace(/^#/, '') : search.replace(/^\?/, '');
+    var p = {};
+    raw.split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('=');
+      var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i));
+      var v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '));
+      p[k] = v;
+    });
+    /* 주소창에서 토큰을 지운다 (뒤로가기 기록에도 남기지 않는다) */
+    try {
+      var clean = location.pathname + (fromSearch ? '' : '');
+      if (history && typeof history.replaceState === 'function') history.replaceState(null, '', clean);
+    } catch (e) { /* 주소를 못 지워도 로그인은 계속 */ }
+    if (p.error) {
+      oauthResult = { ok: false, error: p.error_description || p.error };
+      return oauthResult;
+    }
+    if (p.access_token) {
+      setSession({
+        access_token: p.access_token,
+        refresh_token: p.refresh_token,
+        expires_in: num(parseInt(p.expires_in, 10), 3600),
+        token_type: p.token_type
+      });
+      var pending = '';
+      try { pending = global.localStorage.getItem(PENDING_PROVIDER_KEY) || ''; } catch (e) {}
+      try { global.localStorage.removeItem(PENDING_PROVIDER_KEY); } catch (e) {}
+      oauthResult = { ok: true, provider: providerKey(pending || 'kakao') };
+      loadUser().then(syncAccountScope);
+      return oauthResult;
+    }
+    oauthResult = { ok: false, error: '로그인 결과를 읽지 못했어요' };
+    return oauthResult;
+  }
+  /* 로그인 화면이 한 번만 읽어 가도록 결과를 넘겨준다 */
+  function takeOAuthResult() { var r = oauthResult; oauthResult = null; return r; }
 
   function changePassword(password) {
     if (typeof password !== 'string' || password.length < 8) {
@@ -152,14 +368,30 @@
       });
   }
 
+  /* 세션에 사용자 id 가 아직 없으면(SNS 로그인 직후) 서버에서 한 번 받아 온다.
+     id 를 모르면 어느 행을 읽고 쓸지 정할 수 없다. */
+  function ensureIdentity() {
+    var u = sessionUser();
+    if (u && u.id) return Promise.resolve(u);
+    return loadUser({ rethrow: true }).then(function (nu) {
+      if (nu && nu.id) { syncAccountScope(); return nu; }
+      /* 로그인했는데 서버가 사용자 정보를 주지 않았다(만료된 토큰) */
+      throw expiredError('계정 정보를 읽지 못했어요');
+    });
+  }
+
+  /* 토큰이 아직 살아 있으면 그대로, 만료됐으면 refresh 한 번.
+     refresh 가 거절된 이유가 '서버가 토큰을 거부(400/401/403)'일 때만 로그아웃하고,
+     와이파이 순단·5xx 는 세션을 남겨 두고 다음 주기에 다시 시도한다. */
   function ensureToken() {
-    if (!signedIn()) return Promise.reject(Object.assign(new Error('로그인이 필요해요'), { code: 'signed_out' }));
+    if (!signedIn()) {
+      return Promise.reject(cfg.expired ? expiredError() : Object.assign(new Error('로그인이 필요해요'), { code: 'signed_out' }));
+    }
     if (cfg.session.expires_at && cfg.session.expires_at > nowMs()) return Promise.resolve();
-    return refreshSession().catch(function () {
-      cfg.session = null;
-      saveCfg();
-      emit();
-      throw Object.assign(new Error('로그인이 만료됐어요'), { code: 'signed_out' });
+    return refreshSession().then(function () { return undefined; }).catch(function (e) {
+      if (!tokenRejected(e)) throw offlineError(e);   /* 세션 유지 — 다음 동기화에서 이어 간다 */
+      dropExpiredSession();
+      throw expiredError();
     });
   }
 
@@ -429,12 +661,13 @@
       busy: state.busy,
       pending: state.pending,
       error: state.error,
+      expired: !signedIn() && !!cfg.expired,
       settings: settings()
     };
   }
 
   function rowIdPath(extra) {
-    return '/rest/v1/family_state?id=eq.' + encodeURIComponent(FAMILY_ID) + (extra || '');
+    return '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()) + (extra || '');
   }
 
   function pullOnce() {
@@ -467,7 +700,7 @@
   /* 행이 아직 없으면 만든다 (가족 1행) */
   function createRow(book) {
     var body = {
-      id: FAMILY_ID,
+      id: getFamilyId(),
       book: book || {},
       settings: settings(),
       book_updated_at: docT(book),
@@ -477,13 +710,17 @@
   }
 
   function syncNow(force) {
-    if (!signedIn()) { state.error = '로그인이 필요해요'; emit(); return Promise.resolve(false); }
+    if (!signedIn()) {
+      state.error = cfg.session ? '' : (cfg.expired ? '로그인이 만료됐어요' : '로그인이 필요해요');
+      emit(); return Promise.resolve(false);
+    }
     /* 동기화 중에 바뀐 기록을 놓치지 않게, 끝나는 대로 한 번 더 돈다 */
     if (state.busy) { state.rerun = true; return Promise.resolve(false); }
     state.busy = true; state.error = ''; emit();
     var prevSettings = settings();
 
     return ensureToken()
+      .then(ensureIdentity)
       .then(function () { return pullOnce(); })
       .then(function (row) {
         if (!row) {
@@ -559,10 +796,22 @@
       .catch(function (e) {
         state.busy = false;
         state.rerun = false;   /* 실패하면 다음 60초 주기에 다시 시도한다 */
-        if (e && e.code === 'signed_out') state.error = '로그인이 만료됐어요';
-        else if (e && e.status === 401) { state.error = '로그인이 만료됐어요'; cfg.session = null; saveCfg(); }
-        else if (e && e.status === 403) state.error = '권한이 없어요 (부모 계정으로 로그인해 주세요)';
-        else state.error = '동기화하지 못했어요 (오프라인이면 이따 다시)';
+        if (e && (e.expired || (e.code === 'signed_out' && signedIn()))) {
+          /* 서버가 토큰을 거절했다 — 세션 삭제 + 만료 표시 */
+          dropExpiredSession();
+          state.error = '로그인이 만료됐어요';
+        } else if (e && e.code === 'signed_out') {
+          state.error = cfg.expired ? '로그인이 만료됐어요' : '로그인이 필요해요';
+        } else if (e && e.status === 401) {
+          /* REST 요청이 401 — 토큰이 거절됐으니 만료로 본다 */
+          dropExpiredSession();
+          state.error = '로그인이 만료됐어요';
+        } else if (e && e.status === 403) {
+          state.error = '권한이 없어요 (이 계정의 기록을 열 수 없어요)';
+        } else {
+          /* 인터넷 끊김·5xx — 세션은 그대로 두고 다음 주기에 다시 시도한다 */
+          state.error = '동기화하지 못했어요 (오프라인이면 이따 다시)';
+        }
         emit();
         return false;
       });
@@ -664,13 +913,13 @@
     cardBuilt = true;
     host.innerHTML = [
       '<h3>가족 동기화 · 부모 폰 제어</h3>',
-      '<p class="g-hint">부모 계정으로 연결하면 유민이의 별·기록이 부모님 폰과 같아지고, 부모님 폰에서 유튜브 시청 시간·잠금을 바꿀 수 있어요. 연결하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>',
+      '<p class="g-hint">처음 화면에서 로그인한 계정이 그대로 가족 동기화 계정이 돼요. 같은 계정으로 부모님 폰에서 <b>parent.html</b> 을 열면 유민이의 별·기록이 하나로 이어지고, 부모님 폰에서 유튜브 시청 시간·잠금을 바꿀 수 있어요. 연결하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>',
       '<p class="fam-state" id="famState">확인 중…</p>',
       '<div id="famLoginBox" hidden>',
       '  <label class="fam-field"><span>부모 이메일</span><input id="famEmail" type="email" inputmode="email" autocomplete="username" enterkeyhint="next" placeholder="부모 이메일"></label>',
       '  <label class="fam-field"><span>비밀번호</span><div class="fam-password-wrap"><input id="famPass" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="부모 계정 비밀번호"><button class="fam-show-pass" id="famShowPass" type="button">보기</button></div></label>',
       '  <div class="g-actions"><button class="btn primary" id="famLogin" type="button">로그인</button></div>',
-      '  <p class="g-hint">계정은 부모님 한 개를 같이 써요. 부모님 폰에서는 <b>parent.html</b> 을 열어 같은 계정으로 들어옵니다.</p>',
+      '  <p class="g-hint">처음 로그인한 계정으로 자동 연결돼요. 다른 계정으로 연결하려면 여기서 로그인하세요. 부모님 폰에서는 <b>parent.html</b> 을 열어 같은 계정으로 들어옵니다.</p>',
       '</div>',
       '<div id="famOnBox" hidden>',
       '  <p class="fam-line"><span>로그인</span><b id="famWho">—</b></p>',
@@ -816,6 +1065,11 @@
     if (!cardBuilt) buildCard();
     var st = status();
     var on = !!st.signedIn;
+    var acc = account();
+    var accLabel = acc.name ? (acc.email ? acc.name + ' · ' + acc.email : acc.name) : (acc.email || '로그인 계정');
+    var accHow = acc.provider === 'kakao' ? '카카오' : (acc.provider === 'google' ? '구글' : '이메일');
+    var famSubTop = document.getElementById('gsFamSub');
+    if (famSubTop) famSubTop.textContent = on ? (accLabel + ' · 연결됨') : '부모님 폰과 기록 맞추기';
     var loginBox = document.getElementById('famLoginBox');
     var onBox = document.getElementById('famOnBox');
     var stateEl = document.getElementById('famState');
@@ -824,12 +1078,15 @@
     if (stateEl) {
       stateEl.textContent = on
         ? (st.busy ? '동기화하는 중…' : (st.error || '연결됨 · 부모 폰과 같은 기록을 써요'))
-        : (endpoint() ? '아직 연결하지 않았어요 (이 태블릿에만 저장 중)' : '서버 주소가 설정되지 않았어요');
+        : (st.expired ? '로그인이 만료됐어요 (다시 로그인해 주세요)'
+          : (endpoint() ? '아직 연결하지 않았어요 (이 태블릿에만 저장 중)' : '서버 주소가 설정되지 않았어요'));
       stateEl.setAttribute('data-on', on ? '1' : '0');
     }
     if (on) {
       var who = document.getElementById('famWho');
-      if (who) who.textContent = st.email || '부모 계정';
+      if (who) who.textContent = accLabel + ' · ' + accHow;
+      var famSub = document.getElementById('gsFamSub');
+      if (famSub) famSub.textContent = accLabel + ' · 연결됨';
       var last = document.getElementById('famLast');
       if (last) last.textContent = timeLabel(st.lastSync);
       var c = document.getElementById('famCfg');
@@ -860,6 +1117,7 @@
       try { request('POST', '/auth/v1/logout?scope=local', null).catch(function () {}); } catch (e) {}
     }
     cfg.session = null;
+    cfg.expired = false;
     cfg.lastSync = 0;
     saveCfg();
     state.lastSync = 0; state.error = '';
@@ -897,6 +1155,14 @@
   /* ── 공개 API ──────────────────────────────────────────── */
   var api = {
     attach: attach,
+    signUp: signUp,
+    signInWithKakao: signInWithKakao,
+    signInWithOAuth: signInWithProvider,
+    signInWithProvider: signInWithProvider,
+    account: account,
+    loadUser: loadUser,
+    takeOAuthResult: takeOAuthResult,
+    captureOAuth: captureOAuth,
     settings: settings,
     setLocalSettings: setLocalSettings,
     signedIn: signedIn,
@@ -923,9 +1189,13 @@
   };
   global.ByeolFamily = api;
 
+  /* 카카오 로그인에서 돌아온 주소(#access_token=…)면 화면 스크립트보다 먼저 세션으로 옮긴다 */
+  try { captureOAuth(); } catch (e) { /* 주소에 토큰이 없으면 아무 일도 하지 않는다 */ }
+
   function boot() {
     injectLock();
     buildCard();
+    if (signedIn()) loadUser();
     if (signedIn()) { startPolling(); syncNow(false); }
     else renderCard();
   }

@@ -999,6 +999,14 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
   .mcard .mback i{width:38px;height:38px;font-size:22px}
 }
 
+/* ── 종료 예고 카운트다운 ─────────────────────────────── */
+.sleep-countdown{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:180;max-width:620px;margin:auto;padding:12px 15px;border:1px solid rgba(255,255,255,.72);border-radius:18px;background:rgba(25,42,75,.94);color:#fff;box-shadow:0 8px 28px rgba(15,25,55,.22);backdrop-filter:blur(12px)}
+.sleep-countdown[hidden]{display:none}
+.sleep-countdown-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px;font-weight:800}
+.sleep-countdown-time{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sleep-countdown-track{height:7px;margin-top:9px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.sleep-countdown-fill{height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#7ee7c2,#ffe17a);transform-origin:left;transition:width .8s linear}
+.sleep-countdown-note{margin:6px 0 0;font-size:11px;opacity:.86}
 /* ── 사용 시간 제한: 잠금 화면 ──────────────────────────── */
 /* 정해 둔 시간에는 모든 화면 위에 이 잠금 화면이 덮인다. */
 .sleep-lock{
@@ -2757,6 +2765,12 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
       <button class="btn primary" id="celebNext" type="button" hidden>▶ 다음 강</button>
     </div>
   </div>
+</div>
+
+<div class="sleep-countdown" id="sleepCountdown" aria-live="polite" hidden>
+  <div class="sleep-countdown-top"><span id="sleepCountdownLabel">오늘의 탐험 마무리까지</span><span class="sleep-countdown-time" id="sleepCountdownTime">--:--</span></div>
+  <div class="sleep-countdown-track"><div class="sleep-countdown-fill" id="sleepCountdownFill"></div></div>
+  <p class="sleep-countdown-note" id="sleepCountdownNote">곧 끝날 시간이야. 정리할 준비를 해 보자!</p>
 </div>
 
 <!-- ══════════════ 사용 시간 제한 (잠금 화면) ══════════════ -->
@@ -10183,6 +10197,51 @@ var ART_ORDER = [
     }
   }
 
+  /* 다음 취침 잠금까지 남은 시간을 보여 주고 단계별로 미리 알려 준다. */
+  var SLEEP_COUNTDOWN = { key: '', totalMs: 0, announced: {} };
+  function updateSleepCountdown(now) {
+    now = now || new Date();
+    var box = $('sleepCountdown');
+    if (!box) return;
+    var cfg = sleepCfg();
+    var win = sleepWindow(now);
+    if (!cfg.on || win.active || win.none) { box.hidden = true; return; }
+    var target = sleepNextStart(now);
+    if (!target) { box.hidden = true; return; }
+    var left = Math.max(0, target - now.getTime());
+    if (left <= 0) { box.hidden = true; return; }
+    var key = String(target);
+    if (SLEEP_COUNTDOWN.key !== key) {
+      SLEEP_COUNTDOWN.key = key;
+      SLEEP_COUNTDOWN.totalMs = left;
+      SLEEP_COUNTDOWN.announced = {};
+    }
+    var seconds = Math.ceil(left / 1000);
+    var minutes = Math.floor(seconds / 60);
+    var remainSeconds = seconds % 60;
+    var time = $('sleepCountdownTime');
+    if (time) time.textContent = minutes >= 60
+      ? Math.floor(minutes / 60) + '시간 ' + (minutes % 60) + '분'
+      : minutes + ':' + pad2(remainSeconds);
+    var fill = $('sleepCountdownFill');
+    if (fill) fill.style.width = Math.max(0, Math.min(100, left / Math.max(1, SLEEP_COUNTDOWN.totalMs) * 100)) + '%';
+    var label = $('sleepCountdownLabel');
+    var note = $('sleepCountdownNote');
+    var stage = seconds <= 30 ? 30 : (seconds <= 60 ? 60 : (seconds <= 300 ? 300 : 0));
+    if (label) label.textContent = '탐험 마무리까지';
+    if (note) note.textContent = stage === 30 ? '30초 남았어! 마지막으로 정리하자.'
+      : stage === 60 ? '곧 끝날 시간이야~ 정리 준비하자!'
+      : stage === 300 ? '5분 뒤에 탐험이 끝나. 천천히 마무리하자!'
+      : '남은 시간을 보면서 놀고, 끝나기 전에 정리해 보자.';
+    if (stage && !SLEEP_COUNTDOWN.announced[stage]) {
+      SLEEP_COUNTDOWN.announced[stage] = true;
+      if (stage === 300) speak('5분 뒤에 탐험이 끝나. 천천히 마무리하자!');
+      else if (stage === 60) speak('곧 끝날 시간이야. 정리 준비하자!');
+      else speak('30초 남았어. 이제 마무리하자!');
+    }
+    box.hidden = false;
+  }
+
   function renderSleepLock() {
     var w = sleepWindow();
     var rule = $('sleepRule'), left = $('sleepLeft');
@@ -10398,7 +10457,8 @@ var ART_ORDER = [
   }());
 
   /* 15초마다 잠금 시간이 되었는지 확인한다 (화면을 켜 둔 채 시간이 넘어가는 경우) */
-  SLEEP.timer = setInterval(function () { refreshSleep(); }, 15000);
+  SLEEP.timer = setInterval(function () { refreshSleep(); updateSleepCountdown(); }, 1000);
+  updateSleepCountdown();
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) refreshSleep();
   });

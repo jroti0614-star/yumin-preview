@@ -1,11 +1,11 @@
 {
-  "versionCode": 24,
-  "versionName": "0.9.15",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.15-debug.apk",
-  "sha256": "32b179316128c5f2ce3ad35f10ad9a227cdebd9ac4a66a7a9ea4355506a9a97f",
-  "sizeBytes": 13756612,
-  "publishedAt": "2026-11-30T07:27:00+09:00",
-  "notes": "외부 학습 보상 기준 10분 → 5분 단축 · 화면 고정(키오스크)에서 홈 버튼까지 차단하고 외부 학습 앱 위에 '← 공부방' 돌아가기 버튼 추가 · versionCode 24 / versionName 0.9.15",
+  "versionCode": 25,
+  "versionName": "0.9.16",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.16-debug.apk",
+  "sha256": "c2f52596605a705423bb9ec822d1671fdbdda6b898b5c4c30fdd2cffd0bc0039",
+  "sizeBytes": 13756928,
+  "publishedAt": "2026-11-30T08:22:00+09:00",
+  "notes": "처음 켤 때 로그인 화면(카카오·구글·이메일, 로그인 없이 시작 가능) · 보호자 > 기기 설정 > 계정에서 로그인/로그아웃 · 앱 안(WebView)에서 카카오·구글·수파베이스 로그인 주소를 열도록 허용 · versionCode 25 / versionName 0.9.16",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.15-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.16-debug.apk"
 }

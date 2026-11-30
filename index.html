@@ -10622,16 +10622,29 @@ var ART_ORDER = [
         '#byeolRemoteCall .brc-sub{font-size:13px;color:#777b91;margin:10px 0 18px;}' +
         '#byeolRemoteCall button{border:0;border-radius:16px;padding:13px 18px;font-size:15px;font-weight:800;margin:4px;}' +
         '#byeolRemoteCall .brc-ok{background:#7664e8;color:#fff;min-width:145px;}' +
-        '#byeolRemoteCall .brc-play{background:#f0edff;color:#5949c6;}';
+        '#byeolRemoteCall .brc-play{background:#f0edff;color:#5949c6;}' +
+        '#byeolRemoteCall.brc-praise{background:rgba(35,25,70,.62);overflow:hidden;}' +
+        '#byeolRemoteCall .brc-card.brc-praise-card{position:relative;overflow:hidden;border:4px solid #ffd76a;background:linear-gradient(145deg,#fffdf4,#fff1c9);}' +
+        '#byeolRemoteCall .brc-stamp{display:inline-block;margin:4px auto 12px;padding:8px 19px;border:4px double #ef4a78;border-radius:14px;color:#e43d70;font-family:var(--display,sans-serif);font-size:28px;font-weight:900;letter-spacing:2px;transform:rotate(-9deg) scale(0);animation:brcStamp .65s cubic-bezier(.2,1.6,.4,1) .15s forwards;box-shadow:0 4px 0 #efb0c2;}' +
+        '#byeolRemoteCall .brc-praise-card .brc-dog{animation:brcDance .65s ease-in-out infinite alternate;}' +
+        '#byeolRemoteCall .brc-spark{position:absolute;left:50%;top:42%;width:9px;height:15px;border-radius:3px;pointer-events:none;animation:brcBurst 1.5s ease-out forwards;}' +
+        '@keyframes brcStamp{to{transform:rotate(-9deg) scale(1);}}' +
+        '@keyframes brcDance{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-8px)}}' +
+        '@keyframes brcBurst{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.5)}75%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(560deg) scale(1)}}';
       document.head.appendChild(style);
     }
     var wrap = document.createElement('div');
     wrap.id = 'byeolRemoteCall';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
-    var card = document.createElement('div'); card.className = 'brc-card';
+    var isPraise = cmd.kind === 'praise';
+    if (isPraise) wrap.classList.add('brc-praise');
+    var card = document.createElement('div'); card.className = 'brc-card' + (isPraise ? ' brc-praise-card' : '');
     var dog = document.createElement('img'); dog.className = 'brc-dog'; dog.src = 'assets/dorae-walker.png'; dog.alt = '도래';
     var emoji = document.createElement('div'); emoji.className = 'brc-emoji'; emoji.textContent = cmd.emoji || (cmd.kind === 'voice' ? '💌' : '🐶');
+    if (isPraise) emoji.textContent = '🎉';
+    var stamp = null;
+    if (isPraise) { stamp = document.createElement('div'); stamp.className = 'brc-stamp'; stamp.textContent = '참 잘했어요!'; }
     var title = document.createElement('div'); title.className = 'brc-title';
     title.textContent = cmd.kind === 'voice' ? (cmd.text || '엄마 아빠가 음성 메시지를 보냈어!') : (cmd.text || '유민아, 출동할 시간이야!');
     var sub = document.createElement('div'); sub.className = 'brc-sub';
@@ -10643,9 +10656,23 @@ var ART_ORDER = [
       if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
     });
     play.addEventListener('click', function () { playRemoteCallClip(voiceClip && voiceClip.data, play); });
-    card.appendChild(dog); card.appendChild(emoji); card.appendChild(title); card.appendChild(sub); card.appendChild(play); card.appendChild(ok);
+    card.appendChild(dog); card.appendChild(emoji);
+    if (stamp) card.appendChild(stamp);
+    card.appendChild(title); card.appendChild(sub); card.appendChild(play); card.appendChild(ok);
     wrap.appendChild(card); document.body.appendChild(wrap);
-    if (cmd.kind === 'voice' && voiceClip && voiceClip.data) {
+    if (isPraise) {
+      var colors = ['#ff5b8a','#ffd34f','#61c9ff','#9a83ff','#69d99b','#ff9c50'];
+      for (var fi = 0; fi < 42; fi++) {
+        var spark = document.createElement('i');
+        spark.className = 'brc-spark';
+        spark.style.background = colors[fi % colors.length];
+        spark.style.setProperty('--dx', (Math.random() * 620 - 310) + 'px');
+        spark.style.setProperty('--dy', (Math.random() * 520 - 260) + 'px');
+        spark.style.animationDelay = (Math.random() * .35) + 's';
+        card.appendChild(spark);
+      }
+      speak(String(cmd.text || '유민아, 정말 잘했어! 칭찬 도장 쾅!'), 'ko-KR');
+    } else if (cmd.kind === 'voice' && voiceClip && voiceClip.data) {
       speak(cmd.text || '엄마 아빠가 음성 메시지를 보냈어.', 'ko-KR', function () {
         playRemoteCallClip(voiceClip.data, play);
       });

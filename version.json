@@ -1,10 +1,11 @@
 {
-  "versionCode": 7,
-  "versionName": "0.7.0",
-  "apkUrl": "https://github.com/jroti0614-star/yumin-preview/releases/download/v0.7.0/yumin-launcher-0.7.0-debug.apk",
-  "sha256": "bb1e911e44ac87840f2603a533fcb0019558fd2c544ed0330fbe38648e43e46a",
-  "sizeBytes": 12332596,
-  "publishedAt": "2026-11-27T13:56:58+09:00",
-  "notes": "웹 개편 내장 · 처음 1회 프로필 · 앱 서랍/미연결 칸 바로 열기 · 보호자 3탭 · 어른 확인 산수 · 유튜브 키즈 20분 보상",
-  "releasePage": "https://github.com/jroti0614-star/yumin-preview/releases/tag/v0.7.0"
+  "versionCode": 26,
+  "versionName": "0.9.17",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.17-debug.apk",
+  "sha256": "3aafa59592807a9011d8c2dac2ec494be63349888e58e1ad7e4a8e9db1e9b7db",
+  "sizeBytes": 14973713,
+  "publishedAt": "2026-11-30T13:10:00+09:00",
+  "notes": "보호자 탭을 산수 문제 대신 안드로이드 지문·기기 잠금(BiometricPrompt)으로 엽니다 · 지문·화면 잠금이 없거나 웹에서는 예전처럼 문제로 열림 · 보호자 > 기기 설정에 지금 인증 방식 표시 · versionCode 26 / versionName 0.9.17",
+  "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.17-debug.apk"
 }

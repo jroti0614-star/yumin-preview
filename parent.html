@@ -2253,7 +2253,8 @@ main{padding:14px 16px 0;}
   if ($('pushTest')) {
     $('pushTest').addEventListener('click', function () { if (!pushInfo.busy) sendPushTest(); });
   }
-  renderPush();
+  /* 로그인 전에도 '확인 중…'에서 멈추지 않게 서비스 워커·구독 상태를 먼저 읽어 둔다 */
+  loadPush();
   if ($('appMgmtSearch')) {
     $('appMgmtSearch').addEventListener('input', function () { renderAppMgmt(); });
   }

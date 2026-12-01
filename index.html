@@ -10388,7 +10388,9 @@ var ART_ORDER = [
     tab: function (name) { try { switchTab(name); } catch (e) {} },
     scrollTo: function (id) {
       var el = document.getElementById(id);
-      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (!el) return;
+      var y = el.getBoundingClientRect().top + (window.pageYOffset || 0) - 72;   /* 탭 바·여유 */
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
     },
     celebrate: function (emoji, title, sub) { try { showCelebrate(emoji, title, sub, false, null); } catch (e) {} },
     toast: function (text) { try { toast(text); } catch (e) {} },

@@ -641,7 +641,7 @@
     if (anchor) home.insertBefore(strip, anchor); else home.appendChild(strip);
     strip.querySelector('#bkLvGo').addEventListener('click', function () {
       try { br().tab('shop'); } catch (e) {}
-      window.setTimeout(function () { try { br().scrollTo('bkBook'); } catch (e) {} }, 260);
+      window.setTimeout(function () { try { br().scrollTo('bkBook'); } catch (e) {} }, 420);
     });
   }
 

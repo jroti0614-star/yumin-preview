@@ -812,6 +812,8 @@
       + '.bk-cap-left{margin:0 0 8px;font-size:12.5px;font-weight:700;color:#5b4bd6}'
       + '.bk-cap-btn{width:100%;max-width:380px;min-height:46px;border-radius:14px;font-size:14px}'
       + '.bk-cap-btn.is-complete{background:#e9f9f0;border-color:#bfe9d2;color:#1f8f5c}'
+      + '.bk-cap-btn:disabled,.bk-cap-btn[disabled]{background:#f1f5f9;border-color:#cbd5e1;color:#475569;opacity:1}'
+      + '.bk-cap-btn:disabled:hover,.bk-cap-btn[disabled]:hover{background:#f1f5f9;border-color:#cbd5e1;color:#475569}'
       + '.bk-cap-tip{margin:8px 0 0;font-size:11px;text-align:center}'
       + '.bk-cap-tip b{color:#b07800}'
       /* 도감 */

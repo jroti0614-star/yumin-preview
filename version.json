@@ -1,11 +1,11 @@
 {
-  "versionCode": 28,
-  "versionName": "0.9.19",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.19-debug.apk",
-  "sha256": "d997c0bdb79cf310b35b62aa0a1d31e829a966e36c5718be29e8aba98426edbb",
-  "sizeBytes": 15154309,
-  "publishedAt": "2026-11-30T20:05:00+09:00",
-  "notes": "음성 엔진을 못 찾는 태블릿에서 설치된 다른 음성(TTS) 엔진을 차례로 찾아 쓰도록 고쳤어요 · versionCode 28 / versionName 0.9.19",
+  "versionCode": 29,
+  "versionName": "0.9.20",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.20-debug.apk",
+  "sha256": "4cda0bff42e05252fdb472afbb7758689d88a7893d8e5bd6cfe59a8921707be6",
+  "sizeBytes": 16742670,
+  "publishedAt": "2026-12-01T13:25:00+09:00",
+  "notes": "부모님 폰 '시간·취침'에서 태블릿 화면을 바로 끌 수 있어요 · 도래 목소리와 걷기가 자연스러워졌어요 · 취침 예고는 30분 전부터 · versionCode 29 / versionName 0.9.20",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.19-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.20-debug.apk"
 }

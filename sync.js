@@ -39,7 +39,12 @@
     voiceClip: null,          /* 부모가 방금 녹음한 짧은 음성(1회용) */
     voices: null,             /* 저장해 둔 엄마·아빠 목소리 {mom,dad} */
     promises: null,           /* 약속 쿠폰 목표 [{id,emoji,title,need,base,createdAt,doneAt}] */
-    slots: null               /* 부모 폰에서 고른 런처 앱 연결 {hangul,math,lang,library,reward} */
+    slots: null,              /* 부모 폰에서 고른 런처 앱 연결 {hangul,math,lang,library,reward} */
+    /* v0.9.21 부모관리 4종 */
+    maxVolumePct: 0,          /* 부모님이 정한 최대 볼륨 상한(%) — 0 이면 해제 */
+    blockInstall: false,      /* 새 앱 설치·구매 차단 (기기 소유자일 때만 실제로 걸린다) */
+    hiddenApps: null,         /* 런처에서 숨긴 앱 패키지 목록 */
+    uninstallReq: null        /* 부모님이 보낸 앱 제거 요청 {id,pkg,at} — 1회만 처리 */
   };
 
   /* ── 부모 폰과 주고받는 새 설정값 다듬기 ─────────────────── */
@@ -98,6 +103,19 @@
       any = true;
     });
     return any ? out : null;
+  }
+
+  /* 부모님이 런처에서 숨긴 앱 목록 (패키지 이름) */
+  function normalizeHiddenApps(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [], seen = {};
+    for (var i = 0; i < list.length && out.length < 80; i++) {
+      var pkg = String(list[i] == null ? '' : list[i]).trim().slice(0, 80);
+      if (!pkg || seen[pkg]) continue;
+      seen[pkg] = 1;
+      out.push(pkg);
+    }
+    return out;
   }
 
   function p2(n) { return n < 10 ? '0' + n : '' + n; }
@@ -496,9 +514,22 @@
       out.voiceClip = (vd.length <= 140000 && /^data:audio\/(?:webm|mp4|ogg|mpeg)(?:;[^,]*)?;base64,/.test(vd))
         ? { data: vd, type: String(vc.type || 'audio/webm').slice(0, 48),
             duration: Math.min(3.5, Math.max(0, num(vc.duration, 0))), updatedAt: num(vc.updatedAt, 0) } : null;
+      /* v0.9.21: 최대 볼륨 상한 · 설치 차단 · 숨긴 앱 · 앱 제거 요청 */
+      out.maxVolumePct = Math.min(100, Math.max(0, Math.round(num(s.maxVolumePct, 0))));
+      out.blockInstall = !!s.blockInstall;
+      var ur = s.uninstallReq;
+      if (ur && typeof ur === 'object') {
+        var urPkg = String(ur.pkg || '').trim().slice(0, 80);
+        if (urPkg) out.uninstallReq = {
+          id: String(ur.id || '').slice(0, 60) || (urPkg + ':' + num(ur.at, 0)),
+          pkg: urPkg,
+          at: num(ur.at, 0)
+        };
+      }
       out.syncedAt = num(s.syncedAt, 0);
     }
     out.voices = normalizeVoices(s && s.voices);
+    out.hiddenApps = normalizeHiddenApps(s && s.hiddenApps);
     out.promises = normalizePromises(s && s.promises);
     out.slots = normalizeSlots(s && s.slots);
     return out;
@@ -728,18 +759,94 @@
     if (!PRESENCE_STATES[st]) return null;
     var t = presenceTime(p.updatedAt);
     if (!t) return null;
-    return {
+    /* v0.9.21: 태블릿 배터리 잔량·충전 여부 (부모님 폰 상단 배지) */
+    var battery;
+    if (p.battery && typeof p.battery === 'object') {
+      var lv = num(p.battery.level, -1);
+      if (lv >= 0) battery = { level: Math.min(100, Math.max(0, Math.round(lv))), charging: !!p.battery.charging };
+    }
+    var out = {
       state: st,
       activity: String(p.activity || '').slice(0, 40),
       appName: String(p.appName || '').slice(0, 30),
       updatedAt: new Date(t).toISOString()
     };
+    if (battery) out.battery = battery;
+    return out;
   }
   function mergePresence(a, b) {
     var pa = cleanPresence(a), pb = cleanPresence(b);
     if (!pa) return pb;
     if (!pb) return pa;
     return presenceTime(pa.updatedAt) >= presenceTime(pb.updatedAt) ? pa : pb;
+  }
+
+  /* ── 사용 기록(usage report) ─────────────────────────────
+     태블릿이 만든 최근 30일 사용 기록(일별·앱별·교육/영상 분류).
+     합쳐서 더하는 값이 아니라 '한 기기가 만든 스냅샷'이라,
+     만든 시각(generatedAt)이 더 나중인 쪽을 그대로 쓴다. */
+  function cleanUsage(u) {
+    if (!u || typeof u !== 'object') return null;
+    var gen = num(u.generatedAt, 0);
+    if (!gen) return null;
+    var days = [], months = [], i, j;
+    if (Array.isArray(u.days)) {
+      for (i = 0; i < u.days.length && days.length < 40; i++) {
+        var d = u.days[i];
+        if (!d || typeof d !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.d || ''))) continue;
+        var apps = [];
+        if (Array.isArray(d.apps)) {
+          for (j = 0; j < d.apps.length && apps.length < 20; j++) {
+            var a = d.apps[j];
+            if (!a || typeof a !== 'object') continue;
+            var pkg = String(a.p || '').slice(0, 80), name = String(a.n || '').slice(0, 30);
+            var sec = Math.max(0, Math.round(num(a.s, 0)));
+            if (!pkg || !name || !sec) continue;
+            apps.push({ p: pkg, n: name, s: sec, c: a.c === 'edu' ? 'edu' : (a.c === 'video' ? 'video' : 'other') });
+          }
+        }
+        days.push({
+          d: String(d.d),
+          total: Math.max(0, Math.round(num(d.total, 0))),
+          edu: Math.max(0, Math.round(num(d.edu, 0))),
+          video: Math.max(0, Math.round(num(d.video, 0))),
+          other: Math.max(0, Math.round(num(d.other, 0))),
+          apps: apps
+        });
+      }
+    }
+    if (Array.isArray(u.months)) {
+      for (i = 0; i < u.months.length && months.length < 13; i++) {
+        var m = u.months[i];
+        if (!m || typeof m !== 'object' || !/^\d{4}-\d{2}$/.test(String(m.m || ''))) continue;
+        months.push({
+          m: String(m.m),
+          total: Math.max(0, Math.round(num(m.total, 0))),
+          edu: Math.max(0, Math.round(num(m.edu, 0))),
+          video: Math.max(0, Math.round(num(m.video, 0))),
+          other: Math.max(0, Math.round(num(m.other, 0))),
+          days: Math.max(0, Math.round(num(m.days, 0)))
+        });
+      }
+    }
+    return { generatedAt: gen, hasUsageAccess: !!u.hasUsageAccess, days: days, months: months };
+  }
+  function mergeUsage(a, b) {
+    var ua = cleanUsage(a), ub = cleanUsage(b);
+    if (!ua) return ub;
+    if (!ub) return ua;
+    return ua.generatedAt >= ub.generatedAt ? ua : ub;
+  }
+
+  /* 태블릿 기기 상태 — 부모님 폰 안내 배지(기기 소유자·사용 정보 접근) */
+  function cleanDevice(d) {
+    if (!d || typeof d !== 'object') return null;
+    return {
+      isDeviceOwner: !!d.isDeviceOwner,
+      hasUsageAccess: !!d.hasUsageAccess,
+      maxVolumePct: Math.max(0, Math.min(100, Math.round(num(d.maxVolumePct, 0)))),
+      installBlocked: !!d.installBlocked
+    };
   }
 
   function mergeApps(a, b) {
@@ -926,6 +1033,10 @@
     if (apps) book.apps = apps;   /* 부모님 폰에서 앱을 고를 때 쓰는 설치 앱 목록 */
     var presence = mergePresence(local.presence, remote.presence);
     if (presence) book.presence = presence;   /* 부모님 폰 상단의 태블릿 상태 배지 */
+    var usage = mergeUsage(local.usage, remote.usage);
+    if (usage) book.usage = usage;            /* 부모님 폰 '리포트' 탭의 사용 기록 */
+    var device = cleanDevice(newer.device);
+    if (device) book.device = device;         /* 태블릿 기기 상태(기기 소유자·사용 정보 접근) */
     return book;
   }
 
@@ -958,9 +1069,58 @@
     return '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()) + (extra || '');
   }
 
+  /** 마지막으로 서버에서 받아 둔 아이 기록 — 외부 앱을 열기 직전 즉시 올릴 때 합친다 */
+  var lastRemoteBook = null;
+
   function pullOnce() {
     return request('GET', rowIdPath('&select=book,settings,book_updated_at,settings_updated_at'))
-      .then(function (rows) { return (rows && rows[0]) || null; });
+      .then(function (rows) {
+        var row = (rows && rows[0]) || null;
+        lastRemoteBook = (row && row.book && typeof row.book === 'object') ? row.book : null;
+        return row;
+      });
+  }
+
+  /* ── 외부 앱을 열기 직전 '앱 이용 중' 상태를 바로 올린다 (v0.9.21) ───────
+     WebView 가 백그라운드로 멈추면 보통 syncNow(내려받기 → 합치기 → 올리기)는
+     끝나지 못해, 75초 뒤 부모님 폰에 '⚫ 오프라인'으로 떨어졌다.
+     그래서 launchApp 직전에 지금 기록(마지막 서버 기록과 합친 것)을 keepalive 로 바로 PATCH 한다.
+     keepalive 본문은 64KB 까지라, 넘으면 사용 기록 상세(days)만 잠시 줄여 보낸다
+     — 다음 정기 동기화가 곧 전체 기록으로 되돌린다. */
+  function pushPresenceNow() {
+    if (!signedIn() || !app || typeof app.getBook !== 'function') return false;
+    /* 토큰이 곧 만료되면 일반 syncNow 가 갱신하게 두고 여기서는 보내지 않는다 */
+    if (!cfg.session || !cfg.session.expires_at || cfg.session.expires_at < nowMs() + 60000) return false;
+    var local = null;
+    try { local = app.getBook(); } catch (e) { return false; }
+    if (!local || typeof local !== 'object') return false;
+    var doc = mergeBook(local, lastRemoteBook) || local;
+    var body = { book: doc, book_updated_at: docT(doc), updated_at: new Date().toISOString() };
+    var text = JSON.stringify(body);
+    if (text.length > 60000 && doc.usage && Array.isArray(doc.usage.days)) {
+      body.book = Object.assign({}, doc, { usage: Object.assign({}, doc.usage, { days: [] }) });
+      text = JSON.stringify(body);
+    }
+    if (text.length > 60000) return false;
+    try {
+      fetch(endpoint() + rowIdPath(), {
+        method: 'PATCH',
+        headers: headers({ 'Prefer': 'return=minimal' }),
+        body: text,
+        keepalive: true,
+        cache: 'no-store'
+      }).then(function (res) {
+        if (res && res.ok) {
+          state.lastSync = nowMs();
+          cfg.lastSync = state.lastSync;
+          cfg.bookT = Math.max(cfg.bookT || 0, docT(doc));
+          saveCfg();
+        }
+      }).catch(function () {});
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   function pushBook(book) {
@@ -1458,6 +1618,8 @@
     onStatus: onStatus,
     markDirty: markDirty,
     syncNow: syncNow,
+    /* 부모관리 v0.9.21: 외부 앱을 열기 직전 presence 즉시 올리기 */
+    pushPresenceNow: pushPresenceNow,
     login: signIn,
     changePassword: changePassword,
     logout: logout,

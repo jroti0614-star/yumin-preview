@@ -289,7 +289,11 @@ h1,h2,h3,p{margin:0}
 .btn.amber{background:#ffd66b;border-color:#f7c64b;color:#5c3b00}
 .btn.danger{background:#fff5f4;border-color:#f3cfc9;color:#bd3f31}
 .btn:disabled{opacity:.42;cursor:default}
-.btn:disabled:hover{background:#fff}
+/* 꺼진 버튼은 흰 배경에 흰 글자가 되지 않게 — 배경·테두리·글자를 또렷하게 (v0.9.21)
+   (예전엔 :hover 로 흰 배경이 되면서 .btn.primary 의 흰 글씨가 사라졌습니다) */
+.btn:disabled:hover{background:#f1f5f9;border-color:#cbd5e1}
+.btn.primary:disabled,.btn.primary:disabled:hover{background:#f1f5f9;border-color:#cbd5e1;color:#475569;opacity:1}
+.btn.soft:disabled,.btn.soft:disabled:hover{background:#f1f5f9;border-color:#cbd5e1;color:#475569}
 
 /* ── 스티커판 ───────────────────────────────────────── */
 .board-card{padding:18px;margin-top:6px;max-width:760px}

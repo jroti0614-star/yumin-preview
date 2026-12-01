@@ -2160,6 +2160,7 @@ main{padding:14px 16px 0;}
   }
   function enablePush() {
     if (!pushSupported()) { pushInfo.msg = '이 브라우저는 잠금화면 알림을 지원하지 않아요.'; renderPush(); return Promise.resolve(false); }
+    if (!settings) { pushInfo.msg = '태블릿 설정을 아직 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'; renderPush(); return Promise.resolve(false); }
     pushInfo.busy = true; pushInfo.msg = '알림을 켜는 중…'; renderPush();
     return pushSw().then(function (reg) {
       return Notification.requestPermission().then(function (perm) {
@@ -2192,6 +2193,7 @@ main{padding:14px 16px 0;}
     });
   }
   function disablePush() {
+    if (!settings) { pushInfo.msg = '태블릿 설정을 아직 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'; renderPush(); return Promise.resolve(false); }
     pushInfo.busy = true; pushInfo.msg = '잠금화면 알림을 끄는 중…'; renderPush();
     return pushSw().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
       var ep = sub && sub.endpoint;

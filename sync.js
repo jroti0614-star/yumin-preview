@@ -926,6 +926,28 @@
         }
       }
     }
+    /* 생활 미션 확인 요청 — 아이가 보내고 부모님이 승인/다시 하기 (v0.9.21) */
+    out.habitReqs = [];
+    if (Array.isArray(raw.habitReqs)) {
+      for (var hq = 0; hq < raw.habitReqs.length && out.habitReqs.length < 12; hq++) {
+        var hr = raw.habitReqs[hq];
+        if (!hr || typeof hr !== 'object') continue;
+        var hid = String(hr.id || '').slice(0, 40);
+        var hname = String(hr.name || '').slice(0, 24);
+        if (!hid || !hname) continue;
+        out.habitReqs.push({
+          id: hid,
+          habit: String(hr.habit || '').slice(0, 24),
+          name: hname,
+          emoji: String(hr.emoji || '🪥').slice(0, 12),
+          at: Math.max(0, num(hr.at, 0)),
+          state: (hr.state === 'ok' || hr.state === 'redo') ? hr.state : 'pending',
+          decidedAt: Math.max(0, num(hr.decidedAt, 0)),
+          rewardedAt: Math.max(0, num(hr.rewardedAt, 0)),
+          handledAt: Math.max(0, num(hr.handledAt, 0))
+        });
+      }
+    }
     out.seenLevel = Math.max(0, Math.floor(num(raw.seenLevel, 0)));
     out.t = Math.max(0, num(raw.t, 0));
     return out;
@@ -938,6 +960,41 @@
     }
     return out;
   }
+  /* 생활 미션 확인 요청 합치기 — 같은 id 면 '결정된 쪽'(ok/redo)을 살린다.
+     별 지급은 태블릿이 한 번만 하도록 rewardedAt 는 큰 값을 둔다. */
+  function mergeHabitReqs(a, b) {
+    var out = [], seen = {};
+    function take(list) {
+      if (!Array.isArray(list)) return;
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        if (!r || typeof r !== 'object' || !r.id) continue;
+        var cur = seen[r.id];
+        if (!cur) { seen[r.id] = r; out.push(r); continue; }
+        var state = (cur.state === 'pending' && r.state === 'pending') ? 'pending'
+          : (num(r.decidedAt, 0) >= num(cur.decidedAt, 0)
+              ? (r.state !== 'pending' ? r.state : cur.state)
+              : (cur.state !== 'pending' ? cur.state : r.state));
+        var merged = {
+          id: cur.id,
+          habit: cur.habit || r.habit,
+          name: cur.name || r.name,
+          emoji: cur.emoji || r.emoji,
+          at: Math.min(num(cur.at, 0) || num(r.at, 0), num(r.at, 0) || num(cur.at, 0)) || 0,
+          state: state,
+          decidedAt: Math.max(num(cur.decidedAt, 0), num(r.decidedAt, 0)),
+          rewardedAt: Math.max(num(cur.rewardedAt, 0), num(r.rewardedAt, 0)),
+          handledAt: Math.max(num(cur.handledAt, 0), num(r.handledAt, 0))
+        };
+        seen[r.id] = merged;
+        for (var k = 0; k < out.length; k++) if (out[k].id === merged.id) { out[k] = merged; break; }
+      }
+    }
+    take(a); take(b);
+    out.sort(function (x, y) { return num(x.at, 0) - num(y.at, 0); });
+    return out.slice(-12);
+  }
+
   function mergeCollect(a, b) {
     var ca = cleanCollect(a), cb = cleanCollect(b);
     if (!ca) return cb;
@@ -987,6 +1044,7 @@
       counts: counts,
       stars: sameLifeDay ? Math.max(ca.life.stars, cb.life.stars) : lifeNewer.stars
     };
+    out.habitReqs = mergeHabitReqs(ca.habitReqs, cb.habitReqs);
     return out;
   }
 

@@ -220,6 +220,7 @@
   }
 
   function render() {
+    try { applyHabitDecisions(); } catch (e) {}
     if (rendering || !br()) return;
     rendering = true;
     try {
@@ -379,7 +380,8 @@
     box.dataset.sig = sig;
     var starsToday = Math.min(LIFE_STAR_CAP, Math.max(0, num(b.life.stars, 0)));
     var head = '<div class="bk-head"><h3>🪥 생활 출동 미션</h3><span class="bk-sub">오늘 생활 별 ' + starsToday + ' / ' + LIFE_STAR_CAP + '</span></div>'
-      + '<p class="bk-note">도래가 같이 응원해요. 끝나면 <b>다 했어요</b>를 눌러요!</p>';
+      + '<p class="bk-note">도래가 같이 응원해요. 시간이 다 되면 <b>다 했어요</b>를 눌러요!</p>'
+      + pendingHabitNote(b);
     if (run) {
       var m = LIFE_BY_ID[run.id] || LIFE[0];
       box.innerHTML = head
@@ -388,7 +390,8 @@
         + '<div class="bk-run-copy"><b>' + esc(m.name) + '</b><small>도래: “' + esc(run.finished ? '우와! 다 했어요! [다 했어요]를 눌러요!' : m.cheer) + '”</small></div></div>'
         + '<div class="bk-timer" id="bkTimer">' + fmtLeft(leftMs()) + '</div>'
         + '<div class="bk-tbar" aria-hidden="true"><i id="bkTbar" style="width:' + barPct() + '%"></i></div>'
-        + '<div class="bk-run-btns"><button class="btn primary bk-done-btn' + (run.finished ? ' is-ready' : '') + '" type="button" data-life-done="' + m.id + '">다 했어요! ⭐</button>'
+        + '<div class="bk-run-btns"><button class="btn primary bk-done-btn' + (run.finished ? ' is-ready' : '') + '" type="button" data-life-done="' + m.id + '"'
+        + (run.finished ? '' : ' disabled') + '>' + (run.finished ? '다 했어요! ⭐' : '⏳ ' + fmtLeft(leftMs()) + ' 남았어요') + '</button>'
         + '<button class="btn" type="button" data-life-stop="1">그만하기</button></div>'
         + '<p class="bk-note bk-run-note">' + (starsToday < LIFE_STAR_CAP ? '완료하면 별 1개를 받아요.' : '오늘 생활 별은 다 모았어요. 미션은 계속 할 수 있어요!') + '</p>'
         + '</div>';
@@ -399,8 +402,9 @@
       return '<div class="bk-life-card">'
         + '<span class="bk-life-emoji" aria-hidden="true">' + m.emoji + '</span>'
         + '<b>' + esc(m.name) + '</b>'
-        + '<small>' + Math.round(m.seconds / 60 * 10) / 10 + '분' + (n ? ' · 오늘 ' + n + '번' : '') + '</small>'
-        + '<button type="button" class="bk-life-start" data-life-start="' + m.id + '">시작</button>'
+        + '<small>' + Math.round(m.seconds / 60 * 10) / 10 + '분' + (n ? ' · 오늘 ' + n + '번' : '')
+        + (pendingHabit(m.id) ? ' · 확인 대기' : '') + '</small>'
+        + '<button type="button" class="bk-life-start" data-life-start="' + m.id + '">' + (pendingHabit(m.id) ? '확인 대기' : '시작') + '</button>'
         + '</div>';
     }).join('') + '</div>';
   }
@@ -421,9 +425,15 @@
     var bar = document.getElementById('bkTbar');
     if (t) t.textContent = fmtLeft(leftMs());
     if (bar) bar.style.width = barPct() + '%';
+    /* [다 했어요] 는 타이머가 끝나기 전까지 잠겨 있고, 남은 시간이 줄어드는 것을 보여 준다 */
+    var doneBtn = document.querySelector('[data-life-done]');
+    if (doneBtn && !run.finished) {
+      doneBtn.textContent = '⏳ ' + fmtLeft(leftMs()) + ' 남았어요';
+      doneBtn.disabled = true;
+    }
     if (leftMs() <= 0 && !run.finished) {
       run.finished = true;
-      try { if (br()) br().speak('우와! 시간이 다 됐어요. 다 했으면 다 했어요를 눌러요!'); } catch (e) {}
+      try { if (br()) br().speak('우와! 시간이 다 됐어요! 다 했으면 다 했어요를 눌러요!'); } catch (e) {}
       renderLife(true);
       try { if (br()) br().burst(); } catch (e) {}
       chime(true);
@@ -446,25 +456,115 @@
     run = null;
     renderLife(true);
   }
-  function finishLife() {
-    if (!run) return;
+  /* ── 생활 미션 확인 요청 (v0.9.21) ───────────────────
+     타이머가 0초가 되기 전에는 [다 했어요]를 누를 수 없고,
+     0초 뒤에 눌러도 별을 바로 주지 않는다. 부모님 폰에서 확인해 주면
+     그때 별 1개와 오늘 미션·배지를 반영한다(아이 혼자 별을 벌지 못하게). */
+  function habitReqs() {
+    var b = book();
+    if (!b) return [];
+    if (!Array.isArray(b.habitReqs)) b.habitReqs = [];
+    return b.habitReqs;
+  }
+  function pendingHabit(id) {
+    var list = habitReqs();
+    for (var i = list.length - 1; i >= 0; i--) {
+      var r = list[i];
+      if (r && r.state === 'pending' && (!id || r.habit === id)) return r;
+    }
+    return null;
+  }
+  function pendingHabitNote(b) {
+    var list = Array.isArray(b && b.habitReqs) ? b.habitReqs : [];
+    var names = [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].state === 'pending') names.push(list[i].emoji ? list[i].emoji + ' ' + list[i].name : list[i].name);
+    }
+    if (!names.length) return '';
+    return '<p class="bk-note bk-pending">📨 부모님 확인 기다리는 중 — ' + esc(names.join(' · ')) + '</p>';
+  }
+
+  function requestHabit() {
+    if (!run || !run.finished) return;
     var id = run.id, m = LIFE_BY_ID[id] || LIFE[0];
     var b = book(); rollPeriods();
+    if (!Array.isArray(b.habitReqs)) b.habitReqs = [];
+    var dup = null;
+    for (var i = b.habitReqs.length - 1; i >= 0; i--) {
+      var r = b.habitReqs[i];
+      if (r && r.habit === id && r.state === 'pending') { dup = r; break; }
+    }
+    if (!dup) {
+      b.habitReqs.push({
+        id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        habit: id, name: m.name, emoji: m.emoji, at: Date.now(),
+        state: 'pending', decidedAt: 0, rewardedAt: 0, handledAt: 0
+      });
+      while (b.habitReqs.length > 12) b.habitReqs.shift();
+    }
+    b.t = Date.now();
+    stopLife();
+    renderLife(true);
+    try { br().save(); } catch (e) {}
+    try {
+      br().celebrate('📨', '부모님께 확인 요청!', m.name + ' 완료를 부모님께 보냈어요. 확인해 주시면 별 1개를 받아요!');
+      br().speak('부모님께 확인을 부탁했어요! 확인해 주시면 별을 받아요.');
+    } catch (e) {}
+    chime(true);
+    try { if (window.ByeolFamily && typeof ByeolFamily.markDirty === 'function') ByeolFamily.markDirty(); } catch (e) {}
+  }
+
+  /* 부모님이 확인해 준 결과를 반영한다 — 승인(ok)이면 별 1개·오늘 미션·배지 */
+  var habitApplying = false;   /* 별이 두 번 들어가지 않게 반영 중에는 다시 들어오지 않는다 */
+  function applyHabitDecisions() {
+    if (habitApplying) return false;
+    var b = book();
+    if (!b) return false;
+    var list = Array.isArray(b.habitReqs) ? b.habitReqs : null;
+    if (!list || !list.length) return false;
+    habitApplying = true;
+    var changed = false;
+    try {
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (!r || typeof r !== 'object') continue;
+      if (r.state === 'ok' && !r.rewardedAt) {
+        r.rewardedAt = Date.now();      /* 먼저 찍어 두어야 저장·다시 그리기에서 두 번 주지 않는다 */
+        rewardHabit(r);
+        changed = true;
+      } else if (r.state === 'redo' && !r.handledAt) {
+        r.handledAt = Date.now();
+        changed = true;
+        try {
+          br().toast((r.name || '생활 미션') + ' — 부모님이 다시 해 보자고 했어요.');
+          br().speak((r.name || '생활 미션') + ' 다시 해 볼까요?');
+        } catch (e) {}
+      }
+    }
+    } finally {
+      habitApplying = false;
+    }
+    if (changed) {
+      b.t = Date.now();
+      try { br().save(); } catch (e) {}
+    }
+    return changed;
+  }
+
+  function rewardHabit(r) {
+    var b = book(); rollPeriods();
+    var id = r.habit;
     b.life.counts[id] = Math.max(0, num(b.life.counts[id], 0)) + 1;
     var granted = b.life.stars < LIFE_STAR_CAP;
     if (granted) b.life.stars = Math.max(0, num(b.life.stars, 0)) + 1;
     var badgeKey = 'badge:' + id;
     var newBadge = !!(b.items && !b.items[badgeKey]);
     if (newBadge) b.items[badgeKey] = Date.now();
-    b.t = Date.now();
-    stopLife();
     note('life');
-    chime(true);
-    try { br().burst(); } catch (e) {}
     try {
-      if (granted) br().celebrate('⭐', '생활 미션 성공!', m.name + ' 완료! 별 1개를 받았어요.' + (newBadge ? ' 새 배지도 받았어요!' : ''));
-      else br().toast(m.name + ' 완료! 오늘 생활 별은 다 모았어요.');
-      br().speak('우와! ' + m.name + ' 잘했어요!' + (granted ? ' 별 한 개를 받았어요!' : ''));
+      if (granted) br().celebrate('⭐', '부모님이 잘했대요!', (r.name || '생활 미션') + ' 완료! 별 1개를 받았어요.' + (newBadge ? ' 새 배지도 받았어요!' : ''));
+      else br().toast((r.name || '생활 미션') + ' 완료! 오늘 생활 별은 다 모았어요.');
+      br().speak('부모님이 잘했대요! ' + (r.name || '생활 미션') + ' 별을 받았어요!');
     } catch (e) {}
     if (granted) {
       try { br().addStars(1); } catch (e) {}
@@ -640,8 +740,12 @@
     var anchor = home.querySelector('#v2HomeCar') || home.querySelector('.home-dash');
     if (anchor) home.insertBefore(strip, anchor); else home.appendChild(strip);
     strip.querySelector('#bkLvGo').addEventListener('click', function () {
-      try { br().tab('shop'); } catch (e) {}
-      window.setTimeout(function () { try { br().scrollTo('bkBook'); } catch (e) {} }, 420);
+      /* 도감은 차고 탭으로 옮겼다 (v0.9.21) — 차고 탭을 열고 도감 카드로 내려간다 */
+      var garageTab = document.querySelector('.tabbar .tab[data-tab="explore"]') ||
+        document.querySelector('.tab[data-tab="explore"]');
+      if (garageTab) { try { garageTab.click(); } catch (e) {} }
+      else { try { br().tab('shop'); } catch (e) {} }
+      window.setTimeout(function () { try { br().scrollTo('bkBook'); } catch (e) {} }, 460);
     });
   }
 
@@ -671,7 +775,7 @@
       var t = e.target && e.target.closest ? e.target.closest('button') : null;
       if (!t) return;
       if (t.hasAttribute('data-life-start')) startLife(t.getAttribute('data-life-start'));
-      else if (t.hasAttribute('data-life-done')) finishLife();
+      else if (t.hasAttribute('data-life-done')) requestHabit();
       else if (t.hasAttribute('data-life-stop')) stopLife();
     });
   }
@@ -701,7 +805,10 @@
   }
 
   function makeBook() {
-    var shop = document.getElementById('panelShop');
+    /* 도감은 대원·파츠·경찰차·배경·피규어가 모두 차고와 이어져 차고 탭으로 옮겼다 (v0.9.21)
+       (예전에는 소원 쿠폰 탭 맨 아래에 있었다) */
+    var shop = document.getElementById('panelExplore') || document.getElementById('panelGarage') ||
+      document.getElementById('panelShop');
     if (!shop || document.getElementById('bkBook')) return;
     var sec = document.createElement('section');
     sec.className = 'card bk-card bk-book';
@@ -813,6 +920,8 @@
       + '.bk-cap-btn{width:100%;max-width:380px;min-height:46px;border-radius:14px;font-size:14px}'
       + '.bk-cap-btn.is-complete{background:#e9f9f0;border-color:#bfe9d2;color:#1f8f5c}'
       + '.bk-cap-btn:disabled,.bk-cap-btn[disabled]{background:#f1f5f9;border-color:#cbd5e1;color:#475569;opacity:1}'
+      + '.bk-done-btn:disabled,.bk-done-btn[disabled]{background:#f1f5f9;border-color:#cbd5e1;color:#475569;opacity:1}'
+      + '.bk-pending{margin:6px 0 8px;font-size:12px;font-weight:700;color:#7a5b00;background:#fff8e6;border:1px solid #ffe2a6;border-radius:10px;padding:7px 10px}'
       + '.bk-cap-btn:disabled:hover,.bk-cap-btn[disabled]:hover{background:#f1f5f9;border-color:#cbd5e1;color:#475569}'
       + '.bk-cap-tip{margin:8px 0 0;font-size:11px;text-align:center}'
       + '.bk-cap-tip b{color:#b07800}'
@@ -879,12 +988,23 @@
     note: note,
     openChest: openChest,
     pool: pool,
-    reset: function () { lastResult = null; run = null; if (runTimer) { window.clearInterval(runTimer); runTimer = 0; } render(); }
+    reset: function () { lastResult = null; run = null; if (runTimer) { window.clearInterval(runTimer); runTimer = 0; } render(); },
+    /* 부모님 폰에서 확인해 준 생활 미션 결과를 지금 바로 반영 */
+    applyRemote: function () { return applyHabitDecisions(); }
   };
 
+  /* 차고 탭(#panelExplore)은 byeol-v2.js 가 만든다 — 그 패널이 생기면 도감을 그 안에 넣고,
+     혹시 만들어지지 않으면 3초 뒤에는 나머지 화면이라도 그린다. */
+  var waitSince = 0;
   function wait() {
-    if (br() && document.getElementById('panelHome') && document.getElementById('panelBoard') && document.getElementById('panelShop')) boot();
-    else window.setTimeout(wait, 120);
+    var ready = br() && document.getElementById('panelHome') &&
+      document.getElementById('panelBoard') && document.getElementById('panelShop');
+    if (ready) {
+      if (document.getElementById('panelExplore')) { boot(); return; }
+      if (!waitSince) waitSince = Date.now();
+      if (Date.now() - waitSince > 3000) { boot(); return; }
+    }
+    window.setTimeout(wait, 120);
   }
   wait();
 })();

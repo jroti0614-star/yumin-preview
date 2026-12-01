@@ -4466,6 +4466,7 @@ var ART_ORDER = [
         dChest: '', wChest: ''
       },
       life: { day: '', counts: {}, stars: 0 },
+      habitReqs: [],        // 생활 미션 확인 요청 [{id,habit,name,emoji,at,state,decidedAt,rewardedAt}]
       seenLevel: 0,         // 이미 축하한 레벨 — 레벨업을 한 번만 알린다
       t: 0
     };
@@ -4509,6 +4510,28 @@ var ART_ORDER = [
           if (typeof c !== 'string' || c.length > 24) continue;
           out.life.counts[c] = Math.max(0, Math.floor(Number(raw.life.counts[c]) || 0));
         }
+      }
+    }
+    /* 생활 미션 확인 요청 — 부모님 폰에서 승인/다시 하기를 받는다 */
+    if (Array.isArray(raw.habitReqs)) {
+      var HABIT_STATES = { pending: 1, ok: 1, redo: 1 };
+      for (var hi = 0; hi < raw.habitReqs.length && out.habitReqs.length < 12; hi++) {
+        var hr = raw.habitReqs[hi];
+        if (!hr || typeof hr !== 'object') continue;
+        var hid = String(hr.id || '').slice(0, 40);
+        var hname = String(hr.name || '').slice(0, 24);
+        if (!hid || !hname) continue;
+        out.habitReqs.push({
+          id: hid,
+          habit: String(hr.habit || '').slice(0, 24),
+          name: hname,
+          emoji: String(hr.emoji || '🪥').slice(0, 12),
+          at: Math.max(0, Number(hr.at) || 0),
+          state: HABIT_STATES[hr.state] ? hr.state : 'pending',
+          decidedAt: Math.max(0, Number(hr.decidedAt) || 0),
+          rewardedAt: Math.max(0, Number(hr.rewardedAt) || 0),
+          handledAt: Math.max(0, Number(hr.handledAt) || 0)
+        });
       }
     }
     out.seenLevel = Math.max(0, Math.floor(Number(raw.seenLevel) || 0));
@@ -11451,6 +11474,8 @@ var ART_ORDER = [
       if (book.book && typeof book.book === 'object') state.book = cleanBookState(book.book);
       saveState();
       renderAll();
+      /* 부모님이 확인해 준 생활 미션(승인/다시 하기)을 바로 반영 */
+      try { if (window.ByeolBook && typeof window.ByeolBook.applyRemote === 'function') window.ByeolBook.applyRemote(); } catch (e) {}
       /* 다른 기기에서 바꾼 차고(장착·가진 파츠)를 차고 화면과 홈 화면 차 그림에 반영 */
       if (book.garage && window.ByeolGarage && window.ByeolGarage.apply) {
         try { window.ByeolGarage.apply(book.garage); } catch (e) {}

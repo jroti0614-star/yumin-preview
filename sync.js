@@ -580,6 +580,32 @@
     return out;
   }
 
+  /* 요청(약속·소원 쿠폰) 목록: id 기준 합집합.
+     같은 요청이 양쪽에 있으면 완료 표시(doneAt·state)가 더 나중인 쪽을 살린다 —
+     부모 폰에서 '사용 완료 처리'한 기록이 태블릿의 오래된 사본으로 지워지지 않게. */
+  function mergeRequests(a, b) {
+    var out = [], idx = {};
+    function take(list) {
+      if (!Array.isArray(list)) return;
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        if (!it || typeof it !== 'object') continue;
+        var key = it.id != null ? ('id:' + it.id) : ('j:' + JSON.stringify(it));
+        var prev = idx[key];
+        if (!prev) { idx[key] = it; out.push(it); continue; }
+        var pd = num(prev.doneAt, 0), nd = num(it.doneAt, 0);
+        if (nd > pd) {
+          prev.doneAt = nd;
+          if (it.state) prev.state = it.state;
+        } else if (!pd && it.state && prev.state === 'wait' && it.state !== 'wait') {
+          prev.state = it.state;   /* doneAt 없이 상태만 바뀐 기록도 반영 */
+        }
+      }
+    }
+    take(a); take(b);
+    return out;
+  }
+
   function mergeDaily(a, b) {
     if (!a || typeof a !== 'object') return b || { date: '', count: 0 };
     if (!b || typeof b !== 'object') return a;
@@ -764,7 +790,7 @@
       daily: mergeDaily(local.daily, remote.daily),
       giftStars: num(newer.giftStars, 0),
       coupons: unionById(local.coupons, remote.coupons),
-      requests: unionById(local.requests, remote.requests),
+      requests: mergeRequests(local.requests, remote.requests),
       /* 선물은 '더 최신 문서'의 값을 그대로 따른다.
          이미 받아 null이 된 선물을 예전 서버 값으로 되살리지 않는다(선물이 계속 주던 버그). */
       gift: newer.gift !== undefined ? (newer.gift || null) : null,

@@ -1169,13 +1169,55 @@ main{padding:14px 16px 0;}
         if (!done && p) tag.addEventListener('click', function () { finishPromise(p.id); });
         row.appendChild(tag);
       } else {
-        var w = document.createElement('span');
-        w.className = 'mini';
-        w.textContent = '태블릿에서 사용';
-        row.appendChild(w);
+        /* 소원 쿠폰도 부모가 확인하고 완료 처리할 수 있다 (태블릿의 아이 목록에도 표시) */
+        var cdone = Number(r.doneAt) > 0 || r.state === 'ok';
+        var ctag = document.createElement('button');
+        ctag.type = 'button';
+        ctag.className = 'mini' + (cdone ? '' : ' ok');
+        ctag.textContent = cdone ? '사용 완료' : '사용 완료 처리';
+        ctag.disabled = !!cdone;
+        if (!cdone) ctag.addEventListener('click', function () { finishClaim(r); });
+        row.appendChild(ctag);
       }
       box.appendChild(row);
     });
+  }
+
+  /* 소원 쿠폰 사용 완료: 아이 기록(book.requests)의 그 요청에 doneAt 을 찍어 서버에 올린다.
+     settings 만 바꾸는 push() 와 달리 book 을 그대로 PATCH 하므로, 방금 불러온 book 을 보낸다. */
+  function pushBook(okMsg) {
+    if (!book) return Promise.resolve(false);
+    state('태블릿에 저장하는 중…');
+    return ensureToken()
+      .then(ensureIdentity)
+      .then(function () {
+        return req('PATCH', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()),
+          { book: book, book_updated_at: num(book.t, 0), updated_at: new Date().toISOString() },
+          { 'Prefer': 'return=minimal' });
+      })
+      .then(function () {
+        state(okMsg || '저장했어요 · 태블릿이 10초 안에 받아 가요', 'ok');
+        if (okMsg) toast(okMsg);
+        return true;
+      })
+      .catch(function (e) {
+        if (e && (e.status === 401 || e.expired)) expireSession('로그인이 만료됐어요. 다시 로그인한 뒤 바꿔 주세요.');
+        else state('저장하지 못했어요. 다시 눌러 주세요.', 'err');
+        return false;
+      });
+  }
+
+  function finishClaim(r) {
+    if (!r || r.id == null || !book || !Array.isArray(book.requests)) return;
+    var now = Date.now(), hit = null;
+    for (var i = 0; i < book.requests.length; i++) {
+      if (book.requests[i] && book.requests[i].id === r.id) { hit = book.requests[i]; break; }
+    }
+    if (!hit) return;
+    hit.doneAt = now;
+    hit.state = 'ok';
+    renderClaims();
+    pushBook('소원 쿠폰을 사용 완료로 정리했어요');
   }
 
   var SLOTS = [

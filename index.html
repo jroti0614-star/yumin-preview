@@ -2612,6 +2612,13 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         </div>
       </div>
 
+      <details class="g-sec" id="gSecFam" open>
+        <summary><span class="gs-title">🏠 가족 연결 · 동기화</span><span class="gs-sub" id="gsFamSub">부모님 폰과 기록 맞추기</span></summary>
+        <div class="gs-body">
+          <div class="card g-card" id="famSyncCard"></div>
+        </div>
+      </details>
+
       <div class="card g-card" id="appUpdateCard">
         <h3>⬆️ 앱 업데이트</h3>
         <p class="g-hint">태블릿에 깔린 앱 버전을 확인하고, 새 버전이 있으면 여기서 바로 내려받아 설치해요. 화면은 웹에서 자동으로 새로 받아요.</p>
@@ -2844,13 +2851,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
           <p class="g-hint">홈 화면의 <b>한글 · 수학 · 언어 · 도서관</b> 칸과 <b>유튜브 키즈</b> 보상에 열 앱을 연결해요. <b>앱 고르기</b>를 누르면 태블릿에 설치된 앱이 아이콘으로 나오고, 한 번 누르면 바로 연결돼요.</p>
           <div class="launch-admin" id="launchAdmin"></div>
         </div>
-      </div>
-    </details>
-
-    <details class="g-sec" id="gSecFam">
-      <summary><span class="gs-title">🏠 가족 동기화</span><span class="gs-sub" id="gsFamSub">부모님 폰과 기록 맞추기</span></summary>
-      <div class="gs-body">
-        <div class="card g-card" id="famSyncCard"></div>
       </div>
     </details>
 
@@ -4459,6 +4459,8 @@ var ART_ORDER = [
     return {
       items: {},            // 'figure:fig-dorae-gold': ms — 도감에 들어온 피규어·배지
       capsule: { draws: 0, last: '', lastAt: 0 },
+      tickets: 0,           // 🎟️ 캡슐 티켓 — 미션 보물상자에서 받아 캡슐 뽑기에만 쓴다 (별과 분리)
+      ticketsInit: true,    // 예전 기록(티켓 칸 없음)에 안내용 1장을 한 번만 주기 위한 표시
       missions: {
         day: '', week: '',
         d: { learn: 0, board: 0, life: 0, pet: 0, star: 0, capsule: 0 },
@@ -4488,6 +4490,11 @@ var ART_ORDER = [
       out.capsule.last = typeof raw.capsule.last === 'string' ? raw.capsule.last.slice(0, 48) : '';
       out.capsule.lastAt = Math.max(0, Number(raw.capsule.lastAt) || 0);
     }
+    /* 🎟️ 캡슐 티켓 — 2026-12-02부터 별 대신 이 티켓으로 캡슐을 돌린다.
+       예전 기록에는 이 칸이 없으므로, 처음 한 번만 안내용 1장을 준다. */
+    var hadTickets = raw.tickets !== undefined && raw.tickets !== null;
+    out.tickets = hadTickets ? Math.max(0, Math.floor(Number(raw.tickets) || 0)) : 1;
+    out.ticketsInit = !!raw.ticketsInit || !hadTickets;
     if (raw.missions && typeof raw.missions === 'object') {
       var m = raw.missions;
       var md = (m.d && typeof m.d === 'object') ? m.d : {};
@@ -9444,6 +9451,8 @@ var ART_ORDER = [
     renderGuardianAuth();
     updVersionLabel();
     renderCoreGuardian();
+    /* 보호자 화면을 열 때 가족 연결 코드·연결된 부모를 새로 읽는다 */
+    try { if (window.ByeolFamily && typeof ByeolFamily.refreshFamilyCard === 'function') ByeolFamily.refreshFamilyCard(); } catch (e) {}
     $('guardianSheet').hidden = false;
     document.body.style.overflow = 'hidden';
     setGuardianTab('core', true);
@@ -10377,7 +10386,7 @@ var ART_ORDER = [
         solved: ART.solved
       };
     },
-    mapState: function () { return { placed: state.placed, today: dailyUsed(), cap: state.dailyCap, left: dailyLeft(), stars: availableStars(), quiz: quizStarsLeft(), gift: giftStarsLeft(), tickets: state.tickets }; },
+    mapState: function () { return { placed: state.placed, today: dailyUsed(), cap: state.dailyCap, left: dailyLeft(), stars: availableStars(), quiz: quizStarsLeft(), gift: giftStarsLeft(), tickets: state.tickets, capsuleTickets: Math.max(0, Math.floor(Number(state.book && state.book.tickets) || 0)) }; },
     spendTickets: function (amount) {
       amount = Math.max(0, Math.floor(Number(amount) || 0));
       if (!amount || state.tickets < amount) return { ok: false, tickets: state.tickets };
@@ -10449,6 +10458,28 @@ var ART_ORDER = [
       useStarsForPlace(n);          /* 퀴즈 별 먼저, 모자라면 선물 별 — 붙인 별과 같이 영구 소모 */
       saveState(); renderAll();
       return { ok: true, avail: availableStars() };
+    },
+    /* 🎟️ 캡슐 티켓 — 미션 보물상자에서 받고, 캡슐 뽑기에만 쓴다 */
+    tickets: function () { return Math.max(0, Math.floor(Number(state.book && state.book.tickets) || 0)); },
+    spendTicket: function (n) {
+      n = Math.max(0, Math.floor(Number(n) || 0));
+      if (!state.book) state.book = defaultBookState();
+      var have = Math.max(0, Math.floor(Number(state.book.tickets) || 0));
+      if (!n || have < n) return { ok: false, tickets: have };
+      state.book.tickets = have - n;
+      state.book.t = Date.now();
+      saveState(); renderAll();
+      return { ok: true, tickets: state.book.tickets };
+    },
+    addTickets: function (n) {
+      n = Math.max(0, Math.floor(Number(n) || 0));
+      if (!state.book) state.book = defaultBookState();
+      if (!n) return { ok: false, tickets: Math.max(0, Math.floor(Number(state.book.tickets) || 0)) };
+      state.book.tickets = Math.max(0, Math.floor(Number(state.book.tickets) || 0)) + n;
+      state.book.ticketsInit = true;
+      state.book.t = Date.now();
+      saveState(); renderAll();
+      return { ok: true, tickets: state.book.tickets };
     },
     addStars: function (n) {
       n = Math.max(0, Math.floor(Number(n) || 0));

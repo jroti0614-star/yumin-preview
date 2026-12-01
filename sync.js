@@ -292,7 +292,7 @@
         syncAccountScope();
         emit();
         startPolling();      /* 로그인한 뒤부터 60초마다 부모 설정을 확인한다 */
-        return syncNow(true);
+        return syncNow(true).then(function (ok) { loadFamCode(); return ok; });
       });
   }
 
@@ -909,9 +909,12 @@
   }
   function cleanCollect(raw) {
     if (!raw || typeof raw !== 'object') return null;
+    var hadTickets = raw.tickets !== undefined && raw.tickets !== null;
     var out = {
       items: {},
       capsule: { draws: 0, last: '', lastAt: 0 },
+      tickets: hadTickets ? Math.max(0, Math.floor(num(raw.tickets, 0))) : 1,   /* 🎟️ 캡슐 티켓 */
+      ticketsInit: !!raw.ticketsInit || !hadTickets,
       missions: { day: '', week: '', d: countMap(null), w: countMap(null), dChest: '', wChest: '' },
       life: { day: '', counts: {}, stars: 0 },
       seenLevel: 0,
@@ -1023,9 +1026,15 @@
     if (!ca) return cb;
     if (!cb) return ca;
     var out = {
-      items: {}, capsule: {}, missions: {}, life: {}, seenLevel: Math.max(ca.seenLevel, cb.seenLevel),
+      items: {}, capsule: {}, tickets: 0, ticketsInit: false,
+      missions: {}, life: {}, seenLevel: Math.max(ca.seenLevel, cb.seenLevel),
       t: Math.max(ca.t, cb.t)
     };
+    /* 캡슐 티켓은 별과 같이 '더 최근 기록'의 값이다 — 큰 값을 고르면
+       티켓을 쓰고 나서 동기화할 때 쓴 티켓이 도로 살아난다. */
+    var newerCollect = ca.t >= cb.t ? ca : cb;
+    out.tickets = Math.max(0, Math.floor(num(newerCollect.tickets, 0)));
+    out.ticketsInit = !!(ca.ticketsInit || cb.ticketsInit);
     var ik;
     for (ik in ca.items) if (Object.prototype.hasOwnProperty.call(ca.items, ik)) out.items[ik] = ca.items[ik];
     for (ik in cb.items) {
@@ -1462,11 +1471,128 @@
     } catch (e) { return '아직 없음'; }
   }
 
+  /* ── 가족 연결 코드 (아빠·엄마 각자 아이디) ─────────────────
+     2026-12-02: 태블릿이 6자리 코드를 만들고, 엄마·아빠가 각자 자기 계정으로
+     parent.html 에 로그인해 그 코드를 넣으면 같은 가족 기록에 연결된다.
+     역할(mom/dad)은 family_members 에 저장되어 호출·목소리·알림을 구분한다. */
+  var famCode = { code: '', loading: false, members: [], err: '', at: 0 };
+  var ROLE_LABEL = { mom: '👩 엄마', dad: '👨 아빠' };
+
+  function newSixDigit() {
+    var n = 0;
+    try { n = crypto.getRandomValues(new Uint32Array(1))[0]; } catch (e) { n = Math.floor(Math.random() * 900000); }
+    return String(100000 + (n % 900000));
+  }
+  function famRows(path) { return request('GET', path); }
+
+  function createFamCode(tries) {
+    var uid = (sessionUser() && sessionUser().id) || '';
+    if (!uid) return Promise.resolve('');
+    var code = newSixDigit();
+    return request('POST', '/rest/v1/family_invites',
+      { code: code, family_id: getFamilyId(), created_by: uid },
+      { 'Prefer': 'return=minimal' })
+      .then(function () { return code; })
+      .catch(function (e) {
+        /* 같은 6자리가 이미 있으면 다른 번호로 다시 (409) */
+        if (httpStatus(e) === 409 && num(tries, 0) < 5) return createFamCode(num(tries, 0) + 1);
+        throw e;
+      });
+  }
+
+  function loadFamCode() {
+    if (!signedIn()) {
+      famCode.code = ''; famCode.members = []; famCode.err = '';
+      renderFamCode();
+      return Promise.resolve(false);
+    }
+    if (famCode.loading) return Promise.resolve(false);
+    famCode.loading = true;
+    renderFamCode();
+    var fid = encodeURIComponent(getFamilyId());
+    return request('GET', '/rest/v1/family_invites?family_id=eq.' + fid + '&select=code,created_at&order=created_at.desc&limit=1')
+      .then(function (rows) {
+        var row = rows && rows[0];
+        var code = row && /^[0-9]{6}$/.test(String(row.code)) ? String(row.code) : '';
+        if (code) { famCode.code = code; return null; }
+        return createFamCode(0).then(function (c) { famCode.code = c || ''; });
+      })
+      .then(function () {
+        return request('GET', '/rest/v1/family_members?family_id=eq.' + fid + '&select=role,display_name,created_at&order=created_at');
+      })
+      .then(function (rows) {
+        famCode.members = Array.isArray(rows) ? rows : [];
+        famCode.err = '';
+      })
+      .catch(function (e) {
+        var st = httpStatus(e);
+        famCode.err = (st === 401 || st === 403)
+          ? '가족 코드를 불러오지 못했어요 (로그인을 다시 확인해 주세요).'
+          : '가족 코드를 불러오지 못했어요 (인터넷을 확인해 주세요).';
+      })
+      .then(function () {
+        famCode.loading = false; famCode.at = nowMs();
+        renderFamCode();
+        return !!famCode.code;
+      });
+  }
+
+  function renderFamCode() {
+    var val = document.getElementById('famCodeVal');
+    var list = document.getElementById('famMemberList');
+    var st = document.getElementById('famCodeState');
+    var copy = document.getElementById('famCodeCopy');
+    if (!val) return;
+    var on = signedIn();
+    val.textContent = famCode.code ? famCode.code.split('').join(' ') : (on ? (famCode.loading ? '· · · · · ·' : '－ － － － － －') : '－ － － － － －');
+    val.setAttribute('data-on', famCode.code ? '1' : '0');
+    if (copy) copy.disabled = !famCode.code;
+    if (st) {
+      st.textContent = !on
+        ? '먼저 이 태블릿에서 로그인하면 코드가 만들어져요.'
+        : (famCode.err || (famCode.code
+            ? '엄마·아빠 폰에서 parent.html 을 열고 이 코드를 넣어 주세요. 코드는 이 태블릿에만 보여요.'
+            : '코드를 만드는 중…'));
+    }
+    if (list) {
+      list.innerHTML = '';
+      if (!on) return;
+      if (!famCode.members.length) {
+        var li = document.createElement('li');
+        li.className = 'fam-member empty';
+        li.textContent = '아직 연결된 부모님이 없어요';
+        list.appendChild(li);
+        return;
+      }
+      famCode.members.forEach(function (m) {
+        var li = document.createElement('li');
+        li.className = 'fam-member';
+        var who = document.createElement('b');
+        who.textContent = ROLE_LABEL[m.role] || (m.role === 'mom' ? '👩 엄마' : '👨 아빠');
+        li.appendChild(who);
+        /* 이름이 '엄마'/'아빠'처럼 역할과 같으면 또 쓰지 않는다 */
+        var bare = m.role === 'mom' ? '엄마' : '아빠';
+        if (m.display_name && m.display_name !== bare) {
+          var name = document.createElement('small');
+          name.textContent = m.display_name;
+          li.appendChild(name);
+        }
+        list.appendChild(li);
+      });
+    }
+  }
+
   function buildCard() {
     var host = document.getElementById('famSyncCard');
     if (!host || cardBuilt) return null;
     cardBuilt = true;
     host.innerHTML = [
+      '<h3>🔑 가족 연결 코드</h3>',
+      '<p class="g-hint">엄마·아빠가 <b>각자 자기 아이디</b>로 부모님 폰에서 parent.html 을 열고 아래 6자리 코드를 넣으면 이 태블릿에 연결돼요. 연결하면 호출·목소리·알림이 <b>아빠/엄마로 자동 구분</b>되고, 유민이 요청 알림이 두 폰 모두에 와요.</p>',
+      '<div class="fam-code-box"><b id="famCodeVal" data-on="0">－ － － － － －</b><button class="btn soft" id="famCodeCopy" type="button">복사</button></div>',
+      '<ul class="fam-members" id="famMemberList"></ul>',
+      '<p class="g-hint" id="famCodeState">먼저 이 태블릿에서 로그인하면 코드가 만들어져요.</p>',
+      '<div class="fam-sep" aria-hidden="true"></div>',
       '<h3>가족 동기화 · 부모 폰 제어</h3>',
       '<p class="g-hint">처음 화면에서 로그인한 계정이 그대로 가족 동기화 계정이 돼요. 같은 계정으로 부모님 폰에서 <b>parent.html</b> 을 열면 유민이의 별·기록이 하나로 이어지고, 부모님 폰에서 유튜브 시청 시간·잠금을 바꿀 수 있어요. 연결하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>',
       '<p class="fam-state" id="famState">확인 중…</p>',
@@ -1565,6 +1691,19 @@
     if (now) now.addEventListener('click', function () { now.disabled = true; syncNow(true).then(function () { now.disabled = false; }); });
     var out = document.getElementById('famOut');
     if (out) out.addEventListener('click', function () { logout(); });
+    var codeCopy = document.getElementById('famCodeCopy');
+    if (codeCopy) codeCopy.addEventListener('click', function () {
+      if (!famCode.code) { notify('코드를 아직 만들지 못했어요. 로그인을 확인해 주세요.'); return; }
+      var text = famCode.code;
+      var done = function () { notify('가족 코드 ' + text + ' 를 복사했어요'); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { notify('가족 코드: ' + text); });
+          return;
+        }
+      } catch (e) {}
+      notify('가족 코드: ' + text);
+    });
     var chips = document.querySelectorAll('#famYtChips [data-ytmax]');
     for (var i = 0; i < chips.length; i++) {
       chips[i].addEventListener('click', function () {
@@ -1588,6 +1727,14 @@
       '.fam-line{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin:5px 0;color:#6f6b8a;}',
       '.fam-line b{color:#332f52;font-weight:700;text-align:right;}',
       '.fam-sep{height:1px;background:#ece8f7;margin:14px 0 10px;}',
+      '.fam-code-box{display:flex;align-items:center;gap:10px;margin:8px 0 6px;}',
+      '.fam-code-box b{flex:1 1 auto;font-family:var(--display,inherit);font-size:27px;letter-spacing:3px;color:#3a3268;background:#f4f1ff;border:1.5px dashed #cfc4f5;border-radius:14px;padding:12px 10px;text-align:center;font-variant-numeric:tabular-nums;}',
+      '.fam-code-box b[data-on="0"]{color:#9a95b0;}',
+      '.fam-code-box .btn{flex:0 0 auto;}',
+      '.fam-members{list-style:none;margin:2px 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:6px;}',
+      '.fam-members .fam-member{display:flex;align-items:center;gap:5px;background:#eefaf3;border:1px solid #cfeedd;color:#1f7a52;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:700;}',
+      '.fam-members .fam-member small{font-weight:600;color:#4b8f70;}',
+      '.fam-members .fam-member.empty{background:#f6f4fd;border-color:#e6e1f6;color:#8a86a8;font-weight:600;}',
       /* 하루 횟수 칩 줄과 아래 설명 문구가 겹치지 않게 (390 폭·가로 화면 공통) */
       '#famYtChips{margin:8px 0 10px;gap:8px;row-gap:8px;}',
       '#famYtChips .chip{line-height:1.25;}',
@@ -1654,6 +1801,7 @@
       }
     }
     setErr(on ? (st.error || '') : '');
+    renderFamCode();
     var ymax = document.getElementById('famYtMax');
     if (ymax) {
       var v = settings().ytDailySessions;
@@ -1727,6 +1875,8 @@
     syncNow: syncNow,
     /* 부모님 폰 잠금화면 푸시: notifyParent('habit'|'coupon'|'promise'|'test', {title,body,url}) */
     notifyParent: notifyParent,
+    /* 가족 연결 코드(6자리) 다시 읽기/만들기 — 보호자 화면을 열 때 부른다 */
+    refreshFamilyCard: function () { return loadFamCode(); },
     /* 부모관리 v0.9.21: 외부 앱을 열기 직전 presence 즉시 올리기 */
     pushPresenceNow: pushPresenceNow,
     login: signIn,
@@ -1755,7 +1905,7 @@
     injectLock();
     buildCard();
     if (signedIn()) loadUser();
-    if (signedIn()) { startPolling(); syncNow(false); }
+    if (signedIn()) { startPolling(); syncNow(false); loadFamCode(); }
     else renderCard();
   }
   if (typeof document !== 'undefined') {

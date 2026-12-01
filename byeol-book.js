@@ -69,7 +69,8 @@
 
   var drawing = false;        /* 캡슐 뽑기 애니메이션 중 */
   var lastResult = null;      /* 방금 나온 캡슐 결과 */
-  var run = null;             /* 지금 하는 생활 미션 { id, total, endAt, finished } */
+  var run = null;             /* 지금 하는 생활 미션 { id, total, startAt, endAt, finished } */
+  var READY_AFTER_MS = 30000; /* 미션을 시작하고 30초가 지나면, 일찍 끝냈어도 [다 했어요]를 누를 수 있다 */
   var runTimer = 0;
   var renderTimer = 0;
   var rendering = false;
@@ -375,12 +376,12 @@
     var box = document.getElementById('bkLife');
     if (!box) return;
     var b = book(); rollPeriods();
-    var sig = [run ? 'run:' + run.id + ':' + (run.finished ? 1 : 0) : 'idle', JSON.stringify(b.life.counts), b.life.stars].join('|');
+    var sig = [run ? 'run:' + run.id + ':' + (run.finished ? 1 : 0) + ':' + (runReady() ? 1 : 0) : 'idle', JSON.stringify(b.life.counts), b.life.stars].join('|');
     if (!force && box.dataset.sig === sig) return;
     box.dataset.sig = sig;
     var starsToday = Math.min(LIFE_STAR_CAP, Math.max(0, num(b.life.stars, 0)));
     var head = '<div class="bk-head"><h3>🪥 생활 출동 미션</h3><span class="bk-sub">오늘 생활 별 ' + starsToday + ' / ' + LIFE_STAR_CAP + '</span></div>'
-      + '<p class="bk-note">도래가 같이 응원해요. 시간이 다 되면 <b>다 했어요</b>를 눌러요!</p>'
+      + '<p class="bk-note">도래가 같이 응원해요. 30초만 지나면 <b>다 했어요</b>를 누를 수 있어요!</p>'
       + pendingHabitNote(b);
     if (run) {
       var m = LIFE_BY_ID[run.id] || LIFE[0];
@@ -390,8 +391,8 @@
         + '<div class="bk-run-copy"><b>' + esc(m.name) + '</b><small>도래: “' + esc(run.finished ? '우와! 다 했어요! [다 했어요]를 눌러요!' : m.cheer) + '”</small></div></div>'
         + '<div class="bk-timer" id="bkTimer">' + fmtLeft(leftMs()) + '</div>'
         + '<div class="bk-tbar" aria-hidden="true"><i id="bkTbar" style="width:' + barPct() + '%"></i></div>'
-        + '<div class="bk-run-btns"><button class="btn primary bk-done-btn' + (run.finished ? ' is-ready' : '') + '" type="button" data-life-done="' + m.id + '"'
-        + (run.finished ? '' : ' disabled') + '>' + (run.finished ? '다 했어요! ⭐' : '⏳ ' + fmtLeft(leftMs()) + ' 남았어요') + '</button>'
+        + '<div class="bk-run-btns"><button class="btn primary bk-done-btn' + (runReady() ? ' is-ready' : '') + '" type="button" data-life-done="' + m.id + '"'
+        + (runReady() ? '' : ' disabled') + '>' + (runReady() ? '다 했어요! ⭐' : '⏳ ' + readyWaitSec() + '초 후 완료 가능') + '</button>'
         + '<button class="btn" type="button" data-life-stop="1">그만하기</button></div>'
         + '<p class="bk-note bk-run-note">' + (starsToday < LIFE_STAR_CAP ? '완료하면 별 1개를 받아요.' : '오늘 생활 별은 다 모았어요. 미션은 계속 할 수 있어요!') + '</p>'
         + '</div>';
@@ -410,6 +411,14 @@
   }
 
   function leftMs() { return run ? Math.max(0, run.endAt - Date.now()) : 0; }
+  /* 준비 시점: 시작하고 30초가 지났거나, 미션이 원래 시간을 다 채웠을 때 */
+  function runElapsed() {
+    if (!run) return 0;
+    var startAt = num(run.startAt, 0) || (run.endAt - num(run.total, 0) * 1000);
+    return Math.max(0, Date.now() - startAt);
+  }
+  function runReady() { return !!run && (!!run.finished || runElapsed() >= READY_AFTER_MS); }
+  function readyWaitSec() { return Math.max(0, Math.ceil((READY_AFTER_MS - runElapsed()) / 1000)); }
   function fmtLeft(ms) {
     var s = Math.ceil(ms / 1000);
     var mm = Math.floor(s / 60), ss = s % 60;
@@ -425,12 +434,13 @@
     var bar = document.getElementById('bkTbar');
     if (t) t.textContent = fmtLeft(leftMs());
     if (bar) bar.style.width = barPct() + '%';
-    /* [다 했어요] 는 타이머가 끝나기 전까지 잠겨 있고, 남은 시간이 줄어드는 것을 보여 준다 */
+    /* [다 했어요] 는 처음 30초 동안만 잠겨 있고, 그 뒤에는 타이머 남은 시간과 상관없이 누를 수 있다 */
     var doneBtn = document.querySelector('[data-life-done]');
-    if (doneBtn && !run.finished) {
-      doneBtn.textContent = '⏳ ' + fmtLeft(leftMs()) + ' 남았어요';
+    if (doneBtn && !runReady()) {
+      doneBtn.textContent = '⏳ ' + readyWaitSec() + '초 후 완료 가능';
       doneBtn.disabled = true;
     }
+    if (doneBtn && doneBtn.disabled && runReady()) renderLife(true);
     if (leftMs() <= 0 && !run.finished) {
       run.finished = true;
       try { if (br()) br().speak('우와! 시간이 다 됐어요! 다 했으면 다 했어요를 눌러요!'); } catch (e) {}
@@ -442,7 +452,8 @@
   function startLife(id) {
     var m = LIFE_BY_ID[id];
     if (!m) return;
-    run = { id: id, total: m.seconds, endAt: Date.now() + m.seconds * 1000, finished: false };
+    var now = Date.now();
+    run = { id: id, total: m.seconds, startAt: now, endAt: now + m.seconds * 1000, finished: false };
     if (runTimer) window.clearInterval(runTimer);
     runTimer = window.setInterval(tickLife, 250);
     renderLife(true);
@@ -457,8 +468,8 @@
     renderLife(true);
   }
   /* ── 생활 미션 확인 요청 (v0.9.21) ───────────────────
-     타이머가 0초가 되기 전에는 [다 했어요]를 누를 수 없고,
-     0초 뒤에 눌러도 별을 바로 주지 않는다. 부모님 폰에서 확인해 주면
+     시작하고 30초가 지나면 [다 했어요]를 누를 수 있고(일찍 끝낸 경우),
+     눌러도 별을 바로 주지 않는다. 부모님 폰에서 확인해 주면
      그때 별 1개와 오늘 미션·배지를 반영한다(아이 혼자 별을 벌지 못하게). */
   function habitReqs() {
     var b = book();
@@ -485,7 +496,7 @@
   }
 
   function requestHabit() {
-    if (!run || !run.finished) return;
+    if (!run || !runReady()) return;
     var id = run.id, m = LIFE_BY_ID[id] || LIFE[0];
     var b = book(); rollPeriods();
     if (!Array.isArray(b.habitReqs)) b.habitReqs = [];
@@ -512,6 +523,15 @@
     } catch (e) {}
     chime(true);
     try { if (window.ByeolFamily && typeof ByeolFamily.markDirty === 'function') ByeolFamily.markDirty(); } catch (e) {}
+    /* 부모님 폰 잠금화면으로도 바로 알린다 (실패해도 화면은 그대로) */
+    try {
+      if (window.ByeolFamily && typeof ByeolFamily.notifyParent === 'function') {
+        ByeolFamily.notifyParent('habit', {
+          title: '🪥 생활 미션 확인해 주세요',
+          body: '유민이가 ' + m.name + '을(를) 끝냈다고 해요. 눌러서 확인해 주세요!'
+        });
+      }
+    } catch (e) {}
   }
 
   /* 부모님이 확인해 준 결과를 반영한다 — 승인(ok)이면 별 1개·오늘 미션·배지 */

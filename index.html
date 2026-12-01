@@ -2044,7 +2044,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   body[data-cd="1"][data-tab="home"] .wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 }
 </style>
-<script src="sync.js?v=20261201-10"></script>
+<script src="sync.js?v=20261202-3"></script>
 </head>
 <body>
 
@@ -4444,8 +4444,73 @@ var ART_ORDER = [
     voices: [],
     reward: { date: '', lessons: 0, sessions: 0, endsAt: 0 },   // 보상: 오늘 학습 횟수·본 횟수·끝나는 시각
     lock: { on: false, start: '21:00', end: '07:00', days: [] },  // 사용 시간 제한(취침 잠금)
-    launcher: emptyLauncher()
+    launcher: emptyLauncher(),
+    book: defaultBookState()   // 레벨·도감·캡슐·미션 기록 (byeol-book.js 가 채운다)
   };
+
+  /* ── [책] 레벨·도감·캡슐뽑기·미션·보물상자 기록 ─────────────
+     별·쿠폰과 같은 저장본(byeol-tamheomdae-v3)에 book 으로 함께 넣는다.
+     가족 동기화(sync.js)는 이 book 을 손실 없이 합쳐 다른 기기로 넘긴다. */
+  function defaultBookState() {
+    return {
+      items: {},            // 'figure:fig-dorae-gold': ms — 도감에 들어온 피규어·배지
+      capsule: { draws: 0, last: '', lastAt: 0 },
+      missions: {
+        day: '', week: '',
+        d: { learn: 0, board: 0, life: 0, pet: 0, star: 0, capsule: 0 },
+        w: { learn: 0, board: 0, life: 0, pet: 0, star: 0, capsule: 0 },
+        dChest: '', wChest: ''
+      },
+      life: { day: '', counts: {}, stars: 0 },
+      seenLevel: 0,         // 이미 축하한 레벨 — 레벨업을 한 번만 알린다
+      t: 0
+    };
+  }
+  var BOOK_KINDS = ['learn', 'board', 'life', 'pet', 'star', 'capsule'];
+  function cleanBookState(raw) {
+    var out = defaultBookState();
+    if (!raw || typeof raw !== 'object') return out;
+    if (raw.items && typeof raw.items === 'object') {
+      for (var k in raw.items) {
+        if (!Object.prototype.hasOwnProperty.call(raw.items, k)) continue;
+        if (typeof k !== 'string' || k.length > 48 || !/^(figure|badge):[A-Za-z0-9_-]+$/.test(k)) continue;
+        var it = Number(raw.items[k]) || 0;
+        if (it > 0) out.items[k] = it;
+      }
+    }
+    if (raw.capsule && typeof raw.capsule === 'object') {
+      out.capsule.draws = Math.max(0, Math.floor(Number(raw.capsule.draws) || 0));
+      out.capsule.last = typeof raw.capsule.last === 'string' ? raw.capsule.last.slice(0, 48) : '';
+      out.capsule.lastAt = Math.max(0, Number(raw.capsule.lastAt) || 0);
+    }
+    if (raw.missions && typeof raw.missions === 'object') {
+      var m = raw.missions;
+      var md = (m.d && typeof m.d === 'object') ? m.d : {};
+      var mw = (m.w && typeof m.w === 'object') ? m.w : {};
+      out.missions.day = typeof m.day === 'string' ? m.day.slice(0, 10) : '';
+      out.missions.week = typeof m.week === 'string' ? m.week.slice(0, 10) : '';
+      BOOK_KINDS.forEach(function (kk) {
+        out.missions.d[kk] = Math.max(0, Math.floor(Number(md[kk]) || 0));
+        out.missions.w[kk] = Math.max(0, Math.floor(Number(mw[kk]) || 0));
+      });
+      out.missions.dChest = typeof m.dChest === 'string' ? m.dChest.slice(0, 10) : '';
+      out.missions.wChest = typeof m.wChest === 'string' ? m.wChest.slice(0, 10) : '';
+    }
+    if (raw.life && typeof raw.life === 'object') {
+      out.life.day = typeof raw.life.day === 'string' ? raw.life.day.slice(0, 10) : '';
+      out.life.stars = Math.max(0, Math.floor(Number(raw.life.stars) || 0));
+      if (raw.life.counts && typeof raw.life.counts === 'object') {
+        for (var c in raw.life.counts) {
+          if (!Object.prototype.hasOwnProperty.call(raw.life.counts, c)) continue;
+          if (typeof c !== 'string' || c.length > 24) continue;
+          out.life.counts[c] = Math.max(0, Math.floor(Number(raw.life.counts[c]) || 0));
+        }
+      }
+    }
+    out.seenLevel = Math.max(0, Math.floor(Number(raw.seenLevel) || 0));
+    out.t = Math.max(0, Number(raw.t) || 0);
+    return out;
+  }
 
   function todayStr() {
     var d = new Date();
@@ -4636,7 +4701,8 @@ var ART_ORDER = [
         lastGiftAt: Number(state.lastGiftAt) || 0,
         reward: state.reward,
         lock: state.lock,
-        launcher: state.launcher
+        launcher: state.launcher,
+        book: state.book
       }));
     } catch (e) { /* 저장을 못 해도 화면은 그대로 동작합니다 */ }
   }
@@ -4710,6 +4776,7 @@ var ART_ORDER = [
           days: Array.isArray(s.lock.days) ? s.lock.days.filter(function (d) { return d >= 0 && d <= 6; }) : []
         };
       }
+      if (s.book) state.book = cleanBookState(s.book);
       if (s.launcher && typeof s.launcher === 'object') {
         var clean = emptyLauncher();
         LAUNCH_SLOTS.concat([REWARD_SLOT]).forEach(function (slot) {
@@ -4879,6 +4946,7 @@ var ART_ORDER = [
     if (state.dailyCap > 0 && state.daily.count >= state.dailyCap) return false;
     state.stars += 1;
     state.daily.count += 1;
+    bookEvent('star');
     return true;
   }
 
@@ -5867,6 +5935,7 @@ var ART_ORDER = [
     }
     /* 외부 앱 학습 1회는 오늘 별 한도와 상관없이 '유튜브 키즈' 보상 1회로도 세어 준다 */
     rewardNoteLesson();
+    bookEvent('learn');   // 오늘의 미션: 학습 1강
     var earned = addEarnedStar();
     saveState();
     renderAll();
@@ -6575,6 +6644,7 @@ var ART_ORDER = [
     }
     state.placed = Math.min(CONFIG.stickerGoal, idx + 1);
     useStarsForPlace(need);              /* 붙인 별은 영구 소모 · 선물 별도 함께 쓴다 */
+    bookEvent('board');                  /* 미션 기록: 별 지도에 별 붙이기 */
     saveState();
     renderAll();
     speak('쏙! ' + (idx + 1) + '번 별자리에 붙었어요!');
@@ -7208,6 +7278,9 @@ var ART_ORDER = [
     renderBoard();
     renderShop();
     if (!$('guardianSheet').hidden) renderGuardian();
+    if (window.ByeolBook && typeof window.ByeolBook.render === 'function') {
+      try { window.ByeolBook.render(); } catch (e) {}
+    }
   }
 
   /* ── 탭 ─────────────────────────────────────────────── */
@@ -7229,6 +7302,9 @@ var ART_ORDER = [
     if (name === 'home') renderLauncher();
     if (name === 'learn') renderHero();
     if (name === 'board') renderBoard();
+    if (window.ByeolBook && typeof window.ByeolBook.render === 'function') {
+      try { window.ByeolBook.render(); } catch (e) {}
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
     presenceRefresh();          /* 부모님 폰 배지: 지금 보는 화면 */
   }
@@ -7626,6 +7702,7 @@ var ART_ORDER = [
     if (!already) { rec.done[no] = true; earnedStar = addEarnedStar(); }
     rewardNoteLesson();   // 오늘 완료한 학습 수를 세어 '유튜브 키즈' 보상을 연다
     noteFocusDone(id);    // 과목별 오늘 완료 — 추천 카드의 '✓ 오늘 완료'
+    if (!already) bookEvent('learn');   // 오늘의 미션: 학습 1강
     saveState();
     closeQuiz(true);
     renderAll();
@@ -10107,6 +10184,7 @@ var ART_ORDER = [
     state.daily = { date: '', count: 0 };
     state.coupons = null;
     state.voices = [];
+    state.book = defaultBookState();
     state.profileSet = false;   // 처음 시작 화면을 다시 한 번 보여 준다
     saveState();
     renderAll();
@@ -10273,6 +10351,55 @@ var ART_ORDER = [
   window.__byeol = /[?&]debug=1(&|$)/.test(location.search)
     ? BYEOL_API
     : { mapState: BYEOL_API.mapState, spendTickets: BYEOL_API.spendTickets };
+
+  /* ══════════════════════════════════════════════════════
+     [책] byeol-book.js(레벨·도감·캡슐뽑기·미션) 와 잇는 다리
+     - get: 지금 book 기록(살아 있는 객체) · touch: 저장만 · save: 저장+화면
+     - xp: 레벨을 정하는 누적 별 · avail/spend/addStars: 별 지갑
+     ══════════════════════════════════════════════════════ */
+  function bookEvent(kind) {
+    try {
+      if (window.ByeolBook && typeof window.ByeolBook.note === 'function') window.ByeolBook.note(kind);
+    } catch (e) {}
+  }
+  var BOOK_BRIDGE = {
+    get: function () { return state.book; },
+    touch: function () { saveState(); },
+    save: function () { saveState(); renderAll(); },
+    xp: function () { return Math.max(0, Math.floor(Number(state.stars) || 0)); },
+    avail: function () { return availableStars(); },
+    week: function () { return weekKeyOf(new Date()); },
+    today: function () { return todayStr(); },
+    name: function () { return state.name; },
+    spend: function (n) {
+      n = Math.max(0, Math.floor(Number(n) || 0));
+      if (!n || availableStars() < n) return { ok: false, avail: availableStars() };
+      useStarsForPlace(n);          /* 퀴즈 별 먼저, 모자라면 선물 별 — 붙인 별과 같이 영구 소모 */
+      saveState(); renderAll();
+      return { ok: true, avail: availableStars() };
+    },
+    addStars: function (n) {
+      n = Math.max(0, Math.floor(Number(n) || 0));
+      if (!n) return { ok: false, stars: state.stars };
+      state.stars += n;             /* 보물상자 보너스는 하루 별 한도와 따로 준다 */
+      saveState(); renderAll();
+      return { ok: true, stars: state.stars };
+    },
+    tab: function (name) { try { switchTab(name); } catch (e) {} },
+    scrollTo: function (id) {
+      var el = document.getElementById(id);
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    },
+    celebrate: function (emoji, title, sub) { try { showCelebrate(emoji, title, sub, false, null); } catch (e) {} },
+    toast: function (text) { try { toast(text); } catch (e) {} },
+    speak: function (text) { try { speak(text); } catch (e) {} },
+    burst: function () { try { burstFx({ count: 30 }); fxRibbons(10); } catch (e) {} },
+    refresh: function () {
+      try { if (window.ByeolBook && typeof window.ByeolBook.render === 'function') window.ByeolBook.render(); } catch (e) {}
+    }
+  };
+  window.ByeolBookBridge = BOOK_BRIDGE;
+  window.ByeolBookEvent = bookEvent;   /* 다른 <script>(도래 탭 등)에서도 미션 기록을 남길 수 있게 */
 
 
   /* ─────────────────────────────────────────────────────
@@ -11114,6 +11241,8 @@ var ART_ORDER = [
         sessions: (state.reward && state.reward.sessions) || 0,
         endsAt: (state.reward && state.reward.endsAt) || 0
       },
+      /* 레벨·도감·캡슐뽑기·미션·보물상자 기록 — sync.js mergeBook 이 합친다 */
+      book: state.book,
       /* 부모님 폰에서 앱을 고를 수 있게, 이 태블릿에 깔린 앱 목록을 함께 보낸다
          (목록이 없으면 브리지가 없는 웹 미리보기 — 보내지 않는다) */
       apps: (function () {
@@ -11190,6 +11319,7 @@ var ART_ORDER = [
         };
       }
       lastChangeAt = Math.max(lastChangeAt, Number(book.t) || 0);
+      if (book.book && typeof book.book === 'object') state.book = cleanBookState(book.book);
       saveState();
       renderAll();
       /* 다른 기기에서 바꾼 차고(장착·가진 파츠)를 차고 화면과 홈 화면 차 그림에 반영 */
@@ -11538,6 +11668,8 @@ var ART_ORDER = [
         state.storyStars[s.id] = true;
         state.stars += 1;
         got += 1;
+        bookEvent('star');
+        bookEvent('learn');
       });
     } catch (e) { return 0; }
     if (got) {
@@ -11604,7 +11736,8 @@ var ART_ORDER = [
   });
 })();
 </script>
-<script src="byeol-v2.js?v=2.1.0-2"></script>
+<script src="byeol-v2.js?v=2.2.0"></script>
+<script src="byeol-book.js?v=1.0.0"></script>
 <script>
 /* ── 🐶 도래: 홈 화면에서 아장아장 걸어다니고, 만지면 대답해요 ───────────── */
 (function () {
@@ -11816,6 +11949,8 @@ var ART_ORDER = [
   function onTap(e) {
     if (e && e.preventDefault) e.preventDefault();
     if (e && e.stopPropagation) e.stopPropagation();
+    /* 오늘의 미션: 도래 쓰다듬기 — 이 스크립트는 다른 IIFE 라 전역 다리를 쓴다 */
+    try { if (window.ByeolBookEvent) window.ByeolBookEvent('pet'); } catch (err) {}
     var now = Date.now();
     pauseUntil = now + 2060;
     happyUntil = now + 2000;

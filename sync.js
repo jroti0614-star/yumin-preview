@@ -761,6 +761,128 @@
     return na || clean(a && a.apps) || clean(b && b.apps) || undefined;
   }
 
+  /* ── 책(레벨·도감·캡슐뽑기·미션·보물상자) 기록 ──────────────
+     여러 기기에서 같이 놀아도 잃지 않게 합치는 규칙:
+     · 도감 아이템: 키별로 '처음 얻은 시각' 중 이른 값 — 한 기기에서 받은 친구는 계속 남는다
+     · 캡슐 뽑기 횟수: 더 많이 뽑은 쪽
+     · 미션 칸: 오늘/이번 주 키가 같으면 칸마다 큰 값, 다르면 최근 기간을 쓴다
+     · 보물상자 연 날짜: 늦은 날짜(오늘 연 적이 있으면 다시 안 열린다)
+     · 생활 미션: 같은 날이면 횟수·별은 큰 값 */
+  var COLLECT_KINDS = ['learn', 'board', 'life', 'pet', 'star', 'capsule'];
+  function countMap(v) {
+    var out = {};
+    for (var i = 0; i < COLLECT_KINDS.length; i++) {
+      var k = COLLECT_KINDS[i];
+      out[k] = Math.max(0, Math.floor(num(v && v[k], 0)));
+    }
+    return out;
+  }
+  function cleanCollect(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var out = {
+      items: {},
+      capsule: { draws: 0, last: '', lastAt: 0 },
+      missions: { day: '', week: '', d: countMap(null), w: countMap(null), dChest: '', wChest: '' },
+      life: { day: '', counts: {}, stars: 0 },
+      seenLevel: 0,
+      t: 0
+    };
+    if (raw.items && typeof raw.items === 'object') {
+      for (var k in raw.items) {
+        if (!Object.prototype.hasOwnProperty.call(raw.items, k)) continue;
+        if (typeof k !== 'string' || k.length > 48 || !/^(figure|badge):[A-Za-z0-9_-]+$/.test(k)) continue;
+        var at = num(raw.items[k], 0);
+        if (at > 0) out.items[k] = at;
+      }
+    }
+    if (raw.capsule && typeof raw.capsule === 'object') {
+      out.capsule.draws = Math.max(0, Math.floor(num(raw.capsule.draws, 0)));
+      out.capsule.last = typeof raw.capsule.last === 'string' ? raw.capsule.last.slice(0, 48) : '';
+      out.capsule.lastAt = Math.max(0, num(raw.capsule.lastAt, 0));
+    }
+    if (raw.missions && typeof raw.missions === 'object') {
+      out.missions.day = typeof raw.missions.day === 'string' ? raw.missions.day.slice(0, 10) : '';
+      out.missions.week = typeof raw.missions.week === 'string' ? raw.missions.week.slice(0, 10) : '';
+      out.missions.d = countMap(raw.missions.d);
+      out.missions.w = countMap(raw.missions.w);
+      out.missions.dChest = typeof raw.missions.dChest === 'string' ? raw.missions.dChest.slice(0, 10) : '';
+      out.missions.wChest = typeof raw.missions.wChest === 'string' ? raw.missions.wChest.slice(0, 10) : '';
+    }
+    if (raw.life && typeof raw.life === 'object') {
+      out.life.day = typeof raw.life.day === 'string' ? raw.life.day.slice(0, 10) : '';
+      out.life.stars = Math.max(0, Math.floor(num(raw.life.stars, 0)));
+      if (raw.life.counts && typeof raw.life.counts === 'object') {
+        for (var c in raw.life.counts) {
+          if (!Object.prototype.hasOwnProperty.call(raw.life.counts, c)) continue;
+          if (typeof c !== 'string' || c.length > 24) continue;
+          out.life.counts[c] = Math.max(0, Math.floor(num(raw.life.counts[c], 0)));
+        }
+      }
+    }
+    out.seenLevel = Math.max(0, Math.floor(num(raw.seenLevel, 0)));
+    out.t = Math.max(0, num(raw.t, 0));
+    return out;
+  }
+  function mergeCounts(a, b) {
+    var out = {};
+    for (var i = 0; i < COLLECT_KINDS.length; i++) {
+      var k = COLLECT_KINDS[i];
+      out[k] = Math.max(num(a && a[k], 0), num(b && b[k], 0));
+    }
+    return out;
+  }
+  function mergeCollect(a, b) {
+    var ca = cleanCollect(a), cb = cleanCollect(b);
+    if (!ca) return cb;
+    if (!cb) return ca;
+    var out = {
+      items: {}, capsule: {}, missions: {}, life: {}, seenLevel: Math.max(ca.seenLevel, cb.seenLevel),
+      t: Math.max(ca.t, cb.t)
+    };
+    var ik;
+    for (ik in ca.items) if (Object.prototype.hasOwnProperty.call(ca.items, ik)) out.items[ik] = ca.items[ik];
+    for (ik in cb.items) {
+      if (!Object.prototype.hasOwnProperty.call(cb.items, ik)) continue;
+      out.items[ik] = out.items[ik] ? Math.min(out.items[ik], cb.items[ik]) : cb.items[ik];
+    }
+    out.capsule = {
+      draws: Math.max(ca.capsule.draws, cb.capsule.draws),
+      last: (ca.capsule.lastAt >= cb.capsule.lastAt ? ca.capsule.last : cb.capsule.last) || '',
+      lastAt: Math.max(ca.capsule.lastAt, cb.capsule.lastAt)
+    };
+    var dayNewer = ca.missions.day >= cb.missions.day ? ca : cb;
+    var dayOlder = dayNewer === ca ? cb : ca;
+    var weekNewer = ca.missions.week >= cb.missions.week ? ca : cb;
+    var weekOlder = weekNewer === ca ? cb : ca;
+    out.missions = {
+      day: dayNewer.missions.day,
+      week: weekNewer.missions.week,
+      d: dayNewer.missions.day === dayOlder.missions.day ? mergeCounts(ca.missions.d, cb.missions.d) : dayNewer.missions.d,
+      w: weekNewer.missions.week === weekOlder.missions.week ? mergeCounts(ca.missions.w, cb.missions.w) : weekNewer.missions.w,
+      dChest: ca.missions.dChest >= cb.missions.dChest ? ca.missions.dChest : cb.missions.dChest,
+      wChest: ca.missions.wChest >= cb.missions.wChest ? ca.missions.wChest : cb.missions.wChest
+    };
+    var lifeNewer = ca.life.day >= cb.life.day ? ca.life : cb.life;
+    var lifeOlder = ca.life.day >= cb.life.day ? cb.life : ca.life;
+    var sameLifeDay = ca.life.day === cb.life.day;
+    var counts = {};
+    if (sameLifeDay) {
+      for (var lk in ca.life.counts) if (Object.prototype.hasOwnProperty.call(ca.life.counts, lk)) counts[lk] = ca.life.counts[lk];
+      for (var lk2 in cb.life.counts) {
+        if (!Object.prototype.hasOwnProperty.call(cb.life.counts, lk2)) continue;
+        counts[lk2] = Math.max(num(counts[lk2], 0), cb.life.counts[lk2]);
+      }
+    } else {
+      for (var lk3 in lifeNewer.counts) if (Object.prototype.hasOwnProperty.call(lifeNewer.counts, lk3)) counts[lk3] = lifeNewer.counts[lk3];
+    }
+    out.life = {
+      day: lifeNewer.day,
+      counts: counts,
+      stars: sameLifeDay ? Math.max(ca.life.stars, cb.life.stars) : lifeNewer.stars
+    };
+    return out;
+  }
+
   function mergeBook(local, remote) {
     if (!remote || typeof remote !== 'object') return local;
     if (!local || typeof local !== 'object') return remote;
@@ -797,6 +919,8 @@
       lastGiftAt: Math.max(num(local.lastGiftAt, 0), num(remote.lastGiftAt, 0)),
       reward: mergeReward(local.reward, remote.reward)
     };
+    var collect = mergeCollect(local.book, remote.book);
+    if (collect) book.book = collect;   /* 레벨·도감·캡슐뽑기·미션·보물상자 기록 */
     if (garage) book.garage = garage;   /* 차고를 한 번도 안 바꿨으면 키를 아예 넣지 않는다 */
     var apps = mergeApps(local, remote);
     if (apps) book.apps = apps;   /* 부모님 폰에서 앱을 고를 때 쓰는 설치 앱 목록 */

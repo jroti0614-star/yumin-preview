@@ -1,0 +1,888 @@
+/* 별별 탐험대 · 레벨·도감·캡슐뽑기·생활미션 (byeol-book.js)
+   ─────────────────────────────────────────────────────────────
+   · 레벨·칭호: 별을 모아 오르는 Lv.1~Lv.10, 홈·차고 상단에 표시
+   · 캡슐 뽑기: 별 3개로 돌리는 '중복 없는 착한 뽑기' (가진 것은 다시 안 나옴)
+   · 도감: 대원·파츠·경찰차 진화·배경·피규어·배지를 카드로 (미획득은 실루엣)
+   · 미션: 오늘 3개 + 이번 주 3개, 다 채우면 보물상자
+   · 생활 출동 미션: 양치·손 씻기·장난감 정리·이불 정리·옷 정리 (도래 응원 + 타이머)
+   기록은 index.html 의 state.book 에 담기고, 저장·동기화는 index.html 과 sync.js 가 맡는다.
+   이 파일은 화면 그리기와 규칙만 담당한다. */
+(function () {
+  'use strict';
+
+  var COST = 3;              /* 캡슐 뽑기 1회에 쓰는 별 */
+  var LIFE_STAR_CAP = 2;     /* 생활 미션으로 하루에 받는 별의 최대 개수 */
+
+  var LEVELS = [
+    { lv: 1,  need: 0,   title: '반짝 새싹',       emoji: '🌱' },
+    { lv: 2,  need: 3,   title: '꼬마 순찰대',     emoji: '🚓' },
+    { lv: 3,  need: 8,   title: '별빛 대원',       emoji: '⭐' },
+    { lv: 4,  need: 15,  title: '용감한 구조대원', emoji: '🦸' },
+    { lv: 5,  need: 25,  title: '명예 경찰관',     emoji: '🎖️' },
+    { lv: 6,  need: 40,  title: '별빛 수호대',     emoji: '🛡️' },
+    { lv: 7,  need: 60,  title: '은하 구조대장',   emoji: '🚀' },
+    { lv: 8,  need: 85,  title: '우주 사령관',     emoji: '🪐' },
+    { lv: 9,  need: 115, title: '전설의 탐험대장', emoji: '👑' },
+    { lv: 10, need: 150, title: '별들의 왕',       emoji: '🌟' }
+  ];
+
+  /* 차고 밖에서 모으는 도감 아이템 — 생활 미션 배지 5개 + 보물상자 피규어 3개 */
+  var BONUS = [
+    { key: 'badge:brush',    type: 'badge',  emoji: '🪥', label: '양치 대장 배지' },
+    { key: 'badge:hand',     type: 'badge',  emoji: '🧼', label: '손 씻기 요정 배지' },
+    { key: 'badge:tidy',     type: 'badge',  emoji: '🧺', label: '정리왕 배지' },
+    { key: 'badge:blanket',  type: 'badge',  emoji: '🛏️', label: '이불 정리사 배지' },
+    { key: 'badge:clothes',  type: 'badge',  emoji: '👕', label: '옷 정리 달인 배지' },
+    { key: 'figure:dorae-gold', type: 'figure', emoji: '🐕', label: '황금 도래 피규어' },
+    { key: 'figure:night-star', type: 'figure', emoji: '🌌', label: '밤하늘 별 수집가' },
+    { key: 'figure:rocket',     type: 'figure', emoji: '🚀', label: '별빛 로켓 피규어' }
+  ];
+
+  /* 생활 출동 미션 — 도래가 응원하고, 짧은 타이머가 끝나면 [다 했어요]로 별을 받는다 */
+  var LIFE = [
+    { id: 'brush',   emoji: '🪥', name: '양치 대장',    seconds: 120, cheer: '치카치카! 위아래로 반짝반짝 닦아 봐요!' },
+    { id: 'hand',    emoji: '🧼', name: '손 씻기 요정', seconds: 60,  cheer: '비누로 보글보글! 손가락 사이까지 씻어요!' },
+    { id: 'tidy',    emoji: '🧺', name: '장난감 정리',  seconds: 180, cheer: '장난감을 제자리에 쏙쏙! 같이 정리해요!' },
+    { id: 'blanket', emoji: '🛏️', name: '이불 정리',   seconds: 90,  cheer: '이불을 반듯하게 펴 볼까요? 쫙!' },
+    { id: 'clothes', emoji: '👕', name: '옷 정리',      seconds: 120, cheer: '옷을 가지런히 개어서 서랍에 넣어요!' }
+  ];
+  var LIFE_BY_ID = {};
+  LIFE.forEach(function (m) { LIFE_BY_ID[m.id] = m; });
+
+  var DAILY = [
+    { id: 'learn', icon: '📚', label: '오늘 학습 1강 마치기', goal: 1 },
+    { id: 'life',  icon: '🪥', label: '생활 출동 미션 1번 하기', goal: 1 },
+    { id: 'pet',   icon: '🐾', label: '도래 쓰다듬기 5번', goal: 5 }
+  ];
+  var WEEKLY = [
+    { id: 'learn', icon: '📖', label: '이번 주 학습 5강', goal: 5 },
+    { id: 'life',  icon: '🧹', label: '이번 주 생활 미션 5번', goal: 5 },
+    { id: 'star',  icon: '⭐', label: '이번 주 별 8개 모으기', goal: 8 }
+  ];
+
+  var NEED_KEYS = ['learn', 'board', 'life', 'pet', 'star', 'capsule'];
+  var EMPTY_COUNT = function () {
+    var o = {};
+    NEED_KEYS.forEach(function (k) { o[k] = 0; });
+    return o;
+  };
+
+  var drawing = false;        /* 캡슐 뽑기 애니메이션 중 */
+  var lastResult = null;      /* 방금 나온 캡슐 결과 */
+  var run = null;             /* 지금 하는 생활 미션 { id, total, endAt, finished } */
+  var runTimer = 0;
+  var renderTimer = 0;
+  var rendering = false;
+  var booted = false;
+
+  function br() { return window.ByeolBookBridge || null; }
+  function book() { var b = br(); return b ? b.get() : null; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(x, d) { var n = Number(x); return isFinite(n) ? n : d; }
+
+  /* ── 레벨 ─────────────────────────────────────────── */
+  function levelInfo() {
+    var x = br() ? Math.max(0, Math.floor(num(br().xp(), 0))) : 0;
+    var i = LEVELS.length - 1;
+    for (; i > 0; i--) if (x >= LEVELS[i].need) break;
+    var cur = LEVELS[i], nx = LEVELS[i + 1] || null;
+    var pct = nx ? Math.max(0, Math.min(100, Math.round(((x - cur.need) / Math.max(1, nx.need - cur.need)) * 100))) : 100;
+    return {
+      lv: cur.lv, title: cur.title, emoji: cur.emoji, xp: x, pct: pct,
+      remain: nx ? Math.max(0, nx.need - x) : 0,
+      next: nx ? { lv: nx.lv, title: nx.title, need: nx.need } : null
+    };
+  }
+
+  /* ── 기간(오늘·이번 주) 넘어가면 미션 칸을 새로 시작 ── */
+  function rollPeriods() {
+    var b = book(); if (!b || !b.missions) return false;
+    var m = b.missions, t = br().today(), w = br().week(), changed = false;
+    if (!m.d || typeof m.d !== 'object') { m.d = EMPTY_COUNT(); changed = true; }
+    if (!m.w || typeof m.w !== 'object') { m.w = EMPTY_COUNT(); changed = true; }
+    if (m.day !== t) { m.day = t; m.d = EMPTY_COUNT(); changed = true; }
+    if (m.week !== w) { m.week = w; m.w = EMPTY_COUNT(); changed = true; }
+    if (b.life.day !== t) { b.life.day = t; b.life.counts = {}; b.life.stars = 0; changed = true; }
+    return changed;
+  }
+
+  /* ── 미션 기록: 학습·생활·도래·별·캡슐 ─────────────── */
+  function note(kind) {
+    var b = book(); if (!b) return;
+    rollPeriods();
+    var m = b.missions;
+    if (kind && typeof m.d[kind] === 'number') m.d[kind] += 1;
+    if (kind && typeof m.w[kind] === 'number') m.w[kind] += 1;
+    b.t = Date.now();
+    try { br().touch(); } catch (e) {}
+    scheduleRender();
+  }
+
+  function missionList(defs, counts) {
+    return defs.map(function (d) {
+      var n = Math.min(d.goal, Math.max(0, num(counts[d.id], 0)));
+      return { id: d.id, icon: d.icon, label: d.label, goal: d.goal, n: n, done: n >= d.goal };
+    });
+  }
+  function dailyMissions() { rollPeriods(); return missionList(DAILY, book().missions.d); }
+  function weeklyMissions() { rollPeriods(); return missionList(WEEKLY, book().missions.w); }
+
+  function chestState() {
+    var b = book(); rollPeriods();
+    var d = dailyMissions(), w = weeklyMissions();
+    var dAll = d.every(function (x) { return x.done; });
+    var wAll = w.every(function (x) { return x.done; });
+    return {
+      daily: { all: dAll, opened: b.missions.dChest === br().today(), ready: dAll && b.missions.dChest !== br().today() },
+      weekly: { all: wAll, opened: b.missions.wChest === br().week(), ready: wAll && b.missions.wChest !== br().week() }
+    };
+  }
+
+  /* ── 도감·캡슐 공통 목록 ───────────────────────────── */
+  function garage() { return window.ByeolGarage || null; }
+  function isOwned(it) {
+    if (it.kind === 'bonus') { var b = book(); return !!(b && b.items && b.items[it.key]); }
+    var g = garage();
+    return !!(g && g.owned && g.owned(it.type, it.id));
+  }
+  function catalogItems() {
+    var out = [], g = garage();
+    var list = (g && g.catalog) ? g.catalog() : [];
+    list.forEach(function (it) {
+      out.push({ key: it.type + ':' + it.id, type: it.type, id: it.id, label: it.label, unlockLevel: num(it.unlockLevel, 1), kind: 'garage' });
+    });
+    BONUS.forEach(function (b) {
+      out.push({ key: b.key, type: b.type, id: b.id, label: b.label, emoji: b.emoji, unlockLevel: 1, kind: 'bonus' });
+    });
+    out.forEach(function (it) { it.owned = isOwned(it); });
+    return out;
+  }
+  function badgeOf(it) {
+    var b = book();
+    return !!(b && b.items && b.items[it.key]);
+  }
+
+  /* 아직 안 가진 것만 나오는 착한 뽑기 — 레벨이 모자란 희귀 파츠는 레벨이 되면 들어온다 */
+  function pool() {
+    var lv = levelInfo().lv, out = [];
+    catalogItems().forEach(function (it) {
+      if (it.owned) return;
+      if (it.unlockLevel > lv) return;
+      out.push(it);
+    });
+    return out;
+  }
+
+  function grantPick(pick) {
+    if (!pick) return false;
+    if (pick.kind === 'garage') {
+      var g = garage();
+      return !!(g && g.grant && g.grant(pick.type, pick.id));
+    }
+    var b = book();
+    if (!b || !b.items || b.items[pick.key]) return false;
+    b.items[pick.key] = Date.now();
+    b.t = Date.now();
+    return true;
+  }
+
+  /* ── 작은 소리(캡슐) ──────────────────────────────── */
+  var actx = null;
+  function chime(up) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = actx || new AC();
+      if (actx.state === 'suspended') actx.resume();
+      var t = actx.currentTime;
+      [0, 0.12, 0.24].forEach(function (gap, i) {
+        var o = actx.createOscillator(), g = actx.createGain();
+        var base = up ? 660 : 520;
+        o.type = 'sine';
+        o.frequency.setValueAtTime(base * Math.pow(1.26, i), t + gap);
+        g.gain.setValueAtTime(0.0001, t + gap);
+        g.gain.exponentialRampToValueAtTime(0.16, t + gap + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + gap + 0.22);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t + gap); o.stop(t + gap + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  /* ── 화면 그리기 ──────────────────────────────────── */
+  function scheduleRender() {
+    if (renderTimer) return;
+    renderTimer = window.setTimeout(function () { renderTimer = 0; render(); }, 160);
+  }
+
+  function render() {
+    if (rendering || !br()) return;
+    rendering = true;
+    try {
+      rollPeriods();
+      renderLevel();
+      renderMissions();
+      renderLife();
+      renderCapsule();
+      renderBook();
+      checkLevelUp();
+    } finally { rendering = false; }
+  }
+
+  /* 홈 상단: Lv.·칭호·다음 칭호까지 별 */
+  function renderLevel() {
+    var info = levelInfo();
+    var box = document.getElementById('bkLevelHome');
+    if (box) {
+      var sig = [info.lv, info.xp, info.pct, info.remain].join('|');
+      if (box.dataset.sig !== sig) {
+        box.dataset.sig = sig;
+        var em = document.getElementById('bkLvEmoji');
+        var bd = document.getElementById('bkLvBadge');
+        var tt = document.getElementById('bkLvTitle');
+        var xp = document.getElementById('bkLvXp');
+        var bar = document.getElementById('bkLvBar');
+        var nx = document.getElementById('bkLvNext');
+        if (em) em.textContent = info.emoji;
+        if (bd) bd.textContent = 'Lv.' + info.lv;
+        if (tt) tt.textContent = info.title;
+        if (xp) xp.textContent = '⭐ ' + info.xp + (info.next ? ' / ' + info.next.need : '');
+        if (bar) bar.style.width = info.pct + '%';
+        if (nx) {
+          nx.textContent = info.next
+            ? '다음 칭호 ‘' + info.next.title + '’까지 별 ' + info.remain + '개'
+            : '최고 칭호예요! 정말 대단해요 🎉';
+        }
+      }
+    }
+    var chip = document.getElementById('bkLvChip');
+    if (chip) {
+      chip.textContent = 'Lv.' + info.lv + ' ' + info.title;
+    }
+  }
+
+  /* 레벨이 올랐으면 한 번만 축하한다.
+     보물상자·생활 미션 축하창이 떠 있으면, 아이가 그것을 닫은 뒤에 레벨업을 알린다. */
+  var levelPending = false;
+  function checkLevelUp() {
+    var b = book(); if (!b) return;
+    var info = levelInfo();
+    var seen = num(b.seenLevel, 0);
+    if (!seen) { b.seenLevel = info.lv; b.t = Date.now(); try { br().touch(); } catch (e) {} return; }
+    if (info.lv <= seen || levelPending) return;
+    levelPending = true;
+    waitLevelCelebrate(info, 0);
+  }
+  function waitLevelCelebrate(info, tries) {
+    var modal = document.getElementById('celebrateModal');
+    if (modal && !modal.hidden && tries < 20) {
+      window.setTimeout(function () { waitLevelCelebrate(info, tries + 1); }, 1200);
+      return;
+    }
+    levelPending = false;
+    var b = book(); if (!b) return;
+    b.seenLevel = info.lv;
+    b.t = Date.now();
+    try { br().touch(); } catch (e) {}
+    try {
+      br().celebrate('🎉', 'Lv.' + info.lv + ' 레벨 업!', '새 칭호 ‘' + info.title + '’을 받았어요!');
+      br().speak('축하해요! 레벨 ' + info.lv + '이 되었어요. 새 칭호는 ' + info.title + '이에요!');
+      br().burst();
+    } catch (e) {}
+  }
+
+  /* ── 오늘의 미션 + 보물상자 ───────────────────────── */
+  function missionRow(m) {
+    var pct = Math.round(m.n / m.goal * 100);
+    return '<div class="bk-m' + (m.done ? ' is-done' : '') + '">'
+      + '<span class="bk-m-ico" aria-hidden="true">' + m.icon + '</span>'
+      + '<div class="bk-m-body"><b>' + esc(m.label) + '</b>'
+      + '<div class="bk-m-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div></div>'
+      + '<span class="bk-m-count">' + m.n + ' / ' + m.goal + '</span>'
+      + '<span class="bk-m-check" aria-hidden="true">' + (m.done ? '✓' : '') + '</span>'
+      + '</div>';
+  }
+  function chestButton(kind, st, label, openedText, readyText, waitText) {
+    var opened = st.opened, ready = st.ready;
+    var cls = 'bk-chest-btn' + (ready ? ' is-ready' : '') + (opened ? ' is-opened' : '');
+    return '<button type="button" class="' + cls + '" data-chest="' + kind + '"'
+      + (ready ? '' : ' disabled') + ' aria-label="' + esc(label) + '">'
+      + '<span class="bk-chest-ico" aria-hidden="true">' + (opened ? '📦' : '🎁') + '</span>'
+      + '<span class="bk-chest-body"><b>' + esc(label) + '</b><small>'
+      + esc(opened ? openedText : (ready ? readyText : waitText)) + '</small></span>'
+      + '<span class="bk-chest-go">' + (opened ? '✓ 완료' : (ready ? '열기' : '대기')) + '</span>'
+      + '</button>';
+  }
+  function renderMissions(force) {
+    var box = document.getElementById('bkMissions');
+    if (!box) return;
+    var d = dailyMissions(), w = weeklyMissions(), c = chestState();
+    var sig = JSON.stringify([d, w, c]);
+    if (!force && box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    var dDone = d.filter(function (x) { return x.done; }).length;
+    var wDone = w.filter(function (x) { return x.done; }).length;
+    box.innerHTML = ''
+      + '<div class="bk-head"><h3>🎯 오늘의 미션</h3><span class="bk-sub">' + dDone + ' / ' + d.length + ' 완료</span></div>'
+      + '<div class="bk-mlist">' + d.map(missionRow).join('') + '</div>'
+      + chestButton('daily', c.daily, '오늘의 보물상자', '오늘 보물상자를 열었어요', '미션을 다 채웠어요! 열어 보세요', '미션 3개를 다 하면 열려요')
+      + '<div class="bk-weekhead"><h4>🌈 이번 주 미션</h4><span class="bk-sub">' + wDone + ' / ' + w.length + ' 완료</span></div>'
+      + '<div class="bk-mlist">' + w.map(missionRow).join('') + '</div>'
+      + chestButton('weekly', c.weekly, '이번 주 보물상자', '이번 주 보물상자를 열었어요', '이번 주 미션을 다 채웠어요!', '이번 주 미션 3개를 다 하면 열려요');
+  }
+
+  function openChest(kind) {
+    var c = chestState();
+    var st = kind === 'weekly' ? c.weekly : c.daily;
+    if (!st.ready) return;
+    var b = book();
+    var stars = kind === 'weekly' ? 5 : 2;
+    var rewards = BONUS.filter(function (x) {
+      if (badgeOf(x)) return false;
+      return kind === 'weekly' ? x.type === 'figure' : true;
+    });
+    var pick = rewards.length ? rewards[Math.floor(Math.random() * rewards.length)] : null;
+    if (kind === 'weekly') { b.missions.wChest = br().week(); }
+    else { b.missions.dChest = br().today(); }
+    b.t = Date.now();
+    if (pick) grantPick({ key: pick.key, kind: 'bonus' });
+    /* 축하창을 먼저 띄우고 별을 준다 — 별을 주는 순간 레벨이 오르면
+       레벨업 알림은 이 창을 닫은 뒤에 이어서 뜨게 된다(checkLevelUp). */
+    renderMissions(true);
+    renderBook(true);
+    chime(true);
+    try { br().burst(); } catch (e) {}
+    try {
+      br().celebrate('🎁', (kind === 'weekly' ? '이번 주 ' : '오늘의 ') + '보물상자!',
+        '별 ' + stars + '개' + (pick ? '와 ' + pick.label : '') + '를 받았어요!');
+      br().speak('보물상자를 열었어요! 별 ' + stars + '개' + (pick ? '와 ' + pick.label : '') + '를 받았어요!');
+    } catch (e) {}
+    try { br().addStars(stars); } catch (e) {}
+    try { br().touch(); } catch (e) {}
+  }
+
+  /* ── 생활 출동 미션 ───────────────────────────────── */
+  function lifeCount(id) {
+    var b = book(); rollPeriods();
+    return Math.max(0, num(b.life.counts[id], 0));
+  }
+  function renderLife(force) {
+    var box = document.getElementById('bkLife');
+    if (!box) return;
+    var b = book(); rollPeriods();
+    var sig = [run ? 'run:' + run.id + ':' + (run.finished ? 1 : 0) : 'idle', JSON.stringify(b.life.counts), b.life.stars].join('|');
+    if (!force && box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    var starsToday = Math.min(LIFE_STAR_CAP, Math.max(0, num(b.life.stars, 0)));
+    var head = '<div class="bk-head"><h3>🪥 생활 출동 미션</h3><span class="bk-sub">오늘 생활 별 ' + starsToday + ' / ' + LIFE_STAR_CAP + '</span></div>'
+      + '<p class="bk-note">도래가 같이 응원해요. 끝나면 <b>다 했어요</b>를 눌러요!</p>';
+    if (run) {
+      var m = LIFE_BY_ID[run.id] || LIFE[0];
+      box.innerHTML = head
+        + '<div class="bk-run" data-run="' + m.id + '">'
+        + '<div class="bk-run-top"><span class="bk-run-emoji" aria-hidden="true">' + m.emoji + '</span>'
+        + '<div class="bk-run-copy"><b>' + esc(m.name) + '</b><small>도래: “' + esc(run.finished ? '우와! 다 했어요! [다 했어요]를 눌러요!' : m.cheer) + '”</small></div></div>'
+        + '<div class="bk-timer" id="bkTimer">' + fmtLeft(leftMs()) + '</div>'
+        + '<div class="bk-tbar" aria-hidden="true"><i id="bkTbar" style="width:' + barPct() + '%"></i></div>'
+        + '<div class="bk-run-btns"><button class="btn primary bk-done-btn' + (run.finished ? ' is-ready' : '') + '" type="button" data-life-done="' + m.id + '">다 했어요! ⭐</button>'
+        + '<button class="btn" type="button" data-life-stop="1">그만하기</button></div>'
+        + '<p class="bk-note bk-run-note">' + (starsToday < LIFE_STAR_CAP ? '완료하면 별 1개를 받아요.' : '오늘 생활 별은 다 모았어요. 미션은 계속 할 수 있어요!') + '</p>'
+        + '</div>';
+      return;
+    }
+    box.innerHTML = head + '<div class="bk-lifegrid">' + LIFE.map(function (m) {
+      var n = Math.max(0, num(b.life.counts[m.id], 0));
+      return '<div class="bk-life-card">'
+        + '<span class="bk-life-emoji" aria-hidden="true">' + m.emoji + '</span>'
+        + '<b>' + esc(m.name) + '</b>'
+        + '<small>' + Math.round(m.seconds / 60 * 10) / 10 + '분' + (n ? ' · 오늘 ' + n + '번' : '') + '</small>'
+        + '<button type="button" class="bk-life-start" data-life-start="' + m.id + '">시작</button>'
+        + '</div>';
+    }).join('') + '</div>';
+  }
+
+  function leftMs() { return run ? Math.max(0, run.endAt - Date.now()) : 0; }
+  function fmtLeft(ms) {
+    var s = Math.ceil(ms / 1000);
+    var mm = Math.floor(s / 60), ss = s % 60;
+    return mm + ':' + (ss < 10 ? '0' : '') + ss;
+  }
+  function barPct() {
+    if (!run) return 100;
+    return Math.max(0, Math.min(100, Math.round(leftMs() / (run.total * 1000) * 100)));
+  }
+  function tickLife() {
+    if (!run) return;
+    var t = document.getElementById('bkTimer');
+    var bar = document.getElementById('bkTbar');
+    if (t) t.textContent = fmtLeft(leftMs());
+    if (bar) bar.style.width = barPct() + '%';
+    if (leftMs() <= 0 && !run.finished) {
+      run.finished = true;
+      try { if (br()) br().speak('우와! 시간이 다 됐어요. 다 했으면 다 했어요를 눌러요!'); } catch (e) {}
+      renderLife(true);
+      try { if (br()) br().burst(); } catch (e) {}
+      chime(true);
+    }
+  }
+  function startLife(id) {
+    var m = LIFE_BY_ID[id];
+    if (!m) return;
+    run = { id: id, total: m.seconds, endAt: Date.now() + m.seconds * 1000, finished: false };
+    if (runTimer) window.clearInterval(runTimer);
+    runTimer = window.setInterval(tickLife, 250);
+    renderLife(true);
+    try { if (br()) br().speak('도래가 응원할게요! ' + m.cheer); } catch (e) {}
+    chime(false);
+    var el = document.querySelector('.bk-run');
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function stopLife() {
+    if (runTimer) { window.clearInterval(runTimer); runTimer = 0; }
+    run = null;
+    renderLife(true);
+  }
+  function finishLife() {
+    if (!run) return;
+    var id = run.id, m = LIFE_BY_ID[id] || LIFE[0];
+    var b = book(); rollPeriods();
+    b.life.counts[id] = Math.max(0, num(b.life.counts[id], 0)) + 1;
+    var granted = b.life.stars < LIFE_STAR_CAP;
+    if (granted) b.life.stars = Math.max(0, num(b.life.stars, 0)) + 1;
+    var badgeKey = 'badge:' + id;
+    var newBadge = !!(b.items && !b.items[badgeKey]);
+    if (newBadge) b.items[badgeKey] = Date.now();
+    b.t = Date.now();
+    stopLife();
+    note('life');
+    chime(true);
+    try { br().burst(); } catch (e) {}
+    try {
+      if (granted) br().celebrate('⭐', '생활 미션 성공!', m.name + ' 완료! 별 1개를 받았어요.' + (newBadge ? ' 새 배지도 받았어요!' : ''));
+      else br().toast(m.name + ' 완료! 오늘 생활 별은 다 모았어요.');
+      br().speak('우와! ' + m.name + ' 잘했어요!' + (granted ? ' 별 한 개를 받았어요!' : ''));
+    } catch (e) {}
+    if (granted) {
+      try { br().addStars(1); } catch (e) {}
+    } else {
+      try { br().save(); } catch (e) {}
+    }
+  }
+
+  /* ── 캡슐 뽑기 ───────────────────────────────────── */
+  function resultMarkup(pick) {
+    if (!pick) return '';
+    var img = '';
+    if (pick.kind === 'garage') {
+      var g = garage();
+      var src = (g && g.thumb) ? g.thumb(pick.type, pick.id) : '';
+      img = '<img src="' + esc(src) + '" alt="" draggable="false">';
+    } else {
+      img = '<span class="bk-cap-emoji" aria-hidden="true">' + (pick.emoji || '🎀') + '</span>';
+    }
+    return '<div class="bk-cap-card">' + img
+      + '<b>' + esc(pick.label) + '</b>'
+      + '<small>' + (pick.kind === 'garage' ? '내 차고에 들어왔어요!' : '도감에 들어왔어요!') + '</small>'
+      + '</div>';
+  }
+  function renderCapsule(force) {
+    var box = document.getElementById('bkCapsule');
+    if (!box) return;
+    var p = pool();
+    var avail = br() ? br().avail() : 0;
+    var all = catalogItems();
+    var ownedN = all.filter(function (x) { return x.owned; }).length;
+    var sig = [p.length, avail, ownedN, drawing ? 1 : 0, lastResult ? lastResult.key : ''].join('|');
+    var result = document.getElementById('bkCapResult');
+    var btn = document.getElementById('bkCapBtn');
+    var left = document.getElementById('bkCapLeft');
+    var sub = document.getElementById('bkCapsuleSub');
+    if (sub) sub.textContent = '모은 친구 ' + ownedN + ' / ' + all.length;
+    if (left) left.textContent = p.length ? '아직 못 만난 친구 ' + p.length + '명' : '도감을 다 모았어요!';
+    var av = document.getElementById('bkCapAvail');
+    if (av) av.textContent = String(avail);
+    if (btn) {
+      btn.disabled = drawing || !p.length || avail < COST;
+      btn.textContent = !p.length ? '도감을 다 모았어요 🎉'
+        : (drawing ? '캡슐이 통통…' : (avail < COST ? '⭐ ' + avail + ' / ' + COST + '개 — 별이 모자라요' : '⭐ ' + COST + '개로 뽑기'));
+      btn.classList.toggle('is-complete', !p.length);
+    }
+    if (result && lastResult) {
+      var key = lastResult.key + (drawing ? ':x' : '');
+      if (force || result.dataset.sig !== key) {
+        result.dataset.sig = key;
+        result.hidden = false;
+        result.innerHTML = resultMarkup(lastResult);
+      }
+    }
+    box.dataset.sig = sig;
+  }
+
+  function drawCapsule() {
+    if (drawing) return;
+    var b = br(); if (!b) return;
+    var p = pool();
+    if (!p.length) { try { b.toast('도감을 다 모았어요! 정말 대단해요 🎉'); } catch (e) {} return; }
+    if (b.avail() < COST) {
+      try { b.toast('별이 모자라요! 학습해서 별을 모아요 ⭐'); b.speak('별이 모자라요. 학습해서 별을 모아 봐요!'); } catch (e) {}
+      return;
+    }
+    var res = b.spend(COST);
+    if (!res || !res.ok) return;
+    var pick = p[Math.floor(Math.random() * p.length)];
+    grantPick(pick);
+    var bk = book();
+    bk.capsule.draws = Math.max(0, num(bk.capsule.draws, 0)) + 1;
+    bk.capsule.last = pick.key;
+    bk.capsule.lastAt = Date.now();
+    bk.t = Date.now();
+    note('capsule');
+    drawing = true;
+    lastResult = pick;
+    var stage = document.getElementById('bkCapStage');
+    if (stage) { stage.classList.remove('is-open'); stage.classList.add('is-shaking'); }
+    renderCapsule(true);
+    chime(false);
+    window.setTimeout(function () {
+      drawing = false;
+      if (stage) { stage.classList.remove('is-shaking'); stage.classList.add('is-open'); }
+      lastResult = pick;
+      renderCapsule(true);
+      try { b.burst(); b.speak('축하해요! ' + pick.label + '를 얻었어요!'); } catch (e) {}
+      chime(true);
+      window.setTimeout(function () { if (stage) stage.classList.remove('is-open'); }, 1200);
+    }, 820);
+  }
+
+  /* ── 도감 ────────────────────────────────────────── */
+  var bookFilter = 'all';
+  var FILTERS = [
+    { id: 'all', label: '전체' },
+    { id: 'crew', label: '대원' },
+    { id: 'parts', label: '차고 파츠' },
+    { id: 'police', label: '경찰차·배경' },
+    { id: 'bonus', label: '피규어·배지' }
+  ];
+  function inFilter(it, f) {
+    if (f === 'all') return true;
+    if (f === 'crew') return it.type === 'crew';
+    if (f === 'parts') return ['paint', 'wheels', 'decal', 'light', 'accessory'].indexOf(it.type) >= 0;
+    if (f === 'police') return it.type === 'police' || it.type === 'scene';
+    if (f === 'bonus') return it.type === 'figure' || it.type === 'badge';
+    return true;
+  }
+  function bookCard(it, lv) {
+    var locked = !it.owned && it.unlockLevel > lv;
+    var img = '';
+    if (it.kind === 'garage') {
+      var g = garage();
+      var src = (g && g.thumb) ? g.thumb(it.type, it.id) : '';
+      img = '<img src="' + esc(src) + '" alt="" draggable="false"' + (it.owned ? '' : ' class="is-sil"') + '>';
+    } else {
+      img = '<span class="bk-bc-emoji' + (it.owned ? '' : ' is-sil') + '" aria-hidden="true">' + (it.emoji || '🎀') + '</span>';
+    }
+    var tag = it.owned ? '획득' : (locked ? '🔒 Lv.' + it.unlockLevel : '아직');
+    return '<button type="button" class="bk-bc' + (it.owned ? ' is-owned' : '') + (locked ? ' is-lv' : '') + '"'
+      + ' data-key="' + esc(it.key) + '" aria-label="' + esc(it.owned ? it.label : '아직 못 만난 친구') + '">'
+      + '<span class="bk-bc-img">' + img + '</span>'
+      + '<b>' + esc(it.owned ? it.label : (locked ? '???' : '???')) + '</b>'
+      + '<i>' + tag + '</i>'
+      + '</button>';
+  }
+  function renderBook(force) {
+    var box = document.getElementById('bkBook');
+    if (!box) return;
+    var all = catalogItems();
+    var lv = levelInfo().lv;
+    var ownedN = all.filter(function (x) { return x.owned; }).length;
+    var sub = document.getElementById('bkBookSub');
+    if (sub) sub.textContent = ownedN + ' / ' + all.length + '개';
+    var grid = document.getElementById('bkBookGrid');
+    var tabs = document.getElementById('bkBookTabs');
+    if (tabs) {
+      var tsig = bookFilter;
+      if (tabs.dataset.sig !== tsig) {
+        tabs.dataset.sig = tsig;
+        tabs.innerHTML = FILTERS.map(function (f) {
+          return '<button type="button" class="bk-tab' + (f.id === bookFilter ? ' on' : '') + '" data-filter="' + f.id + '">' + f.label + '</button>';
+        }).join('');
+      }
+    }
+    if (!grid) return;
+    var list = all.filter(function (it) { return inFilter(it, bookFilter); });
+    var gsig = bookFilter + '|' + lv + '|' + list.map(function (it) { return (it.owned ? 1 : 0); }).join('');
+    if (!force && grid.dataset.sig === gsig) return;
+    grid.dataset.sig = gsig;
+    grid.innerHTML = list.map(function (it) { return bookCard(it, lv); }).join('');
+  }
+
+  /* ── 화면에 자리 만들기 ───────────────────────────── */
+  function makeLevelStrip() {
+    var home = document.getElementById('panelHome');
+    if (!home || document.getElementById('bkLevelHome')) return;
+    var strip = document.createElement('section');
+    strip.className = 'bk-level';
+    strip.id = 'bkLevelHome';
+    strip.setAttribute('aria-label', '내 레벨과 칭호');
+    strip.innerHTML = '<span class="bk-lv-emoji" id="bkLvEmoji" aria-hidden="true">🌱</span>'
+      + '<div class="bk-lv-body">'
+      + '<div class="bk-lv-top"><b class="bk-lv-badge" id="bkLvBadge">Lv.1</b>'
+      + '<strong class="bk-lv-title" id="bkLvTitle">반짝 새싹</strong>'
+      + '<span class="bk-lv-xp" id="bkLvXp">⭐ 0 / 3</span></div>'
+      + '<div class="bk-lv-bar" aria-hidden="true"><i id="bkLvBar"></i></div>'
+      + '<p class="bk-lv-next" id="bkLvNext">별을 모아 칭호를 올려 봐요!</p>'
+      + '</div>'
+      + '<button type="button" class="bk-lv-go" id="bkLvGo">도감 ›</button>';
+    var anchor = home.querySelector('#v2HomeCar') || home.querySelector('.home-dash');
+    if (anchor) home.insertBefore(strip, anchor); else home.appendChild(strip);
+    strip.querySelector('#bkLvGo').addEventListener('click', function () {
+      try { br().tab('shop'); } catch (e) {}
+      window.setTimeout(function () { try { br().scrollTo('bkBook'); } catch (e) {} }, 260);
+    });
+  }
+
+  function makeMissions() {
+    var board = document.getElementById('panelBoard');
+    if (!board || document.getElementById('bkMissions')) return;
+    var sec = document.createElement('section');
+    sec.className = 'card bk-card bk-missions';
+    sec.id = 'bkMissions';
+    sec.setAttribute('aria-label', '오늘의 미션과 보물상자');
+    board.appendChild(sec);
+    sec.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-chest]') : null;
+      if (btn) openChest(btn.getAttribute('data-chest'));
+    });
+  }
+
+  function makeLife() {
+    var board = document.getElementById('panelBoard');
+    if (!board || document.getElementById('bkLife')) return;
+    var sec = document.createElement('section');
+    sec.className = 'card bk-card bk-life';
+    sec.id = 'bkLife';
+    sec.setAttribute('aria-label', '생활 출동 미션');
+    board.appendChild(sec);
+    sec.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!t) return;
+      if (t.hasAttribute('data-life-start')) startLife(t.getAttribute('data-life-start'));
+      else if (t.hasAttribute('data-life-done')) finishLife();
+      else if (t.hasAttribute('data-life-stop')) stopLife();
+    });
+  }
+
+  function makeCapsule() {
+    var shop = document.getElementById('panelShop');
+    if (!shop || document.getElementById('bkCapsule')) return;
+    var sec = document.createElement('section');
+    sec.className = 'card bk-card bk-capsule';
+    sec.id = 'bkCapsule';
+    sec.setAttribute('aria-label', '캡슐 뽑기');
+    sec.innerHTML = '<div class="bk-head"><h3>🎁 캡슐 뽑기</h3><span class="bk-sub" id="bkCapsuleSub">모은 친구 0 / 0</span></div>'
+      + '<div class="bk-cap-body">'
+      + '<div class="bk-cap-stage" id="bkCapStage">'
+      + '<div class="bk-cap-ball" aria-hidden="true"><span>⭐</span></div>'
+      + '<div class="bk-cap-result" id="bkCapResult" hidden></div>'
+      + '</div>'
+      + '<div class="bk-cap-info">'
+      + '<p class="bk-note">안 나온 친구만 나오는 <b>중복 없는 착한 뽑기</b>예요. 별 <b>' + COST + '개</b>로 한 번!</p>'
+      + '<p class="bk-cap-left" id="bkCapLeft">아직 못 만난 친구 0명</p>'
+      + '<button type="button" class="btn primary bk-cap-btn" id="bkCapBtn">⭐ ' + COST + '개로 뽑기</button>'
+      + '<p class="bk-note bk-cap-tip">가진 별: <b id="bkCapAvail">0</b>개 · 학습으로 별을 모아요</p>'
+      + '</div></div>';
+    var promise = shop.querySelector('.promise-card');
+    if (promise) shop.insertBefore(sec, promise); else shop.insertBefore(sec, shop.firstChild);
+    sec.querySelector('#bkCapBtn').addEventListener('click', drawCapsule);
+  }
+
+  function makeBook() {
+    var shop = document.getElementById('panelShop');
+    if (!shop || document.getElementById('bkBook')) return;
+    var sec = document.createElement('section');
+    sec.className = 'card bk-card bk-book';
+    sec.id = 'bkBook';
+    sec.setAttribute('aria-label', '별별 도감');
+    sec.innerHTML = '<div class="bk-head"><h3>📖 별별 도감</h3><span class="bk-sub" id="bkBookSub">0 / 0개</span></div>'
+      + '<p class="bk-note">만난 친구는 카드가 되고, 아직 못 만난 친구는 그림자로 남아요.</p>'
+      + '<div class="bk-book-tabs" id="bkBookTabs" role="tablist" aria-label="도감 종류"></div>'
+      + '<div class="bk-book-grid" id="bkBookGrid"></div>';
+    shop.appendChild(sec);
+    sec.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-filter]') : null;
+      if (!t) return;
+      bookFilter = t.getAttribute('data-filter');
+      var tabs = document.getElementById('bkBookTabs');
+      if (tabs) tabs.dataset.sig = '';
+      renderBook(true);
+    });
+  }
+
+  function addStyles() {
+    if (document.getElementById('bkStyle')) return;
+    var css = ''
+      + '.bk-card{margin-top:14px;padding:16px 16px 14px}'
+      + '.bk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}'
+      + '.bk-head h3{margin:0;font-family:var(--display);font-weight:400;font-size:18px;color:#2c2a49}'
+      + '.bk-sub{font-size:11.5px;color:#7b7896;background:#f3f1fc;border-radius:99px;padding:4px 9px;white-space:nowrap}'
+      + '.bk-note{margin:2px 0 8px;font-size:12px;color:#7b7896;line-height:1.5}'
+      + '.bk-note b{color:#5b4bd6}'
+      /* 레벨 스트립 */
+      + '.bk-level{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:20px;border:1px solid #e2dbfb;background:linear-gradient(120deg,#efeaff 0%,#fff6e8 62%,#e9f8ff 100%);box-shadow:var(--shadow);position:relative;overflow:hidden}'
+      + '.bk-lv-emoji{font-size:30px;line-height:1;width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:16px;background:#ffffffc9;border:1px solid #ffffff;flex:0 0 auto}'
+      + '.bk-lv-body{flex:1 1 auto;min-width:0}'
+      + '.bk-lv-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}'
+      + '.bk-lv-badge{font-family:var(--display);font-weight:400;font-size:12.5px;color:#fff;background:#6a4bf5;border-radius:99px;padding:2px 9px}'
+      + '.bk-lv-title{font-family:var(--display);font-weight:400;font-size:16px;color:#332a63}'
+      + '.bk-lv-xp{margin-left:auto;font-size:11.5px;color:#7a6b9e;font-weight:700}'
+      + '.bk-lv-bar{height:7px;border-radius:99px;background:#ffffffb0;margin:7px 0 4px;overflow:hidden}'
+      + '.bk-lv-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#8f6bff,#ffb84d);transition:width .5s ease}'
+      + '.bk-lv-next{margin:0;font-size:11.5px;color:#77719a}'
+      + '.bk-lv-go{flex:0 0 auto;border:1px solid #d9d1f7;background:#fff;color:#5b4bd6;font-family:var(--display);font-size:12.5px;border-radius:12px;padding:8px 11px;cursor:pointer}'
+      + '.bk-lv-go:active{transform:scale(.97)}'
+      /* 미션 */
+      + '.bk-mlist{display:flex;flex-direction:column;gap:7px}'
+      + '.bk-m{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:14px;background:#f8f7fd;border:1px solid #efeafa}'
+      + '.bk-m.is-done{background:#eefaf3;border-color:#cfeee0}'
+      + '.bk-m-ico{font-size:18px;line-height:1;flex:0 0 auto}'
+      + '.bk-m-body{flex:1 1 auto;min-width:0}'
+      + '.bk-m-body b{display:block;font-size:12.5px;font-weight:700;color:#3b3856;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.bk-m-bar{height:5px;border-radius:99px;background:#e9e5f8;margin-top:5px;overflow:hidden}'
+      + '.bk-m-bar i{display:block;height:100%;background:linear-gradient(90deg,#a98bff,#ffc65c);border-radius:inherit;transition:width .4s ease}'
+      + '.bk-m.is-done .bk-m-bar i{background:linear-gradient(90deg,#4ecb8d,#9be5bd)}'
+      + '.bk-m-count{font-size:11px;color:#807aa2;font-variant-numeric:tabular-nums;flex:0 0 auto}'
+      + '.bk-m-check{width:18px;height:18px;border-radius:50%;background:#fff;border:1.5px solid #ddd6f3;color:#22b573;font-size:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}'
+      + '.bk-m.is-done .bk-m-check{background:#22b573;border-color:#22b573;color:#fff}'
+      + '.bk-weekhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px}'
+      + '.bk-weekhead h4{margin:0;font-family:var(--display);font-weight:400;font-size:14.5px;color:#463f6b}'
+      + '.bk-chest-btn{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:11px 12px;border-radius:16px;border:1px dashed #d9d2ef;background:#fbfaff;text-align:left;cursor:pointer;color:#4a4566}'
+      + '.bk-chest-btn:disabled{opacity:.62;cursor:default}'
+      + '.bk-chest-btn.is-ready{border:1px solid #ffcf6e;background:linear-gradient(120deg,#fff8e4,#fff1f8);animation:bkChestPulse 1.8s ease-in-out infinite}'
+      + '.bk-chest-btn.is-opened{border-style:solid;border-color:#dceee4;background:#f2fbf6}'
+      + '.bk-chest-ico{font-size:22px;line-height:1;flex:0 0 auto}'
+      + '.bk-chest-body{flex:1 1 auto;min-width:0}'
+      + '.bk-chest-body b{display:block;font-size:12.5px}'
+      + '.bk-chest-body small{display:block;font-size:11px;color:#837da4;line-height:1.45}'
+      + '.bk-chest-go{font-family:var(--display);font-size:12px;color:#b07800;background:#fff3d4;border-radius:99px;padding:4px 9px;flex:0 0 auto}'
+      + '.bk-chest-btn:disabled .bk-chest-go{background:#f1eff8;color:#9490ad}'
+      + '.bk-chest-btn.is-opened .bk-chest-go{background:#e4f8ee;color:#1f8f5c}'
+      + '@keyframes bkChestPulse{0%,100%{box-shadow:0 0 0 0 #ffd98a44}50%{box-shadow:0 0 0 5px #ffd98a33}}'
+      /* 생활 미션 */
+      + '.bk-lifegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}'
+      + '.bk-life-card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 6px 9px;border-radius:16px;background:#f8f7fd;border:1px solid #efeafa;text-align:center}'
+      + '.bk-life-emoji{font-size:26px;line-height:1.1}'
+      + '.bk-life-card b{font-size:11.5px;color:#3b3856}'
+      + '.bk-life-card small{font-size:10px;color:#8a86a4;min-height:1.3em}'
+      + '.bk-life-start{margin-top:4px;border:1px solid #d8d0f6;background:#fff;color:#5b4bd6;font-family:var(--display);font-size:11.5px;border-radius:10px;padding:5px 12px;cursor:pointer}'
+      + '.bk-life-start:active{transform:scale(.97)}'
+      + '.bk-run{padding:12px;border-radius:18px;background:linear-gradient(150deg,#f1edff,#fff8ec);border:1px solid #e3dbfa}'
+      + '.bk-run-top{display:flex;align-items:center;gap:10px}'
+      + '.bk-run-emoji{font-size:28px;line-height:1}'
+      + '.bk-run-copy{min-width:0}'
+      + '.bk-run-copy b{display:block;font-family:var(--display);font-weight:400;font-size:15px;color:#3a3268}'
+      + '.bk-run-copy small{display:block;font-size:11.5px;color:#7a7398;line-height:1.45}'
+      + '.bk-timer{margin:10px 0 6px;font-family:var(--display);font-size:40px;line-height:1;text-align:center;color:#5b4bd6;font-variant-numeric:tabular-nums}'
+      + '.bk-tbar{height:9px;border-radius:99px;background:#ffffffb5;overflow:hidden;border:1px solid #e6dff8}'
+      + '.bk-tbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb84d,#8f6bff);border-radius:inherit;transition:width .25s linear}'
+      + '.bk-run-btns{display:flex;gap:8px;margin-top:11px}'
+      + '.bk-run-btns .btn{flex:1 1 0;padding:11px 8px;font-size:13px}'
+      + '.bk-done-btn.is-ready{animation:bkDonePulse 1.2s ease-in-out infinite}'
+      + '@keyframes bkDonePulse{0%,100%{box-shadow:0 0 0 0 #8a6bff55}50%{box-shadow:0 0 0 6px #8a6bff22}}'
+      + '.bk-run-note{text-align:center;margin:8px 0 0}'
+      /* 캡슐 */
+      + '.bk-cap-body{display:flex;gap:14px;align-items:center;flex-wrap:wrap}'
+      + '.bk-cap-stage{position:relative;flex:0 0 132px;width:132px;height:132px;border-radius:26px;background:radial-gradient(circle at 50% 36%,#fff6d9,#efe9ff 62%,#e4f5ff);border:1px solid #e6ddff;display:flex;align-items:center;justify-content:center;overflow:hidden}'
+      + '.bk-cap-ball{font-size:54px;line-height:1;filter:drop-shadow(0 8px 12px rgba(106,75,245,.22));transition:transform .3s ease,opacity .3s ease}'
+      + '.bk-cap-stage.is-shaking .bk-cap-ball{animation:bkCapShake .28s ease-in-out infinite}'
+      + '.bk-cap-stage.is-open .bk-cap-ball{transform:scale(1.5);opacity:0}'
+      + '@keyframes bkCapShake{0%,100%{transform:rotate(-9deg) translateY(0)}50%{transform:rotate(9deg) translateY(-5px)}}'
+      + '.bk-cap-result{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:6px}'
+      + '.bk-cap-result[hidden]{display:none}'
+      + '.bk-cap-card{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;animation:bkPop .55s cubic-bezier(.2,1.4,.5,1)}'
+      + '.bk-cap-card img{max-width:78px;max-height:62px;object-fit:contain}'
+      + '.bk-cap-emoji{font-size:44px;line-height:1}'
+      + '.bk-cap-card b{font-size:10.5px;color:#3a3268;text-align:center;line-height:1.25}'
+      + '.bk-cap-card small{font-size:9px;color:#8a82ad;text-align:center}'
+      + '@keyframes bkPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}'
+      + '.bk-cap-info{flex:1 1 190px;min-width:0}'
+      + '.bk-cap-left{margin:0 0 8px;font-size:12.5px;font-weight:700;color:#5b4bd6}'
+      + '.bk-cap-btn{width:100%;max-width:380px;min-height:46px;border-radius:14px;font-size:14px}'
+      + '.bk-cap-btn.is-complete{background:#e9f9f0;border-color:#bfe9d2;color:#1f8f5c}'
+      + '.bk-cap-tip{margin:8px 0 0;font-size:11px;text-align:center}'
+      + '.bk-cap-tip b{color:#b07800}'
+      /* 도감 */
+      + '.bk-book-tabs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:8px;margin-bottom:4px}'
+      + '.bk-tab{flex:0 0 auto;border:1px solid #e6e1f6;background:#fbfaff;color:#6b6690;font-family:var(--display);font-size:11.5px;border-radius:99px;padding:6px 11px;cursor:pointer;white-space:nowrap}'
+      + '.bk-tab.on{background:#6a4bf5;border-color:#6a4bf5;color:#fff}'
+      + '.bk-book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}'
+      + '.bk-bc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 5px 7px;border-radius:15px;border:1px solid #eeebf8;background:#fbfaff;cursor:default;min-width:0}'
+      + '.bk-bc.is-owned{background:#fffdf6;border-color:#ffe2a6}'
+      + '.bk-bc.is-lv{background:#f6f4fd}'
+      + '.bk-bc-img{width:100%;height:56px;display:flex;align-items:center;justify-content:center;overflow:hidden}'
+      + '.bk-bc-img img{max-width:100%;max-height:56px;object-fit:contain}'
+      + '.bk-bc-img img.is-sil{filter:brightness(0);opacity:.18}'
+      + '.bk-bc-emoji{font-size:34px;line-height:1}'
+      + '.bk-bc-emoji.is-sil{filter:grayscale(1) brightness(1.9);opacity:.28}'
+      + '.bk-bc b{font-size:10.5px;color:#46425f;text-align:center;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+      + '.bk-bc i{font-style:normal;font-size:9px;color:#9a95b0}'
+      + '.bk-bc.is-owned i{color:#b07800;font-weight:700}'
+      + '.bk-bc.is-lv i{color:#7a6bb5;font-weight:700}'
+      /* 넓은 화면(태블릿) */
+      + '@media(min-width:900px){'
+      + '.bk-cap-body{flex-wrap:nowrap}'
+      + '.bk-cap-stage{flex:0 0 150px;width:150px;height:150px}'
+      + '.bk-lifegrid{grid-template-columns:repeat(5,minmax(0,1fr))}'
+      + '.bk-book-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}'
+      + '.bk-mlist{display:grid;grid-template-columns:1fr;gap:7px}'
+      + '}'
+      + '@media(max-width:420px){'
+      + '.bk-level{padding:11px 12px;gap:9px}'
+      + '.bk-lv-emoji{width:40px;height:40px;font-size:25px}'
+      + '.bk-lv-title{font-size:14.5px}'
+      + '.bk-lv-go{padding:7px 9px;font-size:11.5px}'
+      + '.bk-cap-stage{flex:0 0 110px;width:110px;height:110px}'
+      + '.bk-book-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}'
+      + '}';
+    var st = document.createElement('style');
+    st.id = 'bkStyle';
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
+
+  function boot() {
+    if (booted || !br()) return;
+    if (!document.getElementById('panelHome') || !document.getElementById('panelBoard') || !document.getElementById('panelShop')) return;
+    booted = true;
+    addStyles();
+    makeLevelStrip();
+    makeMissions();
+    makeLife();
+    makeCapsule();
+    makeBook();
+    /* 다른 기기·다른 탭에서 바뀐 기록도 따라간다 */
+    window.addEventListener('storage', function (e) {
+      if (e.key === 'byeol-tamheomdae-v3' || e.key === 'byeol-v2-child') { try { br().refresh(); } catch (err) {} }
+    });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
+    render();
+  }
+
+  window.ByeolBook = {
+    level: levelInfo,
+    render: render,
+    note: note,
+    openChest: openChest,
+    pool: pool,
+    reset: function () { lastResult = null; run = null; if (runTimer) { window.clearInterval(runTimer); runTimer = 0; } render(); }
+  };
+
+  function wait() {
+    if (br() && document.getElementById('panelHome') && document.getElementById('panelBoard') && document.getElementById('panelShop')) boot();
+    else window.setTimeout(wait, 120);
+  }
+  wait();
+})();

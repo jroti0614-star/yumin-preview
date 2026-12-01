@@ -391,6 +391,24 @@
       .v2-pc-img img.v2-thumb-crew{max-height:none;height:62px;width:auto;object-fit:contain}
       .v2-pc-img img.v2-thumb-contain{max-height:none;height:62px;width:100%;object-fit:contain}
       .v2-part-card b{min-height:2.2em;display:flex;align-items:center;justify-content:center}
+      /* 레벨 문(lock) — 아직 레벨이 모자란 파츠 */
+      .v2-part-card.lv-lock{opacity:.62}
+      .v2-pc-badge.is-lvlock{background:#eee9fb;color:#6a5aa8}
+      .v2-lv{display:flex;flex-direction:column;gap:2px;padding:5px 10px;border-radius:12px;background:linear-gradient(135deg,#efe9ff,#fff4e3);border:1px solid #e0d6fb;color:#4b3f86;font-size:10.5px;line-height:1.2;min-width:104px}
+      .v2-lv-top{display:flex;align-items:center;gap:3px;font-family:'Jua',sans-serif;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .v2-lv-top b{font-size:13.5px;font-weight:400;color:#5a3fd0}
+      .v2-lv-bar{display:block;height:4px;border-radius:99px;background:#ffffffb0;overflow:hidden}
+      .v2-lv-bar i{display:block;height:100%;background:linear-gradient(90deg,#8f6bff,#ffb84d);border-radius:inherit}
+      .v2-lv i{font-style:normal;font-size:9.5px;color:#8a7fb5}
+      .v2-lv.is-max i{color:#b07b16}
+      /* 좁은 화면: 차고 제목과 레벨·쿠폰 줄을 위아래로 나눠 제목이 뭉개지지 않게 */
+      @media(max-width:560px){
+        .v2-garage-head{flex-wrap:wrap;gap:8px}
+        .v2-garage-head>div:first-child{flex:1 1 100%;min-width:0}
+        .v2-garage-tools{flex:1 1 100%;justify-content:space-between}
+        .v2-garage-tools .v2-lv{flex:1 1 auto;min-width:0}
+      }
+      @media(max-width:520px){.v2-lv i{display:none}}
       /* 홈 런처 배경 테마 */
       #panelHome{position:relative;isolation:isolate}
       .v2-home-bg{position:absolute;inset:-4px;z-index:0;pointer-events:none;background-size:cover;background-position:center 26%;opacity:.22;border-radius:26px;-webkit-mask-image:linear-gradient(180deg,#000 0%,#0007 26%,#0000 54%);mask-image:linear-gradient(180deg,#000 0%,#0007 26%,#0000 54%)}
@@ -446,63 +464,94 @@
     });
     if (grown) { carQuiet++; try { saveExtra(); } finally { carQuiet--; } }
   }
+  /* ── 레벨(unlockLevel) ───────────────────────────────
+     일부 희귀 파츠·경찰차 진화·대원은 별을 모아 오른 레벨에서만 살 수 있다.
+     이미 산 아이템(owned)은 레벨과 상관없이 계속 붙였다 뗐다 할 수 있다. */
+  function levelNow() {
+    try {
+      if (window.ByeolBook && typeof window.ByeolBook.level === 'function') return Number(window.ByeolBook.level().lv) || 1;
+    } catch (e) {}
+    return 1;
+  }
+  function itemLevel(type, id) {
+    var it = carItem(type, id);
+    return it ? (Number(it.unlockLevel) || 1) : 1;
+  }
+  function isLevelLocked(type, item) {
+    if (!item || isCarItemOwned(type, item)) return false;
+    return levelNow() < (Number(item.unlockLevel) || 1);
+  }
   function carOptions() {
     return {
       police:[
-        {id:'patrol',label:'1단계 순찰차',price:0,icon:'🚓'},
-        {id:'special',label:'2단계 특수 경찰차',price:5,icon:'🚔'},
-        {id:'robot',label:'3단계 변신 로봇',price:8,icon:'🤖'}
+        {id:'patrol',label:'1단계 순찰차',price:0,icon:'🚓',unlockLevel:1},
+        {id:'special',label:'2단계 특수 경찰차',price:5,icon:'🚔',unlockLevel:3},
+        {id:'robot',label:'3단계 변신 로봇',price:8,icon:'🤖',unlockLevel:5}
       ],
       paint:[
-        {id:'blue',label:'파란 순찰차',price:0,icon:'🔵'},
-        {id:'red',label:'빨간 구조차',price:2,icon:'🔴'},
-        {id:'yellow',label:'노란 안전차',price:2,icon:'🟡'},
-        {id:'pink',label:'분홍 드림카',price:3,icon:'🩷'},
-        {id:'black',label:'검정 야간차',price:3,icon:'⚫'}
+        {id:'blue',label:'파란 순찰차',price:0,icon:'🔵',unlockLevel:1},
+        {id:'red',label:'빨간 구조차',price:2,icon:'🔴',unlockLevel:1},
+        {id:'yellow',label:'노란 안전차',price:2,icon:'🟡',unlockLevel:1},
+        {id:'pink',label:'분홍 드림카',price:3,icon:'🩷',unlockLevel:2},
+        {id:'black',label:'검정 야간차',price:3,icon:'⚫',unlockLevel:4}
       ],
       wheels:[
-        {id:'none',label:'바퀴 빼기',price:0,icon:'⭕'},
-        {id:'standard',label:'기본 바퀴',price:0,icon:'⚙️'},
-        {id:'sport',label:'스포츠 바퀴',price:2,icon:'🏎️'},
-        {id:'offroad',label:'험로 바퀴',price:3,icon:'🛞'}
+        {id:'none',label:'바퀴 빼기',price:0,icon:'⭕',unlockLevel:1},
+        {id:'standard',label:'기본 바퀴',price:0,icon:'⚙️',unlockLevel:1},
+        {id:'sport',label:'스포츠 바퀴',price:2,icon:'🏎️',unlockLevel:1},
+        {id:'offroad',label:'험로 바퀴',price:3,icon:'🛞',unlockLevel:3}
       ],
       decal:[
-        {id:'none',label:'스티커 빼기',price:0,icon:'⭕'},
-        {id:'star',label:'별 스티커',price:0,icon:'⭐'},
-        {id:'lightning',label:'번개 스티커',price:1,icon:'⚡'},
-        {id:'rainbow',label:'무지개 스티커',price:2,icon:'🌈'},
-        {id:'paw',label:'발바닥 스티커',price:2,icon:'🐾'}
+        {id:'none',label:'스티커 빼기',price:0,icon:'⭕',unlockLevel:1},
+        {id:'star',label:'별 스티커',price:0,icon:'⭐',unlockLevel:1},
+        {id:'lightning',label:'번개 스티커',price:1,icon:'⚡',unlockLevel:1},
+        {id:'rainbow',label:'무지개 스티커',price:2,icon:'🌈',unlockLevel:3},
+        {id:'paw',label:'발바닥 스티커',price:2,icon:'🐾',unlockLevel:2}
       ],
       light:[
-        {id:'none',label:'경광등 빼기',price:0,icon:'⭕'},
-        {id:'redblue',label:'빨강·파랑 경광등',price:0,icon:'🚨'},
-        {id:'gold',label:'황금 경광등',price:2,icon:'✨'},
-        {id:'rainbow',label:'무지개 경광등',price:3,icon:'🌈'}
+        {id:'none',label:'경광등 빼기',price:0,icon:'⭕',unlockLevel:1},
+        {id:'redblue',label:'빨강·파랑 경광등',price:0,icon:'🚨',unlockLevel:1},
+        {id:'gold',label:'황금 경광등',price:2,icon:'✨',unlockLevel:3},
+        {id:'rainbow',label:'무지개 경광등',price:3,icon:'🌈',unlockLevel:4}
       ],
       accessory:[
-        {id:'none',label:'기본 지붕',price:0,icon:'🚓'},
-        {id:'spoiler',label:'레이싱 스포일러',price:2,icon:'🏁'},
-        {id:'antenna',label:'통신 안테나',price:2,icon:'📡'},
-        {id:'cargo',label:'구조 장비',price:3,icon:'🧰'}
+        {id:'none',label:'기본 지붕',price:0,icon:'🚓',unlockLevel:1},
+        {id:'spoiler',label:'레이싱 스포일러',price:2,icon:'🏁',unlockLevel:1},
+        {id:'antenna',label:'통신 안테나',price:2,icon:'📡',unlockLevel:2},
+        {id:'cargo',label:'구조 장비',price:3,icon:'🧰',unlockLevel:3}
       ],
       crew:[
-        {id:'none',label:'대원 쉬기',price:0,icon:'➖'},
-        {id:'dorae',label:'도래',price:0,icon:'🐾'},
-        {id:'robot',label:'꼬마 변신 로봇',price:4,icon:'🤖'},
-        {id:'block',label:'네모 블록 친구',price:3,icon:'🧱'},
-        {id:'fairy',label:'반짝 별 요정',price:4,icon:'🧚'}
+        {id:'none',label:'대원 쉬기',price:0,icon:'➖',unlockLevel:1},
+        {id:'dorae',label:'도래',price:0,icon:'🐾',unlockLevel:1},
+        {id:'robot',label:'꼬마 변신 로봇',price:4,icon:'🤖',unlockLevel:4},
+        {id:'block',label:'네모 블록 친구',price:3,icon:'🧱',unlockLevel:2},
+        {id:'fairy',label:'반짝 별 요정',price:4,icon:'🧚',unlockLevel:4}
       ],
       scene:[
-        {id:'base',label:'별빛 차고',price:0,icon:'🌟'},
-        {id:'police',label:'경찰 본부 기지',price:2,icon:'🚨'},
-        {id:'road',label:'동네 도로',price:2,icon:'🏡'},
-        {id:'forest',label:'초록 숲',price:2,icon:'🌳'},
-        {id:'ocean',label:'푸른 바다',price:2,icon:'🌊'},
-        {id:'night',label:'밤하늘 별길',price:3,icon:'🌌'}
+        {id:'base',label:'별빛 차고',price:0,icon:'🌟',unlockLevel:1},
+        {id:'police',label:'경찰 본부 기지',price:2,icon:'🚨',unlockLevel:2},
+        {id:'road',label:'동네 도로',price:2,icon:'🏡',unlockLevel:1},
+        {id:'forest',label:'초록 숲',price:2,icon:'🌳',unlockLevel:2},
+        {id:'ocean',label:'푸른 바다',price:2,icon:'🌊',unlockLevel:2},
+        {id:'night',label:'밤하늘 별길',price:3,icon:'🌌',unlockLevel:3}
       ]
     };
   }
   function carTypes() { return ['police','paint','wheels','decal','light','accessory','crew','scene']; }
+  function catalog() {
+    var out = [];
+    carTypes().forEach(function (t) {
+      (carOptions()[t] || []).forEach(function (it) {
+        if (it.id === 'none') return;
+        out.push({ type: t, id: it.id, label: it.label, icon: it.icon || '', price: Number(it.price) || 0, unlockLevel: Number(it.unlockLevel) || 1 });
+      });
+    });
+    return out;
+  }
+  function thumb(type, id) {
+    if (type === 'police') return ASSET + (id === 'patrol' ? 'paint-blue.webp' : 'police-' + id + '.webp');
+    return ASSET + assetOf(type, id);
+  }
   function carItem(type, id) {
     var opts = carOptions()[type] || [];
     for (var i = 0; i < opts.length; i++) if (opts[i].id === id) return opts[i];
@@ -670,6 +719,9 @@
     if (owned) {
       btn.disabled = false;
       btn.textContent = '✓ ' + item.label + ' 장착하기';
+    } else if (levelNow() < (Number(item.unlockLevel) || 1)) {
+      btn.disabled = true;
+      btn.textContent = '🔒 Lv.' + item.unlockLevel + ' 되면 열려요';
     } else {
       btn.disabled = ticketBalance() < item.price;
       btn.textContent = '🎟️ 쿠폰 ' + item.price + '장으로 구매하고 붙이기';
@@ -690,6 +742,10 @@
     var c = extra.car, item = carItem(type, value);
     if (!item) return;
     if (value === 'none') { detachPart(type); return; }
+    if (isLevelLocked(type, item)) {
+      say('Lv.' + item.unlockLevel + '이 되면 ' + item.label + '이 열려요. 별을 모아 레벨을 올려 봐요!', false);
+      return;
+    }
     if (!isCarItemOwned(type, item)) {
       /* 아직 없는 부품은 차에 미리 얹어만 보여 주고, 사는 것은 버튼으로 한 번 더 고르게 한다 */
       c.preview = { type: type, value: value };
@@ -732,6 +788,10 @@
     if (!p) return;
     var item = carItem(p.type, p.value);
     if (!item) return;
+    if (isLevelLocked(p.type, item)) {
+      say('Lv.' + item.unlockLevel + '이 되면 ' + item.label + '을(를) 얻을 수 있어요.', false);
+      return;
+    }
     if (isCarItemOwned(p.type, item)) {
       c.preview = null;
       if (c[p.type] !== item.id) { c[p.type] = item.id; }
@@ -792,8 +852,9 @@
       var owned = isCarItemOwned(tab, item);
       var on = shown[tab] === item.id;
       var previewing = p && p.type === tab && p.value === item.id;
-      var badge = owned ? (on ? (item.id === 'none' ? '없음' : '장착') : '보유') : ('🎟️ ' + item.price);
-      var badgeClass = owned ? (on ? (item.id === 'none' ? 'is-none' : 'is-on') : 'is-own') : 'is-locked';
+      var lvLock = !owned && levelNow() < (Number(item.unlockLevel) || 1);
+      var badge = owned ? (on ? (item.id === 'none' ? '없음' : '장착') : '보유') : (lvLock ? ('🔒 Lv.' + item.unlockLevel) : ('🎟️ ' + item.price));
+      var badgeClass = owned ? (on ? (item.id === 'none' ? 'is-none' : 'is-on') : 'is-own') : (lvLock ? 'is-lvlock' : 'is-locked');
       var pic;
       if (tab === 'crew' && item.id !== 'none') {
         pic = '<img class="v2-thumb-crew" src="' + ASSET + 'crew-' + item.id + '.webp" alt="" draggable="false">';
@@ -806,7 +867,7 @@
       } else {
         pic = '<img src="' + ASSET + assetOf(tab, item.id) + '" alt="" draggable="false">';
       }
-      return '<button type="button" class="v2-part-card' + (on ? ' on' : '') + (owned ? '' : ' locked') + '" data-type="' + tab + '" data-value="' + item.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(item.label) + '">'
+      return '<button type="button" class="v2-part-card' + (on ? ' on' : '') + (owned ? '' : ' locked') + (lvLock ? ' lv-lock' : '') + '" data-type="' + tab + '" data-value="' + item.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(item.label) + '">'
         + '<span class="v2-pc-img">' + pic + '</span>'
         + '<b>' + esc(item.label) + '</b>'
         + '<i class="v2-pc-badge ' + badgeClass + '">' + (previewing ? '미리보기' : badge) + '</i>'
@@ -1130,7 +1191,7 @@
       <div class="v2-garage">
         <div class="v2-garage-head">
           <div><h2>🚓 나만의 차고</h2><p>부품 그림을 차에 톡 붙이고, 밖으로 끌어서 떼 보세요</p></div>
-          <div class="v2-garage-tools"><strong class="v2-coupon" id="v2CouponBalance">🎟️ 소원 쿠폰 0장</strong><button type="button" class="v2-snd" id="v2Sound" aria-label="소리 켜기/끄기">🔊</button></div>
+          <div class="v2-garage-tools"><strong class="v2-lv" id="v2LevelChip" hidden></strong><strong class="v2-coupon" id="v2CouponBalance">🎟️ 소원 쿠폰 0장</strong><button type="button" class="v2-snd" id="v2Sound" aria-label="소리 켜기/끄기">🔊</button></div>
         </div>
         <div class="v2-bench">
           <div class="v2-stage-col">
@@ -1179,6 +1240,38 @@
     loadState();
     ensureCar();
     renderCar();
+    renderLevelChip();
+  }
+
+  /* 차고 상단: 지금 레벨·칭호와 다음 칭호까지 남은 별 */
+  function renderLevelChip() {
+    var el = document.getElementById('v2LevelChip');
+    if (!el) return;
+    var info = null;
+    try { if (window.ByeolBook && typeof window.ByeolBook.level === 'function') info = window.ByeolBook.level(); } catch (e) {}
+    if (!info) { el.hidden = true; return; }
+    el.hidden = false;
+    el.classList.toggle('is-max', !info.next);
+    el.innerHTML = '<span class="v2-lv-top"><b>Lv.' + info.lv + '</b>' + esc(info.emoji) + ' ' + esc(info.title) + '</span>'
+      + '<span class="v2-lv-bar" aria-hidden="true"><i style="width:' + info.pct + '%"></i></span>'
+      + '<i>' + (info.next ? '다음 칭호까지 ⭐' + info.remain : '최고 레벨') + '</i>';
+  }
+
+  /* 캡슐뽑기·미션에서 새 파츠를 받을 때 (owned 에 넣기만 한다) */
+  function grant(type, id) {
+    ensureCar();
+    var item = carItem(type, id);
+    if (!item) return false;
+    var key = type + ':' + id;
+    if (extra.car.owned.indexOf(key) >= 0) return false;
+    extra.car.owned.push(key);
+    saveExtra();
+    renderStage(); renderParts(true); renderHomeCar();
+    return true;
+  }
+  function ownedItem(type, id) {
+    var item = carItem(type, id);
+    return !!item && isCarItemOwned(type, item);
   }
   function boot() {
     addStyles(); makeHomeCarCard(); makePanel(); bindGarage();
@@ -1228,7 +1321,12 @@
     if (document.getElementById('panelExplore') && !drag) render();
     renderHomeCar();
   }
-  window.ByeolGarage = { snapshot: garageSnapshot, apply: applyGarage };
+  window.ByeolGarage = {
+    snapshot: garageSnapshot, apply: applyGarage,
+    grant: grant, owned: ownedItem, catalog: catalog, thumb: thumb,
+    unlockLevel: itemLevel, isLevelLocked: function (type, id) { return isLevelLocked(type, carItem(type, id)); },
+    level: levelNow, refresh: function () { render(); renderHomeCar(); }
+  };
 
   function wait() {
     if (document.getElementById('main') && document.querySelector('.tabbar-inner')) boot();

@@ -1022,10 +1022,11 @@ body[data-cd="1"] .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))
 @keyframes scHop{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-5px) rotate(6deg)}}
 
 /* ── 약속 쿠폰 (부모님이 정한 별 목표) ───────────────── */
-.promise-card{border:1px solid #ffe0b8;background:linear-gradient(145deg,#fffdf6,#fff5e4)}
-.promise-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.promise-head h2{margin:0}
-.promise-count{font-size:11.5px;font-weight:800;color:#a5712a;background:#fff3d6;border:1px solid #ffe0ae;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.promise-card{padding:16px 18px 18px;border:1px solid #ffe0b8;background:linear-gradient(145deg,#fffdf6,#fff5e4)}
+.promise-head{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.promise-head h2{margin:0;font-family:var(--display);font-size:19px;font-weight:400;line-height:1.3;letter-spacing:-.2px;color:#4a3a22;min-width:0}
+.promise-count{margin-left:auto;font-size:11.5px;font-weight:800;color:#a5712a;background:#fff3d6;border:1px solid #ffe0ae;border-radius:999px;padding:4px 10px;white-space:nowrap;flex:0 0 auto}
+.promise-card .hint{margin:6px 0 0;padding:0;line-height:1.45}
 .promise-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .promise{display:flex;gap:11px;align-items:flex-start;padding:12px;border-radius:14px;background:#fff;border:1px solid #f3e3c8}
 .promise.done{border-color:#bfe6c8;background:linear-gradient(120deg,#f3fcf5,#ffffff)}
@@ -1033,17 +1034,25 @@ body[data-cd="1"] .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))
 .promise.done .promise-emoji{background:#e9f9ee}
 .promise-body{flex:1 1 auto;min-width:0}
 .promise-title{font-size:14.5px;font-weight:800;color:#4a3a22;word-break:keep-all;line-height:1.35}
-.promise-sub{font-size:11.5px;color:#8b7857;margin-top:3px}
+.promise-sub{font-size:11.5px;color:#8b7857;margin-top:3px;line-height:1.45;word-break:keep-all}
 .promise-track{height:8px;margin-top:8px;border-radius:99px;background:#f4ecdd;overflow:hidden}
 .promise-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#ffd27a,#ffae4d);transition:width .6s ease}
 .promise.done .promise-fill{background:linear-gradient(90deg,#8fe0a9,#4cc47c)}
-.promise-act{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.promise-act{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;align-items:flex-end;min-width:46px;text-align:right}
 .promise-btn{border:1px solid #ffcf8a;background:#fff7e8;color:#b3701d;font-size:12px;font-weight:800;border-radius:999px;padding:8px 12px;white-space:nowrap}
 .promise-btn:disabled{opacity:.5}
-.promise-flag{font-size:11px;font-weight:800;color:#2f8a5b;white-space:nowrap}
+.promise-flag{font-size:11px;font-weight:800;color:#2f8a5b;white-space:nowrap;font-variant-numeric:tabular-nums}
 .promise-flag.wait{color:#b3701d}
 .promise-empty{font-size:12.5px;color:#8b7857;padding:6px 2px 2px;line-height:1.55}
+/* 넓은 태블릿에서는 약속을 두 칸으로 나눠 한눈에 보이게 */
+@media (min-width:900px){
+  .promise-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+  .promise{height:100%}
+}
 @media (max-width:560px){
+  .promise-card{padding:14px 14px 16px}
+  .promise-head{gap:6px 8px}
+  .promise-head h2{font-size:17px}
   .promise{padding:11px}
   .promise-title{font-size:14px}
   .promise-btn{padding:7px 10px;font-size:11.5px}
@@ -1968,7 +1977,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))
 .dorae-yard{position:relative;pointer-events:none;z-index:2}
 .dorae-yard.as-strip{height:92px;margin:0 2px 10px}
 .dorae-yard.in-card{position:absolute;right:78px;bottom:4px;width:44%;height:100px;margin:0}
-.dorae-walker{position:absolute;left:0;bottom:0;width:70px;height:100%;padding:0;border:0;background:none;
+.dorae-walker{position:absolute;left:0;bottom:0;width:80px;height:100%;padding:0;border:0;background:none;
   pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   z-index:1;will-change:transform}
 .dorae-flip{position:absolute;left:0;right:0;bottom:0;display:block;transform-origin:50% 94%}
@@ -1988,11 +1997,11 @@ body[data-cd="1"] .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))
 .dorae-walker.is-left .dorae-bubble{left:auto;right:calc(100% - 12px);transform-origin:100% 100%}
 .dorae-walker.is-left .dorae-bubble:after{left:auto;right:-5px;transform:rotate(225deg)}
 @keyframes dorae-bob{
-  0%{transform:translateY(0) rotate(-1.8deg)}
-  25%{transform:translateY(-3.5px) rotate(1.4deg)}
-  50%{transform:translateY(0) rotate(2deg)}
-  75%{transform:translateY(-3.5px) rotate(-1.2deg)}
-  100%{transform:translateY(0) rotate(-1.8deg)}
+  0%{transform:translateY(0) rotate(-1.2deg)}
+  25%{transform:translateY(-2px) rotate(.9deg)}
+  50%{transform:translateY(0) rotate(1.1deg)}
+  75%{transform:translateY(-2px) rotate(-.8deg)}
+  100%{transform:translateY(0) rotate(-1.2deg)}
 }
 @keyframes dorae-hop{
   0%,100%{transform:translateY(0) rotate(0) scale(1)}
@@ -2002,15 +2011,16 @@ body[data-cd="1"] .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))
   62%{transform:translateY(0) rotate(-2deg) scaleY(.97)}
   80%{transform:translateY(-4px) rotate(2deg)}
 }
-.dorae-walker.is-walking .dorae-art{animation:dorae-bob .66s ease-in-out infinite}
+/* 걷기 프레임 4장(160ms 간격)과 같은 박자로 가볍게 흔들린다 */
+.dorae-walker.is-walking .dorae-art{animation:dorae-bob .64s ease-in-out infinite}
 .dorae-walker.is-happy .dorae-art{animation:dorae-hop .9s cubic-bezier(.3,1.3,.5,1) 2}
 @media (max-width:640px){
-  .dorae-walker{width:62px}
+  .dorae-walker{width:70px}
   .dorae-yard.as-strip{height:84px;margin:0 2px 8px}
   .dorae-bubble{font-size:13px;padding:7px 10px;bottom:50px;max-width:168px}
 }
 @media (min-width:760px){
-  .dorae-walker{width:76px}
+  .dorae-walker{width:88px}
   .dorae-yard.in-card{height:104px}
   .dorae-bubble{font-size:15px;bottom:60px;max-width:240px}
 }
@@ -2334,11 +2344,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))
       </div>
       <div class="coupon-list" id="shopList"></div>
     </div>
-
-    <div class="section-head tight small">
-      <h3>💌 내가 보낸 요청</h3>
-    </div>
-    <div class="card req-card" id="shopRequests"></div>
   </section>
 
 </main>
@@ -6751,10 +6756,14 @@ var ART_ORDER = [
       card.appendChild(stamp);
       list.appendChild(card);
     });
+    /* 아이 화면에서는 "내가 보낸 요청" 목록을 감춘다(부모님 폰에서 확인해요).
+       기록은 state.requests 에 그대로 쌓여 가족 동기화로 부모님께 전달된다. */
     var box = $('shopRequests');
-    box.innerHTML = '';
-    if (!state.requests.length) box.appendChild(make('p', 'hint', '아직 연 쿠폰이 없어요. 별을 모아 쿠폰을 열어 보세요!'));
-    else state.requests.forEach(function (r) { box.appendChild(requestRow(r, false)); });
+    if (box) {
+      box.innerHTML = '';
+      if (!state.requests.length) box.appendChild(make('p', 'hint', '아직 연 쿠폰이 없어요. 별을 모아 쿠폰을 열어 보세요!'));
+      else state.requests.forEach(function (r) { box.appendChild(requestRow(r, false)); });
+    }
   }
 
   function issueCoupon(item, card) {
@@ -11508,10 +11517,35 @@ var ART_ORDER = [
   ];
   var HELLO = '안녕! 나는 도래야';
   var SPEED = 40;
-  var yard = null, walker = null, flip = null, bubble = null;
+  /* 아장아장 걷기 4프레임 — 오른쪽을 보고 걷고, 왼쪽으로 갈 때는 .dorae-flip 이 좌우를 뒤집는다 */
+  var WALK_FRAMES = [
+    'assets/dorae/walk-1.png', 'assets/dorae/walk-2.png',
+    'assets/dorae/walk-3.png', 'assets/dorae/walk-4.png'
+  ];
+  var STAND_FRAME = 'assets/dorae/stand.png';
+  var WALK_MS = 160;
+  var yard = null, walker = null, flip = null, bubble = null, artImg = null;
   var x = 0, dir = 1, maxX = 0, rafId = 0, lastT = 0, dogW = 70, mode = '';
   var pauseUntil = 0, bubbleUntil = 0, happyUntil = 0;
+  var walkIdx = 0, frameClock = 0, wasMoving = false, walkPreloaded = false, preloadImgs = [];
   var actx = null;
+
+  /* 8장(걷기 4 + 서기 1)을 미리 받아 두어 프레임이 바뀔 때 깜박이지 않게 한다 */
+  function preloadFrames() {
+    if (walkPreloaded) return;
+    walkPreloaded = true;
+    var list = WALK_FRAMES.concat([STAND_FRAME]);
+    for (var i = 0; i < list.length; i++) {
+      var p = new Image();
+      p.src = list[i];
+      preloadImgs.push(p);
+    }
+  }
+  function setFrame(src) {
+    if (!artImg) return;
+    if (artImg.getAttribute('src') === src) return;
+    artImg.setAttribute('src', src);
+  }
 
   function reduced() {
     try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
@@ -11541,7 +11575,7 @@ var ART_ORDER = [
     yard.className = 'dorae-yard as-strip';
     yard.setAttribute('aria-hidden', 'true');
     yard.innerHTML = '<button class="dorae-walker" id="doraeWalker" type="button" tabindex="-1" aria-label="도래와 인사하기">' +
-      '<span class="dorae-flip" id="doraeFlip"><span class="dorae-art"><img src="assets/dorae-walker.png" alt="" draggable="false"></span></span>' +
+      '<span class="dorae-flip" id="doraeFlip"><span class="dorae-art"><img src="' + STAND_FRAME + '" alt="" draggable="false"></span></span>' +
       '<span class="dorae-shadow"></span>' +
       '<span class="dorae-bubble" id="doraeBubble"></span>' +
       '</button>';
@@ -11549,6 +11583,8 @@ var ART_ORDER = [
     walker = document.getElementById('doraeWalker');
     flip = document.getElementById('doraeFlip');
     bubble = document.getElementById('doraeBubble');
+    artImg = walker.querySelector('.dorae-art img');
+    preloadFrames();
     walker.addEventListener('click', onTap);
     window.addEventListener('resize', function () { place(); });
     window.addEventListener('orientationchange', function () { window.setTimeout(place, 260); });
@@ -11596,7 +11632,8 @@ var ART_ORDER = [
 
   function tick(t) {
     rafId = window.requestAnimationFrame(tick);
-    var now = (t && t > 0) ? t : Date.now();
+    /* 앱 곳곳의 일시정지·말풍선 시각이 Date.now() 기준이라 같은 시계를 쓴다 */
+    var now = Date.now();
     var dt = lastT ? Math.min(64, now - lastT) : 16;
     lastT = now;
     var moving = false;
@@ -11607,6 +11644,21 @@ var ART_ORDER = [
       moving = true;
       apply();
     }
+    /* 걷는 동안 160ms 마다 발을 번갈아 내딛고, 멈추면 서 있는 포즈로 돌아간다 */
+    if (moving) {
+      if (!wasMoving) { walkIdx = 0; frameClock = 0; setFrame(WALK_FRAMES[0]); }
+      frameClock += dt;
+      while (frameClock >= WALK_MS) {
+        frameClock -= WALK_MS;
+        walkIdx = (walkIdx + 1) % WALK_FRAMES.length;
+        setFrame(WALK_FRAMES[walkIdx]);
+      }
+    } else if (wasMoving || walkIdx !== 0 || frameClock !== 0) {
+      walkIdx = 0;
+      frameClock = 0;
+      setFrame(STAND_FRAME);
+    }
+    wasMoving = moving;
     if (walker.classList.contains('is-walking') !== moving) walker.classList.toggle('is-walking', moving);
     if (bubbleUntil && now > bubbleUntil) hideBubble();
     if (happyUntil && now > happyUntil) { walker.classList.remove('is-happy'); happyUntil = 0; }
@@ -11636,6 +11688,9 @@ var ART_ORDER = [
     void walker.offsetWidth;
     walker.classList.add('is-happy');
     walker.classList.remove('is-walking');
+    walkIdx = 0;
+    frameClock = 0;
+    setFrame(STAND_FRAME);
     showBubble(LINES[Math.floor(Math.random() * LINES.length)], 2200);
     blip();
   }
@@ -11697,6 +11752,7 @@ var ART_ORDER = [
       state: function () {
         return { x: x, dir: dir, maxX: maxX, mode: mode, walking: walker ? walker.className : '',
           bubble: bubble ? bubble.textContent : '', bubbleShown: !!(bubble && bubble.classList.contains('show')),
+          frame: artImg ? artImg.getAttribute('src') : '', frameIdx: walkIdx,
           raf: rafId, img: (function () { var i = walker && walker.querySelector('img'); return i ? i.naturalWidth : 0; })() };
       }
     };

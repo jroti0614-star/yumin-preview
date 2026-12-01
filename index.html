@@ -5053,13 +5053,20 @@ var ART_ORDER = [
   /* ── 미리 만들어 둔 AI 음성 파일 (assets/audio) ───────────────────
      기기 기본 TTS는 내비게이션 안내처럼 딱딱해서, 주요 멘트와 퀴즈 문장은
      어린이·동화 톤으로 미리 만들어 둔 MP3를 먼저 들려준다.
-       · 말할 글을 문장·쉼표 단위로 나눠 조각마다 파일을 찾는다 (같은 조각은 여러 번 재사용)
+       · 고정 멘트(예고 알림·부모님 호출·칭찬·퀴즈 안내)는 문장 전체를 한 파일로 뽑아
+         fixed.json 에서 먼저 찾는다 — 조각을 잇지 않아 숨결이 자연스럽다
+       · 그 밖의 말은 문장·쉼표 단위로 나눠 조각마다 파일을 찾는다 (같은 조각은 여러 번 재사용)
        · 한 조각이라도 파일이 없으면 그 말은 통째로 기존 TTS로 읽는다 (한 문장 안에서 목소리가 섞이지 않게)
        · 파일을 받지 못하는 상황(오프라인·저장소 오류)에서도 기존 TTS로 그대로 이어진다 */
   var VOICE_DIR = 'assets/audio/';
-  var voicePack = { ready: false, loading: null, map: null };
+  var voicePack = { ready: false, loading: null, map: null, fixed: null };
   var voiceAudio = null;
   var voiceGapTimer = null;
+  /* 알림 순간에 버벅이지 않게 미리 받아 둘 고정 멘트 (예고 알림 계열) */
+  var FIXED_PRELOAD = [
+    'fixed-yt-open.mp3', 'fixed-yt-5min.mp3', 'fixed-ending-soon.mp3',
+    'fixed-sleep-5min.mp3', 'fixed-sleep-30sec.mp3', 'fixed-yt-end.mp3'
+  ];
 
   function voiceSegments(t) {
     var out = [], buf = '', i = 0, n = t.length;
@@ -5104,29 +5111,70 @@ var ART_ORDER = [
     return '';
   }
 
-  function loadVoicePack() {
-    if (voicePack.loading) return voicePack.loading;
-    voicePack.loading = new Promise(function (resolve) {
-      var finish = function () { voicePack.ready = true; resolve(voicePack); };
-      /* 이미 받아 둔 목록이 있으면 실패해도 지우지 않는다 */
-      var fail = function () { if (!voicePack.map) voicePack.map = {}; finish(); };
+  /* 목록 파일(JSON)을 받아 온다 — 실패하면 null 로 조용히 넘어간다 */
+  function fetchVoiceJson(url) {
+    return new Promise(function (resolve) {
       try {
         var xhr = new XMLHttpRequest();
-        xhr.open('GET', VOICE_DIR + 'manifest.json', true);
+        xhr.open('GET', url, true);
         xhr.onload = function () {
           try {
             if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) {
-              var data = JSON.parse(xhr.responseText);
-              if (data && data.map) voicePack.map = data.map;
+              resolve(JSON.parse(xhr.responseText));
+              return;
             }
-          } catch (e) { /* 목록을 못 읽으면 기존 TTS 로 */ }
-          fail();
+          } catch (e) { /* 깨진 파일은 없는 것으로 본다 */ }
+          resolve(null);
         };
-        xhr.onerror = fail;
+        xhr.onerror = function () { resolve(null); };
         xhr.send();
-      } catch (e) { fail(); }
+      } catch (e) { resolve(null); }
     });
+  }
+
+  function loadVoicePack() {
+    if (voicePack.loading) return voicePack.loading;
+    /* 학습 문장 팩과 고정 멘트 표를 함께 받는다 — 이미 받아 둔 목록은 실패해도 지우지 않는다 */
+    voicePack.loading = Promise.all([
+      fetchVoiceJson(VOICE_DIR + 'manifest.json'),
+      fetchVoiceJson(VOICE_DIR + 'fixed.json')
+    ]).then(function (res) {
+      var data = res[0];
+      if (data && data.map && !voicePack.map) voicePack.map = data.map;
+      if (!voicePack.map) voicePack.map = {};
+      /* 고정 멘트 표가 있으면 학습 문장 팩이 없어도(내장 사본 등) 그대로 쓴다 */
+      var fx = res[1];
+      if (fx && fx.map) voicePack.fixed = fx.map;
+      else if (!voicePack.fixed) voicePack.fixed = {};
+      voicePack.ready = true;
+      return voicePack;
+    }, function () {
+      if (!voicePack.map) voicePack.map = {};
+      if (!voicePack.fixed) voicePack.fixed = {};
+      voicePack.ready = true;
+      return voicePack;
+    });
+    /* 목록을 받은 뒤 예고 알림 음성을 미리 채워 둔다 */
+    voicePack.loading.then(function () { setTimeout(function () { try { preloadFixedVoice(); } catch (e) {} }, 1200); });
     return voicePack.loading;
+  }
+
+  /* 고정 멘트는 문장 전체를 한 파일로 뽑아 두었다 — 목록에 있으면 그 파일 하나를 들려준다.
+     부모님이 직접 입력한 문구처럼 표에 없는 말만 기존 TTS 로 간다. */
+  function fixedVoiceFile(t, lang) {
+    if (!voicePack.fixed) return '';
+    var lg = /^en/i.test(String(lang || '')) ? 'en-US' : 'ko-KR';
+    return voicePack.fixed[lg + '|' + t] || '';
+  }
+
+  function preloadFixedVoice() {
+    try {
+      for (var i = 0; i < FIXED_PRELOAD.length; i++) {
+        var a = new Audio();
+        a.preload = 'auto';
+        a.src = VOICE_DIR + FIXED_PRELOAD[i];
+      }
+    } catch (e) { /* 미리 받기 실패는 그냥 넘어간다 */ }
   }
 
   /* 이 말을 파일만으로 다 들려줄 수 있으면 조각 목록을, 아니면 null 을 돌려준다 */
@@ -5224,6 +5272,14 @@ var ART_ORDER = [
     } catch (e) {}
     var speakNow = function () {
       if (seq !== speakSeq) return;
+      /* 고정 멘트(예고 알림·부모님 호출·칭찬 등)는 문장 하나짜리 파일로 바로 재생 */
+      var fixedFile = fixedVoiceFile(t, lang);
+      if (fixedFile) {
+        voicePlay([{ url: VOICE_DIR + fixedFile, text: t, lang: lang, gap: 0 }], seq, fireEnd, function (lg, rest) {
+          speakNative(rest, lg || lang, seq, fireEnd);
+        });
+        return;
+      }
       var plan = voicePlan(t);
       if (plan) {
         voicePlay(plan, seq, fireEnd, function (lg, rest) {

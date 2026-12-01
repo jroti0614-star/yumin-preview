@@ -263,6 +263,26 @@ main{padding:14px 16px 0;}
 .rep-month small{font-size:11.5px;color:var(--sub);}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--sub);}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;}
+/* ── v0.9.21 · 생활 미션 확인 카드 ──────────────────── */
+.habit-card{border-color:#ffe2a6;background:linear-gradient(150deg,#fffdf6,#fff8e6);}
+.habit-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #f6ecd8;}
+.habit-acts{display:flex;gap:6px;flex:0 0 auto;margin-left:auto;}
+.habit-row:first-of-type{border-top:none;}
+.habit-emoji{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#fff3d6;flex:0 0 auto;}
+.habit-body{flex:1 1 120px;min-width:0;}
+.habit-body b{display:block;font-size:13.5px;color:#4a3a22;}
+.habit-body small{display:block;font-size:11px;color:#8b7857;margin-top:2px;}
+.habit-row .btn{padding:8px 9px;font-size:11px;font-weight:800;border-radius:11px;white-space:normal;line-height:1.25;text-align:center;}
+.habit-row .btn.habit-ok{max-width:112px;}
+@media (max-width:380px){.habit-row .btn{padding:8px 7px;font-size:10.5px}}
+.habit-row .btn.habit-ok{background:linear-gradient(110deg,#ffe08a,#ffc94d);border-color:#efb733;color:#5a3d00;}
+.habit-row .btn.habit-no{background:#fff;color:#8b7857;}
+/* ── v0.9.21 · 소리 크기 슬라이더 ───────────────────── */
+.vol-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px;}
+.vol-head b{font-size:20px;letter-spacing:-.02em;color:var(--accent);}
+.vol-head .mini{font-size:11.5px;}
+.vol-range{width:100%;margin:8px 0 2px;accent-color:var(--accent);height:34px;}
+.vol-marks{display:flex;justify-content:space-between;font-size:10.5px;color:#9a95b5;margin-top:-2px;}
 </style>
 </head>
 <body>
@@ -319,6 +339,13 @@ main{padding:14px 16px 0;}
 
   <!-- ══════════ 1. 호출 · 칭찬 ══════════ -->
   <section class="panel" id="panelCall" hidden>
+    <div class="card habit-card" id="habitCard" hidden>
+      <h2>🪥 생활 미션 확인</h2>
+      <p class="hint">유민이가 <b>다 했어요</b>를 눌렀어요. 잘했으면 별 1개를 주세요. 승인하면 유민이 태블릿에 별과 오늘 미션 기록이 바로 반영돼요.</p>
+      <div id="habitList"></div>
+      <p class="state" id="habitState"></p>
+    </div>
+
     <div class="card">
       <h2>📣 유민이 부르기</h2>
       <p class="hint">누르면 태블릿에 도래가 나타나고, <b>녹음해 둔 엄마·아빠 목소리</b>로 알려 줘요. 목소리가 없으면 다정한 목소리로 읽어 줘요.</p>
@@ -374,13 +401,12 @@ main{padding:14px 16px 0;}
     <div class="card">
       <h2>🔊 소리 크기 제한</h2>
       <p class="hint">태블릿에서 볼륨을 올려도 <b>이 크기를 넘지 않아요.</b> 아이가 유튜브 키즈에서 볼륨 키를 눌러도 1~2초 안에 다시 줄어요.</p>
-      <div class="chiprow" id="volChips">
-        <button class="chipbtn" type="button" data-vol="0">해제</button>
-        <button class="chipbtn" type="button" data-vol="30">30%</button>
-        <button class="chipbtn" type="button" data-vol="50">50%</button>
-        <button class="chipbtn" type="button" data-vol="70">70%</button>
-        <button class="chipbtn" type="button" data-vol="85">85%</button>
+      <div class="vol-head">
+        <b id="volVal">30%</b>
+        <button class="mini" id="volOffBtn" type="button">제한 해제</button>
       </div>
+      <input class="vol-range" id="volRange" type="range" min="10" max="100" step="5" value="30" aria-label="태블릿 최대 볼륨">
+      <div class="vol-marks"><span>10%</span><span>50%</span><span>100% (제한 없음)</span></div>
       <p class="state" id="volState"></p>
     </div>
 
@@ -1104,6 +1130,7 @@ main{padding:14px 16px 0;}
     renderDeviceLines();
     renderAppMgmt();
     renderReport();
+    renderHabits();
     setToggle($('blockInstallToggle'), !!(settings && settings.blockInstall));
     var hasClip = !!(settings.voiceClip && settings.voiceClip.data);
     if ($('recSend')) $('recSend').disabled = !hasClip || !!rec.active;
@@ -1428,19 +1455,7 @@ main{padding:14px 16px 0;}
   }
 
   /* ── 최대 볼륨 상한 ───────────────────────────────────── */
-  function renderVolume() {
-    var chips = document.querySelectorAll('#volChips [data-vol]');
-    var cur = settings ? Math.max(0, Math.round(num(settings.maxVolumePct, 0))) : 0;
-    for (var i = 0; i < chips.length; i++) {
-      chips[i].classList.toggle('on', Number(chips[i].getAttribute('data-vol')) === cur);
-    }
-    if ($('volState')) {
-      $('volState').textContent = cur > 0
-        ? '태블릿 소리는 ' + cur + '% 를 넘지 않아요.'
-        : '지금은 소리 크기를 제한하지 않아요.';
-      $('volState').className = 'state' + (cur > 0 ? ' ok' : '');
-    }
-  }
+  function renderVolume() { renderVolumeSlider(); }
 
   /* ── 기기 안내(기기 소유자·사용 정보 접근) ────────────── */
   function renderDeviceLines() {
@@ -1561,6 +1576,81 @@ main{padding:14px 16px 0;}
     if (!ok) return;
     push({ uninstallReq: { id: 'un' + Date.now().toString(36), pkg: pkg, at: Date.now() } },
       label + ' 제거를 태블릿에 보냈어요');
+  }
+
+  /* ── v0.9.21 · 생활 미션 확인 (부모 승인) ──────────────
+     유민이가 타이머를 마치고 [다 했어요]를 누르면 book.book.habitReqs 에
+     { state:'pending' } 으로 올라온다. 부모님이 승인(ok)하면 태블릿이 별 1개와
+     오늘 미션·배지를 반영하고, '다시 하기'(redo)면 태블릿이 다시 안내한다. */
+  function bookHabitReqs() {
+    var b = (book && book.book && typeof book.book === 'object') ? book.book : null;
+    return (b && Object.prototype.toString.call(b.habitReqs) === '[object Array]') ? b.habitReqs : [];
+  }
+  function pendingHabits() {
+    return bookHabitReqs().filter(function (r) { return r && r.state === 'pending'; });
+  }
+  function renderHabits() {
+    var card = $('habitCard'), box = $('habitList');
+    if (!card || !box) return;
+    var pend = pendingHabits();
+    card.hidden = !pend.length;
+    box.innerHTML = '';
+    if (!pend.length) return;
+    pend.slice(0, 6).forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'habit-row';
+      var em = document.createElement('span');
+      em.className = 'habit-emoji';
+      em.textContent = r.emoji || '🪥';
+      var body = document.createElement('div');
+      body.className = 'habit-body';
+      var t = document.createElement('b');
+      t.textContent = r.name || '생활 미션';
+      var s = document.createElement('small');
+      s.textContent = (r.at ? timeLabel(r.at) + '에 ' : '') + '확인 요청';
+      body.appendChild(t);
+      body.appendChild(s);
+      var ok = document.createElement('button');
+      ok.type = 'button';
+      ok.className = 'btn habit-ok';
+      ok.textContent = '👍 잘했어요 · 별 1개 주기';
+      ok.addEventListener('click', function () { decideHabit(r.id, 'ok', ok); });
+      var no = document.createElement('button');
+      no.type = 'button';
+      no.className = 'btn habit-no';
+      no.textContent = '다시 하기';
+      no.addEventListener('click', function () { decideHabit(r.id, 'redo', no); });
+      var acts = document.createElement('div');
+      acts.className = 'habit-acts';
+      acts.appendChild(ok);
+      acts.appendChild(no);
+      row.appendChild(em);
+      row.appendChild(body);
+      row.appendChild(acts);
+      box.appendChild(row);
+    });
+  }
+  function decideHabit(id, decision, btn) {
+    var list = bookHabitReqs();
+    var hit = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === id) { hit = list[i]; break; }
+    }
+    if (!hit) return;
+    hit.state = decision;
+    hit.decidedAt = Date.now();
+    hit.by = '부모님';
+    if (btn) btn.disabled = true;
+    renderHabits();
+    if ($('habitState')) {
+      $('habitState').textContent = decision === 'ok'
+        ? '별 1개를 주기로 했어요 · 태블릿이 10초 안에 받아요'
+        : '다시 하기로 했어요 · 태블릿이 다시 안내해요';
+      $('habitState').className = 'state' + (decision === 'ok' ? ' ok' : '');
+    }
+    if (cfg.session) {
+      pushBook(decision === 'ok' ? '유민이 생활 미션을 칭찬했어요 (별 1개)' : '유민이에게 다시 해 보자고 했어요');
+    }
   }
 
   /* ── 사용 리포트 ─────────────────────────────────────── */
@@ -1724,6 +1814,7 @@ main{padding:14px 16px 0;}
         renderBook();
         renderPresence();
         try { renderReport(); renderDeviceLines(); renderAppMgmt(); } catch (e) {}
+        try { renderHabits(); } catch (e) {}
         $('syncLine').textContent = '마지막 확인 ' + timeLabel(cfg.lastSync) + ' · 태블릿과 같은 계정으로 보고 있어요';
         if ($('saveState')) state('');
         busy = false;
@@ -1936,15 +2027,54 @@ main{padding:14px 16px 0;}
   });
   $('refreshBtn').addEventListener('click', function () { pull(false); });
 
-  /* ── v0.9.21 부모관리: 볼륨 · 설치 차단 · 앱 관리 · 리포트 ── */
-  var volChips = document.querySelectorAll('#volChips [data-vol]');
-  for (var vc = 0; vc < volChips.length; vc++) {
-    volChips[vc].addEventListener('click', function () {
-      if (!settings) return;
-      var v = Number(this.getAttribute('data-vol')) || 0;
-      push({ maxVolumePct: v }, v ? ('태블릿 소리를 ' + v + '% 로 제한했어요') : '소리 크기 제한을 풀었어요');
+  /* ── v0.9.21 · 소리 크기 슬라이더 ────────────────────
+     10~100% (5% 단위) · 100% 는 제한 없음. change 에서 저장·동기화한다. */
+  function volPct() {
+    var v = settings ? Math.round(num(settings.maxVolumePct, 0)) : 0;
+    return v >= 100 ? 0 : Math.max(0, v);
+  }
+  function renderVolumeSlider() {
+    var range = $('volRange');
+    if (!range) return;
+    var cur = volPct();
+    var shown = cur > 0 ? cur : 100;
+    if (document.activeElement !== range) range.value = String(shown);
+    if ($('volVal')) {
+      $('volVal').textContent = cur > 0 ? (cur + '%') : '제한 없음';
+      $('volVal').style.color = cur > 0 ? '' : 'var(--good)';
+    }
+    if ($('volOffBtn')) $('volOffBtn').disabled = cur <= 0;
+    if ($('volState')) {
+      $('volState').textContent = cur > 0
+        ? '태블릿 소리는 ' + cur + '% 를 넘지 않아요.'
+        : '지금은 소리 크기를 제한하지 않아요.';
+      $('volState').className = 'state' + (cur > 0 ? ' ok' : '');
+    }
+  }
+  function sendVolume(pct) {
+    var v = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+    push({ maxVolumePct: v >= 100 ? 0 : v },
+      v >= 100 ? '소리 크기 제한을 풀었어요' : ('태블릿 소리를 ' + v + '% 로 제한했어요'));
+  }
+  if ($('volRange')) {
+    var volPrev = 0;
+    $('volRange').addEventListener('input', function () {
+      if ($('volVal')) $('volVal').textContent = Number(this.value) >= 100 ? '제한 없음' : (this.value + '%');
+    });
+    $('volRange').addEventListener('change', function () {
+      sendVolume(Number(this.value));
+    });
+    $('volRange').addEventListener('pointerdown', function () { volPrev = Number(this.value); });
+    void volPrev;
+  }
+  if ($('volOffBtn')) {
+    $('volOffBtn').addEventListener('click', function () {
+      if (settings) push({ maxVolumePct: 0 }, '소리 크기 제한을 풀었어요');
+      if ($('volRange')) $('volRange').value = '100';
+      renderVolumeSlider();
     });
   }
+
   if ($('blockInstallToggle')) {
     $('blockInstallToggle').addEventListener('click', function () {
       if (!settings) return;

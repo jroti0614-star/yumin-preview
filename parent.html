@@ -564,6 +564,17 @@ main{padding:14px 16px 0;}
 
   <!-- ══════════ 4. 앱 · 계정 ══════════ -->
   <section class="panel" id="panelAcct" hidden>
+    <div class="card" id="pushCard">
+      <h2>🔔 잠금화면 알림</h2>
+      <p class="hint">유민이가 <b>생활 미션</b>을 끝냈다고 하거나 <b>소원·약속 쿠폰</b>을 열면 이 폰의 잠금화면에 알림이 와요. 아이폰은 <b>홈 화면에 추가한 이 앱</b>에서만 알림이 와요(iOS 16.4 이상).</p>
+      <p class="badge-line" id="pushLine">확인 중…</p>
+      <div class="btns">
+        <button class="btn primary" id="pushToggle" type="button">알림 켜기</button>
+        <button class="btn" id="pushTest" type="button">테스트 알림</button>
+      </div>
+      <p class="state" id="pushState"></p>
+    </div>
+
     <div class="card">
       <h2>🧩 홈 화면 앱 연결</h2>
       <p class="hint">태블릿 홈의 <b>한글 · 수학 · 언어 · 도서관</b> 칸과 <b>유튜브 키즈</b> 보상에 열 앱을 골라요. 태블릿이 보낸 설치 앱 목록에서 고르면 1분 안에 적용돼요.</p>
@@ -902,7 +913,7 @@ main{padding:14px 16px 0;}
       lockOn: false, lockStart: '21:00', lockEnd: '07:00',
       remoteLock: false, bonusDate: '', bonusMinutes: 0,
       remoteCommand: null, voiceClip: null, voices: { mom: null, dad: null },
-      promises: [], slots: null, syncedAt: 0,
+      promises: [], slots: null, syncedAt: 0, pushSubs: [],
       maxVolumePct: 0, blockInstall: false, hiddenApps: [], uninstallReq: null
     };
     if (!s || typeof s !== 'object') return d;
@@ -952,7 +963,29 @@ main{padding:14px 16px 0;}
       return { id: String(ur.id || '').slice(0, 60) || (pkg + ':' + num(ur.at, 0)), pkg: pkg, at: num(ur.at, 0) };
     })();
     d.syncedAt = num(s.syncedAt, 0);
+    d.pushSubs = normalizePushSubs(s.pushSubs);
     return d;
+  }
+
+  /* 이 폰이 등록한 웹 푸시 구독 — 태블릿이 설정을 올려도 살아 있어야 한다 */
+  function normalizePushSubs(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    for (var i = 0; i < list.length && out.length < 5; i++) {
+      var s = list[i];
+      if (!s || typeof s !== 'object') continue;
+      var ep = String(s.endpoint || '');
+      var k = (s.keys && typeof s.keys === 'object') ? s.keys : {};
+      var p = String(k.p256dh || ''), a = String(k.auth || '');
+      if (!/^https:\/\//.test(ep) || !p || !a) continue;
+      out.push({
+        endpoint: ep.slice(0, 600),
+        keys: { p256dh: p.slice(0, 200), auth: a.slice(0, 100) },
+        at: num(s.at, 0),
+        ua: String(s.ua || '').slice(0, 120)
+      });
+    }
+    return out;
   }
 
   /* ── 화면 ─────────────────────────────────────────────── */
@@ -1132,6 +1165,7 @@ main{padding:14px 16px 0;}
     renderReport();
     renderHabits();
     setToggle($('blockInstallToggle'), !!(settings && settings.blockInstall));
+    renderPush();
     var hasClip = !!(settings.voiceClip && settings.voiceClip.data);
     if ($('recSend')) $('recSend').disabled = !hasClip || !!rec.active;
   }
@@ -1949,6 +1983,7 @@ main{padding:14px 16px 0;}
     setTab(curTab);
     pull(false);
     startPolling();
+    loadPush();
   }
 
   function lgEmailAuth(mode) {
@@ -2082,6 +2117,143 @@ main{padding:14px 16px 0;}
         settings.blockInstall ? '새 앱 설치 막기를 풀었어요' : '이제 태블릿에 새 앱이 설치되지 않아요');
     });
   }
+
+  /* ── 잠금화면 웹 푸시 ─────────────────────────────────── */
+  var PUSH_PUBLIC_KEY = 'BD37EpeLvl7rHxLX5A8aPl9jVCT-XlXFiTQ0gd1FIMywi-IDOOC1BDAmVo_IziiiL95G8WR6IY68OyJrGWb2TG8';
+  var pushInfo = { sub: null, ready: false, busy: false, msg: '' };
+
+  function pushSupported() {
+    return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+  }
+  function pushIOS() {
+    var ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/i.test(ua)) return true;
+    return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  }
+  function pushStandalone() {
+    try { if (navigator.standalone) return true; } catch (e) {}
+    try { return window.matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; }
+  }
+  function keyBytes(b64) {
+    var t = String(b64 || '').replace(/-/g, '+').replace(/_/g, '/');
+    var pad = t + '===='.slice(0, (4 - (t.length % 4)) % 4);
+    var raw = atob(pad), out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function b64url(buf) {
+    var b = new Uint8Array(buf), s = '';
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function pushSw() {
+    if (!pushSupported()) return Promise.reject(new Error('unsupported'));
+    return navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function () {
+      return navigator.serviceWorker.ready;
+    });
+  }
+  function loadPush() {
+    if (!pushSupported()) { pushInfo.ready = true; renderPush(); return Promise.resolve(null); }
+    return pushSw().then(function (reg) { return reg.pushManager.getSubscription(); })
+      .then(function (sub) { pushInfo.sub = sub || null; pushInfo.ready = true; renderPush(); return pushInfo.sub; })
+      .catch(function () { pushInfo.ready = true; renderPush(); return null; });
+  }
+  function enablePush() {
+    if (!pushSupported()) { pushInfo.msg = '이 브라우저는 잠금화면 알림을 지원하지 않아요.'; renderPush(); return Promise.resolve(false); }
+    pushInfo.busy = true; pushInfo.msg = '알림을 켜는 중…'; renderPush();
+    return pushSw().then(function (reg) {
+      return Notification.requestPermission().then(function (perm) {
+        if (perm !== 'granted') throw new Error('denied');
+        return reg.pushManager.getSubscription().then(function (cur) {
+          if (cur) return cur;
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(PUSH_PUBLIC_KEY) });
+        });
+      }).then(function (sub) {
+        pushInfo.sub = sub;
+        var list = normalizePushSubs(settings && settings.pushSubs).filter(function (s) { return s.endpoint !== sub.endpoint; });
+        list.push({
+          endpoint: sub.endpoint,
+          keys: { p256dh: b64url(sub.getKey('p256dh')), auth: b64url(sub.getKey('auth')) },
+          at: Date.now(),
+          ua: String(navigator.userAgent || '').slice(0, 118)
+        });
+        pushInfo.busy = false; pushInfo.msg = '';
+        renderPush();
+        return push({ pushSubs: list }, '이 폰으로 잠금화면 알림이 와요');
+      });
+    }).catch(function (e) {
+      pushInfo.busy = false;
+      var code = String((e && e.message) || '');
+      pushInfo.msg = code === 'denied'
+        ? '알림을 허용하지 않았어요. 아이폰 설정 > 알림 > 별별 탐험대에서 허용해 주세요.'
+        : (code === 'unsupported' ? '이 브라우저는 잠금화면 알림을 지원하지 않아요.' : '알림을 켜지 못했어요. 홈 화면에 추가한 앱에서 다시 해 주세요.');
+      renderPush();
+      return false;
+    });
+  }
+  function disablePush() {
+    pushInfo.busy = true; pushInfo.msg = '잠금화면 알림을 끄는 중…'; renderPush();
+    return pushSw().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      var ep = sub && sub.endpoint;
+      var done = sub ? sub.unsubscribe() : Promise.resolve(true);
+      return done.then(function () {
+        var list = normalizePushSubs(settings && settings.pushSubs).filter(function (s) { return s.endpoint !== ep; });
+        pushInfo.sub = null; pushInfo.busy = false; pushInfo.msg = '';
+        renderPush();
+        return push({ pushSubs: list }, '잠금화면 알림을 꿐어요');
+      });
+    }).catch(function () { pushInfo.busy = false; pushInfo.msg = '끄지 못했어요. 잠시 뒤 다시 해 주세요.'; renderPush(); return false; });
+  }
+  function sendPushTest() {
+    if (!cfg.session) { pushInfo.msg = '로그인한 뒤에 보낼 수 있어요.'; renderPush(); return; }
+    pushInfo.msg = '테스트 알림을 보내는 중…'; renderPush();
+    ensureToken().then(function () {
+      return req('POST', '/functions/v1/send-parent-push', {
+        familyId: getFamilyId(), kind: 'test',
+        title: '🔔 테스트 알림', body: '이 알림이 잠금화면에 보이면 설정이 끝났어요!'
+      });
+    }).then(function (res) {
+      var sent = res && typeof res.sent === 'number' ? res.sent : 0;
+      pushInfo.msg = sent ? '테스트 알림을 보냈어요. 잠금화면을 확인해 주세요.'
+        : (res && res.reason === 'no-subscriptions' ? '아직 알림 구독이 없어요. [알림 켜기]를 먼저 눌러 주세요.' : '보내지 못했어요. 잠시 뒤 다시 해 주세요.');
+      renderPush();
+    }).catch(function () { pushInfo.msg = '보내지 못했어요. 잠시 뒤 다시 해 주세요.'; renderPush(); });
+  }
+  function renderPush() {
+    var line = $('pushLine'), btn = $('pushToggle'), test = $('pushTest'), st = $('pushState');
+    if (!line || !btn) return;
+    var supported = pushSupported();
+    var perm = supported ? Notification.permission : 'unsupported';
+    var on = !!pushInfo.sub;
+    if (!supported) {
+      line.textContent = '🔕 이 브라우저는 잠금화면 알림을 지원하지 않아요.';
+      btn.hidden = true; test.hidden = true;
+    } else if (on) {
+      line.textContent = '🔔 켜짐 · 이 폰으로 잠금화면 알림이 와요.';
+      btn.textContent = '알림 끄기'; btn.hidden = false; test.hidden = false;
+    } else if (perm === 'denied') {
+      line.textContent = '🔕 알림이 차단되어 있어요 · 아이폰 설정 > 알림에서 별별 탐험대를 허용해 주세요.';
+      btn.textContent = '알림 켜기'; btn.hidden = false; test.hidden = false;
+    } else {
+      line.textContent = pushInfo.ready ? '🔕 꺼짐 · 알림을 켜면 잠금화면에 와요.' : '확인 중…';
+      btn.textContent = '알림 켜기'; btn.hidden = false; test.hidden = false;
+    }
+    btn.disabled = !!pushInfo.busy;
+    test.disabled = !!pushInfo.busy;
+    var note = (pushIOS() && !pushStandalone())
+      ? '아이폰에서는 홈 화면에 추가한 앱에서만 알림이 와요. 사파리 공유 → 홈 화면에 추가 후 열어 주세요.' : '';
+    st.textContent = [note, pushInfo.msg].filter(Boolean).join(' ');
+  }
+  if ($('pushToggle')) {
+    $('pushToggle').addEventListener('click', function () {
+      if (pushInfo.busy) return;
+      if (pushInfo.sub) disablePush(); else enablePush();
+    });
+  }
+  if ($('pushTest')) {
+    $('pushTest').addEventListener('click', function () { if (!pushInfo.busy) sendPushTest(); });
+  }
+  renderPush();
   if ($('appMgmtSearch')) {
     $('appMgmtSearch').addEventListener('input', function () { renderAppMgmt(); });
   }
@@ -2695,6 +2867,7 @@ main{padding:14px 16px 0;}
   } else if (cfg.session) {
     pull(false);
     startPolling();
+    loadPush();
   }
 })();
 </script>

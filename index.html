@@ -6906,6 +6906,14 @@ var ART_ORDER = [
     toast('📣 부모님께 약속 쿠폰을 알렸어요!');
     speak('약속을 다 지켰어요! 부모님께 알려 드렸어요.');
     try { if (window.ByeolFamily && ByeolFamily.markDirty) ByeolFamily.markDirty(); } catch (e) {}
+    try {
+      if (window.ByeolFamily && typeof ByeolFamily.notifyParent === 'function') {
+        ByeolFamily.notifyParent('promise', {
+          title: '🤝 약속 쿠폰을 다 채웠어요',
+          body: '유민이가 "' + String(p.title || '').slice(0, 30) + '" 약속을 지켰어요. 확인해 주세요!'
+        });
+      }
+    } catch (e) {}
   }
 
   function renderShop() {
@@ -6974,6 +6982,15 @@ var ART_ORDER = [
     toast('✨ 소원 쿠폰 발급!');
     speak('소원 쿠폰이 발급됐어요!');
     setTimeout(function () { toast('💌 엄마·아빠에게 전달됨'); }, 1200);
+    /* 부모님 폰 잠금화면 알림 */
+    try {
+      if (window.ByeolFamily && typeof ByeolFamily.notifyParent === 'function') {
+        ByeolFamily.notifyParent('coupon', {
+          title: '🎟️ 소원 쿠폰을 열었어요',
+          body: '유민이가 "' + String(item.name || '').slice(0, 30) + '" 소원을 열었어요. 확인해 주세요!'
+        });
+      }
+    } catch (e) {}
   }
 
   function requestRow(req, withActions) {

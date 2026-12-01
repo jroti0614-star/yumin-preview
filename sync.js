@@ -44,7 +44,8 @@
     maxVolumePct: 0,          /* 부모님이 정한 최대 볼륨 상한(%) — 0 이면 해제 */
     blockInstall: false,      /* 새 앱 설치·구매 차단 (기기 소유자일 때만 실제로 걸린다) */
     hiddenApps: null,         /* 런처에서 숨긴 앱 패키지 목록 */
-    uninstallReq: null        /* 부모님이 보낸 앱 제거 요청 {id,pkg,at} — 1회만 처리 */
+    uninstallReq: null,       /* 부모님이 보낸 앱 제거 요청 {id,pkg,at} — 1회만 처리 */
+    pushSubs: null            /* 부모님 폰 잠금화면 웹 푸시 구독 [{endpoint,keys:{p256dh,auth},at,ua}] */
   };
 
   /* ── 부모 폰과 주고받는 새 설정값 다듬기 ─────────────────── */
@@ -528,10 +529,32 @@
       }
       out.syncedAt = num(s.syncedAt, 0);
     }
+    /* 부모님 폰이 등록한 푸시 구독은 태블릿이 설정을 올릴 때 지우지 않고 그대로 실어 보낸다 */
+    out.pushSubs = normalizePushSubs(s && s.pushSubs);
     out.voices = normalizeVoices(s && s.voices);
     out.hiddenApps = normalizeHiddenApps(s && s.hiddenApps);
     out.promises = normalizePromises(s && s.promises);
     out.slots = normalizeSlots(s && s.slots);
+    return out;
+  }
+
+  function normalizePushSubs(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    for (var i = 0; i < list.length && out.length < 5; i++) {
+      var s = list[i];
+      if (!s || typeof s !== 'object') continue;
+      var ep = String(s.endpoint || '');
+      var k = (s.keys && typeof s.keys === 'object') ? s.keys : {};
+      var p = String(k.p256dh || ''), a = String(k.auth || '');
+      if (!/^https:\/\//.test(ep) || !p || !a) continue;
+      out.push({
+        endpoint: ep.slice(0, 600),
+        keys: { p256dh: p.slice(0, 200), auth: a.slice(0, 100) },
+        at: num(s.at, 0),
+        ua: String(s.ua || '').slice(0, 120)
+      });
+    }
     return out;
   }
 
@@ -1203,6 +1226,32 @@
     });
   }
 
+  /* ── 부모님 폰 잠금화면 푸시 (send-parent-push Edge Function) ────
+     생활 미션 확인 요청·소원/약속 쿠폰 요청을 보낸 직후 부른다.
+     실패해도 화면 동작에는 영향이 없다(알림만 못 간다). */
+  function notifyParent(kind, opts) {
+    if (!signedIn()) return Promise.resolve(false);
+    var o = opts || {};
+    return ensureToken().then(function () {
+      var token = cfg.session && cfg.session.access_token;
+      if (!token) return false;
+      var payload = { familyId: getFamilyId(), kind: String(kind || 'habit') };
+      if (o.title) payload.title = String(o.title).slice(0, 80);
+      if (o.body) payload.body = String(o.body).slice(0, 200);
+      if (o.url) payload.url = String(o.url).slice(0, 300);
+      return fetch(endpoint() + '/functions/v1/send-parent-push', {
+        method: 'POST',
+        headers: {
+          'apikey': anonKey(),
+          'Authorization': 'Bearer ' + token,
+          'Content-Type': 'application/json'
+        },
+        cache: 'no-store',
+        body: JSON.stringify(payload)
+      }).then(function (r) { return r.ok; }).catch(function () { return false; });
+    }).catch(function () { return false; });
+  }
+
   /* 행이 아직 없으면 만든다 (가족 1행) */
   function createRow(book) {
     var body = {
@@ -1676,6 +1725,8 @@
     onStatus: onStatus,
     markDirty: markDirty,
     syncNow: syncNow,
+    /* 부모님 폰 잠금화면 푸시: notifyParent('habit'|'coupon'|'promise'|'test', {title,body,url}) */
+    notifyParent: notifyParent,
     /* 부모관리 v0.9.21: 외부 앱을 열기 직전 presence 즉시 올리기 */
     pushPresenceNow: pushPresenceNow,
     login: signIn,

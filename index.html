@@ -55,7 +55,8 @@ body{
   word-break:keep-all;
   overflow-wrap:break-word;
   -webkit-font-smoothing:antialiased;
-  padding-bottom:88px;
+  /* 고정 탭바 높이(약 53px) + 홈 인디케이터 영역만큼 항상 비워 둔다 */
+  padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));
 }
 button{font:inherit;color:inherit;cursor:pointer}
 input{font:inherit}
@@ -243,26 +244,33 @@ h1,h2,h3,p{margin:0}
 .subject-card.art .sc-track i.on{background:#e5477b}
 
 /* ── 탭 바 ──────────────────────────────────────────── */
+/* iOS Safari·웹뷰에서 position:fixed + backdrop-filter 조합으로 스크롤 끝에서
+   탭 아이콘(3D 그림)과 글자가 통째로 사라지던 문제 → 불투명 배경 + 자체 레이어로 고정.
+   아이콘의 filter(grayscale·drop-shadow)도 iOS 에서 같은 증상을 일으켜 쓰지 않는다. */
 .tabbar{
-  position:fixed;left:0;right:0;bottom:0;z-index:30;
-  background:rgba(255,255,255,.96);
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
+  position:fixed;left:0;right:0;bottom:0;z-index:45;
+  background:#ffffff;
   border-top:1px solid var(--line);
-  padding-bottom:env(safe-area-inset-bottom);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  transform:translateZ(0);
+  -webkit-transform:translateZ(0);
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
 }
-.tabbar-inner{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tabbar-inner{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
 .tab{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   padding:8px 2px 9px;border:0;background:none;
   color:#8b90a3;font-size:10.5px;
-  min-width:0;min-height:52px;
+  min-width:0;min-height:52px;overflow:visible;
+  -webkit-tap-highlight-color:transparent;
   transition:color .15s ease;
 }
-.tab span{font-size:19px;line-height:1;filter:grayscale(.4);transition:filter .15s ease}
+.tab span{font-size:19px;line-height:1;opacity:.72;transition:opacity .15s ease}
+.tab span .emoji-3d{filter:none}
 .tab b{font-family:var(--display);font-size:11.5px;font-weight:400;white-space:nowrap}
 .tab.on{color:var(--purple)}
-.tab.on span{filter:none}
+.tab.on span{opacity:1}
 
 /* ── 공통 카드/버튼 ─────────────────────────────────── */
 .card{
@@ -6878,14 +6886,17 @@ var ART_ORDER = [
       row.appendChild(ok);
       row.appendChild(no);
     } else {
-      row.appendChild(make('span', 'req-state ' + (req.state === 'ok' ? 'ok' : req.state === 'no' ? 'no' : 'wait'),
-        req.state === 'ok' ? '사용 완료' : req.state === 'no' ? '거절됨' : (isPromise ? '부모님께 알림' : '전달됨')));
+      var isDone = req.state === 'ok' || Number(req.doneAt) > 0;
+      row.appendChild(make('span', 'req-state ' + (isDone ? 'ok' : req.state === 'no' ? 'no' : 'wait'),
+        isDone ? '사용 완료' : req.state === 'no' ? '거절됨' : (isPromise ? '부모님께 알림' : '전달됨')));
     }
     return row;
   }
 
   function decideRequest(req, approve) {
     req.state = approve ? 'ok' : 'no';
+    /* 부모 폰 '아이가 연 약속' 화면과 같은 기준으로 완료 시각도 남긴다 */
+    if (approve) req.doneAt = Date.now();
     if (!approve) state.tickets += (req.tickets || 1);
     saveState();
     renderAll();

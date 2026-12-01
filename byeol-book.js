@@ -1,16 +1,18 @@
 /* 별별 탐험대 · 레벨·도감·캡슐뽑기·생활미션 (byeol-book.js)
    ─────────────────────────────────────────────────────────────
    · 레벨·칭호: 별을 모아 오르는 Lv.1~Lv.10, 홈·차고 상단에 표시
-   · 캡슐 뽑기: 별 3개로 돌리는 '중복 없는 착한 뽑기' (가진 것은 다시 안 나옴)
+   · 캡슐 뽑기: 캡슐 티켓 1장으로 돌리는 '중복 없는 착한 뽑기' (가진 것은 다시 안 나옴)
+     — 2026-12-02부터 별(현실 소원 쿠폰용)을 쓰지 않고, 미션 보물상자에서 받는 티켓으로만 돌린다.
    · 도감: 대원·파츠·경찰차 진화·배경·피규어·배지를 카드로 (미획득은 실루엣)
-   · 미션: 오늘 3개 + 이번 주 3개, 다 채우면 보물상자
+   · 미션: 오늘 3개 + 이번 주 3개, 다 채우면 보물상자 (배지·피규어 + 캡슐 티켓, 별은 주지 않는다)
    · 생활 출동 미션: 양치·손 씻기·장난감 정리·이불 정리·옷 정리 (도래 응원 + 타이머)
    기록은 index.html 의 state.book 에 담기고, 저장·동기화는 index.html 과 sync.js 가 맡는다.
    이 파일은 화면 그리기와 규칙만 담당한다. */
 (function () {
   'use strict';
 
-  var COST = 3;              /* 캡슐 뽑기 1회에 쓰는 별 */
+  var TICKET_COST = 1;       /* 캡슐 뽑기 1회에 쓰는 캡슐 티켓 */
+  var CHEST_TICKETS = { daily: 1, weekly: 2 };   /* 보물상자에서 주는 캡슐 티켓 (오늘 1장 · 이번 주 2장) */
   var LIFE_STAR_CAP = 2;     /* 생활 미션으로 하루에 받는 별의 최대 개수 */
 
   var LEVELS = [
@@ -330,11 +332,12 @@
     var wDone = w.filter(function (x) { return x.done; }).length;
     box.innerHTML = ''
       + '<div class="bk-head"><h3>🎯 오늘의 미션</h3><span class="bk-sub">' + dDone + ' / ' + d.length + ' 완료</span></div>'
+      + '<p class="bk-note">보물상자에서는 배지·피규어와 <b>캡슐 티켓</b>을 받아요. 캡슐 뽑기는 티켓으로 돌려요!</p>'
       + '<div class="bk-mlist">' + d.map(missionRow).join('') + '</div>'
-      + chestButton('daily', c.daily, '오늘의 보물상자', '오늘 보물상자를 열었어요', '미션을 다 채웠어요! 열어 보세요', '미션 3개를 다 하면 열려요')
+      + chestButton('daily', c.daily, '오늘의 보물상자', '오늘 보물상자를 열었어요 (티켓 ' + CHEST_TICKETS.daily + '장)', '미션을 다 채웠어요! 열어 보세요 (티켓 ' + CHEST_TICKETS.daily + '장)', '미션 3개를 다 하면 열려요')
       + '<div class="bk-weekhead"><h4>🌈 이번 주 미션</h4><span class="bk-sub">' + wDone + ' / ' + w.length + ' 완료</span></div>'
       + '<div class="bk-mlist">' + w.map(missionRow).join('') + '</div>'
-      + chestButton('weekly', c.weekly, '이번 주 보물상자', '이번 주 보물상자를 열었어요', '이번 주 미션을 다 채웠어요!', '이번 주 미션 3개를 다 하면 열려요');
+      + chestButton('weekly', c.weekly, '이번 주 보물상자', '이번 주 보물상자를 열었어요 (티켓 ' + CHEST_TICKETS.weekly + '장)', '이번 주 미션을 다 채웠어요! (티켓 ' + CHEST_TICKETS.weekly + '장)', '이번 주 미션 3개를 다 하면 열려요');
   }
 
   function openChest(kind) {
@@ -342,7 +345,9 @@
     var st = kind === 'weekly' ? c.weekly : c.daily;
     if (!st.ready) return;
     var b = book();
-    var stars = kind === 'weekly' ? 5 : 2;
+    /* 보물상자는 이제 별 대신 캡슐 티켓을 준다 — 현실 소원 쿠폰용 별이 너무 빨리 불어나지 않게
+       (2026-12-02 정준영 님 요청). 별은 학습·부모 승인 생활 미션으로만 천천히 모인다. */
+    var tickets = kind === 'weekly' ? CHEST_TICKETS.weekly : CHEST_TICKETS.daily;
     var rewards = BONUS.filter(function (x) {
       if (badgeOf(x)) return false;
       return kind === 'weekly' ? x.type === 'figure' : true;
@@ -352,18 +357,20 @@
     else { b.missions.dChest = br().today(); }
     b.t = Date.now();
     if (pick) grantPick({ key: pick.key, kind: 'bonus' });
-    /* 축하창을 먼저 띄우고 별을 준다 — 별을 주는 순간 레벨이 오르면
-       레벨업 알림은 이 창을 닫은 뒤에 이어서 뜨게 된다(checkLevelUp). */
+    /* 축하창을 띄우고 캡슐 티켓을 준다 */
     renderMissions(true);
     renderBook(true);
     chime(true);
-    try { br().burst(); } catch (e) {}
+    var gift = '🎟️ 캡슐 티켓 ' + tickets + '장' + (pick ? '과 ' + pick.label : '');
+    try {
+      br().burst();
+    } catch (e) {}
     try {
       br().celebrate('🎁', (kind === 'weekly' ? '이번 주 ' : '오늘의 ') + '보물상자!',
-        '별 ' + stars + '개' + (pick ? '와 ' + pick.label : '') + '를 받았어요!');
-      br().speak('보물상자를 열었어요! 별 ' + stars + '개' + (pick ? '와 ' + pick.label : '') + '를 받았어요!');
+        gift + '를 받았어요!');
+      br().speak('보물상자를 열었어요! 캡슐 티켓 ' + tickets + '장' + (pick ? '과 ' + pick.label : '') + '를 받았어요!');
     } catch (e) {}
-    try { br().addStars(stars); } catch (e) {}
+    try { br().addTickets(tickets); } catch (e) {}
     try { br().touch(); } catch (e) {}
   }
 
@@ -613,10 +620,10 @@
     var box = document.getElementById('bkCapsule');
     if (!box) return;
     var p = pool();
-    var avail = br() ? br().avail() : 0;
+    var have = br() ? br().tickets() : 0;
     var all = catalogItems();
     var ownedN = all.filter(function (x) { return x.owned; }).length;
-    var sig = [p.length, avail, ownedN, drawing ? 1 : 0, lastResult ? lastResult.key : ''].join('|');
+    var sig = [p.length, have, ownedN, drawing ? 1 : 0, lastResult ? lastResult.key : ''].join('|');
     var result = document.getElementById('bkCapResult');
     var btn = document.getElementById('bkCapBtn');
     var left = document.getElementById('bkCapLeft');
@@ -624,11 +631,13 @@
     if (sub) sub.textContent = '모은 친구 ' + ownedN + ' / ' + all.length;
     if (left) left.textContent = p.length ? '아직 못 만난 친구 ' + p.length + '명' : '도감을 다 모았어요!';
     var av = document.getElementById('bkCapAvail');
-    if (av) av.textContent = String(avail);
+    if (av) av.textContent = String(have);
+    var chip = document.getElementById('bkTicketChip');
+    if (chip) chip.textContent = '🎟️ 캡슐 티켓 ' + have + '장';
     if (btn) {
-      btn.disabled = drawing || !p.length || avail < COST;
+      btn.disabled = drawing || !p.length || have < TICKET_COST;
       btn.textContent = !p.length ? '도감을 다 모았어요 🎉'
-        : (drawing ? '캡슐이 통통…' : (avail < COST ? '⭐ ' + avail + ' / ' + COST + '개 — 별이 모자라요' : '⭐ ' + COST + '개로 뽑기'));
+        : (drawing ? '캡슐이 통통…' : (have < TICKET_COST ? '🎟️ 캡슐 티켓 ' + have + '장 — 보물상자에서 모아요' : '🎟️ 캡슐 티켓 ' + TICKET_COST + '장으로 뽑기'));
       btn.classList.toggle('is-complete', !p.length);
     }
     if (result && lastResult) {
@@ -647,11 +656,12 @@
     var b = br(); if (!b) return;
     var p = pool();
     if (!p.length) { try { b.toast('도감을 다 모았어요! 정말 대단해요 🎉'); } catch (e) {} return; }
-    if (b.avail() < COST) {
-      try { b.toast('별이 모자라요! 학습해서 별을 모아요 ⭐'); b.speak('별이 모자라요. 학습해서 별을 모아 봐요!'); } catch (e) {}
+    /* 캡슐은 이제 별이 아니라 캡슐 티켓으로만 돌린다 */
+    if (b.tickets() < TICKET_COST) {
+      try { b.toast('캡슐 티켓이 모자라요! 미션 보물상자에서 모아요 🎟️'); b.speak('캡슐 티켓이 모자라요. 오늘·이번 주 미션을 다 채워서 보물상자를 열어 봐요!'); } catch (e) {}
       return;
     }
-    var res = b.spend(COST);
+    var res = b.spendTicket(TICKET_COST);
     if (!res || !res.ok) return;
     var pick = p[Math.floor(Math.random() * p.length)];
     grantPick(pick);
@@ -814,10 +824,11 @@
       + '<div class="bk-cap-result" id="bkCapResult" hidden></div>'
       + '</div>'
       + '<div class="bk-cap-info">'
-      + '<p class="bk-note">안 나온 친구만 나오는 <b>중복 없는 착한 뽑기</b>예요. 별 <b>' + COST + '개</b>로 한 번!</p>'
+      + '<p class="bk-note">안 나온 친구만 나오는 <b>중복 없는 착한 뽑기</b>예요. 캡슐 티켓 <b>' + TICKET_COST + '장</b>으로 한 번!</p>'
+      + '<p class="bk-cap-ticket" id="bkTicketChip">🎟️ 캡슐 티켓 0장</p>'
       + '<p class="bk-cap-left" id="bkCapLeft">아직 못 만난 친구 0명</p>'
-      + '<button type="button" class="btn primary bk-cap-btn" id="bkCapBtn">⭐ ' + COST + '개로 뽑기</button>'
-      + '<p class="bk-note bk-cap-tip">가진 별: <b id="bkCapAvail">0</b>개 · 학습으로 별을 모아요</p>'
+      + '<button type="button" class="btn primary bk-cap-btn" id="bkCapBtn">🎟️ 캡슐 티켓 ' + TICKET_COST + '장으로 뽑기</button>'
+      + '<p class="bk-note bk-cap-tip">미션을 다 채우면 보물상자에서 <b>캡슐 티켓</b>을 받아요 (오늘 1장 · 이번 주 2장)</p>'
       + '</div></div>';
     var promise = shop.querySelector('.promise-card');
     if (promise) shop.insertBefore(sec, promise); else shop.insertBefore(sec, shop.firstChild);
@@ -937,6 +948,7 @@
       + '@keyframes bkPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}'
       + '.bk-cap-info{flex:1 1 190px;min-width:0}'
       + '.bk-cap-left{margin:0 0 8px;font-size:12.5px;font-weight:700;color:#5b4bd6}'
+      + '.bk-cap-ticket{margin:0 0 6px;font-size:12.5px;font-weight:800;color:#b07800;background:#fff6e0;border:1px solid #ffe2a6;border-radius:10px;padding:6px 10px;display:inline-block}'
       + '.bk-cap-btn{width:100%;max-width:380px;min-height:46px;border-radius:14px;font-size:14px}'
       + '.bk-cap-btn.is-complete{background:#e9f9f0;border-color:#bfe9d2;color:#1f8f5c}'
       + '.bk-cap-btn:disabled,.bk-cap-btn[disabled]{background:#f1f5f9;border-color:#cbd5e1;color:#475569;opacity:1}'

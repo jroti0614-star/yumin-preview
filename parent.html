@@ -337,6 +337,30 @@ main{padding:14px 16px 0;}
     <p class="foot">부모님 폰에서만 쓰는 화면이에요. 아래 탭에서 호출·칭찬, 시간·취침, 쿠폰·목소리, 앱·계정을 한 번에 바꿀 수 있어요.</p>
   </section>
 
+  <!-- 가족 연결 (아직 우리 집 태블릿에 연결되지 않은 계정) -->
+  <section class="panel" id="joinPanel" hidden>
+    <div class="card" id="joinCard">
+      <h2>🏠 우리 집 태블릿 연결</h2>
+      <p class="hint">태블릿 <b>보호자 탭 → 가족 연결 코드</b>에 있는 6자리를 넣고, 내가 <b>엄마</b>인지 <b>아빠</b>인지 골라 주세요. 한 번만 하면 다음부터는 내 아이디로 들어와도 자동으로 이어져요.</p>
+      <label class="field" id="joinCodeField"><span>가족 연결 코드 (6자리)</span><input id="joinCode" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="123456"></label>
+      <p class="hint" id="joinOwnerHint" hidden>이 계정은 태블릿과 <b>같은 계정</b>이에요. 코드 없이 역할만 골라 주세요.</p>
+      <div class="sender-row" style="border-top:none;margin-top:2px;padding-top:0;">
+        <span class="label">내 역할</span>
+        <div class="chiprow" id="joinRoleChips">
+          <button class="chipbtn" type="button" data-jrole="mom">👩 엄마</button>
+          <button class="chipbtn" type="button" data-jrole="dad">👨 아빠</button>
+        </div>
+      </div>
+      <label class="field"><span>이름 (선택)</span><input id="joinName" type="text" maxlength="12" autocomplete="nickname" placeholder="엄마 / 아빠"></label>
+      <div class="btns">
+        <button class="btn primary" id="joinBtn" type="button" style="flex:1;">연결하기</button>
+        <button class="btn" id="joinLogout" type="button">로그아웃</button>
+      </div>
+      <p class="state" id="joinState" role="status"></p>
+    </div>
+    <p class="foot">엄마·아빠가 각자 자기 아이디로 로그인하면, 호출·목소리·알림이 누가 보냈는지 자동으로 구분돼요.</p>
+  </section>
+
   <!-- ══════════ 1. 호출 · 칭찬 ══════════ -->
   <section class="panel" id="panelCall" hidden>
     <div class="card habit-card" id="habitCard" hidden>
@@ -364,6 +388,7 @@ main{padding:14px 16px 0;}
           <button class="chipbtn" type="button" data-sender="아빠">아빠</button>
         </div>
       </div>
+      <p class="hint" id="senderWho" style="margin:2px 0 0;">한 번 연결하면 내 역할(아빠/엄마)이 자동으로 선택돼요.</p>
       <p class="state" id="callState"></p>
     </div>
 
@@ -620,6 +645,20 @@ main{padding:14px 16px 0;}
       </div>
     </div>
 
+    <div class="card" id="roleCard">
+      <h2>🏠 가족 연결 · 내 역할</h2>
+      <p class="hint">우리 집 태블릿과 같은 기록을 쓰고, 호출·목소리·알림에 <b>내 이름(아빠/엄마)</b>이 자동으로 붙어요.</p>
+      <p class="acct-who" id="roleWho">아직 연결하지 않았어요</p>
+      <div class="sender-row" style="border-top:none;margin-top:0;padding-top:0;">
+        <span class="label">내 역할</span>
+        <div class="chiprow" id="acctRoleChips">
+          <button class="chipbtn" type="button" data-arole="mom">👩 엄마</button>
+          <button class="chipbtn" type="button" data-arole="dad">👨 아빠</button>
+        </div>
+      </div>
+      <p class="state" id="roleState" role="status"></p>
+    </div>
+
     <div class="card">
       <h2>🔑 계정</h2>
       <p class="acct-who" id="acctWho">로그인하지 않았어요</p>
@@ -746,6 +785,9 @@ main{padding:14px 16px 0;}
   var settings = null;
   var book = null;
   var busy = false;
+  /* 내 가족 연결 — family_members 에 저장된 {familyId, role, displayName}. 아빠·엄마는 각자 자기 계정으로 연결한다. */
+  var member = null;
+  var memberLoaded = false;   /* 로그인 후 가족 연결 확인을 마쳤는지 — 확인 전에 연결 화면이 번쩍이지 않게 */
   var draft = { emoji: '🍦', need: 10, sender: '엄마', praiseStars: 1 };
 
   function $(id) { return document.getElementById(id); }
@@ -816,10 +858,46 @@ main{padding:14px 16px 0;}
   }
 
   function sessionUser() { return (cfg.session && cfg.session.user) || null; }
+  function isOwnerAccount() {
+    return String(((sessionUser() && sessionUser().email) || cfg.email || '')).trim().toLowerCase() === FAMILY_OWNER_EMAIL;
+  }
   function getFamilyId() {
+    /* 연결된 부모 계정(엄마)은 연결된 가족 행을 쓴다 — 자기 uid 행이 아니라 */
+    if (member && member.familyId) return String(member.familyId);
     var u = sessionUser();
     if (String((u && u.email) || cfg.email || '').trim().toLowerCase() === FAMILY_OWNER_EMAIL) return 'family';
     return (u && u.id) ? String(u.id) : '';
+  }
+  function roleLabel(role) {
+    return role === 'mom' ? '👩 엄마' : (role === 'dad' ? '👨 아빠' : '');
+  }
+
+  /* 로그인한 계정이 어느 가족에 연결되어 있는지 읽는다 (byeol_my_family) */
+  function loadMembership() {
+    if (!cfg.session) { member = null; memberLoaded = true; return Promise.resolve(null); }
+    return ensureToken()
+      .then(ensureIdentity)
+      .then(function () { return req('POST', '/rest/v1/rpc/byeol_my_family', {}); })
+      .then(function (res) {
+        var row = res && typeof res === 'object' ? (Array.isArray(res) ? res[0] : res) : null;
+        if (row && row.familyId) {
+          member = {
+            familyId: String(row.familyId),
+            role: row.role === 'mom' ? 'mom' : (row.role === 'dad' ? 'dad' : ''),
+            displayName: String(row.displayName || '')
+          };
+        } else {
+          member = null;
+        }
+        memberLoaded = true;
+        return member;
+      })
+      .catch(function (e) {
+        /* 연결 확인이 실패해도 저장된 값이 있으면 그대로 쓴다 */
+        if (e && (e.status === 401 || e.expired)) member = null;
+        memberLoaded = true;
+        return member;
+      });
   }
 
   function ensureIdentity() {
@@ -997,34 +1075,40 @@ main{padding:14px 16px 0;}
     if (PTABS.indexOf(name) < 0) name = 'call';
     curTab = name;
     try { localStorage.setItem(TAB_KEY, name); } catch (e) {}
+    var signed = !!cfg.session && !lockShown;
+    var loggedIn = signed && !!member;   /* 가족에 연결된 계정만 탭을 쓴다 */
     var tabs = document.querySelectorAll('.tab');
     for (var i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute('data-ptab') === name;
-      tabs[i].classList.toggle('on', on);
+      tabs[i].classList.toggle('on', on && loggedIn);
       tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      tabs[i].disabled = !loggedIn;   /* 가족 연결 전에는 탭을 누를 수 없다 */
+      tabs[i].style.opacity = loggedIn ? '' : '.45';
     }
     var panels = document.querySelectorAll('.panel[data-ptab-panel]');
     if (panels.length) {
       for (var j = 0; j < panels.length; j++) panels[j].hidden = panels[j].getAttribute('data-ptab-panel') !== name;
     }
     var map = { call: 'panelCall', time: 'panelTime', wish: 'panelWish', acct: 'panelAcct', report: 'panelReport' };
-    var loggedIn = !!cfg.session && !lockShown;
     PTABS.forEach(function (k) {
       var el = $(map[k]);
       if (el) el.hidden = !loggedIn || (k !== name);
     });
-    if ($('loginPanel')) $('loginPanel').hidden = loggedIn;
+    if ($('loginPanel')) $('loginPanel').hidden = signed;
+    if ($('joinPanel')) $('joinPanel').hidden = !signed || !!member || !memberLoaded;
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
   }
 
   function renderLogin() {
     var on = !!cfg.session;
     if (!on) clearLockScreen();
-    if ($('loginCard')) $('loginCard').classList.toggle('hide', on || lockShown);
-    if ($('loginPanel')) $('loginPanel').hidden = on || lockShown;
+    var signed = on && !lockShown;
+    if ($('loginCard')) $('loginCard').classList.toggle('hide', signed);
+    if ($('loginPanel')) $('loginPanel').hidden = signed;
+    if ($('joinPanel')) $('joinPanel').hidden = !signed || !!member || !memberLoaded;
     document.querySelectorAll('.tab').forEach(function (t) {
-      t.disabled = !on;
-      t.style.opacity = on ? '' : '.45';
+      t.disabled = !signed;
+      t.style.opacity = signed ? '' : '.45';
     });
     if (on) {
       var a = sessionUser() || {};
@@ -1164,6 +1248,7 @@ main{padding:14px 16px 0;}
     renderAppMgmt();
     renderReport();
     renderHabits();
+    renderRole();
     setToggle($('blockInstallToggle'), !!(settings && settings.blockInstall));
     renderPush();
     var hasClip = !!(settings.voiceClip && settings.voiceClip.data);
@@ -1870,6 +1955,24 @@ main{padding:14px 16px 0;}
     return ensureToken()
       .then(ensureIdentity)
       .then(function () {
+        /* 잠금화면 알림 구독은 아빠 폰·엄마 폰이 함께 쓴다 —
+           내가 마지막으로 받은 설정으로 덮어쓰면 다른 폰의 구독이 사라진다.
+           저장 직전 서버 값과 endpoint 로 합차 둔다. */
+        return req('GET', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()) + '&select=settings')
+          .then(function (rows) {
+            var server = normalize((rows && rows[0] && rows[0].settings) || {});
+            var map = {}, k;
+            normalizePushSubs(server.pushSubs).forEach(function (s) { map[s.endpoint] = s; });
+            normalizePushSubs(next.pushSubs).forEach(function (s) { map[s.endpoint] = s; });
+            var merged = [];
+            for (k in map) if (Object.prototype.hasOwnProperty.call(map, k)) merged.push(map[k]);
+            merged.sort(function (a, b) { return num(a.at, 0) - num(b.at, 0); });
+            next.pushSubs = merged.slice(0, 5);
+            settings = normalize(Object.assign({}, settings, { pushSubs: next.pushSubs }));
+          })
+          .catch(function () {});   /* 못 읽어도 저장은 그대로 진행 */
+      })
+      .then(function () {
         return req('PATCH', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()),
           { settings: next, settings_updated_at: Date.now() },
           { 'Prefer': 'return=representation' });
@@ -1945,6 +2048,7 @@ main{padding:14px 16px 0;}
     setSession(null);
     settings = null;
     book = null;
+    member = null;
     busy = false;
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
     clearLockScreen();
@@ -1980,10 +2084,16 @@ main{padding:14px 16px 0;}
     reloadLock();
     renderLogin();
     if (cfg.session && lockEnabled()) { showLock(''); return; }
-    setTab(curTab);
-    pull(false);
-    startPolling();
-    loadPush();
+    /* 연결된 가족(아빠/엄마)을 먼저 확인하고, 아직 연결 전이면 연결 화면으로 */
+    loadMembership().then(function () {
+      applyRoleToDraft();
+      renderRole();
+      if (cfg.session && !member && !lockShown) { showJoinPanel(); return; }
+      setTab(curTab);
+      pull(false);
+      startPolling();
+      loadPush();
+    });
   }
 
   function lgEmailAuth(mode) {
@@ -2051,7 +2161,7 @@ main{padding:14px 16px 0;}
 
   $('logoutBtn').addEventListener('click', function () {
     setSession(null);
-    settings = null; book = null;
+    settings = null; book = null; member = null;
     clearLockScreen();
     renderLogin();
     state('');
@@ -2061,6 +2171,151 @@ main{padding:14px 16px 0;}
     toast('로그아웃했어요');
   });
   $('refreshBtn').addEventListener('click', function () { pull(false); });
+
+  /* ══════════════════════════════════════════════════════════
+     가족 연결 (아빠·엄마 각자 아이디 — 2026-12-02)
+     · 태블릿이 만든 6자리 코드를 넣고 내 역할(엄마/아빠)을 고르면
+       family_members 에 저장되어 같은 가족 기록을 함께 쓴다.
+     · 태블릿과 같은 계정(주인 계정)은 코드 없이 역할만 고른다.
+     ══════════════════════════════════════════════════════════ */
+  var joinPick = { role: '' };
+
+  function joinState(msg, kind) {
+    var el = $('joinState');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'state' + (kind ? ' ' + kind : '');
+  }
+
+  function showJoinPanel() {
+    var owner = isOwnerAccount();
+    if ($('joinCodeField')) $('joinCodeField').hidden = owner;
+    if ($('joinOwnerHint')) $('joinOwnerHint').hidden = !owner;
+    if ($('joinCode')) $('joinCode').value = '';
+    if ($('joinName')) $('joinName').value = '';
+    joinPick.role = '';
+    document.querySelectorAll('#joinRoleChips [data-jrole]').forEach(function (b) { b.classList.remove('on'); });
+    if ($('joinBtn')) $('joinBtn').disabled = false;
+    joinState('');
+    setTab(curTab);
+  }
+
+  /* 내 역할을 호출·칭찬의 '보내는 사람'에 자동으로 넣는다 */
+  function applyRoleToDraft() {
+    if (!member || (member.role !== 'mom' && member.role !== 'dad')) return;
+    draft.sender = member.role === 'mom' ? '엄마' : '아빠';
+    var chips = document.querySelectorAll('#senderChips [data-sender]');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('on', chips[i].getAttribute('data-sender') === draft.sender);
+    }
+  }
+
+  function renderRole() {
+    var on = !!(member && member.familyId);
+    var who = $('roleWho');
+    if (who) {
+      who.textContent = on
+        ? (roleLabel(member.role) + (member.displayName ? ' · ' + member.displayName : '') + ' 연결됨 · 가족 기록을 함께 써요')
+        : (cfg.session ? '가족에 연결되지 않았어요 (태블릿의 가족 연결 코드를 넣어 주세요)'
+          : '로그인하지 않았어요');
+      who.setAttribute('data-on', on ? '1' : '0');
+    }
+    document.querySelectorAll('#acctRoleChips [data-arole]').forEach(function (b) {
+      b.classList.toggle('on', !!member && member.role === b.getAttribute('data-arole'));
+    });
+    var sw = $('senderWho');
+    if (sw) {
+      sw.textContent = member && member.role
+        ? '내 역할: ' + roleLabel(member.role) + ' — 보내는 사람이 자동으로 ' + (member.role === 'mom' ? '엄마' : '아빠') + '로 선택돼요.'
+        : '한 번 연결하면 내 역할(아빠/엄마)이 자동으로 선택돼요.';
+    }
+  }
+
+  function doJoin() {
+    var role = joinPick.role;
+    var code = ($('joinCode') && !$('joinCodeField').hidden) ? ($('joinCode').value || '').trim() : '';
+    var name = ($('joinName') ? ($('joinName').value || '').trim() : '');
+    var btn = $('joinBtn');
+    if (!cfg.session) { joinState('먼저 로그인해 주세요.', 'err'); return; }
+    if (!role) { joinState('내가 엄마인지 아빠인지 골라 주세요.', 'err'); return; }
+    if (!isOwnerAccount() && !/^\d{6}$/.test(code)) { joinState('가족 연결 코드 6자리를 넣어 주세요.', 'err'); return; }
+    if (btn) btn.disabled = true;
+    joinState('연결하는 중…');
+    ensureToken()
+      .then(ensureIdentity)
+      .then(function () {
+        return req('POST', '/rest/v1/rpc/byeol_join_family', {
+          p_code: code || null, p_role: role, p_name: name
+        });
+      })
+      .then(function (res) {
+        var r = Array.isArray(res) ? res[0] : res;
+        if (btn) btn.disabled = false;
+        if (!r || !r.ok) {
+          var why = r && r.reason;
+          joinState(why === 'no-code' ? '코드가 맞지 않아요. 태블릿의 6자리를 다시 확인해 주세요.'
+            : (why === 'need-role' ? '엄마/아빠를 골라 주세요.' : '연결하지 못했어요. 잠시 뒤 다시 해 주세요.'), 'err');
+          return;
+        }
+        member = { familyId: String(r.familyId), role: r.role === 'mom' ? 'mom' : 'dad', displayName: String(r.displayName || '') };
+        applyRoleToDraft();
+        renderRole();
+        joinState('');
+        setTab(curTab);
+        toast('연결됐어요! 이제 ' + roleLabel(member.role) + '로 보내요');
+        pull(false);
+        startPolling();
+        loadPush();
+      })
+      .catch(function (e) {
+        if (btn) btn.disabled = false;
+        if (e && (e.status === 401 || e.expired)) { expireSession('로그인이 만료됐어요. 다시 로그인해 주세요.'); return; }
+        joinState('연결하지 못했어요. 코드를 확인하고 다시 해 주세요.', 'err');
+      });
+  }
+
+  document.querySelectorAll('#joinRoleChips [data-jrole]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      joinPick.role = this.getAttribute('data-jrole');
+      document.querySelectorAll('#joinRoleChips [data-jrole]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      joinState('');
+    });
+  });
+  if ($('joinBtn')) $('joinBtn').addEventListener('click', doJoin);
+  if ($('joinLogout')) $('joinLogout').addEventListener('click', function () { $('logoutBtn').click(); });
+
+  /* 앱·계정 탭에서 내 역할 바꾸기 (이미 연결된 계정) */
+  function switchRole(role) {
+    if (!cfg.session) return;
+    if (!member) { setTab('acct'); showJoinPanel(); return; }
+    if (member.role === role) return;
+    var el = $('roleState');
+    if (el) { el.textContent = '역할을 바꾸는 중…'; el.className = 'state'; }
+    ensureToken()
+      .then(ensureIdentity)
+      .then(function () { return req('POST', '/rest/v1/rpc/byeol_join_family', { p_role: role }); })
+      .then(function (res) {
+        var r = Array.isArray(res) ? res[0] : res;
+        if (!r || !r.ok) {
+          if (el) { el.textContent = '역할을 바꾸지 못했어요. 잠시 뒤 다시 해 주세요.'; el.className = 'state err'; }
+          return;
+        }
+        member.role = r.role === 'mom' ? 'mom' : 'dad';
+        if (r.displayName) member.displayName = r.displayName;
+        applyRoleToDraft();
+        renderRole();
+        if (el) { el.textContent = '내 역할을 ' + roleLabel(member.role) + '(으)로 바꿨어요.'; el.className = 'state ok'; }
+        toast('이제 ' + roleLabel(member.role) + '로 보내요');
+      })
+      .catch(function (e) {
+        if (e && (e.status === 401 || e.expired)) { expireSession('로그인이 만료됐어요. 다시 로그인해 주세요.'); return; }
+        if (el) { el.textContent = '역할을 바꾸지 못했어요. 잠시 뒤 다시 해 주세요.'; el.className = 'state err'; }
+      });
+  }
+  document.querySelectorAll('#acctRoleChips [data-arole]').forEach(function (b) {
+    b.addEventListener('click', function () { switchRole(this.getAttribute('data-arole')); });
+  });
+  if ($('roleWho')) $('roleWho').addEventListener('click', function () { if (cfg.session && !member) showJoinPanel(); });
 
   /* ── v0.9.21 · 소리 크기 슬라이더 ────────────────────
      10~100% (5% 단위) · 100% 는 제한 없음. change 에서 저장·동기화한다. */
@@ -2158,6 +2413,23 @@ main{padding:14px 16px 0;}
       .then(function (sub) { pushInfo.sub = sub || null; pushInfo.ready = true; renderPush(); return pushInfo.sub; })
       .catch(function () { pushInfo.ready = true; renderPush(); return null; });
   }
+  /* 이 폰의 구독을 저장할 때, 다른 부모님 폰(아빠·엄마)이 저장해 둔 구독은 지우지 않고 합친다.
+     아빠 폰·엄마 폰이 같은 가족 설정의 pushSubs 를 함께 쓴다. */
+  function savePushSubs(mine, removeEndpoint) {
+    return ensureToken()
+      .then(ensureIdentity)
+      .then(function () {
+        return req('GET', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()) + '&select=settings');
+      })
+      .then(function (rows) {
+        var server = normalize((rows && rows[0] && rows[0].settings) || {});
+        var drop = removeEndpoint || (mine && mine.length ? mine[0].endpoint : '');
+        var list = normalizePushSubs(server.pushSubs).filter(function (s) { return s.endpoint !== drop; });
+        (mine || []).forEach(function (s) { list.push(s); });
+        return push({ pushSubs: list.slice(0, 5) },
+          (mine && mine.length) ? '이 폰으로 잠금화면 알림이 와요' : '잠금화면 알림을 꼈어요');
+      });
+  }
   function enablePush() {
     if (!pushSupported()) { pushInfo.msg = '이 브라우저는 잠금화면 알림을 지원하지 않아요.'; renderPush(); return Promise.resolve(false); }
     if (!settings) { pushInfo.msg = '태블릿 설정을 아직 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'; renderPush(); return Promise.resolve(false); }
@@ -2171,16 +2443,15 @@ main{padding:14px 16px 0;}
         });
       }).then(function (sub) {
         pushInfo.sub = sub;
-        var list = normalizePushSubs(settings && settings.pushSubs).filter(function (s) { return s.endpoint !== sub.endpoint; });
-        list.push({
+        var mine = [{
           endpoint: sub.endpoint,
           keys: { p256dh: b64url(sub.getKey('p256dh')), auth: b64url(sub.getKey('auth')) },
           at: Date.now(),
           ua: String(navigator.userAgent || '').slice(0, 118)
-        });
+        }];
         pushInfo.busy = false; pushInfo.msg = '';
         renderPush();
-        return push({ pushSubs: list }, '이 폰으로 잠금화면 알림이 와요');
+        return savePushSubs(mine, sub.endpoint);
       });
     }).catch(function (e) {
       pushInfo.busy = false;
@@ -2199,10 +2470,9 @@ main{padding:14px 16px 0;}
       var ep = sub && sub.endpoint;
       var done = sub ? sub.unsubscribe() : Promise.resolve(true);
       return done.then(function () {
-        var list = normalizePushSubs(settings && settings.pushSubs).filter(function (s) { return s.endpoint !== ep; });
         pushInfo.sub = null; pushInfo.busy = false; pushInfo.msg = '';
         renderPush();
-        return push({ pushSubs: list }, '잠금화면 알림을 꿐어요');
+        return savePushSubs([], ep);
       });
     }).catch(function () { pushInfo.busy = false; pushInfo.msg = '끄지 못했어요. 잠시 뒤 다시 해 주세요.'; renderPush(); return false; });
   }
@@ -2682,7 +2952,10 @@ main{padding:14px 16px 0;}
     lockMsg('lockState', '');
     renderLogin();
     setTab(curTab);
-    if (cfg.session) { pull(true); startPolling(); }
+    if (cfg.session) {
+      if (!member) loadMembership().then(function () { applyRoleToDraft(); renderRole(); setTab(curTab); if (!member) showJoinPanel(); });
+      pull(true); startPolling();
+    }
   }
   function verifyPin() {
     if (!lockEnabled()) { unlockDone(); return; }
@@ -2868,9 +3141,16 @@ main{padding:14px 16px 0;}
   } else if (cfg.session && lockEnabled()) {
     showLock('');
   } else if (cfg.session) {
-    pull(false);
-    startPolling();
-    loadPush();
+    /* 앱을 다시 열었을 때도 내 가족 연결(엄마/아빠)을 먼저 확인한다 */
+    loadMembership().then(function () {
+      applyRoleToDraft();
+      renderRole();
+      setTab(curTab);
+      if (!member) { showJoinPanel(); return; }
+      pull(false);
+      startPolling();
+      loadPush();
+    });
   }
 })();
 </script>

@@ -227,6 +227,42 @@ main{padding:14px 16px 0;}
   background:#2b2748;color:#fff;padding:11px 17px;border-radius:14px;font-size:13px;font-weight:700;
   box-shadow:0 12px 30px rgba(20,14,50,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;max-width:88vw;text-align:center;}
 #pToast.on{opacity:1;transform:translate(-50%,0);}
+/* ── v0.9.21 · 탭 5개 (리포트 추가) ─────────────────── */
+.tabs{grid-template-columns:repeat(5,1fr);}
+.tab{font-size:10px;padding:9px 1px 10px;}
+.tab span{font-size:15px;}
+/* ── v0.9.21 · 배터리 배지 ───────────────────────────── */
+.presence-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.battery-pill{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;
+  padding:4px 11px;font-size:11.5px;font-weight:800;background:#fff;color:#4a4566;white-space:nowrap;}
+.battery-pill[hidden]{display:none;}
+.battery-pill[data-low="1"]{background:#fff1f3;border-color:#f7cdd4;color:#c0324a;}
+/* ── v0.9.21 · 태블릿 앱 관리 ────────────────────────── */
+.mg-row{display:flex;align-items:center;gap:7px;padding:9px 0;border-top:1px solid #f1eefb;}
+.mg-row:first-child{border-top:none;}
+.mg-row.hidden-app{opacity:.85;}
+.mg-row .mg-body{flex:1 1 auto;min-width:0;}
+.mg-row b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mg-row small{display:block;font-size:10.5px;color:#9a95b5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.badge-line{font-size:11.5px;color:var(--sub);margin:6px 0 0;line-height:1.55;word-break:keep-all;}
+.badge-line.warn{color:#b3701d;}
+/* ── v0.9.21 · 사용 리포트 ──────────────────────────── */
+.ratbar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:#f1eefb;margin:10px 0 7px;}
+.ratbar i{display:block;height:100%;}
+.ratbar i[data-k="edu"]{background:linear-gradient(90deg,#8fe0a9,#4cc47c);}
+.ratbar i[data-k="video"]{background:linear-gradient(90deg,#ffb59f,#f4765c);}
+.ratbar i[data-k="other"]{background:#cfc9e8;}
+.rep-day{padding:9px 0;border-top:1px solid #f1eefb;}
+.rep-day:first-child{border-top:none;}
+.rep-day-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+.rep-day-head b{font-size:13px;}
+.rep-day-head span{font-size:12px;font-weight:800;color:#4b3fc0;}
+.rep-apps{font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.55;word-break:keep-all;}
+.rep-month{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #f1eefb;font-size:13px;}
+.rep-month:first-child{border-top:none;}
+.rep-month small{font-size:11.5px;color:var(--sub);}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--sub);}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;}
 </style>
 </head>
 <body>
@@ -236,7 +272,7 @@ main{padding:14px 16px 0;}
     <h1>별별 탐험대 · 부모님</h1>
     <span class="who" id="headWho"></span>
   </div>
-  <p class="presence-row"><span class="presence-pill" id="presenceBadge" data-kind="off" role="status" hidden><span id="presenceText">태블릿 상태 확인 중</span></span></p>
+  <p class="presence-row"><span class="presence-pill" id="presenceBadge" data-kind="off" role="status" hidden><span id="presenceText">태블릿 상태 확인 중</span></span><span class="battery-pill" id="batteryBadge" role="status" hidden><span id="batteryText">🔋 –</span></span></p>
   <div class="summary-strip" id="summaryStrip">
     <div class="sum"><b id="sumStars">–</b><span>모은 별</span></div>
     <div class="sum"><b id="sumMap">–</b><span>별 지도</span></div>
@@ -249,6 +285,7 @@ main{padding:14px 16px 0;}
     <button class="tab" type="button" role="tab" data-ptab="time" aria-selected="false"><span>🕒</span>시간·취침</button>
     <button class="tab" type="button" role="tab" data-ptab="wish" aria-selected="false"><span>🎙️</span>쿠폰·목소리</button>
     <button class="tab" type="button" role="tab" data-ptab="acct" aria-selected="false"><span>⚙️</span>앱·계정</button>
+    <button class="tab" type="button" role="tab" data-ptab="report" aria-selected="false"><span>📊</span>리포트</button>
   </nav>
 </header>
 
@@ -334,6 +371,19 @@ main{padding:14px 16px 0;}
 
   <!-- ══════════ 2. 시간 · 취침 ══════════ -->
   <section class="panel" id="panelTime" hidden>
+    <div class="card">
+      <h2>🔊 소리 크기 제한</h2>
+      <p class="hint">태블릿에서 볼륨을 올려도 <b>이 크기를 넘지 않아요.</b> 아이가 유튜브 키즈에서 볼륨 키를 눌러도 1~2초 안에 다시 줄어요.</p>
+      <div class="chiprow" id="volChips">
+        <button class="chipbtn" type="button" data-vol="0">해제</button>
+        <button class="chipbtn" type="button" data-vol="30">30%</button>
+        <button class="chipbtn" type="button" data-vol="50">50%</button>
+        <button class="chipbtn" type="button" data-vol="70">70%</button>
+        <button class="chipbtn" type="button" data-vol="85">85%</button>
+      </div>
+      <p class="state" id="volState"></p>
+    </div>
+
     <div class="card">
       <h2>🎬 유튜브 키즈</h2>
       <p class="hint">학습을 마치면 열리는 보상이에요. 바꾼 값은 태블릿이 1분 안에 받아 가요.</p>
@@ -495,6 +545,20 @@ main{padding:14px 16px 0;}
       <p class="state" id="appState"></p>
     </div>
 
+    <div class="card">
+      <h2>📱 태블릿 앱 관리</h2>
+      <p class="hint"><b>숨기기</b>는 아이 화면(홈·앱 서랍)에서만 감추고, <b>제거</b>는 태블릿에서 앱을 지워요. 새 앱 설치는 막아 둘 수 있어요.</p>
+      <div class="row">
+        <div class="label">새 앱 설치 막기<small>마켓·APK 설치를 막아요</small></div>
+        <button class="toggle" id="blockInstallToggle" type="button" aria-pressed="false" aria-label="새 앱 설치 막기"><i></i></button>
+      </div>
+      <p class="badge-line" id="deviceLine"></p>
+      <label class="field" style="margin-top:10px;"><span>앱 찾기</span><input id="appMgmtSearch" type="text" placeholder="앱 이름이나 패키지 이름"></label>
+      <div id="appMgmtList"></div>
+      <p class="state" id="appMgmtState"></p>
+    </div>
+
+
     <div class="card" id="lockCard">
       <h2>🔒 부모님 화면 잠금</h2>
       <p class="hint">유민이가 이 폰을 열어 부모님 화면을 건드리지 못하게 <b>Face ID·지문</b> 또는 <b>4자리 PIN</b>으로 잠가요. 잠금은 지금 이 기기(브라우저)에만 걸려요.</p>
@@ -538,6 +602,46 @@ main{padding:14px 16px 0;}
 
     <p class="foot">바꾼 값은 태블릿이 화면에 떠 있는 동안 약 10초마다, 또는 앱을 다시 열 때 적용돼요.<br>태블릿이 꺼져 있어도 다음에 켜질 때 이 값으로 시작해요.</p>
   </section>
+
+  <!-- ══════════ 5. 사용 리포트 ══════════ -->
+  <section class="panel" id="panelReport" hidden>
+    <div class="card">
+      <h2>📊 이번 달 사용</h2>
+      <p class="hint">태블릿이 보낸 최근 30일 기록이에요. 10분마다 새로 받아요.</p>
+      <div class="summary-strip" style="grid-template-columns:repeat(3,1fr);margin-top:8px;">
+        <div class="sum"><b id="repMonthTotal">–</b><span>총 사용</span></div>
+        <div class="sum"><b id="repMonthDays">–</b><span>출석일</span></div>
+        <div class="sum"><b id="repMonthVideo">–</b><span>유튜브</span></div>
+      </div>
+      <div class="ratbar" id="repRatioBar">
+        <i data-k="edu" style="width:0%"></i><i data-k="video" style="width:0%"></i><i data-k="other" style="width:0%"></i>
+      </div>
+      <p class="legend">
+        <span><i style="background:#4cc47c"></i>교육·학습</span>
+        <span><i style="background:#f4765c"></i>유튜브·영상</span>
+        <span><i style="background:#cfc9e8"></i>기타</span>
+      </p>
+      <p class="badge-line" id="repRatioLine"></p>
+    </div>
+
+    <div class="card">
+      <h2>📅 날짜별 자세히</h2>
+      <p class="hint" id="repDaysHint">최근 14일 · 어떤 앱을 몇 분 썼는지</p>
+      <div id="repDays"></div>
+      <div class="btns" style="margin-top:10px;">
+        <button class="btn soft" id="repMoreBtn" type="button">지난 30일 모두 보기</button>
+      </div>
+      <p class="state" id="repState"></p>
+    </div>
+
+    <div class="card">
+      <h2>🗓️ 월별</h2>
+      <div id="repMonths"></div>
+    </div>
+
+    <p class="foot">태블릿 설정에서 <b>사용 정보 접근</b>을 허용해야 시간이 쌓여요.<br>허용하지 않으면 리포트가 비어 있어요.</p>
+  </section>
+
 </main>
 
 <!-- 화면 잠금 -->
@@ -772,7 +876,8 @@ main{padding:14px 16px 0;}
       lockOn: false, lockStart: '21:00', lockEnd: '07:00',
       remoteLock: false, bonusDate: '', bonusMinutes: 0,
       remoteCommand: null, voiceClip: null, voices: { mom: null, dad: null },
-      promises: [], slots: null, syncedAt: 0
+      promises: [], slots: null, syncedAt: 0,
+      maxVolumePct: 0, blockInstall: false, hiddenApps: [], uninstallReq: null
     };
     if (!s || typeof s !== 'object') return d;
     d.ytMinutes = clamp(num(s.ytMinutes, 20), 5, 180);
@@ -798,12 +903,34 @@ main{padding:14px 16px 0;}
     d.promises = normalizePromises(s.promises);
     d.slots = normalizeSlots(s.slots);
     d.screenOffAt = num(s.screenOffAt, 0);
+    /* v0.9.21 부모관리 4종 */
+    d.maxVolumePct = clamp(num(s.maxVolumePct, 0), 0, 100);
+    d.blockInstall = !!s.blockInstall;
+    d.hiddenApps = (function () {
+      var out = [], seen = {};
+      var list = s.hiddenApps;
+      if (Object.prototype.toString.call(list) !== '[object Array]') return out;
+      for (var i = 0; i < list.length && out.length < 80; i++) {
+        var pkg = String(list[i] || '').slice(0, 80);
+        if (!pkg || seen[pkg]) continue;
+        seen[pkg] = 1;
+        out.push(pkg);
+      }
+      return out;
+    })();
+    d.uninstallReq = (function () {
+      var ur = s.uninstallReq;
+      if (!ur || typeof ur !== 'object') return null;
+      var pkg = String(ur.pkg || '').trim().slice(0, 80);
+      if (!pkg) return null;
+      return { id: String(ur.id || '').slice(0, 60) || (pkg + ':' + num(ur.at, 0)), pkg: pkg, at: num(ur.at, 0) };
+    })();
     d.syncedAt = num(s.syncedAt, 0);
     return d;
   }
 
   /* ── 화면 ─────────────────────────────────────────────── */
-  var PTABS = ['call', 'time', 'wish', 'acct'];
+  var PTABS = ['call', 'time', 'wish', 'acct', 'report'];
   var curTab = 'call';
   try { var savedTab = localStorage.getItem(TAB_KEY) || ''; if (PTABS.indexOf(savedTab) >= 0) curTab = savedTab; } catch (e) {}
 
@@ -821,7 +948,7 @@ main{padding:14px 16px 0;}
     if (panels.length) {
       for (var j = 0; j < panels.length; j++) panels[j].hidden = panels[j].getAttribute('data-ptab-panel') !== name;
     }
-    var map = { call: 'panelCall', time: 'panelTime', wish: 'panelWish', acct: 'panelAcct' };
+    var map = { call: 'panelCall', time: 'panelTime', wish: 'panelWish', acct: 'panelAcct', report: 'panelReport' };
     var loggedIn = !!cfg.session && !lockShown;
     PTABS.forEach(function (k) {
       var el = $(map[k]);
@@ -951,6 +1078,7 @@ main{padding:14px 16px 0;}
     var mark = !v ? '⚫ ' : (v.kind === 'on' ? '🟢 ' : (v.kind === 'app' ? '🔵 ' : '⚫ '));
     pill.setAttribute('data-kind', v ? v.kind : 'off');
     txt.textContent = mark + (v ? v.text : '오프라인 (기록 없음)');
+    renderBattery();
   }
 
   function render() {
@@ -972,6 +1100,11 @@ main{padding:14px 16px 0;}
     renderPromises();
     renderClaims();
     renderSlots();
+    renderVolume();
+    renderDeviceLines();
+    renderAppMgmt();
+    renderReport();
+    setToggle($('blockInstallToggle'), !!(settings && settings.blockInstall));
     var hasClip = !!(settings.voiceClip && settings.voiceClip.data);
     if ($('recSend')) $('recSend').disabled = !hasClip || !!rec.active;
   }
@@ -1277,6 +1410,293 @@ main{padding:14px 16px 0;}
     }
   }
 
+  /* ══════════════════════════════════════════════════════════
+     v0.9.21 · 배터리 · 최대 볼륨 · 태블릿 앱 관리 · 사용 리포트
+     ══════════════════════════════════════════════════════════ */
+
+  /* ── 배터리 배지 (온라인 배지 옆) ─────────────────────── */
+  function renderBattery() {
+    var pill = $('batteryBadge'), txt = $('batteryText');
+    if (!pill || !txt) return;
+    var p = book && book.presence;
+    var b = p && p.battery;
+    if (!cfg.session || !b || typeof b.level !== 'number' || b.level < 0) { pill.hidden = true; return; }
+    pill.hidden = false;
+    var low = b.level <= 20 && !b.charging;
+    pill.setAttribute('data-low', low ? '1' : '0');
+    txt.textContent = '🔋 ' + Math.round(b.level) + '%' + (b.charging ? ' ⚡충전 중' : (low ? ' 충전 필요' : ''));
+  }
+
+  /* ── 최대 볼륨 상한 ───────────────────────────────────── */
+  function renderVolume() {
+    var chips = document.querySelectorAll('#volChips [data-vol]');
+    var cur = settings ? Math.max(0, Math.round(num(settings.maxVolumePct, 0))) : 0;
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('on', Number(chips[i].getAttribute('data-vol')) === cur);
+    }
+    if ($('volState')) {
+      $('volState').textContent = cur > 0
+        ? '태블릿 소리는 ' + cur + '% 를 넘지 않아요.'
+        : '지금은 소리 크기를 제한하지 않아요.';
+      $('volState').className = 'state' + (cur > 0 ? ' ok' : '');
+    }
+  }
+
+  /* ── 기기 안내(기기 소유자·사용 정보 접근) ────────────── */
+  function renderDeviceLines() {
+    var dev = (book && book.device && typeof book.device === 'object') ? book.device : null;
+    var el = $('deviceLine');
+    if (!el) return;
+    var usageOk = !!(dev && dev.hasUsageAccess);
+    if (!dev) {
+      el.className = 'badge-line';
+      el.textContent = '태블릿 상태를 아직 받지 못했어요. 태블릿을 켜 두면 잠시 뒤 채워져요.';
+      return;
+    }
+    var parts = [];
+    if (dev.isDeviceOwner) {
+      parts.push('✔ 기기 소유자(키오스크) — 설치 차단·앱 숨김·제거가 실제로 적용돼요.');
+    } else {
+      parts.push('⚠ 이 태블릿은 기기 소유자로 설정되어 있지 않아 설치 차단·앱 숨김·제거가 실제로는 적용되지 않아요(런처 목록에서만 감춰요).');
+    }
+    parts.push(usageOk ? '✔ 사용 정보 접근 허용됨 — 사용 시간이 쌓여요.' : '⚠ 사용 정보 접근이 꺼져 있어 사용 시간이 비어 있을 수 있어요.');
+    el.className = 'badge-line' + (!dev.isDeviceOwner || !usageOk ? ' warn' : '');
+    el.textContent = parts.join(' ');
+  }
+
+  /* ── 태블릿 앱 관리 ───────────────────────────────────── */
+  function tabletApps() {
+    return (book && Object.prototype.toString.call(book.apps) === '[object Array]') ? book.apps : [];
+  }
+  function renderAppMgmt() {
+    var box = $('appMgmtList');
+    if (!box || !settings) return;
+    var apps = tabletApps();
+    var hidden = Object.prototype.toString.call(settings.hiddenApps) === '[object Array]' ? settings.hiddenApps : [];
+    var q = String($('appMgmtSearch') ? $('appMgmtSearch').value : '').trim().toLowerCase();
+    var rows = [];
+    /* 숨긴 앱은 설치 목록에 없어도 맨 위에 남겨 '보이기'를 할 수 있게 한다 */
+    for (var i = 0; i < hidden.length; i++) {
+      var pkg = String(hidden[i] || '');
+      if (!pkg) continue;
+      var found = null;
+      for (var j = 0; j < apps.length; j++) if (apps[j] && apps[j].pkg === pkg) { found = apps[j]; break; }
+      rows.push({ pkg: pkg, label: found ? found.label : pkg, missing: !found });
+    }
+    for (var k = 0; k < apps.length; k++) {
+      var a = apps[k];
+      if (!a || !a.pkg) continue;
+      if (hidden.indexOf(a.pkg) >= 0) continue;
+      rows.push({ pkg: a.pkg, label: a.label || a.pkg, missing: false });
+    }
+    if (q) {
+      rows = rows.filter(function (r) {
+        return String(r.label).toLowerCase().indexOf(q) >= 0 || String(r.pkg).toLowerCase().indexOf(q) >= 0;
+      });
+    }
+    box.innerHTML = '';
+    if (!rows.length) {
+      box.innerHTML = '<p class="hint" style="margin:6px 0 0;">' + (apps.length
+        ? '찾는 앱이 없어요.'
+        : '태블릿이 앱 목록을 아직 보내지 않았어요. 태블릿을 켜 두면 잠시 뒤 채워져요.') + '</p>';
+      return;
+    }
+    var SHOW = 60;
+    rows.slice(0, SHOW).forEach(function (r) {
+      var isHidden = hidden.indexOf(r.pkg) >= 0;
+      var row = document.createElement('div');
+      row.className = 'mg-row' + (isHidden ? ' hidden-app' : '');
+      var body = document.createElement('div');
+      body.className = 'mg-body';
+      var name = document.createElement('b');
+      name.textContent = r.label + (isHidden ? ' · 숨김' : '');
+      var sub = document.createElement('small');
+      sub.textContent = r.pkg + (r.missing ? ' · 지금은 설치되어 있지 않음' : '');
+      body.appendChild(name);
+      body.appendChild(sub);
+      var hideBtn = document.createElement('button');
+      hideBtn.type = 'button';
+      hideBtn.className = 'mini' + (isHidden ? ' ok' : '');
+      hideBtn.textContent = isHidden ? '보이기' : '숨기기';
+      hideBtn.addEventListener('click', function () { toggleHiddenApp(r.pkg, !isHidden); });
+      row.appendChild(body);
+      row.appendChild(hideBtn);
+      if (!r.missing && r.pkg !== 'com.yumin.launcher' && r.pkg !== 'com.yumin.launcher.debug') {
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'mini warn';
+        del.textContent = '제거';
+        del.addEventListener('click', function () { removeTabletApp(r.pkg, r.label); });
+        row.appendChild(del);
+      }
+      box.appendChild(row);
+    });
+    if ($('appMgmtState')) {
+      $('appMgmtState').textContent = rows.length > SHOW
+        ? '앱 ' + rows.length + '개 중 ' + SHOW + '개만 보여요. 위에서 이름으로 찾아 주세요.'
+        : '앱 ' + rows.length + '개';
+    }
+  }
+
+  function toggleHiddenApp(pkg, hide) {
+    if (!settings) return;
+    var list = (settings.hiddenApps || []).slice();
+    var i = list.indexOf(pkg);
+    if (hide && i < 0) list.push(pkg);
+    if (!hide && i >= 0) list.splice(i, 1);
+    push({ hiddenApps: list }, hide ? '아이 화면에서 감췄어요' : '아이 화면에 다시 보이게 했어요');
+  }
+
+  function removeTabletApp(pkg, label) {
+    if (!settings) return;
+    var dev = book && book.device;
+    if (dev && !dev.isDeviceOwner) {
+      toast('기기 소유자가 아니면 앱을 지울 수 없어요. 숨기기를 써 주세요.');
+      return;
+    }
+    var ok = true;
+    try {
+      ok = window.confirm(label + ' 앱을 태블릿에서 지울까요?\n지우면 다시 설치해야 쓸 수 있어요.');
+    } catch (e) { ok = true; }
+    if (!ok) return;
+    push({ uninstallReq: { id: 'un' + Date.now().toString(36), pkg: pkg, at: Date.now() } },
+      label + ' 제거를 태블릿에 보냈어요');
+  }
+
+  /* ── 사용 리포트 ─────────────────────────────────────── */
+  var repShowAll = false;
+  function fmtDur(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    if (s < 60) return s + '초';
+    var m = Math.round(s / 60);
+    if (m < 60) return m + '분';
+    var h = Math.floor(m / 60), mm = m % 60;
+    return h + '시간' + (mm ? ' ' + mm + '분' : '');
+  }
+  function ymdLabel(key) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+    if (!m) return String(key || '');
+    var week = ['일', '월', '화', '수', '목', '금', '토'];
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return Number(m[2]) + '월 ' + Number(m[3]) + '일 (' + week[d.getDay()] + ')';
+  }
+  function renderReport() {
+    var u = (book && book.usage && typeof book.usage === 'object') ? book.usage : null;
+    var stateEl = $('repState');
+    var days = (u && Object.prototype.toString.call(u.days) === '[object Array]') ? u.days.slice() : [];
+    var months = (u && Object.prototype.toString.call(u.months) === '[object Array]') ? u.months.slice() : [];
+    days.sort(function (a, b) { return String(b.d).localeCompare(String(a.d)); });
+    months.sort(function (a, b) { return String(b.m).localeCompare(String(a.m)); });
+
+    var usageOk = !!(u && u.hasUsageAccess);
+    if (!u) {
+      $('repMonthTotal').textContent = '–';
+      $('repMonthDays').textContent = '–';
+      $('repMonthVideo').textContent = '–';
+      $('repRatioLine').textContent = '';
+      $('repDays').innerHTML = '<p class="hint" style="margin:4px 0;">아직 사용 기록이 없어요. 태블릿을 켜 두면 10분 안에 채워져요.</p>';
+      $('repMonths').innerHTML = '<p class="hint" style="margin:4px 0;">월별 기록이 아직 없어요.</p>';
+      setRatio(0, 0, 0);
+      if (stateEl) { stateEl.textContent = ''; stateEl.className = 'state'; }
+      return;
+    }
+    var m = months[0] || { total: 0, edu: 0, video: 0, other: 0, days: 0, m: '' };
+    $('repMonthTotal').textContent = fmtDur(m.total);
+    $('repMonthDays').textContent = (m.days || 0) + '일';
+    $('repMonthVideo').textContent = fmtDur(m.video);
+    setRatio(m.edu, m.video, m.other);
+    var total = (m.edu || 0) + (m.video || 0) + (m.other || 0);
+    $('repRatioLine').textContent = total > 0
+      ? '교육 ' + Math.round(m.edu / total * 100) + '% · 유튜브·영상 ' + Math.round(m.video / total * 100) +
+        '% · 기타 ' + Math.round(m.other / total * 100) + '%'
+      : '이번 달 기록이 아직 없어요.';
+
+    /* 날짜별 */
+    var box = $('repDays');
+    box.innerHTML = '';
+    var show = repShowAll ? days : days.slice(0, 14);
+    if (!show.length) {
+      box.innerHTML = '<p class="hint" style="margin:4px 0;">기록이 아직 없어요.</p>';
+    }
+    show.forEach(function (d) {
+      var row = document.createElement('div');
+      row.className = 'rep-day';
+      var head = document.createElement('div');
+      head.className = 'rep-day-head';
+      var name = document.createElement('b');
+      name.textContent = ymdLabel(d.d);
+      var dur = document.createElement('span');
+      dur.textContent = fmtDur(d.total);
+      head.appendChild(name);
+      head.appendChild(dur);
+      var apps = document.createElement('div');
+      apps.className = 'rep-apps';
+      var list = Object.prototype.toString.call(d.apps) === '[object Array]' ? d.apps : [];
+      apps.textContent = list.length
+        ? list.slice(0, 6).map(function (a) {
+            return (a.n || a.p || '앱') + ' ' + fmtDur(a.s) + (a.c === 'video' ? ' 🎬' : (a.c === 'edu' ? ' 📚' : ''));
+          }).join(' · ')
+        : '앱별 기록 없음';
+      row.appendChild(head);
+      row.appendChild(apps);
+      box.appendChild(row);
+    });
+    if ($('repDaysHint')) {
+      $('repDaysHint').textContent = repShowAll ? '최근 30일 · 어떤 앱을 몇 분 썼는지' : '최근 14일 · 어떤 앱을 몇 분 썼는지';
+    }
+    if ($('repMoreBtn')) {
+      $('repMoreBtn').textContent = repShowAll ? '최근 14일만 보기' : '지난 30일 모두 보기';
+      $('repMoreBtn').hidden = days.length <= 14;
+    }
+
+    /* 월별 */
+    var mbox = $('repMonths');
+    mbox.innerHTML = '';
+    if (!months.length) {
+      mbox.innerHTML = '<p class="hint" style="margin:4px 0;">월별 기록이 아직 없어요.</p>';
+    }
+    months.forEach(function (mm) {
+      var row = document.createElement('div');
+      row.className = 'rep-month';
+      var left = document.createElement('div');
+      var ym = String(mm.m || '').split('-');
+      var title = document.createElement('b');
+      title.textContent = (ym[0] || '') + '년 ' + Number(ym[1] || 0) + '월';
+      var sub = document.createElement('small');
+      sub.textContent = '출석 ' + (mm.days || 0) + '일 · 교육 ' + fmtDur(mm.edu) + ' / 유튜브 ' + fmtDur(mm.video);
+      left.appendChild(title);
+      left.appendChild(sub);
+      var right = document.createElement('span');
+      right.style.fontWeight = '800';
+      right.textContent = fmtDur(mm.total);
+      row.appendChild(left);
+      row.appendChild(right);
+      mbox.appendChild(row);
+    });
+
+    if (stateEl) {
+      if (!usageOk) {
+        stateEl.textContent = '태블릿에서 사용 정보 접근이 꺼져 있어요. 태블릿 설정 > 앱 > 특별한 접근 > 사용 정보 접근에서 허용해 주세요.';
+        stateEl.className = 'state err';
+      } else {
+        stateEl.textContent = u.generatedAt ? ('마지막 기록 ' + timeLabel(u.generatedAt)) : '';
+        stateEl.className = 'state';
+      }
+    }
+  }
+  function setRatio(edu, video, other) {
+    var bar = $('repRatioBar');
+    if (!bar) return;
+    var total = Math.max(1, (edu || 0) + (video || 0) + (other || 0));
+    var parts = { edu: edu || 0, video: video || 0, other: other || 0 };
+    var nodes = bar.querySelectorAll('i');
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute('data-k');
+      nodes[i].style.width = Math.round((parts[k] || 0) / total * 100) + '%';
+      nodes[i].hidden = !(parts[k] > 0);
+    }
+  }
+
   /* ── 서버 ─────────────────────────────────────────────── */
   function pull(silent) {
     if (busy) return Promise.resolve();
@@ -1303,6 +1723,7 @@ main{padding:14px 16px 0;}
         render();
         renderBook();
         renderPresence();
+        try { renderReport(); renderDeviceLines(); renderAppMgmt(); } catch (e) {}
         $('syncLine').textContent = '마지막 확인 ' + timeLabel(cfg.lastSync) + ' · 태블릿과 같은 계정으로 보고 있어요';
         if ($('saveState')) state('');
         busy = false;
@@ -1514,6 +1935,33 @@ main{padding:14px 16px 0;}
     toast('로그아웃했어요');
   });
   $('refreshBtn').addEventListener('click', function () { pull(false); });
+
+  /* ── v0.9.21 부모관리: 볼륨 · 설치 차단 · 앱 관리 · 리포트 ── */
+  var volChips = document.querySelectorAll('#volChips [data-vol]');
+  for (var vc = 0; vc < volChips.length; vc++) {
+    volChips[vc].addEventListener('click', function () {
+      if (!settings) return;
+      var v = Number(this.getAttribute('data-vol')) || 0;
+      push({ maxVolumePct: v }, v ? ('태블릿 소리를 ' + v + '% 로 제한했어요') : '소리 크기 제한을 풀었어요');
+    });
+  }
+  if ($('blockInstallToggle')) {
+    $('blockInstallToggle').addEventListener('click', function () {
+      if (!settings) return;
+      push({ blockInstall: !settings.blockInstall },
+        settings.blockInstall ? '새 앱 설치 막기를 풀었어요' : '이제 태블릿에 새 앱이 설치되지 않아요');
+    });
+  }
+  if ($('appMgmtSearch')) {
+    $('appMgmtSearch').addEventListener('input', function () { renderAppMgmt(); });
+  }
+  if ($('repMoreBtn')) {
+    $('repMoreBtn').addEventListener('click', function () {
+      repShowAll = !repShowAll;
+      renderReport();
+    });
+  }
+
 
   /* ── 조절 버튼 ────────────────────────────────────────── */
   var steps = document.querySelectorAll('[data-step]');

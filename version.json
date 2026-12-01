@@ -1,11 +1,11 @@
 {
-  "versionCode": 26,
-  "versionName": "0.9.17",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.17-debug.apk",
-  "sha256": "3aafa59592807a9011d8c2dac2ec494be63349888e58e1ad7e4a8e9db1e9b7db",
-  "sizeBytes": 14973713,
-  "publishedAt": "2026-11-30T13:10:00+09:00",
-  "notes": "보호자 탭을 산수 문제 대신 안드로이드 지문·기기 잠금(BiometricPrompt)으로 엽니다 · 지문·화면 잠금이 없거나 웹에서는 예전처럼 문제로 열림 · 보호자 > 기기 설정에 지금 인증 방식 표시 · versionCode 26 / versionName 0.9.17",
+  "versionCode": 28,
+  "versionName": "0.9.19",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.19-debug.apk",
+  "sha256": "d997c0bdb79cf310b35b62aa0a1d31e829a966e36c5718be29e8aba98426edbb",
+  "sizeBytes": 15154309,
+  "publishedAt": "2026-11-30T20:05:00+09:00",
+  "notes": "음성 엔진을 못 찾는 태블릿에서 설치된 다른 음성(TTS) 엔진을 차례로 찾아 쓰도록 고쳤어요 · versionCode 28 / versionName 0.9.19",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.17-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.19-debug.apk"
 }

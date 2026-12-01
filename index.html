@@ -1000,15 +1000,15 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 }
 
 /* ── 종료 예고 카운트다운 ─────────────────────────────── */
-.sleep-countdown{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:180;max-width:620px;margin:auto;padding:12px 15px;border:1px solid rgba(255,255,255,.72);border-radius:18px;background:rgba(25,42,75,.94);color:#fff;box-shadow:0 8px 28px rgba(15,25,55,.22);backdrop-filter:blur(12px)}
-body[data-cd="1"] .toast{bottom:calc(196px + env(safe-area-inset-bottom))}
-body[data-cd="1"] .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.sleep-countdown{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:180;max-width:620px;margin:auto;padding:9px 13px;border:1px solid rgba(255,255,255,.72);border-radius:15px;background:rgba(25,42,75,.94);color:#fff;box-shadow:0 8px 28px rgba(15,25,55,.22);backdrop-filter:blur(12px)}
+body[data-cd="1"] .toast{bottom:calc(186px + env(safe-area-inset-bottom))}
+body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))}
 .sleep-countdown[hidden]{display:none}
-.sleep-countdown-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px;font-weight:800}
-.sleep-countdown-time{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sleep-countdown-track{height:7px;margin-top:9px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.sleep-countdown-top{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12.5px;font-weight:800}
+.sleep-countdown-time{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sleep-countdown-track{height:5px;margin-top:6px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
 .sleep-countdown-fill{height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#7ee7c2,#ffe17a);transform-origin:left;transition:width .8s linear}
-.sleep-countdown-note{margin:6px 0 0;font-size:11px;opacity:.86}
+.sleep-countdown-note{margin:4px 0 0;font-size:10.5px;line-height:1.35;opacity:.86}
 /* 유튜브 키즈·취침 전 종료 예고: 도래가 남은 시간을 같이 지켜봐요 */
 .sleep-countdown[data-mode="reward"]{background:linear-gradient(120deg,rgba(46,32,86,.96),rgba(26,42,86,.96));border-color:rgba(255,225,150,.55)}
 .sleep-countdown[data-mode="reward"] .sleep-countdown-fill{background:linear-gradient(90deg,#8fd8ff,#ffe17a)}
@@ -1980,7 +1980,8 @@ body[data-cd="1"] .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))
 .dorae-walker{position:absolute;left:0;bottom:0;width:80px;height:100%;padding:0;border:0;background:none;
   pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   z-index:1;will-change:transform}
-.dorae-flip{position:absolute;left:0;right:0;bottom:0;display:block;transform-origin:50% 94%}
+.dorae-flip{position:absolute;left:0;right:0;bottom:0;display:block;transform-origin:50% 94%;
+  transition:transform .22s ease;}
 .dorae-art{display:block;transform-origin:50% 94%;will-change:transform}
 .dorae-art img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .dorae-shadow{position:absolute;left:50%;bottom:1px;width:62%;height:8px;margin-left:-31%;border-radius:50%;
@@ -2028,8 +2029,14 @@ body[data-cd="1"] .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))
   .dorae-walker.is-walking .dorae-art,.dorae-walker.is-happy .dorae-art{animation:none}
   .dorae-bubble{transition:none}
 }
+/* 취침 예고 바가 떠 있을 때는 홈 높이를 그만큼 줄여 아래 '유튜브 키즈' 카드가 바에 가리지 않게 한다 */
+@media (min-width:900px){
+  body[data-cd="1"] #panelHome{height:calc(100dvh - 280px);min-height:480px}
+  /* 가로 화면의 홈은 위에서 이미 높이를 줄였으니 아래 여백은 두지 않는다(쓸데없는 스크롤 방지) */
+  body[data-cd="1"][data-tab="home"] .wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
 </style>
-<script src="sync.js?v=20261201-5"></script>
+<script src="sync.js?v=20261201-10"></script>
 </head>
 <body>
 
@@ -10582,6 +10589,8 @@ var ART_ORDER = [
     if (!target) { cdHide(); return; }
     var left = Math.max(0, target - now.getTime());
     if (left <= 0) { cdHide(); return; }
+    /* 낮부터 하루 종일 떠 있지 않게, 취침 30분 전부터만 보여 준다 */
+    if (left > 30 * 60 * 1000) { cdHide(); return; }
     var key = String(target);
     if (SLEEP_COUNTDOWN.key !== key) {
       SLEEP_COUNTDOWN.key = key;
@@ -11344,8 +11353,42 @@ var ART_ORDER = [
     }
   }
 
+  /* ── 🌙 부모님 폰에서 보낸 '태블릿 화면 끄기' (settings.screenOffAt) ──
+     · 마지막으로 처리한 값(localStorage)보다 새로울 때만 1회 실행 — 같은 값으로 두 번 꺼지지 않게
+     · 지금 시각에서 2분이 넘은 옛 값은 실행하지 않는다 — 앱을 다시 켰을 때 과거 요청으로 꺼지지 않게
+     · 실제로 끄는 것은 안드로이드 앱에서만 된다(웹 브라우저에서는 조용히 넘어감) */
+  var SCREEN_OFF_KEY = 'byeol-screen-off-at-v1';
+  function lastScreenOffAt() {
+    var raw = 0;
+    try { raw = parseFloat(window.localStorage.getItem(SCREEN_OFF_KEY) || '0'); } catch (e) { raw = 0; }
+    return isFinite(raw) && raw > 0 ? raw : 0;
+  }
+  function saveLastScreenOffAt(at) {
+    try { window.localStorage.setItem(SCREEN_OFF_KEY, String(at)); } catch (e) {}
+  }
+  function handleScreenOffAt(value) {
+    var at = typeof value === 'number' && isFinite(value) ? value : 0;
+    if (at <= 0) return false;
+    if (at <= lastScreenOffAt()) return false;      /* 이미 처리한 요청 */
+    saveLastScreenOffAt(at);                         /* 결과와 상관없이 처리 표시(반복 방지) */
+    if (Math.abs(Date.now() - at) > 2 * 60 * 1000) return false;   /* 2분 넘은 값은 무시 */
+    var host = null;
+    try {
+      if (window.YuminLauncherBridge && typeof window.YuminLauncherBridge.screenOff === 'function') {
+        host = window.YuminLauncherBridge;
+      } else if (window.YuminHost && typeof window.YuminHost.screenOff === 'function') {
+        host = window.YuminHost;
+      }
+    } catch (e) { host = null; }
+    if (!host) return false;                         /* 웹 미리보기 — 앱에서만 꺼진다 */
+    var ok = false;
+    try { ok = !!host.screenOff(); } catch (e) { ok = false; }
+    return ok;
+  }
+
   function applySyncSettings(s, extra) {
     if (!s) return;
+    try { handleScreenOffAt(s.screenOffAt); } catch (e) {}
     try {
       if (s.remoteCommand) showRemoteCall(s.remoteCommand, s.voiceClip, voiceClipFor(s, s.remoteCommand));
     } catch (e) {}
@@ -11523,6 +11566,15 @@ var ART_ORDER = [
     'assets/dorae/walk-3.png', 'assets/dorae/walk-4.png'
   ];
   var STAND_FRAME = 'assets/dorae/stand.png';
+  /* 도래 목소리 — edge_tts ko-KR-SunHiNeural로 미리 만든 mp3(대사 5개 + 인사). 용량 약 96KB */
+  var VOICE_FILES = [
+    'assets/dorae/voice-1.mp3', 'assets/dorae/voice-2.mp3', 'assets/dorae/voice-3.mp3',
+    'assets/dorae/voice-4.mp3', 'assets/dorae/voice-5.mp3'
+  ];
+  var HELLO_VOICE = 'assets/dorae/voice-hello.mp3';
+  var voiceEl = null;
+  /* 벽에 닿아 방향을 바꿈 때·서 있을 때 쓰는 측면 자세 — 정면(stand)은 만졌을 때만 */
+  var SIDE_FRAME = WALK_FRAMES[1];
   var WALK_MS = 160;
   var yard = null, walker = null, flip = null, bubble = null, artImg = null;
   var x = 0, dir = 1, maxX = 0, rafId = 0, lastT = 0, dogW = 70, mode = '';
@@ -11540,6 +11592,12 @@ var ART_ORDER = [
       p.src = list[i];
       preloadImgs.push(p);
     }
+  }
+  /* 대사 음성은 처음 만질 때 늦지 않게 미리 받아 둔다 */
+  function preloadVoices() {
+    try {
+      for (var i = 0; i < VOICE_FILES.length; i++) { var a = new Audio(); a.preload = 'auto'; a.src = VOICE_FILES[i]; }
+    } catch (e) {}
   }
   function setFrame(src) {
     if (!artImg) return;
@@ -11575,7 +11633,7 @@ var ART_ORDER = [
     yard.className = 'dorae-yard as-strip';
     yard.setAttribute('aria-hidden', 'true');
     yard.innerHTML = '<button class="dorae-walker" id="doraeWalker" type="button" tabindex="-1" aria-label="도래와 인사하기">' +
-      '<span class="dorae-flip" id="doraeFlip"><span class="dorae-art"><img src="' + STAND_FRAME + '" alt="" draggable="false"></span></span>' +
+      '<span class="dorae-flip" id="doraeFlip"><span class="dorae-art"><img src="' + SIDE_FRAME + '" alt="" draggable="false"></span></span>' +
       '<span class="dorae-shadow"></span>' +
       '<span class="dorae-bubble" id="doraeBubble"></span>' +
       '</button>';
@@ -11585,6 +11643,7 @@ var ART_ORDER = [
     bubble = document.getElementById('doraeBubble');
     artImg = walker.querySelector('.dorae-art img');
     preloadFrames();
+    preloadVoices();
     walker.addEventListener('click', onTap);
     window.addEventListener('resize', function () { place(); });
     window.addEventListener('orientationchange', function () { window.setTimeout(place, 260); });
@@ -11639,12 +11698,14 @@ var ART_ORDER = [
     var moving = false;
     if (canMove() && maxX > 0 && now >= pauseUntil) {
       x += dir * SPEED * dt / 1000;
-      if (x >= maxX) { x = maxX; dir = -1; pauseUntil = now + 900 + Math.random() * 1300; face(); }
-      else if (x <= 0) { x = 0; dir = 1; pauseUntil = now + 700 + Math.random() * 1100; face(); }
+      if (x >= maxX) { x = maxX; dir = -1; pauseUntil = now + 150 + Math.random() * 200; face(); }
+      else if (x <= 0) { x = 0; dir = 1; pauseUntil = now + 150 + Math.random() * 200; face(); }
       moving = true;
       apply();
     }
-    /* 걷는 동안 160ms 마다 발을 번갈아 내딛고, 멈추면 서 있는 포즈로 돌아간다 */
+    /* 걷는 동안 160ms 마다 발을 번갈아 내딛는다.
+       문에 닿아 잠깐 멈출 때는 정면(stand)으로 바꾸지 않고 측면 자세를 그대로 둔다 —
+       프레임이 갑자기 커졌다 작아지며 방향이 뒤집히던 튐을 없앴다. */
     if (moving) {
       if (!wasMoving) { walkIdx = 0; frameClock = 0; setFrame(WALK_FRAMES[0]); }
       frameClock += dt;
@@ -11653,10 +11714,6 @@ var ART_ORDER = [
         walkIdx = (walkIdx + 1) % WALK_FRAMES.length;
         setFrame(WALK_FRAMES[walkIdx]);
       }
-    } else if (wasMoving || walkIdx !== 0 || frameClock !== 0) {
-      walkIdx = 0;
-      frameClock = 0;
-      setFrame(STAND_FRAME);
     }
     wasMoving = moving;
     if (walker.classList.contains('is-walking') !== moving) walker.classList.toggle('is-walking', moving);
@@ -11678,12 +11735,33 @@ var ART_ORDER = [
     bubble.textContent = '';
   }
 
+  /* 기록된 도래 목소리로 대사를 읽어 준다. 연속으로 만지면 앞 목소리를 끊고 새로 재생.
+     파일이 없거나 재생이 막히면 기기 TTS(speak)로 한 번 더 시도한다. */
+  function playVoice(src, text) {
+    try {
+      if (voiceEl) { try { voiceEl.pause(); } catch (e) {} voiceEl = null; }
+      var a = new Audio(src);
+      a.preload = 'auto';
+      voiceEl = a;
+      var fallback = function () {
+        if (voiceEl !== a) return;                 /* 이미 다음 대사로 넘어갔으면 조용히 무시 */
+        try { if (typeof stopSpeak === 'function') stopSpeak(); } catch (e) {}
+        try { speak(text, 'ko-KR'); } catch (e) {}
+      };
+      a.addEventListener('error', fallback, { once: true });
+      var pr = a.play();
+      if (pr && typeof pr.catch === 'function') pr.catch(fallback);
+    } catch (e) {
+      try { speak(text, 'ko-KR'); } catch (e2) {}
+    }
+  }
+
   function onTap(e) {
     if (e && e.preventDefault) e.preventDefault();
     if (e && e.stopPropagation) e.stopPropagation();
     var now = Date.now();
-    pauseUntil = now + 2000;
-    happyUntil = now + 1820;
+    pauseUntil = now + 2060;
+    happyUntil = now + 2000;
     walker.classList.remove('is-happy');
     void walker.offsetWidth;
     walker.classList.add('is-happy');
@@ -11691,8 +11769,11 @@ var ART_ORDER = [
     walkIdx = 0;
     frameClock = 0;
     setFrame(STAND_FRAME);
-    showBubble(LINES[Math.floor(Math.random() * LINES.length)], 2200);
-    blip();
+    var idx = Math.floor(Math.random() * LINES.length);
+    var line = LINES[idx];
+    showBubble(line, 2200);
+    /* 도래 목소리(mp3)로 대사를 읽고, 실패하면 기기 TTS로 넘어간다 */
+    playVoice(VOICE_FILES[idx], line);
   }
 
   /* 가벼운 터치 소리(멍 + 반짝) — 기존 효과음·음성과 따로 노는 작은 WebAudio */

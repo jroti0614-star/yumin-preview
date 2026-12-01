@@ -126,6 +126,18 @@ main{padding:14px 16px 0;}
 .praise-stamp-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #e8cf91;}
 .praise-stamp-btn[disabled]{opacity:.6;}
 
+/* ── 화면 끄기 (부모 폰 → 태블릿) ─────────────────── */
+.screen-off-btn{display:flex;align-items:center;justify-content:flex-start;gap:11px;width:100%;
+  margin:12px 0 2px;padding:14px 16px;border-radius:15px;border:1px solid #d8d2f7;
+  background:linear-gradient(135deg,#332e5e,#4b3fc0);color:#fff;text-align:left;
+  box-shadow:0 4px 14px rgba(75,63,192,.18);}
+.screen-off-btn:active{transform:translateY(1px);}
+.screen-off-btn b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.01em;}
+.screen-off-btn small{display:block;font-size:11.5px;color:#d9d4ff;margin-top:3px;font-weight:500;}
+.screen-off-btn .so-ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:rgba(255,255,255,.14);font-size:18px;flex:0 0 auto;}
+.screen-off-btn[disabled]{opacity:.6;}
+
 /* ── 녹음 ─────────────────────────────────────────── */
 .rec-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
 .rec-actions .btn{flex:1;min-width:104px;}
@@ -391,6 +403,14 @@ main{padding:14px 16px 0;}
         <div class="label">지금 잠금<small>지금 바로 태블릿을 잠가요</small></div>
         <button class="toggle" id="remoteToggle" type="button" aria-pressed="false" aria-label="지금 잠금"><i></i></button>
       </div>
+      <button class="screen-off-btn" id="screenOffBtn" type="button">
+        <span class="so-ico" aria-hidden="true">🌙</span>
+        <span>
+          <b>태블릿 화면 끄기</b>
+          <small>누르면 태블릿 화면이 바로 꺼져요</small>
+        </span>
+      </button>
+      <p class="hint" style="margin:6px 0 0;">잠금과 달라요 — 학습을 막지 않고 화면만 꺼요. 태블릿을 다시 켜면 하던 화면 그대로예요.</p>
       <p class="state" id="timeState"></p>
     </div>
   </section>
@@ -777,6 +797,7 @@ main{padding:14px 16px 0;}
     d.voices = normalizeVoices(s.voices);
     d.promises = normalizePromises(s.promises);
     d.slots = normalizeSlots(s.slots);
+    d.screenOffAt = num(s.screenOffAt, 0);
     d.syncedAt = num(s.syncedAt, 0);
     return d;
   }
@@ -1493,6 +1514,15 @@ main{padding:14px 16px 0;}
   $('remoteToggle').addEventListener('click', function () {
     if (!settings) return;
     push({ remoteLock: !settings.remoteLock }, settings.remoteLock ? '잠금을 풀었어요' : '지금 태블릿을 잠갔어요');
+  });
+  /* 🌙 태블릿 화면 끄기 — 잠금(remoteLock)과 별개로, 태블릿이 다음 확인 때 화면만 끈다.
+     같은 시각 값이 두 번 가지 않도록 누를 때마다 새 시각을 찍는다. */
+  $('screenOffBtn').addEventListener('click', function () {
+    if (!settings) return;
+    var btn = this;
+    btn.disabled = true;
+    setTimeout(function () { btn.disabled = false; }, 4000);
+    push({ screenOffAt: Date.now() }, '태블릿 화면을 껐어요');
   });
   $('lockStart').addEventListener('change', function () {
     if (!settings) return;

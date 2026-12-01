@@ -32,6 +32,7 @@
     lockStart: '21:00',
     lockEnd: '07:00',
     remoteLock: false,      /* 부모가 지금 잠금 */
+    screenOffAt: 0,         /* 부모가 보낸 '화면 끄기' 시각(epoch ms) — 2분 안의 새 값만 1회 처리 */
     bonusDate: '',          /* 오늘만 연장한 날짜 */
     bonusMinutes: 0,        /* 오늘만 연장한 시간(분) */
     remoteCommand: null,     /* 부모 폰에서 보낸 1회성 호출 */
@@ -479,6 +480,7 @@
       out.lockStart = /^\d\d:\d\d$/.test(s.lockStart) ? s.lockStart : out.lockStart;
       out.lockEnd = /^\d\d:\d\d$/.test(s.lockEnd) ? s.lockEnd : out.lockEnd;
       out.remoteLock = !!s.remoteLock;
+      out.screenOffAt = Math.max(0, Math.round(num(s.screenOffAt, 0)));
       out.bonusDate = typeof s.bonusDate === 'string' ? s.bonusDate : '';
       out.bonusMinutes = Math.min(240, Math.max(0, Math.round(num(s.bonusMinutes, 0))));
       var rc = s.remoteCommand;

@@ -825,7 +825,7 @@
     var s = equippedCar(), p = extra.car.preview;
     var shown = shownCar();
     var list_ = carOptions()[tab] || [];
-    var sig = tab + '|' + (s.police || 'patrol') + '|' + extra.car.owned.join(',') + '|' + JSON.stringify(s) + '|' + (p ? p.type + ':' + p.value : '') + '|' + ticketBalance();
+    var sig = tab + '|' + (s.police || 'patrol') + '|' + extra.car.owned.join(',') + '|' + JSON.stringify(s) + '|' + (p ? p.type + ':' + p.value : '') + '|' + ticketBalance() + '|lv' + levelNow();
     if (cats.dataset.sig !== tab) {
       cats.innerHTML = CAT_ORDER.map(function(cat){
         return '<button type="button" class="v2-cat' + (cat === tab ? ' on' : '') + '" data-cat="' + cat + '"><span aria-hidden="true">' + CAT_ICON[cat] + '</span>' + CAT_LABEL[cat] + '</button>';

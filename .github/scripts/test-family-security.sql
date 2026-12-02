@@ -44,7 +44,7 @@ begin
 end
 $$;
 
-do $$
+do $
 begin
   begin
     insert into public.family_state (id, settings)
@@ -66,6 +66,39 @@ begin
     when invalid_parameter_value then null;
   end;
 end
-$$;
+$;
+
+-- Valid tablet-reported acknowledgement is accepted.
+update public.family_state
+   set settings = settings || jsonb_build_object(
+     'remoteCommandAck',
+     jsonb_build_object(
+       'id', 'valid-command-1',
+       'status', 'shown',
+       'at', extract(epoch from now()) * 1000
+     )
+   )
+ where id = 'family-a';
+
+-- A malformed acknowledgement status is rejected.
+do $
+begin
+  begin
+    update public.family_state
+       set settings = settings || jsonb_build_object(
+         'remoteCommandAck',
+         jsonb_build_object(
+           'id', 'valid-command-1',
+           'status', 'pretend-executed',
+           'at', extract(epoch from now()) * 1000
+         )
+       )
+     where id = 'family-a';
+    raise exception 'invalid acknowledgement unexpectedly succeeded';
+  exception
+    when invalid_parameter_value then null;
+  end;
+end
+$;
 
 reset role;

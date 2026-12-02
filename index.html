@@ -11608,7 +11608,7 @@ var ART_ORDER = [
     try { snap.presence = presenceSnapshot(); } catch (e) {}
     /* 부모님 폰 '리포트' 탭: 최근 30일 사용 기록 + 기기 상태 */
     try {
-      var usage = readUsageReport(false);
+      var usage = USAGE.data;
       if (usage) snap.usage = usage;
       snap.device = deviceState();
     } catch (e) {}

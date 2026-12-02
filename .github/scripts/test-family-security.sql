@@ -80,6 +80,45 @@ update public.family_state
    )
  where id = 'family-a';
 
+-- Valid recent command history is accepted.
+update public.family_state
+   set settings = settings || jsonb_build_object(
+     'remoteCommandHistory',
+     jsonb_build_array(jsonb_build_object(
+       'id', 'valid-command-1',
+       'status', 'acknowledged',
+       'at', extract(epoch from now()) * 1000,
+       'createdAt', extract(epoch from now()) * 1000 - 2000,
+       'kind', 'preset',
+       'sender', '아빠',
+       'text', '밥 먹자'
+     ))
+   )
+ where id = 'family-a';
+
+-- Invalid history state is rejected.
+do $test$
+begin
+  begin
+    update public.family_state
+       set settings = settings || jsonb_build_object(
+         'remoteCommandHistory',
+         jsonb_build_array(jsonb_build_object(
+           'id', 'valid-command-1',
+           'status', 'pretend-executed',
+           'at', extract(epoch from now()) * 1000,
+           'createdAt', extract(epoch from now()) * 1000 - 2000,
+           'kind', 'preset'
+         ))
+       )
+     where id = 'family-a';
+    raise exception 'invalid command history unexpectedly succeeded';
+  exception
+    when invalid_parameter_value then null;
+  end;
+end
+$test$;
+
 -- A malformed acknowledgement status is rejected.
 do $test$
 begin

@@ -108,6 +108,11 @@ class MainActivity : Activity() {
         } else {
             webView.restoreState(savedInstanceState)
         }
+
+        // First-run guardian setup is shown once, before the child uses the launcher.
+        if (!prefs.getBoolean("initial_setup_complete", false)) {
+            webView.post { showInitialSetupDialog() }
+        }
     }
 
     @Deprecated("Deprecated in Android API; retained for MediaProjection consent compatibility")
@@ -165,6 +170,50 @@ class MainActivity : Activity() {
         } catch (e: IllegalArgumentException) {
             Toast.makeText(this, "허용 앱 설정을 확인해 주세요.", Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun showInitialSetupDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("별별 탐험대 처음 설정")
+            .setMessage(
+                "보호자가 먼저 설정해 주세요.\\n\\n" +
+                    "1. 보호자 PIN 만들기\\n" +
+                    "2. 기기 잠금 상태 확인하기\\n" +
+                    "3. 부모 앱 연결과 원격 기능 점검하기\\n\\n" +
+                    "화면 공유는 안드로이드 보안 정책상 새 공유 세션을 시작할 때 시스템 확인이 다시 필요할 수 있습니다. " +
+                    "처음 설정만으로 영구 승인되지는 않습니다."
+            )
+            .setNegativeButton("나중에", null)
+            .setPositiveButton("보호자 설정 시작") { _, _ ->
+                if (prefs.contains("pin_hash")) {
+                    prefs.edit().putBoolean("initial_setup_complete", true).apply()
+                    showInitialSetupSummary()
+                } else {
+                    showPinSetupDialog()
+                }
+            }
+            .show()
+    }
+
+    private fun showInitialSetupSummary() {
+        val ownerReady = devicePolicyManager.isDeviceOwnerApp(packageName)
+        val lockText = if (ownerReady) {
+            "기기 소유자 설정: 완료"
+        } else {
+            "기기 소유자 설정: 아직 안 됨\\n완전한 키오스크 잠금에는 별도 기기 소유자 등록이 필요합니다."
+        }
+        AlertDialog.Builder(this)
+            .setTitle("보호자 초기 설정 안내")
+            .setMessage(
+                "보호자 PIN이 준비됐습니다.\\n\\n" +
+                    lockText + "\\n\\n" +
+                    "실시간 화면 공유는 아직 영상 연결 기능을 개발 중이며, " +
+                    "안드로이드 시스템 권한 확인을 새 세션마다 요청할 수 있습니다. " +
+                    "유민이가 승인할 필요가 없도록 보호자가 태블릿에서 이 확인을 처리해 주세요.\\n\\n" +
+                    "설정을 마친 뒤 보호자 PIN으로 유민이 모드에 전환할 수 있습니다."
+            )
+            .setPositiveButton("확인", null)
+            .show()
     }
 
     private fun showGuardianDialog() {
@@ -243,10 +292,12 @@ class MainActivity : Activity() {
                             prefs.edit()
                                 .putString("pin_salt", salt.joinToString("") { "%02x".format(it) })
                                 .putString("pin_hash", hashPin(a, salt))
+                                .putBoolean("initial_setup_complete", true)
                                 .apply()
                             Toast.makeText(this, "보호자 PIN이 저장됐습니다.", Toast.LENGTH_LONG).show()
                             activateParentMode()
                             dialog.dismiss()
+                            showInitialSetupSummary()
                         }
                     }
                 }

@@ -11933,6 +11933,8 @@ var ART_ORDER = [
     if (!s) return;
     try { handleScreenOffAt(s.screenOffAt); } catch (e) {}
     try { applyParentDeviceSettings(s); } catch (e) {}
+    /* 앱별 하루 사용 제한 설정을 태블릿 네이티브 저장소에도 보관한다 */
+    try { callBridge('setAppTimeLimits', [JSON.stringify(s.appTimeLimits || {})]); } catch (e) {}
     try { if (typeof renderAppDrawer === 'function') renderAppDrawer(); } catch (e) {}
     try {
       if (s.remoteCommand) showRemoteCall(s.remoteCommand, s.voiceClip, voiceClipFor(s, s.remoteCommand));

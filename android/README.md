@@ -58,8 +58,13 @@ adb shell dpm set-device-owner kr.yumin.studyroom/.YuminDeviceAdminReceiver
 - APK를 내려받은 뒤 SHA-256을 검증하고 Android 패키지 설치 확인 화면을 엽니다.
 - 일반 Android 앱은 사용자 승인 없이 자기 자신을 조용히 업데이트할 수 없습니다. Device Owner/관리형 배포 조건을 별도로 충족하지 않는 한 설치 확인이 필요합니다.
 
-## 실시간 화면 공유 설계 상태
-실시간 화면 공유는 Android MediaProjection 사용자 동의, foreground service, WebRTC 영상 전송, 보호자 인증 기반 signaling이 모두 필요합니다. 현재 브리지/OTA 작업만으로는 화면 영상이 부모 앱으로 전송되지 않습니다. 이를 활성화하기 전에 가족별 비공개 signaling 채널과 RLS 정책, 세션 만료 및 화면 공유 종료 처리를 구현해야 합니다.
+## 실시간 화면 공유 진행 상태
+- 부모 앱의 `실시간 화면 보기 요청` 버튼이 가족 설정 동기화로 태블릿에 요청을 전달합니다.
+- 태블릿은 요청을 받으면 Android `MediaProjectionManager` 시스템 동의 창을 표시합니다.
+- 보호자가 태블릿에서 허용/취소를 직접 선택하고, 결과를 WebView에 돌려줍니다.
+- **현재는 화면 캡처 권한 승인 흐름까지만 연결되어 있습니다. 화면 영상 전송, 부모 앱 영상 재생, 원격 터치 조작은 아직 구현되지 않았습니다.**
+- 실제 영상 연결에는 MediaProjection foreground service, WebRTC PeerConnection, 가족 계정별 비공개 signaling 채널(RLS 포함), TURN relay, 세션 만료·종료 처리가 추가로 필요합니다.
+- 화면 공유는 요청 시마다 태블릿 시스템 동의를 받아야 하며, 몰래 또는 무단으로 화면을 캡처하지 않습니다.
 
 ## 아직 구현하지 않은 항목
 - 하루 총 사용 2시간 및 영상 30분 제한

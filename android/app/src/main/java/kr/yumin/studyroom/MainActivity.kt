@@ -219,6 +219,13 @@ class MainActivity : Activity() {
                     "유민이가 승인할 필요가 없도록 보호자가 태블릿에서 이 확인을 처리해 주세요.\\n\\n" +
                     "설정을 마친 뒤 보호자 PIN으로 유민이 모드에 전환할 수 있습니다."
             )
+            .setNeutralButton("사용 시간 권한 설정") { _, _ ->
+                try {
+                    startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                } catch (_: Exception) {
+                    Toast.makeText(this, "설정 화면을 열지 못했어요.", Toast.LENGTH_SHORT).show()
+                }
+            }
             .setPositiveButton("확인", null)
             .show()
     }

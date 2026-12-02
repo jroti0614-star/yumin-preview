@@ -1506,9 +1506,16 @@
   var ROLE_LABEL = { mom: '👩 엄마', dad: '👨 아빠' };
 
   function newSixDigit() {
-    var n = 0;
-    try { n = crypto.getRandomValues(new Uint32Array(1))[0]; } catch (e) { n = Math.floor(Math.random() * 900000); }
-    return String(100000 + (n % 900000));
+    if (!global.crypto || typeof global.crypto.getRandomValues !== 'function') {
+      throw new Error('secure_random_unavailable');
+    }
+    var limit = Math.floor(4294967296 / 900000) * 900000;
+    var values = new Uint32Array(1);
+    for (var i = 0; i < 8; i++) {
+      global.crypto.getRandomValues(values);
+      if (values[0] < limit) return String(100000 + (values[0] % 900000));
+    }
+    throw new Error('secure_random_unavailable');
   }
   function famRows(path) { return request('GET', path); }
 

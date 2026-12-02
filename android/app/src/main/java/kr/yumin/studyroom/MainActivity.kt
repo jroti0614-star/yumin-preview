@@ -162,8 +162,8 @@ class MainActivity : Activity() {
         }
         // Third-party cookies are unnecessary for the first-party launcher and parent flows.
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false)
-        // Origin-restricted bridge pilot. Keep legacy calls until all synchronous
-        // web call sites are migrated to the asynchronous message protocol.
+        // Origin-restricted bridge only. Unsupported WebView versions fail closed:
+        // no legacy JavaScript interface is exposed as a fallback.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             WebViewCompat.addWebMessageListener(
                 webView,
@@ -185,7 +185,6 @@ class MainActivity : Activity() {
                 }
             }
         }
-        webView.addJavascriptInterface(YuminLauncherBridge(), "YuminLauncherBridge")
         webView.webChromeClient = object : WebChromeClient() {
             override fun onJsConfirm(
                 view: WebView?,

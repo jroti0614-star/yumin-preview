@@ -1921,6 +1921,16 @@ main{padding:16px 16px 0;}
       ctag.addEventListener('click', function () { finishClaim(r); });
       row.appendChild(ctag);
     }
+    if (!done) {
+      /* 반려 — 아직 쓰지 않은 요청을 아이에게 돌려준다(소원 쿠폰은 쿠폰 장수까지) */
+      var rej = document.createElement('button');
+      rej.type = 'button';
+      rej.className = 'mini warn claim-reject';
+      rej.textContent = '반려';
+      rej.setAttribute('aria-label', (r.name || '기록') + ' 반려');
+      rej.addEventListener('click', function () { rejectClaim(r); });
+      row.appendChild(rej);
+    }
     var del = document.createElement('button');
     del.type = 'button';
     del.className = 'mini danger claim-del';
@@ -1929,6 +1939,53 @@ main{padding:16px 16px 0;}
     del.addEventListener('click', function () { deleteClaim(r); });
     row.appendChild(del);
     return row;
+  }
+
+  /* ── 반려(쿠폰 돌려주기) ────────────────────────────────
+     아직 완료하지 않은 약속·소원 쿠폰 요청을 아이에게 돌려준다.
+     · 요청은 requests 에서 빼고 requestsDeleted 에 남겨 동기화로 되살아나지 않게 한다.
+     · 소원 쿠폰은 차감했던 쿠폰 장수를 book.refunds 에 '요청 id 하나당 한 번' 남긴다.
+       태블릿이 이 목록에서 아직 돌려주지 않은 id 만 한 번씩 더한다(중복 환불 없음).
+     · 약속 쿠폰은 settings.promises 의 doneAt 을 찍지 않으므로 달성 상태가 그대로 남고,
+       요청만 접혀 아이가 다시 '부모님께 알리기'를 누를 수 있다. */
+  function rejectClaim(r) {
+    if (!r || r.id == null || !book || !Array.isArray(book.requests)) return;
+    var id = String(r.id);
+    var name = String(r.name || '쿠폰');
+    var isCoupon = r.kind !== 'promise';
+    var n = isCoupon ? Math.max(1, Math.floor(num(r.tickets, 1))) : 0;
+    var ask = isCoupon
+      ? '"' + name + '" 소원 쿠폰을 반려할까요?\n\n유민이에게 쿠폰 ' + n + '장을 돌려주고, 다시 열어 볼 수 있게 해요.'
+      : '"' + name + '" 약속 쿠폰을 반려할까요?\n\n유민이가 다시 부모님께 알릴 수 있어요. 모은 별은 그대로예요.';
+    var ok = true;
+    try { ok = window.confirm(ask); } catch (e) { ok = true; }
+    if (!ok) return;
+
+    /* 1) 요청 정리 — requestsDeleted 에 남겨 합집합 병합에서 되살아나지 않게 */
+    var kept = [], dead = Array.isArray(book.requestsDeleted) ? book.requestsDeleted.slice() : [];
+    book.requests.forEach(function (x) {
+      if (x && String(x.id) === id) return;
+      kept.push(x);
+    });
+    book.requests = kept;
+    if (dead.indexOf(id) < 0) dead.push(id);
+    book.requestsDeleted = dead.slice(-200);
+
+    /* 2) 환불 레코드 — 같은 요청 id 는 한 번만 */
+    var refunds = Array.isArray(book.refunds) ? book.refunds.slice() : [];
+    var dup = refunds.some(function (x) { return x && String(x.id) === id; });
+    if (!dup) {
+      refunds.push({
+        id: id, kind: isCoupon ? 'coupon' : 'promise', tickets: n,
+        name: name.slice(0, 40), at: Date.now(), by: '부모님'
+      });
+      book.refunds = refunds.slice(-60);
+    }
+    renderClaims();
+    renderSummary();
+    pushBook(isCoupon
+      ? '"' + name + '" 반려 · 태블릿에 쿠폰 ' + n + '장을 돌려줘요'
+      : '"' + name + '" 반려 · 유민이가 다시 알릴 수 있어요');
   }
 
   /* 한 건 지우기 — book.requests 에서 빼고 id 를 requestsDeleted 에 남겨 둔다.
@@ -2253,7 +2310,7 @@ main{padding:16px 16px 0;}
       var no = document.createElement('button');
       no.type = 'button';
       no.className = 'btn habit-no';
-      no.textContent = '다시 하기';
+      no.textContent = '반려 · 다시 하기';
       no.addEventListener('click', function () { decideHabit(r.id, 'redo', no); });
       var acts = document.createElement('div');
       acts.className = 'habit-acts';
@@ -2280,11 +2337,11 @@ main{padding:16px 16px 0;}
     if ($('habitState')) {
       $('habitState').textContent = decision === 'ok'
         ? '별 1개를 주기로 했어요 · 태블릿이 10초 안에 받아요'
-        : '다시 하기로 했어요 · 태블릿이 다시 안내해요';
+        : '반려했어요 · 별 없이 태블릿에서 다시 도전해요';
       $('habitState').className = 'state' + (decision === 'ok' ? ' ok' : '');
     }
     if (cfg.session) {
-      pushBook(decision === 'ok' ? '유민이 생활 미션을 칭찬했어요 (별 1개)' : '유민이에게 다시 해 보자고 했어요');
+      pushBook(decision === 'ok' ? '유민이 생활 미션을 칭찬했어요 (별 1개)' : '유민이 생활 미션을 반려했어요 · 별 없이 다시 도전');
     }
   }
 

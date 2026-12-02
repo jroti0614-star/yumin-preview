@@ -1,11 +1,11 @@
 {
-  "versionCode": 32,
-  "versionName": "0.9.23",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.23-debug.apk",
-  "sha256": "7cd7c1882bd4ac1ad4eb4a77d4fa098822a25a4903a5ef06cfa8ac5056b517bb",
-  "sizeBytes": 18214970,
-  "publishedAt": "2026-12-02T22:12:00+09:00",
-  "notes": "부모님 폰 '앱·계정' 탭의 🚀 태블릿 자동 업데이트 실행 한 번으로 태블릿이 새 버전을 내려받아 확인 창 없이(기기 소유자 키오스크) 스스로 설치하고 다시 켜져요 · 설치 중 내려받기 %·완료·실패가 부모님 폰에 그대로 보여요 · 태블릿이 꺼져 있으면 📷 지금 화면 보기가 기다리지 않고 바로 알려 줘요 · 부모님 폰 '홈 화면 앱 연결' 화면이 넓고 깔끔해졌어요 · versionCode 32 / versionName 0.9.23",
+  "versionCode": 33,
+  "versionName": "0.9.24",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.24-debug.apk",
+  "sha256": "3b76ff2e9258e845f764fe8555486e76d98a59f2163643b2054915b5d18ac2b3",
+  "sizeBytes": 18242050,
+  "publishedAt": "2026-12-02T22:41:06+09:00",
+  "notes": "👀 눈 보호(화면 거리 경고) — 태블릿이 10초에 한 번 전면 카메라로 얼굴이 얼마나 크게 보이는지만 확인하고, 30cm 안쪽으로 가까워지면 도래가 나와 \"너무 가까워요! 한 걸음 뒤로 물러나 볼까요?\" 하고 부드럽게 알려 줘요. 사진은 저장·전송하지 않고 메모리에서 바로 지워요 · 화면이 꺼져 있거나 취침 시간에는 쉬어요 · 부모님 폰 '시간·취침' 탭에서 👀 눈 보호를 켜고 끌 수 있어요(기본 켜짐) · versionCode 33 / versionName 0.9.24",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.23-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.24-debug.apk"
 }

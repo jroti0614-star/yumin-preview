@@ -177,6 +177,7 @@ begin
   -- 동일한 가족의 보호자도 이 값을 기록할 수 있으므로 기기 실행의 암호학적 증명으로 취급하지 않는다.
   if new.settings->'remoteCommandAck' is not null
      and new.settings->'remoteCommandAck' <> 'null'::jsonb
+     and new.settings->'remoteCommandAck' is distinct from v_old_settings->'remoteCommandAck'
      and (jsonb_typeof(new.settings->'remoteCommandAck') <> 'object'
        or coalesce(new.settings->'remoteCommandAck'->>'id', '') !~ '^[A-Za-z0-9_-]{1,90}
      and new.settings->'otaRequest' <> 'null'::jsonb

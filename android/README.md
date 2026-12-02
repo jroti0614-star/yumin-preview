@@ -7,6 +7,7 @@
 - Device Owner인 경우 Lock Task 허용 목록 설정
 - Device Owner인 경우 키오스크 잠금 자동 진입
 - 기본 잠금 상태에서 상태 표시줄/알림창/홈/최근 앱 기능 비활성화
+- WebView 브리지 `YuminLauncherBridge.getBatteryInfo()`로 태블릿 배터리 잔량·충전 상태 제공
 - 자녀 앱 실행은 Kotlin의 `approvedChildPackages` 목록에 포함된 패키지만 허용
 
 ## 빌드
@@ -41,5 +42,6 @@ adb shell dpm set-device-owner kr.yumin.studyroom/.YuminDeviceAdminReceiver
 - 보호자 전용 PIN 해제/설정 화면
 - 기기 재부팅 후 잠금 자동 복구 검증
 - 샤오신패드 실기기 호환성 테스트
+- 부모앱에서 태블릿 배터리 실시간 수신·표시 확인
 
 이 항목들은 키오스크 기본 동작을 실기기에서 확인한 뒤 추가합니다.

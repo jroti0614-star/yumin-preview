@@ -11159,10 +11159,15 @@ var ART_ORDER = [
 
   /* 태블릿 배터리 — 안드로이드 앱에서만 알 수 있다. 20초에 한 번만 새로 읽는다. */
   function readBattery() {
+    var bridge = window.YuminLauncherBridge;
+    /* 일반 웹브라우저(보호자 휴대폰 포함)에서는 태블릿 배터리를 읽거나 추정하지 않는다. */
+    if (!bridge || typeof bridge.getBatteryInfo !== 'function') {
+      PRESENCE.battery = null;
+      PRESENCE.batteryAt = 0;
+      return null;
+    }
     if (PRESENCE.battery && Date.now() - PRESENCE.batteryAt < 20000) return PRESENCE.battery;
     try {
-      var bridge = window.YuminLauncherBridge;
-      if (!bridge || typeof bridge.getBatteryInfo !== 'function') return PRESENCE.battery;
       var raw = bridge.getBatteryInfo();
       var info = typeof raw === 'string' ? JSON.parse(raw) : raw;
       if (!info || info.ok === false) return PRESENCE.battery;
@@ -11170,7 +11175,10 @@ var ART_ORDER = [
       if (!isFinite(level) || level < 0) return PRESENCE.battery;
       PRESENCE.battery = {
         level: Math.max(0, Math.min(100, Math.round(level))),
-        charging: !!info.charging
+        charging: !!info.charging,
+        source: 'android-native',
+        device: 'tablet',
+        updatedAt: Date.now()
       };
       PRESENCE.batteryAt = Date.now();
       return PRESENCE.battery;
@@ -11308,7 +11316,15 @@ var ART_ORDER = [
       updatedAt: new Date(PRESENCE.updatedAt || Date.now()).toISOString()
     };
     var battery = readBattery();
-    if (battery) snap.battery = { level: battery.level, charging: battery.charging };
+    if (battery && battery.source === 'android-native' && battery.device === 'tablet') {
+      snap.battery = {
+        level: battery.level,
+        charging: battery.charging,
+        source: battery.source,
+        device: battery.device,
+        updatedAt: new Date(battery.updatedAt || Date.now()).toISOString()
+      };
+    }
     return snap;
   }
 

@@ -238,6 +238,7 @@ main{padding:14px 16px 0;}
   padding:4px 11px;font-size:11.5px;font-weight:800;background:#fff;color:#4a4566;white-space:nowrap;}
 .battery-pill[hidden]{display:none;}
 .battery-pill[data-low="1"]{background:#fff1f3;border-color:#f7cdd4;color:#c0324a;}
+#deviceBatteryUpdated[data-stale="1"]{color:#b3701d;font-weight:700;}
 /* ── v0.9.21 · 태블릿 앱 관리 ────────────────────────── */
 .mg-row{display:flex;align-items:center;gap:7px;padding:9px 0;border-top:1px solid #f1eefb;}
 .mg-row:first-child{border-top:none;}
@@ -677,7 +678,7 @@ main{padding:18px 16px 0}
       <h2>🔋 태블릿 배터리</h2>
       <p class="hint">태블릿이 마지막으로 전송한 배터리 잔량과 충전 상태예요.</p>
       <div class="row">
-        <div class="label">현재 배터리</div>
+        <div class="label">마지막 수신 잔량</div>
         <div class="stepper"><b id="deviceBatteryLevel">확인 중</b></div>
       </div>
       <div class="row">
@@ -1785,27 +1786,42 @@ main{padding:18px 16px 0}
         ? '태블릿 마지막 접속: ' + new Date(seenAt).toLocaleString('ko-KR') + (presence && presence.kind !== 'off' ? ' · 연결 중' : ' · 현재 오프라인')
         : '태블릿 마지막 접속 기록이 아직 없어요.';
     }
-    /* 출처가 Android 네이티브 태블릿으로 확인된 값만 표시한다. 예전/브라우저 값은 거부한다. */
+    /* 태블릿 Android 네이티브에서 수집한 값만 인정한다. 오래된 값은 현재 잔량처럼 표시하지 않는다. */
     var valid = !!(cfg.session && b && b.source === 'android-native' && b.device === 'tablet'
       && typeof b.level === 'number' && b.level >= 0 && b.level <= 100);
+    var stamp = valid ? Date.parse(String(b.updatedAt || (p && p.updatedAt) || '')) : NaN;
+    var age = isFinite(stamp) && stamp > 0 ? Math.max(0, Date.now() - stamp) : Infinity;
+    var stale = valid && age > 5 * 60 * 1000;
+    var fresh = valid && !stale;
     if (pill && txt) {
-      pill.hidden = !valid;
-      if (valid) {
+      pill.hidden = !fresh;
+      if (fresh) {
         var low = b.level <= 20 && !b.charging;
         pill.setAttribute('data-low', low ? '1' : '0');
         txt.textContent = '🔋 ' + Math.round(b.level) + '%' + (b.charging ? ' ⚡충전 중' : (low ? ' 충전 필요' : ''));
       }
     }
-    if (levelEl) levelEl.textContent = valid ? Math.round(b.level) + '%' : '수신 대기';
-    if (chargingEl) chargingEl.textContent = valid ? (b.charging ? '⚡ 충전 중' : '충전 중 아님') : '정보 없음';
+    if (levelEl) {
+      levelEl.textContent = fresh ? Math.round(b.level) + '%' : (valid ? Math.round(b.level) + '% · 오래된 정보' : '수신 대기');
+    }
+    if (chargingEl) {
+      chargingEl.textContent = fresh
+        ? (b.charging ? '⚡ 충전 중' : '충전 중 아님')
+        : (valid ? (b.charging ? '마지막 수신 당시 충전 중' : '마지막 수신 당시 충전 중 아님') : '정보 없음');
+    }
     if (updatedEl) {
-      var stamp = b && Date.parse(String(b.updatedAt || ''));
-      updatedEl.textContent = valid
-        ? (isFinite(stamp) && stamp > 0 ? '태블릿 네이티브에서 수집 · 마지막 수신: ' + new Date(stamp).toLocaleString('ko-KR') : '태블릿 네이티브 배터리 정보 수신')
-        : '태블릿 네이티브 배터리 정보 수신 대기 중 · 보호자 휴대폰 배터리는 표시하지 않아요.';
+      updatedEl.setAttribute('data-stale', stale ? '1' : '0');
+      if (fresh) {
+        updatedEl.textContent = isFinite(stamp) && stamp > 0
+          ? '태블릿 네이티브 수집 · 마지막 수신: ' + new Date(stamp).toLocaleString('ko-KR')
+          : '태블릿 네이티브 배터리 정보 수신';
+      } else if (stale) {
+        updatedEl.textContent = '배터리 정보가 5분 넘게 갱신되지 않았어요. 위 잔량은 마지막 수신 값이며 현재 잔량과 다를 수 있어요.';
+      } else {
+        updatedEl.textContent = '태블릿 네이티브 배터리 정보 수신 대기 중 · 보호자 휴대폰 배터리는 표시하지 않아요.';
+      }
     }
   }
-
   /* ── 최대 볼륨 상한 ───────────────────────────────────── */
   function renderVolume() { renderVolumeSlider(); }
 

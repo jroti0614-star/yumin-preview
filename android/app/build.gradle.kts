@@ -11,8 +11,8 @@ android {
         applicationId = "kr.yumin.studyroom"
         minSdk = 26
         targetSdk = 35
-        versionCode = 21
-        versionName = "2.0.0"
+        versionCode = System.getenv("YUMIN_VERSION_CODE")?.toIntOrNull() ?: 21
+        versionName = System.getenv("YUMIN_VERSION_NAME") ?: "2.0.0"
     }
 
     buildTypes {

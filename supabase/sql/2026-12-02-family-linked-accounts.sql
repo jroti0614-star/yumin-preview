@@ -95,6 +95,9 @@ declare
   v_uid uuid := auth.uid();
   v_family_id text;
   v_role text;
+  v_old_settings jsonb := '{}'::jsonb;
+  v_cmd jsonb;
+  v_created numeric;
 begin
   if v_uid is null then
     raise exception 'authentication required' using errcode = '42501';
@@ -105,8 +108,11 @@ begin
   end if;
 
   v_family_id := new.id::text;
-  if tg_op = 'UPDATE' and old.id::text <> v_family_id then
-    raise exception 'family row id cannot be changed' using errcode = '42501';
+  if tg_op = 'UPDATE' then
+    if old.id::text <> v_family_id then
+      raise exception 'family row id cannot be changed' using errcode = '42501';
+    end if;
+    v_old_settings := coalesce(old.settings, '{}'::jsonb);
   end if;
 
   if v_uid = 'fff6a68c-2ee3-40d1-8ace-1c29d6e200a2'::uuid
@@ -122,6 +128,68 @@ begin
 
   if v_role is null or v_role not in ('mom', 'dad') then
     raise exception 'not an authorized parent in this family' using errcode = '42501';
+  end if;
+
+  -- 원격 호출은 서버에서도 종류·형식·유효기간을 검증한다.
+  v_cmd := new.settings->'remoteCommand';
+  if v_cmd is not null and v_cmd <> 'null'::jsonb
+     and v_cmd is distinct from v_old_settings->'remoteCommand' then
+    if jsonb_typeof(v_cmd) <> 'object'
+       or coalesce(v_cmd->>'id', '') !~ '^[A-Za-z0-9_-]{1,90}$'
+       or coalesce(v_cmd->>'kind', '') not in ('preset', 'praise', 'voice')
+       or coalesce(jsonb_typeof(v_cmd->'createdAt') <> 'number', true)
+       or length(coalesce(v_cmd->>'text', '')) > 140
+       or length(coalesce(v_cmd->>'emoji', '')) > 12 then
+      raise exception 'invalid remote command' using errcode = '22023';
+    end if;
+
+    v_created := (v_cmd->>'createdAt')::numeric;
+    if v_created < extract(epoch from now()) * 1000 - 600000
+       or v_created > extract(epoch from now()) * 1000 + 60000 then
+      raise exception 'remote command expired' using errcode = '22023';
+    end if;
+
+    if v_cmd->>'kind' = 'preset'
+       and coalesce(v_cmd->>'preset', '') not in ('meal', 'brush', 'bed', 'come', 'clean', 'wash') then
+      raise exception 'unknown remote preset' using errcode = '22023';
+    end if;
+
+    if v_cmd->>'kind' = 'praise'
+       and (coalesce(jsonb_typeof(v_cmd->'stars') <> 'number', true)
+         or (v_cmd->>'stars')::numeric < 0
+         or (v_cmd->>'stars')::numeric > 5) then
+      raise exception 'invalid praise command' using errcode = '22023';
+    end if;
+
+    if v_cmd->>'kind' = 'voice'
+       and (jsonb_typeof(new.settings->'voiceClip') <> 'object'
+         or length(coalesce(new.settings->'voiceClip'->>'data', '')) > 200000
+         or coalesce(new.settings->'voiceClip'->>'data', '') !~ '^data:audio/(webm|mp4|ogg|mpeg|aac|m4a|x-m4a)(;[^,]*)?;base64,') then
+      raise exception 'invalid voice message payload' using errcode = '22023';
+    end if;
+  end if;
+
+  if new.settings->'otaRequest' is not null
+     and new.settings->'otaRequest' <> 'null'::jsonb
+     and new.settings->'otaRequest' is distinct from v_old_settings->'otaRequest'
+     and (coalesce(new.settings->'otaRequest'->>'id', '') !~ '^[A-Za-z0-9_-]{1,90}$'
+       or coalesce(jsonb_typeof(new.settings->'otaRequest'->'at') <> 'number', true)) then
+    raise exception 'invalid OTA request' using errcode = '22023';
+  end if;
+
+  if new.settings->'screenShareRequest' is not null
+     and new.settings->'screenShareRequest' <> 'null'::jsonb
+     and new.settings->'screenShareRequest' is distinct from v_old_settings->'screenShareRequest'
+     and (coalesce(new.settings->'screenShareRequest'->>'id', '') !~ '^[A-Za-z0-9_-]{1,90}$'
+       or coalesce(jsonb_typeof(new.settings->'screenShareRequest'->'at') <> 'number', true)) then
+    raise exception 'invalid screen share request' using errcode = '22023';
+  end if;
+
+  if new.settings->'uninstallReq' is not null
+     and new.settings->'uninstallReq' <> 'null'::jsonb
+     and new.settings->'uninstallReq' is distinct from v_old_settings->'uninstallReq'
+     and coalesce(new.settings->'uninstallReq'->>'pkg', '') !~ '^[A-Za-z0-9_]+([.][A-Za-z0-9_]+)+$' then
+    raise exception 'invalid app removal request' using errcode = '22023';
   end if;
 
   return new;

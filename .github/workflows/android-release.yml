@@ -1,0 +1,66 @@
+name: Release Yumin Android OTA
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+          accept-android-sdk-licenses: true
+
+      - name: Build APK
+        run: gradle --no-daemon -p android assembleDebug
+
+      - name: Prepare OTA manifest
+        id: ota
+        shell: bash
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          CODE="$((21 + GITHUB_RUN_NUMBER))"
+          mkdir -p release
+          cp "$APK" release/yumin-studyroom.apk
+          cat > release/yumin-update.json <<EOF
+          {
+            "versionName": "$VERSION",
+            "versionCode": $CODE,
+            "apkUrl": "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/yumin-studyroom.apk",
+            "sha256": "$SHA",
+            "notes": "별별 탐험대 네이티브 업데이트"
+          }
+          EOF
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "유민공부방 ${{ github.ref_name }}"
+          generate_release_notes: true
+          files: |
+            release/yumin-studyroom.apk
+            release/yumin-update.json

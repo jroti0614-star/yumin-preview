@@ -1481,15 +1481,51 @@ main{padding:18px 16px 0}
     }
     var callAck = settings.remoteCommandAck;
     var callAckEl = $('callState');
-    if (callAckEl && settings.remoteCommand && callAck
-      && callAck.id === settings.remoteCommand.id) {
-      var ackText = callAck.status === 'acknowledged' ? '태블릿에서 확인 버튼을 눌렀어요.'
-        : (callAck.status === 'shown' ? '태블릿 화면에 호출이 표시됐어요.'
-          : (callAck.status === 'expired' ? '호출 유효 시간이 지나 실행되지 않았어요.' : ''));
-      if (ackText) {
-        callAckEl.textContent = ackText;
-        callAckEl.className = 'state' + (callAck.status === 'acknowledged' ? ' ok' : '');
+    var activeCommand = settings.remoteCommand;
+    var activeAck = activeCommand && callAck && callAck.id === activeCommand.id ? callAck : null;
+    var retryable = activeCommand && (activeCommand.kind === 'preset' || activeCommand.kind === 'praise')
+      && (!activeAck || activeAck.status === 'expired')
+      && Date.now() - Number(activeCommand.createdAt || 0) >= 15000;
+    if (callAckEl && activeCommand) {
+      if (activeAck && activeAck.status === 'acknowledged') {
+        callAckEl.textContent = '태블릿에서 확인 버튼을 눌렀어요.';
+        callAckEl.className = 'state ok';
+      } else if (activeAck && activeAck.status === 'shown') {
+        callAckEl.textContent = '태블릿 화면에 호출이 표시됐어요. (실제 동작 완료를 뜻하지는 않아요.)';
+        callAckEl.className = 'state';
+      } else if (activeAck && activeAck.status === 'expired') {
+        callAckEl.textContent = '태블릿에서 호출 유효 시간이 지났어요.';
+        callAckEl.className = 'state err';
+      } else if (retryable) {
+        callAckEl.textContent = '15초 동안 태블릿 응답이 없어요. 연결 상태를 확인하거나 다시 보낼 수 있어요.';
+        callAckEl.className = 'state err';
       }
+    }
+    if (historyEl && retryable) {
+      var retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'btn soft';
+      retryBtn.textContent = '↻ 새 호출로 다시 보내기';
+      retryBtn.addEventListener('click', function () {
+        if (!settings || !settings.remoteCommand || settings.remoteCommand.id !== activeCommand.id) return;
+        retryBtn.disabled = true;
+        var retryCommand = {
+          kind: activeCommand.kind,
+          preset: activeCommand.preset || '',
+          text: activeCommand.text || '',
+          emoji: activeCommand.emoji || '',
+          stars: Number(activeCommand.stars || 0)
+        };
+        sendCommand(retryCommand, '새 호출로 다시 보냈어요').then(function (ok) {
+          retryBtn.disabled = false;
+          var status = $('callState');
+          if (status) {
+            status.textContent = ok ? '새 호출을 전송했어요. 태블릿의 응답을 기다리는 중이에요.' : '다시 보내지 못했어요. 연결을 확인해 주세요.';
+            status.className = 'state' + (ok ? '' : ' err');
+          }
+        });
+      });
+      historyEl.appendChild(retryBtn);
     }
     setToggle($('lockToggle'), !!settings.lockOn);
     setToggle($('remoteToggle'), !!settings.remoteLock);

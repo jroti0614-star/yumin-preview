@@ -2701,10 +2701,13 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
       <div class="card g-card" id="appUpdateCard">
         <h3>⬆️ 앱 업데이트</h3>
-        <p class="g-hint">태블릿에 깔린 앱 버전을 확인하고, 새 버전이 있으면 여기서 바로 내려받아 설치해요. 화면은 웹에서 자동으로 새로 받아요.</p>
+        <p class="g-hint">태블릿에 깔린 앱 버전을 확인하고, 새 버전이 있으면 여기서 바로 내려받아 설치해요. 화면은 웹에서 자동으로 새로 받아요. <b>🚀 원격 자동 업데이트</b>는 부모님 폰에서도 실행할 수 있어요.</p>
         <div class="upd-line">
           <span class="upd-ver" id="appVersionLabel">앱 버전 확인 중…</span>
           <button class="btn" id="appUpdateCheck" type="button">앱 업데이트 확인</button>
+        </div>
+        <div class="g-actions" style="margin-top:8px;">
+          <button class="btn primary" id="appUpdateAuto" type="button">🚀 지금 원격 자동 업데이트</button>
         </div>
         <p class="g-state" id="appUpdateState" role="status"></p>
         <p class="g-state" id="voiceState" role="status" hidden></p>
@@ -10083,11 +10086,15 @@ var ART_ORDER = [
      - installUpdate(url, sha256): 내려받아 설치 화면을 띄운다
      - setScreenPinning(true/false): 런처 화면을 고정한다(기본은 꺼짐) */
   var UPD = { info: null, latest: null, checking: false, pinOn: false };
+  /* v0.9.23: 원격 자동 업데이트 진행 상태 (함수보다 먼저 선언해야 버튼 초기화에서 쓸 수 있다) */
+  var OTA = { running: false, phase: '', timer: null };
 
   window.YuminUpdate = {
     onCheckResult: function (raw) { updReceive(raw); },
     onInstallState: function (raw) { updInstall(raw); },
-    onPinState: function (raw) { updPin(raw); }
+    onPinState: function (raw) { updPin(raw); },
+    /* v0.9.23: 원격 자동 업데이트(부모님 폰 → 태블릿) 진행 상황 */
+    onRemoteState: function (raw) { otaReceive(raw); }
   };
 
   function updBridge() {
@@ -10149,6 +10156,7 @@ var ART_ORDER = [
         updPinButton();
         renderSleepPinNote();
         updVoiceNote();
+        otaAutoButton();
         return;
       }
     }
@@ -10269,6 +10277,15 @@ var ART_ORDER = [
     var btn = this;
     setTimeout(function () { btn.disabled = false; }, 4000);
   });
+
+  var updAutoBtn = $('appUpdateAuto');
+  if (updAutoBtn) updAutoBtn.addEventListener('click', function () {
+    if (OTA.running) return;
+    var b = otaBridge();
+    if (!b) { otaSay('웹 미리보기에서는 자동 업데이트를 할 수 없어요. 태블릿 앱에서 열어 주세요.'); return; }
+    otaStart(false);
+  });
+  otaAutoButton();
 
   var pinBtn = $('pinToggle');
   if (pinBtn) pinBtn.addEventListener('click', function () {
@@ -12313,7 +12330,8 @@ var ART_ORDER = [
     var t = new Date(at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
     el.textContent = res && res.ok
       ? ('방금 화면을 찍어 보냈어요 · ' + t)
-      : ('화면을 찍지 못했어요' + (res && res.reason === 'permission' ? ' · 화면 보기 권한을 켜 주세요' : ''));
+      : ('화면을 찍지 못했어요' + (res && res.reason === 'permission' ? ' · 화면 보기 권한을 켜 주세요'
+        : (res && res.reason === 'screen_off' ? ' · 태블릿 화면이 꺼져 있어요' : '')));
   }
 
   /* ── 🔄 부모님 폰에서 보낸 '태블릿 앱 업데이트 확인' (v0.9.22) ──
@@ -12354,6 +12372,158 @@ var ART_ORDER = [
       publishUpdate({ ok: false, current: tabletVersionName(), error: '업데이트를 확인하지 못했어요' });
     }
   }
+  /* ── 🚀 원격 완전 자동 업데이트 (v0.9.23) ─────────────────
+     부모님 폰 '앱·계정' 탭에서 '태블릿 자동 업데이트 실행'을 누르면
+     remoteCommand(kind:'autoUpdate') 가 내려온다. 앱(네이티브)이 새 APK 를 내려받아
+     기기 소유자(키오스크)에서 확인 창 없이 설치하고, 앱이 다시 켜진다.
+     진행 상황은 앱의 onRemoteState(JSON) 로 들어오고, book.update 에 남겨
+     부모님 폰 '앱·계정' 탭에 그대로 보인다. */
+  function otaBridge() {
+    var b = window.YuminLauncherBridge;
+    return (b && typeof b.startRemoteOtaUpdate === 'function') ? b : null;
+  }
+  function otaAutoButton() {
+    var btn = $('appUpdateAuto');
+    if (!btn) return;
+    var can = !!otaBridge();
+    btn.disabled = !can || OTA.running;
+    btn.textContent = OTA.running ? '자동 업데이트 중…' : '🚀 지금 원격 자동 업데이트';
+    btn.title = can ? '' : '태블릿 앱에서만 실행할 수 있어요';
+  }
+  function otaSay(text) {
+    var el = $('appUpdateState');
+    if (el) el.textContent = text || '';
+  }
+  function otaPhaseText(res) {
+    var phase = String((res && res.phase) || '');
+    var latest = String((res && res.latest) || '');
+    var cur = String((res && res.current) || '');
+    var msg = String((res && res.message) || '');
+    if (phase === 'checking') return '새 버전이 있는지 확인하는 중이에요…';
+    if (phase === 'found') return '새 버전 v' + (latest || '?') + '을(를) 찾았어요. 내려받을게요.';
+    if (phase === 'downloading') {
+      var pct = Math.max(0, Math.min(100, Math.round(Number(res && res.percent) || 0)));
+      return '새 버전을 내려받는 중이에요… ' + pct + '%';
+    }
+    if (phase === 'installing') {
+      return (res && res.silent === false)
+        ? '설치 화면을 여는 중이에요…'
+        : '설치하는 중이에요… 확인 창 없이 설치해요';
+    }
+    if (phase === 'installed') return '업데이트를 마쳤어요' + (cur ? ' · v' + cur : '') + '. 잠시 뒤 앱이 다시 켜져요.';
+    if (phase === 'uptodate') return msg || ('지금이 최신 버전이에요' + (cur ? ' (v' + cur + ')' : ''));
+    if (phase === 'fallback') return '태블릿 화면에서 설치를 한 번만 확인해 주세요.';
+    if (phase === 'permission') return '태블릿 설정에서 이 앱의 ‘알 수 없는 앱 설치’를 허용해 주세요.';
+    if (phase === 'busy') return '이미 업데이트를 진행하고 있어요.';
+    if (phase === 'error') return msg || '업데이트에 실패했어요.';
+    return msg;
+  }
+  function otaStopWatch() {
+    if (OTA.timer) { clearTimeout(OTA.timer); OTA.timer = null; }
+  }
+  /* 앱이 응답을 멈춰도 버튼이 '진행 중'에 갇히지 않게 2분 30초 뒤 실패로 정리한다.
+     (내려받기 진행 상황이 올 때마다 다시 센다) */
+  function otaWatch() {
+    otaStopWatch();
+    OTA.timer = setTimeout(function () {
+      if (!OTA.running) return;
+      if (OTA.phase === 'installing') return;   /* 설치는 앱이 다시 켜질 때까지 걸릴 수 있다 */
+      OTA.running = false;
+      otaAutoButton();
+      otaSay('업데이트가 멈춘 것 같아요. 잠시 뒤 다시 시도해 주세요.');
+      publishUpdate({ ok: false, auto: true, phase: 'error', current: tabletVersionName(),
+        message: '업데이트가 끝나지 않았어요. 다시 시도해 주세요.',
+        error: '업데이트가 끝나지 않았어요' });
+    }, 150000);
+  }
+  function otaFinish() {
+    OTA.running = false;
+    otaStopWatch();
+    otaAutoButton();
+  }
+  function otaReceive(raw) {
+    var res = updParse(raw);
+    if (!res) return;
+    var phase = String(res.phase || '');
+    OTA.phase = phase;
+    OTA.running = (phase === 'checking' || phase === 'found' || phase === 'downloading' ||
+      phase === 'installing' || phase === 'busy');
+    if (OTA.running) otaWatch(); else otaStopWatch();
+    otaAutoButton();
+    var text = otaPhaseText(res);
+    otaSay(text);
+    publishUpdate({
+      ok: res.ok !== false,
+      pending: OTA.running,
+      auto: true,
+      phase: phase,
+      percent: Number(res.percent) || 0,
+      current: String(res.current || '') || tabletVersionName(),
+      latest: String(res.latest || ''),
+      hasUpdate: OTA.running && phase !== 'checking',
+      message: text,
+      error: phase === 'error' ? text : ''
+    });
+    if (!OTA.running) { try { $('appUpdateActions').hidden = true; } catch (e) {} }
+  }
+  function otaStart(fromRemote) {
+    var bridge = otaBridge();
+    if (!bridge) {
+      otaSay('웹 미리보기에서는 자동 업데이트를 할 수 없어요. 태블릿 앱에서 열어 주세요.');
+      publishUpdate({ ok: false, auto: true, phase: 'error', current: tabletVersionName(),
+        message: '태블릿 앱에서만 자동 업데이트할 수 있어요',
+        error: '태블릿 앱에서만 자동 업데이트할 수 있어요' });
+      return false;
+    }
+    if (OTA.running) return false;
+    OTA.running = true;
+    OTA.phase = 'checking';
+    otaAutoButton();
+    otaSay(fromRemote ? '부모님 폰에서 원격 자동 업데이트를 시작했어요…' : '새 버전을 확인하고 있어요…');
+    publishUpdate({ ok: true, pending: true, auto: true, phase: 'checking',
+      current: tabletVersionName(), message: '새 버전을 확인하는 중이에요…' });
+    otaWatch();
+    try {
+      if (bridge.startRemoteOtaUpdate() === false) {
+        otaFinish();
+        otaSay('업데이트를 시작하지 못했어요.');
+        return false;
+      }
+    } catch (e) {
+      otaFinish();
+      otaSay('업데이트를 시작하지 못했어요.');
+      return false;
+    }
+    return true;
+  }
+  function applyRemoteOtaRequest(cmd) {
+    if (!cmd || typeof cmd !== 'object') return;
+    var id = String(cmd.id || '').slice(0, 90);
+    if (!id || id === lastUpdateReqId()) return;
+    saveUpdateReqId(id);
+    var at = Number(cmd.createdAt) || 0;
+    if (at && Math.abs(Date.now() - at) > 5 * 60 * 1000) return;
+    otaStart(true);
+  }
+  /* 앱이 새 버전으로 다시 켰을 때 — 지난 자동 업데이트 결과를 한 번 읽어 부모님 폰에 알린다. */
+  function otaReadLastResult() {
+    var b = window.YuminLauncherBridge;
+    if (!b || typeof b.getLastOtaResult !== 'function') return;
+    var res = null;
+    try { res = updParse(b.getLastOtaResult()); } catch (e) { return; }
+    if (!res || !res.phase) return;
+    if (res.phase === 'installing') {
+      OTA.running = true;
+      OTA.phase = 'installing';
+      otaAutoButton();
+      publishUpdate({ ok: true, pending: true, auto: true, phase: 'installing',
+        current: String(res.current || ''), latest: String(res.latest || ''),
+        message: '설치하는 중이에요…' });
+      return;
+    }
+    otaReceive(res);
+  }
+
   function tabletVersionName() {
     var info = bridgeJson(callBridge('getAppInfo', []));
     return info && info.versionName ? String(info.versionName) : '';
@@ -12368,7 +12538,12 @@ var ART_ORDER = [
       latest: String((res && res.latest) || '').slice(0, 20),
       hasUpdate: !!(res && res.hasUpdate),
       error: String((res && res.error) || '').slice(0, 90),
-      notes: String((res && res.notes) || '').slice(0, 160)
+      notes: String((res && res.notes) || '').slice(0, 160),
+      /* v0.9.23: 원격 자동 업데이트 진행 단계 — 부모님 폰 '앱·계정' 탭에 그대로 보인다 */
+      phase: String((res && res.phase) || '').slice(0, 20),
+      percent: Math.max(0, Math.min(100, Math.round(Number(res && res.percent) || 0))),
+      message: String((res && res.message) || '').slice(0, 120),
+      auto: !!(res && res.auto)
     };
     try { saveState(); } catch (e) {}
     if (window.ByeolFamily && typeof window.ByeolFamily.markDirty === 'function') {
@@ -12389,6 +12564,8 @@ var ART_ORDER = [
     try {
       if (s.remoteCommand && s.remoteCommand.kind === 'checkUpdate') {
         applyUpdateCheckRequest(s.remoteCommand);
+      } else if (s.remoteCommand && s.remoteCommand.kind === 'autoUpdate') {
+        applyRemoteOtaRequest(s.remoteCommand);
       } else if (s.remoteCommand) {
         showRemoteCall(s.remoteCommand, s.voiceClip, voiceClipFor(s, s.remoteCommand));
       }
@@ -12571,6 +12748,8 @@ var ART_ORDER = [
     setInterval(pushSession, 60000);
   })();
   presenceStart();          /* 부모님 폰 배지: 25초 하트비트 시작 */
+  /* [v0.9.23] 앱이 자동 업데이트로 새 버전이 되어 다시 켰으면 그 결과를 부모님 폰에 알린다 */
+  try { otaReadLastResult(); } catch (e) {}
   recLoad().then(function () {
     if (!$('guardianSheet').hidden) renderVoices();
   });

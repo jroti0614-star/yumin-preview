@@ -1,11 +1,11 @@
 {
-  "versionCode": 30,
-  "versionName": "0.9.21",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.21-debug.apk",
-  "sha256": "8af983772e00bb1d88fd9f0a5ba46df1a74c09bdb98285fad9d2c3cc1b62fd94",
-  "sizeBytes": 17231699,
-  "publishedAt": "2026-12-02T08:30:00+09:00",
-  "notes": "부모님 폰에서 태블릿 배터리 잔량·최대 볼륨·설치 차단·앱 숨김/제거·사용 리포트를 볼 수 있어요 · 생활 미션은 타이머가 끝나고 부모님이 확인해야 별을 받아요 · 외부 앱을 열어도 부모앱에 '앱 이용 중'이 바로 보여요 · 도감은 차고 탭으로 옮겼어요 · versionCode 30 / versionName 0.9.21",
+  "versionCode": 31,
+  "versionName": "0.9.22",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.22-debug.apk",
+  "sha256": "de6ec1701913e4e65f1e2be2cac61e3187a1f4b6131755f4c8f102f405f12045",
+  "sizeBytes": 17276875,
+  "publishedAt": "2026-12-02T20:35:00+09:00",
+  "notes": "부모님 폰에서 📷 지금 화면 보기를 누르면 태블릿 화면을 조용히 한 장 찍어 보여 줘요(유튜브 키즈 등 다른 앱 화면도 OK, 최초 1회만 화면 보기 권한 필요) · 보호자 > 기기 설정에 📺 TV 화면 연결(무선 미러링) 버튼 추가 · 부모님 폰에 태블릿 앱 버전이 보이고 🔄 업데이트 확인을 누르면 태블릿이 바로 확인해요 · versionCode 31 / versionName 0.9.22",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.21-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.22-debug.apk"
 }

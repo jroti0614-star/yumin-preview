@@ -18,3 +18,6 @@ create table public.family_state (
   settings_updated_at bigint,
   updated_at timestamptz
 );
+
+grant usage on schema auth to authenticated;
+grant execute on function auth.uid() to authenticated;

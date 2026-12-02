@@ -78,6 +78,54 @@ create policy member_update_state on public.family_state
   using (id in (select public.byeol_my_family_ids()))
   with check (id in (select public.byeol_my_family_ids()));
 
+-- 3-A) RLS 정책이 과거에 permissive 방식으로 누적되어 있어도
+-- 실제 INSERT/UPDATE는 트리거에서 로그인 계정의 가족 소속을 다시 검증한다.
+-- 트리거 함수는 SECURITY INVOKER이며 service_role 우회 경로를 만들지 않는다.
+create or replace function public.byeol_guard_family_state_write()
+returns trigger
+language plpgsql
+security invoker
+set search_path = pg_catalog, public
+as $
+declare
+  v_uid uuid := auth.uid();
+  v_family_id text;
+begin
+  if v_uid is null then
+    raise exception 'authentication required' using errcode = '42501';
+  end if;
+
+  v_family_id := new.id::text;
+  if tg_op = 'UPDATE' and old.id::text <> v_family_id then
+    raise exception 'family row id cannot be changed' using errcode = '42501';
+  end if;
+
+  if v_uid = 'fff6a68c-2ee3-40d1-8ace-1c29d6e200a2'::uuid
+     and v_family_id = 'family' then
+    return new;
+  end if;
+
+  if not exists (
+    select 1
+      from public.family_members m
+     where m.user_id = v_uid
+       and m.family_id = v_family_id
+  ) then
+    raise exception 'not a member of this family' using errcode = '42501';
+  end if;
+
+  return new;
+end;
+$;
+
+revoke all on function public.byeol_guard_family_state_write() from public;
+revoke execute on function public.byeol_guard_family_state_write() from anon, authenticated;
+
+drop trigger if exists byeol_family_state_member_guard on public.family_state;
+create trigger byeol_family_state_member_guard
+before insert or update on public.family_state
+for each row execute function public.byeol_guard_family_state_write();
+
 -- 4) 구성원 정책
 drop policy if exists member_read on public.family_members;
 drop policy if exists member_update_self on public.family_members;

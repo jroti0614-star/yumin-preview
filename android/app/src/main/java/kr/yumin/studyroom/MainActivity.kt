@@ -115,6 +115,9 @@ class MainActivity : Activity() {
         } else {
             webView.restoreState(savedInstanceState)
         }
+        if (intent?.getBooleanExtra("app_limit_exceeded", false) == true) {
+            webView.post { showAppLimitDialog(intent) }
+        }
 
         // First-run guardian setup is shown once, before the child uses the launcher.
         if (!prefs.getBoolean("initial_setup_complete", false)) {
@@ -141,6 +144,26 @@ class MainActivity : Activity() {
     private fun requestScreenCaptureConsent() {
         val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         startActivityForResult(manager.createScreenCaptureIntent(), REQUEST_SCREEN_CAPTURE)
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        if (intent == null) return
+        setIntent(intent)
+        if (intent.getBooleanExtra("app_limit_exceeded", false)) {
+            if (::webView.isInitialized) webView.post { showAppLimitDialog(intent) }
+        }
+    }
+
+    private fun showAppLimitDialog(intent: Intent) {
+        val label = intent.getStringExtra("app_limit_label") ?: "이 앱"
+        val minutes = intent.getIntExtra("app_limit_minutes", 0)
+        AlertDialog.Builder(this)
+            .setTitle("오늘 사용 시간이 끝났어요")
+            .setMessage(if (minutes > 0) "$label 하루 사용 시간 $minutes분을 모두 사용했어요. 다른 활동을 해볼까요?"
+                else "$label 사용 시간이 끝났어요.")
+            .setPositiveButton("확인", null)
+            .show()
     }
 
     override fun onResume() {
@@ -219,6 +242,13 @@ class MainActivity : Activity() {
                     "유민이가 승인할 필요가 없도록 보호자가 태블릿에서 이 확인을 처리해 주세요.\\n\\n" +
                     "설정을 마친 뒤 보호자 PIN으로 유민이 모드에 전환할 수 있습니다."
             )
+            .setNegativeButton("앱 제한 권한 설정") { _, _ ->
+                try {
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                } catch (_: Exception) {
+                    Toast.makeText(this, "접근성 설정 화면을 열지 못했어요.", Toast.LENGTH_SHORT).show()
+                }
+            }
             .setNeutralButton("사용 시간 권한 설정") { _, _ ->
                 try {
                     startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))

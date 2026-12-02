@@ -1517,7 +1517,8 @@
     if (!uid) return Promise.resolve('');
     var code = newSixDigit();
     return request('POST', '/rest/v1/family_invites',
-      { code: code, family_id: getFamilyId(), created_by: uid },
+      { code: code, family_id: getFamilyId(), created_by: uid,
+        expires_at: new Date(nowMs() + 15 * 60 * 1000).toISOString() },
       { 'Prefer': 'return=minimal' })
       .then(function () { return code; })
       .catch(function (e) {
@@ -1537,7 +1538,7 @@
     famCode.loading = true;
     renderFamCode();
     var fid = encodeURIComponent(getFamilyId());
-    return request('GET', '/rest/v1/family_invites?family_id=eq.' + fid + '&select=code,created_at&order=created_at.desc&limit=1')
+    return request('GET', '/rest/v1/family_invites?family_id=eq.' + fid + '&expires_at=gt.' + encodeURIComponent(new Date(nowMs()).toISOString()) + '&select=code,created_at,expires_at&order=created_at.desc&limit=1')
       .then(function (rows) {
         var row = rows && rows[0];
         var code = row && /^[0-9]{6}$/.test(String(row.code)) ? String(row.code) : '';

@@ -33,6 +33,8 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import java.security.MessageDigest
 import java.security.SecureRandom
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -99,13 +101,15 @@ class MainActivity : Activity() {
                 request: WebResourceRequest
             ): Boolean {
                 val uri = request.url
-                return when (uri.scheme) {
-                    "https" -> uri.host != "jroti0614-star.github.io"
-                    else -> {
-                        Toast.makeText(this@MainActivity, "허용되지 않은 연결이에요.", Toast.LENGTH_SHORT).show()
-                        true
-                    }
+                val trustedOrigin = uri.scheme == "https" &&
+                    uri.host == "jroti0614-star.github.io" &&
+                    uri.port == -1 &&
+                    uri.userInfo == null &&
+                    (uri.path == "/yumin-preview" || uri.path.startsWith("/yumin-preview/"))
+                if (!trustedOrigin) {
+                    Toast.makeText(this@MainActivity, "허용되지 않은 연결이에요.", Toast.LENGTH_SHORT).show()
                 }
+                return !trustedOrigin
             }
         }
 
@@ -340,6 +344,9 @@ class MainActivity : Activity() {
                             prefs.edit()
                                 .putString("pin_salt", salt.joinToString("") { "%02x".format(it) })
                                 .putString("pin_hash", hashPin(a, salt))
+                                .putString("pin_hash_scheme", "pbkdf2-sha256")
+                                .putInt("pin_failed_attempts", 0)
+                                .putLong("pin_lockout_until", 0L)
                                 .putBoolean("initial_setup_complete", true)
                                 .apply()
                             Toast.makeText(this, "보호자 PIN이 저장됐습니다.", Toast.LENGTH_LONG).show()
@@ -355,20 +362,85 @@ class MainActivity : Activity() {
 
     private fun verifyPin(pin: String): Boolean {
         if (!pin.matches(Regex("\\d{4,8}"))) return false
+
+        val now = System.currentTimeMillis()
+        if (now < prefs.getLong("pin_lockout_until", 0L)) return false
+
         val saltHex = prefs.getString("pin_salt", null) ?: return false
         val expected = prefs.getString("pin_hash", null) ?: return false
-        val salt = saltHex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
-        val actual = hashPin(pin, salt)
-        return MessageDigest.isEqual(
-            actual.toByteArray(Charsets.UTF_8),
-            expected.toByteArray(Charsets.UTF_8)
-        )
+        val salt = try {
+            saltHex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        } catch (_: Exception) {
+            return false
+        }
+        if (salt.size != 16) return false
+
+        val scheme = prefs.getString("pin_hash_scheme", "legacy-sha256")
+        val verified = if (scheme == "pbkdf2-sha256") {
+            MessageDigest.isEqual(
+                hashPin(pin, salt).toByteArray(Charsets.UTF_8),
+                expected.toByteArray(Charsets.UTF_8)
+            )
+        } else {
+            val legacy = legacyHashPin(pin, salt)
+            val matches = MessageDigest.isEqual(
+                legacy.toByteArray(Charsets.UTF_8),
+                expected.toByteArray(Charsets.UTF_8)
+            )
+            if (matches) {
+                // Upgrade existing installations transparently after a successful PIN entry.
+                prefs.edit()
+                    .putString("pin_hash", hashPin(pin, salt))
+                    .putString("pin_hash_scheme", "pbkdf2-sha256")
+                    .apply()
+            }
+            matches
+        }
+
+        if (verified) {
+            prefs.edit()
+                .putInt("pin_failed_attempts", 0)
+                .putLong("pin_lockout_until", 0L)
+                .putInt("pin_lockout_level", 0)
+                .apply()
+            return true
+        }
+
+        val failures = prefs.getInt("pin_failed_attempts", 0) + 1
+        if (failures >= 5) {
+            val level = (prefs.getInt("pin_lockout_level", 0) + 1).coerceAtMost(4)
+            val lockMillis = when (level) {
+                1 -> 30_000L
+                2 -> 60_000L
+                3 -> 5 * 60_000L
+                else -> 15 * 60_000L
+            }
+            prefs.edit()
+                .putInt("pin_failed_attempts", 0)
+                .putInt("pin_lockout_level", level)
+                .putLong("pin_lockout_until", now + lockMillis)
+                .apply()
+        } else {
+            prefs.edit().putInt("pin_failed_attempts", failures).apply()
+        }
+        return false
     }
 
-    private fun hashPin(pin: String, salt: ByteArray): String {
+    private fun legacyHashPin(pin: String, salt: ByteArray): String {
         val digest = MessageDigest.getInstance("SHA-256")
         val bytes = digest.digest(salt + pin.toByteArray(Charsets.UTF_8))
         return bytes.joinToString("") { "%02x".format(it) }
+    }
+
+    private fun hashPin(pin: String, salt: ByteArray): String {
+        val spec = PBEKeySpec(pin.toCharArray(), salt, 120_000, 256)
+        return try {
+            val encoded = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+                .generateSecret(spec).encoded
+            encoded.joinToString("") { "%02x".format(it) }
+        } finally {
+            spec.clearPassword()
+        }
     }
 
     private fun activateParentMode() {

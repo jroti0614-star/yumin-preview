@@ -2560,8 +2560,9 @@ main{padding:18px 16px 0}
         if (btn) btn.disabled = false;
         if (!r || !r.ok) {
           var why = r && r.reason;
-          joinState(why === 'no-code' ? '코드가 맞지 않아요. 태블릿의 6자리를 다시 확인해 주세요.'
-            : (why === 'need-role' ? '엄마/아빠를 골라 주세요.' : '연결하지 못했어요. 잠시 뒤 다시 해 주세요.'), 'err');
+          joinState(why === 'no-code' ? '코드가 맞지 않거나 만료됐어요. 태블릿에서 새 코드를 확인해 주세요.'
+            : (why === 'rate-limited' ? '코드를 여러 번 틀려 15분 동안 잠겼어요. 잠시 후 다시 시도해 주세요.'
+            : (why === 'need-role' ? '엄마/아빠를 골라 주세요.' : '연결하지 못했어요. 잠시 뒤 다시 해 주세요.')), 'err');
           return;
         }
         member = { familyId: String(r.familyId), role: r.role === 'mom' ? 'mom' : 'dad', displayName: String(r.displayName || '') };

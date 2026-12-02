@@ -46,6 +46,7 @@
     hiddenApps: null,         /* 런처에서 숨긴 앱 패키지 목록 */
     uninstallReq: null,       /* 부모님이 보낸 앱 제거 요청 {id,pkg,at} — 1회만 처리 */
     otaRequest: null,         /* 보호자가 보낸 네이티브 OTA 확인 요청 {id,at} */
+    screenShareRequest: null, /* 보호자가 보낸 화면 공유 승인 요청 {id,at} */
     pushSubs: null            /* 부모님 폰 잠금화면 웹 푸시 구독 [{endpoint,keys:{p256dh,auth},at,ua}] */
   };
 
@@ -524,6 +525,13 @@
         out.otaRequest = {
           id: String(ota.id).slice(0, 90),
           at: Math.max(0, Math.round(num(ota.at, 0)))
+        };
+      }
+      var ss = s.screenShareRequest;
+      if (ss && typeof ss === 'object' && ss.id) {
+        out.screenShareRequest = {
+          id: String(ss.id).slice(0, 90),
+          at: Math.max(0, Math.round(num(ss.at, 0)))
         };
       }
       var ur = s.uninstallReq;

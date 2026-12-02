@@ -107,6 +107,10 @@ begin
     raise exception 'family state deletion is disabled' using errcode = '42501';
   end if;
 
+  if jsonb_typeof(coalesce(new.settings, 'null'::jsonb)) <> 'object' then
+    raise exception 'family settings must be a JSON object' using errcode = '22023';
+  end if;
+
   v_family_id := new.id::text;
   if tg_op = 'UPDATE' then
     if old.id::text <> v_family_id then

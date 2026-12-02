@@ -769,6 +769,28 @@ main{padding:18px 16px 0}
 
   <!-- ══════════ 5. 사용 리포트 ══════════ -->
   <section class="panel" id="panelReport" hidden>
+    <div class="card" id="premiumAccessCard" style="border-color:#ded5ff;background:linear-gradient(145deg,#fff,#f7f4ff);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <h2>✦ 별별 탐험대 프리미엄</h2>
+        <span id="premiumStatusBadge" style="font-size:11px;font-weight:800;border-radius:99px;padding:5px 10px;background:#f0edf8;color:#77718e;">무료 이용 중</span>
+      </div>
+      <p class="hint" id="premiumStatusText">보호자 통합 관리 기능을 준비하고 있어요.</p>
+      <div class="summary-strip" style="grid-template-columns:repeat(2,1fr);margin:10px 0;">
+        <div class="sum"><b id="premiumPlanName">FREE</b><span>이용 등급</span></div>
+        <div class="sum"><b id="premiumExpiry">—</b><span>이용 기간</span></div>
+      </div>
+      <h3 style="margin-top:14px;">프리미엄 기능 로드맵</h3>
+      <div class="row"><span class="label">자녀 보호 고급 설정<small>요일별 시간표 · 앱별 제한 · 원격 잠금</small></span><b>준비 중</b></div>
+      <div class="row"><span class="label">기기 상태 모니터링<small>배터리 · 저장공간 · 네트워크</small></span><b>준비 중</b></div>
+      <div class="row"><span class="label">원격 관리<small>화면 공유 · 권한 기반 원격 지원</small></span><b>개발 예정</b></div>
+      <div class="row"><span class="label">업데이트 관리<small>OTA 확인 · 버전 관리</small></span><b>기반 구축 중</b></div>
+      <p class="hint" style="margin-top:10px;">현재 프리미엄 활성화는 이 부모 기기에서만 적용되는 개발·테스트용입니다. 실제 결제나 서버 인증은 연결되어 있지 않아요.</p>
+      <div class="btns">
+        <button class="btn primary" id="premiumTestActivate" type="button">테스트용 프리미엄 활성화</button>
+        <button class="btn" id="premiumTestDeactivate" type="button">테스트 해제</button>
+      </div>
+      <p class="state" id="premiumTestState" role="status"></p>
+    </div>
     <div class="card">
       <h2>📊 이번 달 사용</h2>
       <p class="hint">태블릿이 보낸 최근 30일 기록이에요. 10분마다 새로 받아요.</p>
@@ -882,6 +904,69 @@ main{padding:18px 16px 0}
   function p2(n) { return n < 10 ? '0' + n : '' + n; }
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   function clamp(n, a, b) { return Math.min(b, Math.max(a, Math.round(n))); }
+
+  /* ── 프리미엄 권한 v1: 개발 단계의 계정별 로컬 테스트 권한 ── */
+  var PREMIUM_TEST_PREFIX = 'byeol-premium-test-v1:';
+  function premiumAccountKey() {
+    var u = (cfg.session && cfg.session.user) || {};
+    var key = String(u.id || u.email || cfg.email || '').trim().toLowerCase();
+    return key ? PREMIUM_TEST_PREFIX + key : '';
+  }
+  function premiumEntitlement() {
+    var key = premiumAccountKey();
+    if (!key) return { active: false, mode: 'free', source: 'none', expiresAt: 0 };
+    try {
+      var value = JSON.parse(localStorage.getItem(key) || 'null');
+      if (value && value.active === true && value.mode === 'test' && num(value.expiresAt, 0) > Date.now()) {
+        return { active: true, mode: 'test', source: 'local-test', expiresAt: num(value.expiresAt, 0) };
+      }
+    } catch (e) {}
+    return { active: false, mode: 'free', source: 'none', expiresAt: 0 };
+  }
+  function isPremium(feature) {
+    var entitlement = premiumEntitlement();
+    if (!entitlement.active) return false;
+    var testFeatures = ['advanced_protection','device_monitoring','remote_management','ota_management','usage_reports'];
+    return !feature || testFeatures.indexOf(String(feature)) >= 0;
+  }
+  function setPremiumTest(active) {
+    var key = premiumAccountKey();
+    if (!key) { toast('먼저 부모님 계정으로 로그인해 주세요.'); return; }
+    if (active) {
+      var expiresAt = Date.now() + (7 * 24 * 60 * 60 * 1000);
+      localStorage.setItem(key, JSON.stringify({ version: 1, active: true, mode: 'test', issuedAt: Date.now(), expiresAt: expiresAt }));
+      toast('테스트용 프리미엄을 7일간 활성화했어요.');
+    } else {
+      localStorage.removeItem(key);
+      toast('테스트용 프리미엄을 해제했어요.');
+    }
+    renderPremium();
+  }
+  function renderPremium() {
+    var ent = premiumEntitlement();
+    var badge = $('premiumStatusBadge');
+    var status = $('premiumStatusText');
+    var plan = $('premiumPlanName');
+    var expiry = $('premiumExpiry');
+    var activate = $('premiumTestActivate');
+    var deactivate = $('premiumTestDeactivate');
+    if (badge) {
+      badge.textContent = ent.active ? 'TEST PREMIUM' : '무료 이용 중';
+      badge.style.background = ent.active ? '#e9f8ef' : '#f0edf8';
+      badge.style.color = ent.active ? '#247a4b' : '#77718e';
+    }
+    if (status) status.textContent = ent.active
+      ? '개발자 테스트 권한이 활성화됐어요. 실제 구독이나 결제 상태는 아닙니다.'
+      : '현재 무료 등급이에요. 테스트 활성화로 프리미엄 권한 구조를 확인할 수 있어요.';
+    if (plan) plan.textContent = ent.active ? 'TEST' : 'FREE';
+    if (expiry) expiry.textContent = ent.active && ent.expiresAt ? new Date(ent.expiresAt).toLocaleDateString('ko-KR') + '까지' : '무기한';
+    if (activate) activate.disabled = ent.active;
+    if (deactivate) deactivate.disabled = !ent.active;
+    var state = $('premiumTestState');
+    if (state) state.textContent = ent.active
+      ? '테스트 권한 적용됨 · 이 브라우저/기기에서만 유효 · 7일 후 자동 만료'
+      : '테스트 권한은 로그인 계정별로 이 기기에만 저장됩니다.';
+  }
   function num(v, d) { return typeof v === 'number' && isFinite(v) ? v : d; }
 
   var toastTimer = null;
@@ -1176,6 +1261,7 @@ main{padding:18px 16px 0}
     try { localStorage.setItem(TAB_KEY, name); } catch (e) {}
     var signed = !!cfg.session && !lockShown;
     var loggedIn = signed && !!member;   /* 가족에 연결된 계정만 탭을 쓴다 */
+    if (name === 'premium') renderPremium();
     var tabs = document.querySelectorAll('.tab');
     for (var i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute('data-ptab') === name;
@@ -2714,6 +2800,8 @@ main{padding:18px 16px 0}
   if ($('appMgmtSearch')) {
     $('appMgmtSearch').addEventListener('input', function () { renderAppMgmt(); });
   }
+  if ($('premiumTestActivate')) $('premiumTestActivate').addEventListener('click', function () { setPremiumTest(true); });
+  if ($('premiumTestDeactivate')) $('premiumTestDeactivate').addEventListener('click', function () { setPremiumTest(false); });
   if ($('repMoreBtn')) {
     $('repMoreBtn').addEventListener('click', function () {
       repShowAll = !repShowAll;

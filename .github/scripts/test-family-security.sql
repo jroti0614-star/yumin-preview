@@ -1,0 +1,71 @@
+-- Runtime authorization regression tests. Run after family SQL is applied.
+grant all on table public.family_state to authenticated;
+
+insert into auth.users (id) values
+  ('11111111-1111-4111-8111-111111111111'),
+  ('22222222-2222-4222-8222-222222222222')
+on conflict do nothing;
+
+insert into public.family_members (user_id, family_id, role, display_name)
+values ('11111111-1111-4111-8111-111111111111', 'family-a', 'mom', '엄마')
+on conflict (user_id, family_id) do nothing;
+
+-- Simulate a legacy permissive policy: the trigger must still reject cross-family writes.
+create policy legacy_allow_all_test on public.family_state
+  for all to authenticated using (true) with check (true);
+
+set role authenticated;
+set request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+
+insert into public.family_state (id, settings)
+values (
+  'family-a',
+  jsonb_build_object(
+    'remoteCommand',
+    jsonb_build_object(
+      'id', 'valid-command-1',
+      'kind', 'preset',
+      'preset', 'meal',
+      'createdAt', extract(epoch from now()) * 1000,
+      'text', '밥 먹자',
+      'emoji', '🍚'
+    )
+  )
+);
+
+do $$
+begin
+  begin
+    insert into public.family_state (id, settings) values ('family-b', '{}'::jsonb);
+    raise exception 'cross-family write unexpectedly succeeded';
+  exception
+    when insufficient_privilege then null;
+  end;
+end
+$$;
+
+do $$
+begin
+  begin
+    insert into public.family_state (id, settings)
+    values (
+      'family-a',
+      jsonb_build_object(
+        'remoteCommand',
+        jsonb_build_object(
+          'id', 'invalid-command-1',
+          'kind', 'preset',
+          'preset', 'arbitrary-native-action',
+          'createdAt', extract(epoch from now()) * 1000,
+          'text', 'not allowed'
+        )
+      )
+    );
+    raise exception 'unknown remote preset unexpectedly succeeded';
+  exception
+    when invalid_parameter_value then null;
+  end;
+end
+$$;
+
+reset role;

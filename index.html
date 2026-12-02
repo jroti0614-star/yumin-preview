@@ -6484,14 +6484,13 @@ var ART_ORDER = [
     return LAUNCH_SLOTS[0];
   }
 
-  function pickerApps() {
-    var apps = withoutHiddenApps(loadInstalledApps(false));
+  async function pickerApps() {
+    var apps = withoutHiddenApps(await loadInstalledApps(false));
     if (apps && apps.length) return apps;
-    /* 웹 미리보기(브리지 없음)에서는 예시 앱을 아이콘으로 보여 준다 */
     return DRAWER_SAMPLES.map(function (a) { return { pkg: a.pkg, label: a.label, emoji: a.emoji }; });
   }
 
-  function renderAppPicker() {
+  async function renderAppPicker() {
     var grid = $('pickGrid');
     if (!grid) return;
     var slot = slotByKey(pickSlotKey);
@@ -6503,11 +6502,14 @@ var ART_ORDER = [
         ? '태블릿에 설치된 앱이에요. 한 번 누르면 바로 연결돼요.'
         : '지금은 웹 미리보기라 예시 앱으로 보여요. 태블릿 앱에서는 설치된 앱 전체가 아이콘으로 나와요.';
     }
+    grid.innerHTML = bridge ? '<p class="pk-empty">태블릿 앱 목록을 불러오고 있어요…</p>' : '';
     var q = String($('pickSearch') ? $('pickSearch').value : '').trim().toLowerCase();
-    var apps = pickerApps().filter(function (a) {
+    var apps = (await pickerApps()).filter(function (a) {
       if (!q) return true;
       return String(a.label).toLowerCase().indexOf(q) >= 0 || String(a.pkg || '').toLowerCase().indexOf(q) >= 0;
     });
+    if (!grid.isConnected || $('appPickModal').hidden) return;
+    grid.innerHTML = '';
     grid.innerHTML = '';
     apps.forEach(function (app) {
       var on = cfg.pkg === app.pkg;
@@ -6534,12 +6536,12 @@ var ART_ORDER = [
     if (!apps.length) grid.appendChild(make('p', 'pk-empty', installedErr || '그 이름의 앱을 찾지 못했어요.'));
   }
 
-  function openAppPicker(key) {
+  async function openAppPicker(key) {
     pickSlotKey = key;
     if ($('pickSearch')) $('pickSearch').value = '';
-    renderAppPicker();
     $('appPickModal').hidden = false;
     document.body.style.overflow = 'hidden';
+    await renderAppPicker();
   }
 
   function closeAppPicker() {

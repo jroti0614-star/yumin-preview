@@ -10006,7 +10006,7 @@ var ART_ORDER = [
   }
 
   var updCheckBtn = $('appUpdateCheck');
-  if (updCheckBtn) updCheckBtn.addEventListener('click', function () {
+  if (updCheckBtn) updCheckBtn.addEventListener('click', async function () {
     var b = updBridge();
     if (!b) { updSay('웹 미리보기에서는 업데이트를 확인할 수 없어요. 태블릿 앱에서 열어 주세요.'); return; }
     if (UPD.checking) return;
@@ -10025,7 +10025,7 @@ var ART_ORDER = [
       updSay('확인이 늦어지고 있어요. 잠시 뒤 다시 눌러 주세요.');
     }, 15000);
     try {
-      if (b.checkForUpdate() === false) {
+      if ((await b.checkForUpdate()) === false) {
         UPD.checking = false;
         this.disabled = false;
         this.textContent = '앱 업데이트 확인';
@@ -10040,16 +10040,16 @@ var ART_ORDER = [
   });
 
   var updInstallBtn = $('appUpdateInstall');
-  if (updInstallBtn) updInstallBtn.addEventListener('click', function () {
-    var b = window.YuminLauncherBridge;
+  if (updInstallBtn) updInstallBtn.addEventListener('click', async function () {
+    var b = window.YuminSecureBridge;
     var info = UPD.latest;
-    if (!b || !info || !info.apkUrl || typeof b.installUpdate !== 'function') {
+    if (!b || !b.available() || !info || !info.apkUrl || typeof b.installUpdate !== 'function') {
       updSay('지금은 설치할 수 없어요.');
       return;
     }
     this.disabled = true;
     updSay('설치 파일을 준비하고 있어요…');
-    try { b.installUpdate(String(info.apkUrl), String(info.sha256 || '')); }
+    try { await b.installUpdate(String(info.apkUrl), String(info.sha256 || '')); }
     catch (e) { updSay('설치 파일을 준비하지 못했어요.'); }
     var btn = this;
     setTimeout(function () { btn.disabled = false; }, 4000);

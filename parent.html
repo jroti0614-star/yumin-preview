@@ -57,16 +57,21 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
 .state.err{color:var(--warn);}
 .hide{display:none!important;}
 
-/* ── 머리말 · 요약 · 탭 ─────────────────────────────── */
-.app-head{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#f7f5ff 76%,rgba(247,245,255,.92));
-  backdrop-filter:blur(10px);padding:14px 16px 0;border-bottom:1px solid #ece7fb;}
-.head-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
-.head-top .who{font-size:11.5px;font-weight:700;color:var(--good);text-align:right;max-width:52%;line-height:1.4;}
-.summary-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px;}
-.sum{background:#fff;border:1px solid var(--line);border-radius:13px;padding:8px 7px;text-align:center;}
-.sum b{display:block;font-size:16px;letter-spacing:-.02em;}
-.sum span{font-size:10.5px;color:var(--sub);}
-.sync-line{font-size:11px;color:#8d88a8;margin:8px 0 0;line-height:1.45;min-height:15px;}
+/* ── 머리말 · 요약 · 탭 (v0.9.23 정리) ─────────────────── */
+/* 머리말은 더 이상 화면에 고정하지 않는다 — 탭 바만 아래에서 sticky */
+.app-head{position:relative;z-index:20;background:transparent;
+  padding:calc(14px + env(safe-area-inset-top)) 16px 0;border-bottom:none;}
+.head-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.head-title{min-width:0;flex:1 1 auto;}
+.head-title h1{font-size:18.5px;line-height:1.3;}
+.head-top .who{display:block;font-size:11.5px;font-weight:700;color:#7c7796;text-align:left;
+  max-width:none;line-height:1.4;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.summary-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px;}
+.sum{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 6px 9px;text-align:center;
+  box-shadow:0 2px 8px rgba(80,60,160,.04);}
+.sum b{display:block;font-size:18px;line-height:1.2;letter-spacing:-.02em;}
+.sum span{display:block;margin-top:2px;font-size:10.5px;font-weight:600;color:var(--sub);letter-spacing:-.01em;}
+.sync-line{font-size:11.5px;color:#8d88a8;margin:9px 2px 0;line-height:1.45;min-height:15px;}
 /* ── 태블릿 상태 배지 (온라인 · 앱 이용 중 · 오프라인) ── */
 .presence-row{display:flex;margin-top:9px;}
 .presence-pill{display:inline-flex;align-items:center;gap:5px;max-width:100%;
@@ -78,12 +83,27 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
 .presence-pill[data-kind="on"]{background:#eefaf2;border-color:#c8ebd6;color:#1e7a4d;}
 .presence-pill[data-kind="app"]{background:#eef4ff;border-color:#cfdffc;color:#2c58b5;}
 .presence-pill[data-kind="off"]{background:#f5f4f9;border-color:#e6e3f0;color:#7c7796;}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0 0;}
-.tab{position:relative;border:1px solid transparent;background:transparent;border-radius:13px 13px 0 0;
-  padding:9px 2px 10px;font-size:11px;font-weight:800;color:#8b86a6;line-height:1.3;}
-.tab span{display:block;font-size:16px;margin-bottom:2px;}
-.tab.on{background:#fff;color:#4b3fc0;border-color:var(--line);border-bottom-color:#fff;box-shadow:0 -4px 14px rgba(90,70,180,.07);}
-main{padding:14px 16px 0;}
+/* 탭 바 — 스크롤해도 화면 맨 위에 남는 유일한 고정 영역 */
+.tabs{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+  margin:13px 0 0;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;
+  background:rgba(247,245,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-top:1px solid #ece7fb;border-bottom:1px solid #e7e2f6;box-shadow:0 6px 16px rgba(80,60,170,.05);}
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-width:0;border:1px solid transparent;background:transparent;border-radius:14px;
+  padding:7px 2px 6px;font-size:clamp(12px,3.15vw,13px);font-weight:800;color:#8b86a6;
+  line-height:1.2;letter-spacing:-.02em;white-space:nowrap;
+  transition:background .16s,color .16s,border-color .16s,box-shadow .16s;}
+.tab>span{display:block;font-size:20px;line-height:1;margin:0;}
+.tab.on{background:#fff;color:#4b3fc0;border-color:#e0d9fb;box-shadow:0 2px 10px rgba(90,70,180,.1);}
+/* 머리말 우측 프리미엄 배지 — 6번째 탭과 같은 동작(data-ptab=premium) */
+.premium-chip{flex:0 0 auto;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;
+  margin-top:1px;padding:9px 13px;border:1px solid #ded7fb;border-radius:999px;
+  background:linear-gradient(135deg,#fff,#f5f1ff);color:#5b4bd6;
+  font-size:12px;font-weight:800;line-height:1;letter-spacing:-.01em;white-space:nowrap;
+  box-shadow:0 2px 8px rgba(90,70,180,.08);}
+.premium-chip>span{display:inline;font-size:13px;margin:0;}
+.premium-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(108,92,231,.3);}
+main{padding:16px 16px 0;}
 .panel{display:none;}
 .panel:not([hidden]){display:block;animation:pfade .18s ease;}
 @keyframes pfade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -261,11 +281,12 @@ main{padding:14px 16px 0;}
   background:#2b2748;color:#fff;padding:11px 17px;border-radius:14px;font-size:13px;font-weight:700;
   box-shadow:0 12px 30px rgba(20,14,50,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;max-width:88vw;text-align:center;}
 #pToast.on{opacity:1;transform:translate(-50%,0);}
-/* ── v0.9.21 · 탭 5개 (리포트 추가) ─────────────────── */
-.tabs{grid-template-columns:repeat(6,1fr);}
-.tab{font-size:9.5px;padding:9px 1px 10px;}
-.tab span{font-size:15px;}
-@media (max-width:380px){.tab{font-size:9px;}.tab span{font-size:14px;}}
+/* ── v0.9.21 · 탭 5개 (리포트 추가) → v0.9.23에서 5탭 + 프리미엄 배지로 재정리 ── */
+@media (max-width:380px){
+  .tabs{gap:3px;padding-left:8px;padding-right:8px;}
+  .tab{font-size:12px;letter-spacing:-.03em;padding:7px 1px 6px;}
+  .tab>span{font-size:19px;}
+}
 /* ── v0.9.21 · 배터리 배지 ───────────────────────────── */
 .presence-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .battery-pill{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;
@@ -314,22 +335,22 @@ main{padding:14px 16px 0;}
 .habit-row .btn.habit-no{background:#fff;color:#8b7857;}
 /* ── v0.9.21 · 소리 크기 슬라이더 ───────────────────── */
 /* ── 태블릿 상태 카드(부모앱 전용) ──────────────────── */
-.device-card{margin:0 0 12px;padding:14px 16px;border-radius:20px;border:1px solid #e6e2f5;background:linear-gradient(160deg,#ffffff,#f7f5ff 70%,#eef6ff);}
-.device-card .dsc-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
-.device-card .presence-pill,.device-card .battery-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:800;background:#fff;border:1px solid #e6e2f5;}
+.device-card{margin:12px 0 0;padding:13px 14px 14px;border-radius:20px;border:1px solid #e3def7;
+  background:linear-gradient(155deg,#ffffff 0%,#f8f6ff 62%,#eff6ff 100%);box-shadow:0 8px 22px rgba(80,60,160,.08);}
+.device-card .dsc-head{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;}
+.device-card .dsc-head .presence-pill{flex:0 1 auto;min-width:0;}
+.device-card .dsc-head .battery-pill{flex:0 0 auto;}
+.device-card .presence-pill span{min-width:0;}
+.device-card .presence-pill,.device-card .battery-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;background:#fff;border:1px solid #e6e2f5;line-height:1.3;}
 .device-card .presence-pill[data-kind=on]{background:#e9fbf1;border-color:#b7ead0;color:#127a4a;}
 .device-card .presence-pill[data-kind=app]{background:#eaf2ff;border-color:#bfd6ff;color:#2453a6;}
 .device-card .presence-pill[data-kind=off]{background:#f3f2f8;border-color:#e2e0ee;color:#75718f;}
-.device-card .dsc-now{margin:10px 0 0;font-size:17px;font-weight:900;color:#2f2b52;letter-spacing:-.02em;}
-.device-card .dsc-meta{margin:4px 0 0;font-size:12.5px;color:#7b7699;}
-.device-card .dsc-off{margin:8px 0 0;font-size:12px;color:#9a7a2f;background:#fff8e3;border:1px solid #f3e3ae;border-radius:12px;padding:8px 10px;}
-/* 탭 바 바로 위(머리말 안)에 들어갈 때 — 머리말이 화면을 너무 많이 잡지 않게 한 단계 작게 */
-.app-head .device-card{margin:8px 0 2px;padding:9px 12px 10px;border-radius:16px;box-shadow:0 4px 14px rgba(80,60,160,.07);}
-.app-head .device-card .dsc-head{gap:6px;}
-.app-head .device-card .presence-pill,.app-head .device-card .battery-pill{padding:4px 10px;font-size:11.5px;gap:5px;}
-.app-head .device-card .dsc-now{margin:7px 0 0;font-size:14px;line-height:1.35;}
-.app-head .device-card .dsc-meta{margin:2px 0 0;font-size:11.5px;line-height:1.4;}
-.app-head .device-card .dsc-off{margin:6px 0 0;font-size:11px;padding:6px 9px;}
+.device-card .dsc-now{margin:10px 0 0;font-size:16px;font-weight:900;color:#2f2b52;letter-spacing:-.02em;line-height:1.32;word-break:keep-all;}
+.device-card .dsc-meta{margin:4px 0 0;font-size:11.5px;color:#7b7699;line-height:1.55;word-break:keep-all;}
+.device-card .dsc-off{margin:9px 0 0;font-size:11.5px;color:#9a7a2f;background:#fff8e3;border:1px solid #f3e3ae;border-radius:12px;padding:8px 10px;line-height:1.5;}
+/* 머리말 안에서는 상태 배지와 '지금 화면 보기' 버튼을 한 줄에 나란히 */
+.app-head .device-card .dsc-actions{margin:0 0 0 auto;flex:0 0 auto;gap:6px;}
+.app-head .device-card .dsc-actions .btn{padding:9px 11px;font-size:11.5px;font-weight:800;border-radius:999px;min-height:34px;white-space:nowrap;box-shadow:0 4px 12px rgba(108,92,231,.22);}
 /* ── 태블릿 앱 관리 접기/펼치기 ──────────────────────── */
 .app-mgmt{margin-top:12px;border-top:1px solid #ece9f7;padding-top:10px;}
 .app-mgmt>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:10px 12px;border-radius:14px;background:#f6f4ff;border:1px solid #e6e1f8;font-size:14px;color:#3b3570;}
@@ -343,14 +364,42 @@ main{padding:14px 16px 0;}
 .vol-head .mini{font-size:11.5px;}
 .vol-range{width:100%;margin:8px 0 2px;accent-color:var(--accent);height:34px;}
 .vol-marks{display:flex;justify-content:space-between;font-size:10.5px;color:#9a95b5;margin-top:-2px;}
+
+/* ── v0.9.23 · 전체 UI 다듬기 (2026-12-02) ─────────────── */
+body{padding-bottom:52px;}
+.card{border-radius:20px;padding:16px;margin:0 0 14px;border-color:#eae5f8;box-shadow:0 6px 20px rgba(80,60,160,.05);}
+.card h2{font-size:15.5px;margin:0 0 5px;line-height:1.3;letter-spacing:-.015em;}
+.card p.hint{font-size:13px;line-height:1.6;margin:5px 0 12px;}
+.row{padding:11px 0;gap:10px;}
+.row .label{font-size:14.5px;letter-spacing:-.01em;}
+.row .label small{font-size:11.5px;line-height:1.45;}
+.btn{padding:11px 15px;border-radius:13px;font-size:13.5px;line-height:1.25;min-height:42px;}
+.btn.primary{box-shadow:0 4px 12px rgba(108,92,231,.22);}
+.btns{gap:9px;}
+.rnd{width:38px;height:38px;font-size:19px;}
+main{padding:16px 16px 0;}
+.group-title{font-size:12.5px;margin:18px 4px 8px;}
+.chipbtn{padding:9px 14px;font-size:13px;}
+.mini{font-size:12px;padding:8px 12px;}
+.call-grid{gap:10px;margin:14px 0 6px;}
+.call-btn{min-height:84px;border-radius:18px;padding:13px 14px;}
+.call-btn span{font-size:25px;}
+.call-btn b{font-size:14px;}
+.call-btn small{font-size:11px;}
+.praise-stamp-btn{min-height:70px;border-radius:17px;}
+.foot{margin:18px 4px 0;font-size:11.5px;}
 </style>
 </head>
 <body>
 
 <header class="app-head">
   <div class="head-top">
-    <h1>별별 탐험대 · 부모님</h1>
-    <span class="who" id="headWho"></span>
+    <div class="head-title">
+      <h1>별별 탐험대 · 부모님</h1>
+      <span class="who" id="headWho"></span>
+    </div>
+    <!-- v0.9.23 · 6번째 탭(프리미엄)은 머리말 우측 배지로 — 나머지 5탭을 큼직하게 -->
+    <button class="tab premium-chip" type="button" data-ptab="premium" aria-label="프리미엄"><span>✦</span>프리미엄</button>
   </div>
   <div class="summary-strip" id="summaryStrip">
     <div class="sum"><b id="sumStars">–</b><span>모은 별</span></div>
@@ -364,23 +413,24 @@ main{padding:14px 16px 0;}
     <div class="dsc-head">
       <span class="presence-pill" id="presenceBadge" data-kind="off" role="status" hidden><span id="presenceText">태블릿 상태 확인 중</span></span>
       <span class="battery-pill" id="batteryBadge" role="status" hidden><span id="batteryText">🔋 –</span></span>
+      <div class="dsc-actions">
+        <button class="btn primary" id="screenPeekBtn" type="button">📷 지금 화면 보기</button>
+      </div>
     </div>
     <p class="dsc-now" id="deviceNow">–</p>
     <p class="dsc-meta" id="deviceMeta">오늘 사용 – · 마지막 확인 –</p>
     <p class="dsc-off" id="deviceOff" hidden>태블릿이 꺼져 있거나 인터넷이 없어요. 마지막으로 본 상태를 보여 드려요.</p>
-    <div class="dsc-actions">
-      <button class="btn primary" id="screenPeekBtn" type="button">📷 지금 화면 보기</button>
-    </div>
   </section>
-  <nav class="tabs" role="tablist" aria-label="부모님 메뉴">
-    <button class="tab on" type="button" role="tab" data-ptab="call" aria-selected="true"><span>📣</span>호출·칭찬</button>
-    <button class="tab" type="button" role="tab" data-ptab="time" aria-selected="false"><span>🕒</span>시간·취침</button>
-    <button class="tab" type="button" role="tab" data-ptab="wish" aria-selected="false"><span>🎙️</span>쿠폰·목소리</button>
-    <button class="tab" type="button" role="tab" data-ptab="acct" aria-selected="false"><span>⚙️</span>앱·계정</button>
-    <button class="tab" type="button" role="tab" data-ptab="report" aria-selected="false"><span>📊</span>리포트</button>
-    <button class="tab" type="button" role="tab" data-ptab="premium" aria-selected="false"><span>✦</span>프리미엄</button>
-  </nav>
 </header>
+
+<!-- 탭 바만 화면 위에 고정 — 머리말·요약·태블릿 카드는 자연스럽게 스크롤된다 -->
+<nav class="tabs" role="tablist" aria-label="부모님 메뉴">
+  <button class="tab on" type="button" role="tab" data-ptab="call" aria-selected="true"><span>📣</span>호출·칭찬</button>
+  <button class="tab" type="button" role="tab" data-ptab="time" aria-selected="false"><span>🕒</span>시간·취침</button>
+  <button class="tab" type="button" role="tab" data-ptab="wish" aria-selected="false"><span>🎙️</span>쿠폰·목소리</button>
+  <button class="tab" type="button" role="tab" data-ptab="acct" aria-selected="false"><span>⚙️</span>앱·계정</button>
+  <button class="tab" type="button" role="tab" data-ptab="report" aria-selected="false"><span>📊</span>리포트</button>
+</nav>
 
 <main>
   <!-- 로그인 -->

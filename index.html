@@ -2282,13 +2282,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
           <p class="hs-next" id="hsNext">소원 쿠폰까지 14개</p>
         </section>
 
-        <div class="home-today-line" id="homeTodayLine">
-          <span class="htl-badge" aria-hidden="true">✨ 오늘의 학습</span>
-          <strong id="launchTodayTitle">한글 별 1강</strong>
-          <small id="launchTodaySub">글자를 만나 볼까?</small>
-          <button class="htl-go" id="launchTodayGo" type="button">학습 열기 ›</button>
-        </div>
-
         <section class="card home-cheer" id="homeCheer">
           <span class="hc-badge"><span aria-hidden="true">💬</span> <span class="kid-name">유민이</span> 응원 한마디</span>
           <p class="hc-line" id="homeCheerLine">유민이는 오늘도 반짝반짝 빛나고 있어!</p>
@@ -6105,10 +6098,15 @@ var ART_ORDER = [
       grid.appendChild(tile);
     });
 
-    var idx = recommendedSubject();
-    var sub = SUBJECTS[idx];
-    $('launchTodayTitle').textContent = sub.title + ' ' + currentLesson(sub.id) + '강';
-    $('launchTodaySub').textContent = sub.hero;
+    /* '오늘의 학습' 카드는 홈에서 뺐다(2026-12-03). 요소가 다시 생기면 그대로 채운다. */
+    var todayTitle = $('launchTodayTitle');
+    if (todayTitle) {
+      var idx = recommendedSubject();
+      var sub = SUBJECTS[idx];
+      todayTitle.textContent = sub.title + ' ' + currentLesson(sub.id) + '강';
+      var todaySub = $('launchTodaySub');
+      if (todaySub) todaySub.textContent = sub.hero;
+    }
     renderHomeWidgets();
     syncAllowedPackages();
   }
@@ -7674,7 +7672,8 @@ var ART_ORDER = [
     startTabHome();
   });
 
-  $('launchTodayGo').addEventListener('click', function () { switchTab('learn'); });
+  var todayGo = $('launchTodayGo');
+  if (todayGo) todayGo.addEventListener('click', function () { switchTab('learn'); });
 
   /* ── 축하 모달 ──────────────────────────────────────── */
   function showCelebrate(emoji, title, sub, showStickerBtn, nextNo, withFx) {

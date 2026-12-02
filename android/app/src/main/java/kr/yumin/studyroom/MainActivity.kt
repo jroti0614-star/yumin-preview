@@ -23,7 +23,6 @@ import android.os.Build
 import android.text.InputType
 import android.view.View
 import android.view.WindowManager
-import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.JsResult
 import android.webkit.WebResourceRequest
@@ -62,7 +61,7 @@ class MainActivity : Activity() {
             val args = request.optJSONArray("args") ?: JSONArray()
             val expectedArgs = when (method) {
                 "launchApp", "installUpdate", "setAppHidden" -> 2
-                "setAppTimeLimits", "setMaxVolumePct", "setInstallBlocked", "uninstallApp" -> 1
+                "setAppTimeLimits", "setMaxVolumePct", "setInstallBlocked", "uninstallApp", "setScreenPinning" -> 1
                 "getAppTimeLimits", "getUsageReport", "getInstalledApps",
                 "openAccessibilitySettings", "openUsageAccessSettings", "getBatteryInfo",
                 "getAppInfo", "checkForUpdate", "requestScreenShareConsent",
@@ -103,6 +102,7 @@ class MainActivity : Activity() {
                 "setInstallBlocked" -> nativeBridge.setInstallBlocked(boolArg(0))
                 "setAppHidden" -> nativeBridge.setAppHidden(stringArg(0), boolArg(1))
                 "uninstallApp" -> nativeBridge.uninstallApp(stringArg(0))
+                "setScreenPinning" -> nativeBridge.setScreenPinning(boolArg(0))
                 "getPlatform" -> nativeBridge.getPlatform()
                 else -> throw IllegalArgumentException("unknown_method")
             }
@@ -664,7 +664,6 @@ class MainActivity : Activity() {
     }
 
     inner class YuminLauncherBridge {
-        @JavascriptInterface
         fun launchApp(packageName: String, appName: String): Boolean {
             if (!bridgePageTrusted || packageName !in approvedChildPackages) return false
             val launchIntent = try {
@@ -690,7 +689,6 @@ class MainActivity : Activity() {
          * Returns battery state from this Android tablet only.
          * The WebView parent page must never substitute the guardian phone's battery.
          */
-        @JavascriptInterface
         fun setAppTimeLimits(json: String): Boolean {
             if (!bridgePageTrusted || json.length > 8192) return false
 
@@ -712,15 +710,11 @@ class MainActivity : Activity() {
                 false
             }
         }
-
-        @JavascriptInterface
         fun getAppTimeLimits(): String {
             if (!bridgePageTrusted) return ""
 
             return prefs.getString("app_time_limits", "{}") ?: "{}"
         }
-
-        @JavascriptInterface
         fun getUsageReport(): String {
             if (!bridgePageTrusted) return ""
 
@@ -818,8 +812,6 @@ class MainActivity : Activity() {
                 result.put("error", "usage_query_failed").toString()
             }
         }
-
-        @JavascriptInterface
         fun getInstalledApps(): String {
             if (!bridgePageTrusted) return ""
 
@@ -838,8 +830,6 @@ class MainActivity : Activity() {
             apps.forEach { result.put(it) }
             return result.toString()
         }
-
-        @JavascriptInterface
         fun openAccessibilitySettings(): Boolean {
             if (!bridgePageTrusted) return false
 
@@ -852,8 +842,6 @@ class MainActivity : Activity() {
                 false
             }
         }
-
-        @JavascriptInterface
         fun openUsageAccessSettings(): Boolean {
             if (!bridgePageTrusted) return false
 
@@ -866,15 +854,11 @@ class MainActivity : Activity() {
                 false
             }
         }
-
-        @JavascriptInterface
         fun getBatteryInfo(): String {
             if (!bridgePageTrusted) return ""
 
             return BatteryInfoProvider(this@MainActivity).getBatteryInfo()
         }
-
-        @JavascriptInterface
         fun getAppInfo(): String {
             if (!bridgePageTrusted) return ""
 
@@ -898,8 +882,6 @@ class MainActivity : Activity() {
                 .put("screenPinned", (getSystemService(ACTIVITY_SERVICE) as ActivityManager).lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE)
                 .toString()
         }
-
-        @JavascriptInterface
         fun checkForUpdate(): Boolean {
             if (!bridgePageTrusted) return false
 
@@ -914,8 +896,6 @@ class MainActivity : Activity() {
             }
             return true
         }
-
-        @JavascriptInterface
         fun installUpdate(url: String, sha256: String) {
             if (!bridgePageTrusted) return
 
@@ -929,16 +909,12 @@ class MainActivity : Activity() {
                 }
             }
         }
-
-        @JavascriptInterface
         fun requestScreenShareConsent(): Boolean {
             if (!bridgePageTrusted) return false
 
             runOnUiThread { requestScreenCaptureConsent() }
             return true
         }
-
-        @JavascriptInterface
         fun screenOff(): Boolean {
             if (!bridgePageTrusted) return false
 
@@ -950,8 +926,6 @@ class MainActivity : Activity() {
                 false
             }
         }
-
-        @JavascriptInterface
         fun setMaxVolumePct(percent: Int): Boolean {
             if (!bridgePageTrusted) return false
 
@@ -961,8 +935,6 @@ class MainActivity : Activity() {
             audio.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
             return true
         }
-
-        @JavascriptInterface
         fun setInstallBlocked(blocked: Boolean): String {
             if (!bridgePageTrusted) return ""
 
@@ -980,8 +952,6 @@ class MainActivity : Activity() {
                 JSONObject().put("ok", false).put("error", e.javaClass.simpleName).toString()
             }
         }
-
-        @JavascriptInterface
         fun setAppHidden(packageToHide: String, hidden: Boolean): Boolean {
             if (!bridgePageTrusted) return false
 
@@ -994,8 +964,6 @@ class MainActivity : Activity() {
                 false
             }
         }
-
-        @JavascriptInterface
         fun uninstallApp(packageToRemove: String): Boolean {
             if (!bridgePageTrusted) return false
 
@@ -1010,8 +978,32 @@ class MainActivity : Activity() {
                 false
             }
         }
+        fun setScreenPinning(enabled: Boolean): Boolean {
+            if (!bridgePageTrusted) return false
+            val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+            if (enabled && manager.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE) return true
+            if (!enabled && manager.lockTaskModeState == ActivityManager.LOCK_TASK_MODE_NONE) return true
 
-        @JavascriptInterface
+            runOnUiThread {
+                try {
+                    if (enabled) {
+                        if (devicePolicyManager.isDeviceOwnerApp(packageName)) {
+                            enterKioskModeIfProvisioned()
+                        } else {
+                            startLockTask()
+                        }
+                    } else {
+                        stopLockTask()
+                    }
+                } catch (_: SecurityException) {
+                    Toast.makeText(this@MainActivity, "화면 고정 권한을 확인해 주세요.", Toast.LENGTH_SHORT).show()
+                } catch (_: IllegalStateException) {
+                    Toast.makeText(this@MainActivity, "화면 고정을 변경할 수 없어요.", Toast.LENGTH_SHORT).show()
+                }
+            }
+            return true
+        }
+
         fun getPlatform(): String = if (bridgePageTrusted) "android" else ""
     }
 }

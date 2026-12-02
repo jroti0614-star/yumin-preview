@@ -86,13 +86,18 @@ returns trigger
 language plpgsql
 security invoker
 set search_path = pg_catalog, public
-as $
+as $$
 declare
   v_uid uuid := auth.uid();
   v_family_id text;
+  v_role text;
 begin
   if v_uid is null then
     raise exception 'authentication required' using errcode = '42501';
+  end if;
+
+  if tg_op = 'DELETE' then
+    raise exception 'family state deletion is disabled' using errcode = '42501';
   end if;
 
   v_family_id := new.id::text;
@@ -105,25 +110,26 @@ begin
     return new;
   end if;
 
-  if not exists (
-    select 1
-      from public.family_members m
-     where m.user_id = v_uid
-       and m.family_id = v_family_id
-  ) then
-    raise exception 'not a member of this family' using errcode = '42501';
+  select m.role into v_role
+    from public.family_members m
+   where m.user_id = v_uid
+     and m.family_id = v_family_id
+   limit 1;
+
+  if v_role is null or v_role not in ('mom', 'dad') then
+    raise exception 'not an authorized parent in this family' using errcode = '42501';
   end if;
 
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.byeol_guard_family_state_write() from public;
 revoke execute on function public.byeol_guard_family_state_write() from anon, authenticated;
 
 drop trigger if exists byeol_family_state_member_guard on public.family_state;
 create trigger byeol_family_state_member_guard
-before insert or update on public.family_state
+before insert or update or delete on public.family_state
 for each row execute function public.byeol_guard_family_state_write();
 
 -- 4) 구성원 정책

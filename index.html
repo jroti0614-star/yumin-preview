@@ -12170,6 +12170,12 @@ var ART_ORDER = [
     saveState();
   }
   renderAll();
+  /* 태블릿 앱 목록은 새 보안 브리지로 한 번 미리 읽어 부모 앱 동기화에 사용한다. */
+  if (bridgeInstalledApps()) {
+    loadInstalledApps(false).then(function () {
+      if (typeof renderAppDrawer === 'function') renderAppDrawer();
+    }).catch(function () {});
+  }
   claimStoryStars();
   /* 이야기 페이지에서 돌아오면(뒤로가기·앱 전환) 바로 받는다 */
   document.addEventListener('visibilitychange', function () { if (!document.hidden) claimStoryStars(); });

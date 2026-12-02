@@ -5,11 +5,15 @@ on:
     branches: [main]
     paths:
       - "supabase/functions/**"
+      - "supabase/sql/**"
       - ".github/workflows/supabase-functions.yml"
+      - ".github/scripts/**"
   pull_request:
     paths:
       - "supabase/functions/**"
+      - "supabase/sql/**"
       - ".github/workflows/supabase-functions.yml"
+      - ".github/scripts/**"
   workflow_dispatch:
 
 permissions:
@@ -28,3 +32,32 @@ jobs:
           deno-version: v2.x
       - name: Type-check parent push function
         run: deno check supabase/functions/send-parent-push/index.ts
+
+  family-sql-check:
+    name: Validate family security SQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: yumin_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d yumin_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Create minimal Supabase test schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d yumin_test -v ON_ERROR_STOP=1 -f .github/scripts/supabase-test-bootstrap.sql
+      - name: Apply family security SQL in isolated PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d yumin_test -v ON_ERROR_STOP=1 -f supabase/sql/2026-12-02-family-linked-accounts.sql

@@ -148,6 +148,8 @@ begin
 
   if v_family is null then
     if nullif(btrim(coalesce(p_code, '')), '') is not null then
+      -- Serialize attempts per account so parallel guesses cannot bypass the limit.
+      perform pg_advisory_xact_lock(hashtext(v_uid::text));
       select a.attempts, a.window_started_at, a.blocked_until
         into v_attempts, v_window, v_blocked
         from public.family_invite_attempts a

@@ -118,7 +118,8 @@ class MainActivity : Activity() {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                 super.onPageStarted(view, url, favicon)
-                bridgePageTrusted = url?.let { isTrustedLauncherUrl(Uri.parse(it)) } == true
+                // Keep native capabilities disabled throughout every navigation.
+                bridgePageTrusted = false
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {

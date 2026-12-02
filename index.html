@@ -4465,6 +4465,8 @@ var ART_ORDER = [
     coupons: null,
     requests: [],
     requestsDeleted: [],   // 부모님이 지운 약속·쿠폰 요청 id — 동기화로 되살아나지 않게 함께 보관
+    refunds: [],           // 부모님이 반려한 쿠폰 환불 기록 [{id,kind,tickets,at}] — 태블릿이 1회만 더한다
+    refundsDone: [],       // 이미 돌려준 환불 id — 두 번 동기화해도 중복 환불 없음
     gift: null,        // 아직 받지 않은 별 선물 { count, msg, from, time }
     giftStars: 0,      // 부모님이 선물해서 받은 별(하루 한도와 따로 센다)
     lastGiftAt: 0,     // 마지막으로 받은 선물 시각 — 같은 선물이 동기화로 되살아나도 두 번 받지 않는다
@@ -4739,6 +4741,62 @@ var ART_ORDER = [
     return y + '-' + pad2(m) + '-' + pad2(d);
   }
 
+  /* ── 부모님이 반려한 쿠폰 돌려주기(환불) ─────────────────────
+     부모 폰이 book.refunds 에 {id:요청id, kind, tickets, at} 을 남기면
+     태블릿이 아직 돌려주지 않은 것만 한 번씩 더한다.
+     같은 요청 id 는 refundsDone 에 남겨 두 번 동기화해도 두 번 더하지 않는다. */
+  function cleanRefunds(list) {
+    var out = [], seen = {};
+    if (!Array.isArray(list)) return out;
+    for (var i = 0; i < list.length && out.length < 60; i++) {
+      var r = list[i];
+      if (!r || typeof r !== 'object' || r.id == null) continue;
+      var id = String(r.id).slice(0, 60);
+      if (!id || seen[id]) continue;
+      seen[id] = 1;
+      out.push({
+        id: id,
+        kind: r.kind === 'promise' ? 'promise' : 'coupon',
+        tickets: Math.min(99, Math.max(0, Math.floor(Number(r.tickets) || 0))),
+        name: String(r.name || '').slice(0, 40),
+        at: Math.max(0, Number(r.at) || 0)
+      });
+    }
+    return out;
+  }
+  function mergeRefunds(a, b) {
+    var out = cleanRefunds(a), seen = {};
+    out.forEach(function (r) { seen[r.id] = 1; });
+    cleanRefunds(b).forEach(function (r) { if (!seen[r.id]) { seen[r.id] = 1; out.push(r); } });
+    out.sort(function (x, y) { return x.at - y.at; });
+    return out.slice(-60);
+  }
+  /* 아직 돌려주지 않은 반려 기록만 반영 — 돌려준 id 는 refundsDone 에 쌓인다 */
+  var refundNotices = [];
+  function applyPendingRefunds() {
+    var list = Array.isArray(state.refunds) ? state.refunds : [];
+    if (!list.length) return 0;
+    var done = Array.isArray(state.refundsDone) ? state.refundsDone.slice() : [];
+    var have = {};
+    done.forEach(function (id) { have[String(id)] = 1; });
+    var applied = 0, tickets = 0;
+    list.forEach(function (r) {
+      if (!r || !r.id || have[String(r.id)]) return;
+      have[String(r.id)] = 1;
+      done.push(String(r.id));
+      applied++;
+      if (r.kind === 'promise') {
+        refundNotices.push('부모님이 약속 쿠폰을 반려했어요. 다음에 다시 알려 보자!');
+      } else if (r.tickets > 0) {
+        state.tickets = Math.max(0, Math.floor(Number(state.tickets) || 0)) + r.tickets;
+        tickets += r.tickets;
+      }
+    });
+    state.refundsDone = done.slice(-200);
+    if (tickets > 0) refundNotices.push('↩️ 부모님이 반려한 쿠폰 ' + tickets + '장을 돌려받았어요!');
+    return applied;
+  }
+
   function saveState() {
     lastChangeAt = Date.now();
     if (!applyingRemote && window.ByeolFamily && typeof window.ByeolFamily.markDirty === 'function') {
@@ -4756,6 +4814,9 @@ var ART_ORDER = [
         dailyCap: state.dailyCap, daily: state.daily,
         coupons: state.coupons,
         requests: state.requests, gift: liveGift(), giftStars: state.giftStars,
+        requestsDeleted: (state.requestsDeleted || []).slice(-200),
+        refunds: state.refunds || [],
+        refundsDone: (state.refundsDone || []).slice(-200),
         lastGiftAt: Number(state.lastGiftAt) || 0,
         claimedGifts: (state.claimedGifts || []).slice(-40),
         reward: state.reward,
@@ -4821,6 +4882,12 @@ var ART_ORDER = [
       if (typeof s.giftStars === 'number') state.giftStars = Math.max(0, Math.floor(s.giftStars));
       if (Array.isArray(s.coupons)) state.coupons = s.coupons;
       if (Array.isArray(s.requests)) state.requests = s.requests;
+      if (Array.isArray(s.refunds)) state.refunds = cleanRefunds(s.refunds);
+      if (Array.isArray(s.refundsDone)) {
+        state.refundsDone = s.refundsDone
+          .filter(function (id) { return id != null && String(id).length <= 60; })
+          .map(function (id) { return String(id); }).slice(-200);
+      }
       if (Array.isArray(s.requestsDeleted)) {
         state.requestsDeleted = s.requestsDeleted
           .filter(function (id) { return id != null && String(id).length <= 60; })
@@ -11639,6 +11706,7 @@ var ART_ORDER = [
       coupons: couponList(),
       requests: state.requests,
       requestsDeleted: (state.requestsDeleted && state.requestsDeleted.length) ? state.requestsDeleted : undefined,
+      refunds: (state.refunds && state.refunds.length) ? state.refunds : undefined,
       gift: liveGift(),
       lastGiftAt: Number(state.lastGiftAt) || 0,
       giftStars: giftStarsLeft(),
@@ -11683,6 +11751,7 @@ var ART_ORDER = [
   function applySyncBook(book) {
     if (!book || typeof book !== 'object') return;
     var keepBonus = Math.max(0, Number(state.reward && state.reward.bonusUsedMin) || 0);
+    var refundedNow = 0;
     applyingRemote = true;
     try {
       if (typeof book.name === 'string' && book.name.trim()) state.name = book.name.trim();
@@ -11723,6 +11792,9 @@ var ART_ORDER = [
       }
       if (Array.isArray(book.coupons)) state.coupons = book.coupons;
       if (Array.isArray(book.requests)) state.requests = book.requests;
+      /* 부모님이 반려한 쿠폰/약속 돌려주기 — 아직 돌려주지 않은 id 만 이번에 한 번 더한다 */
+      if (Array.isArray(book.refunds)) state.refunds = mergeRefunds(state.refunds, book.refunds);
+      refundedNow = applyPendingRefunds();
       if (book.gift !== undefined) state.gift = book.gift;
       if (typeof book.lastGiftAt === 'number') state.lastGiftAt = Math.max(Number(state.lastGiftAt) || 0, Number(book.lastGiftAt) || 0);
       if (typeof book.giftStars === 'number') state.giftStars = Math.max(0, Math.floor(book.giftStars));
@@ -11747,6 +11819,18 @@ var ART_ORDER = [
       }
       if (state.reward && state.reward.endsAt > Date.now()) startRewardTick();
     } finally { applyingRemote = false; }
+    /* 반려로 돌려준 쿠폰이 있으면 이번 기록을 한 번 더 저장해 부모님·서버에 알린다
+       (여기서는 applyingRemote 가 꺼져 있어 markDirty 로 다음 동기화가 이어진다) */
+    if (refundedNow) {
+      saveState();
+      renderAll();
+      var notices = refundNotices.slice(0);
+      refundNotices = [];
+      notices.forEach(function (msg, i) {
+        if (!i) toast(msg);
+        else setTimeout(function () { toast(msg); }, 1400 * i);
+      });
+    }
   }
 
   /* ── 부모 폰 원격 호출 / 녹음 음성 메시지 ───────────────── */

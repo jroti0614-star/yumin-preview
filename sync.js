@@ -654,6 +654,33 @@
     return out.slice(-200);
   }
 
+  /* 반려된 소원 쿠폰 돌려주기 기록: 요청 id 기준 합집합(같은 id 는 한 번만).
+     태블릿은 이 목록에서 아직 돌려주지 않은 id 만 한 번씩 더한다
+     — 부모 폰이 같은 요청을 두 번 반려해도, 동기화를 여러 번 해도 중복 환불이 없다. */
+  function mergeRefunds(a, b) {
+    var out = [], seen = {};
+    function take(list) {
+      if (!Array.isArray(list)) return;
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        if (!r || typeof r !== 'object' || r.id == null) continue;
+        var id = String(r.id).slice(0, 60);
+        if (!id || seen[id]) continue;
+        seen[id] = 1;
+        out.push({
+          id: id,
+          kind: r.kind === 'promise' ? 'promise' : 'coupon',
+          tickets: Math.min(99, Math.max(0, Math.round(num(r.tickets, 0)))),
+          name: String(r.name || '').slice(0, 40),
+          at: Math.max(0, num(r.at, 0))
+        });
+      }
+    }
+    take(a); take(b);
+    out.sort(function (x, y) { return x.at - y.at; });
+    return out.slice(-60);
+  }
+
   function mergeRequests(a, b, dead) {
     var out = [], idx = {};
     var gone = {};
@@ -1160,6 +1187,8 @@
       giftStars: num(newer.giftStars, 0),
       coupons: unionById(local.coupons, remote.coupons),
       requests: mergeRequests(local.requests, remote.requests, dead),
+      /* 반려된 소원 쿠폰 돌려주기 기록 — 태블릿이 1회만 더하도록 함께 주고받는다 */
+      refunds: mergeRefunds(local.refunds, remote.refunds),
       /* 선물은 '더 최신 문서'의 값을 그대로 따른다.
          이미 받아 null이 된 선물을 예전 서버 값으로 되살리지 않는다(선물이 계속 주던 버그). */
       gift: newer.gift !== undefined ? (newer.gift || null) : null,
@@ -1167,6 +1196,7 @@
       reward: mergeReward(local.reward, remote.reward)
     };
     if (dead.length) book.requestsDeleted = dead;   /* 부모가 지운 약속·쿠폰 기록(되살아나지 않게) */
+    if (!book.refunds.length) delete book.refunds;   /* 환불 기록이 없으면 칸을 두지 않는다(쓸데없는 업로드 방지) */
     var collect = mergeCollect(local.book, remote.book);
     if (collect) book.book = collect;   /* 레벨·도감·캡슐뽑기·미션·보물상자 기록 */
     if (garage) book.garage = garage;   /* 차고를 한 번도 안 바꿨으면 키를 아예 넣지 않는다 */

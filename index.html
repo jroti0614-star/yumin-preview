@@ -11725,12 +11725,23 @@ var ART_ORDER = [
     try {
       var family = window.ByeolFamily;
       if (!cmd || !cmd.id || !family || typeof family.setLocalSettings !== 'function') return;
+      var id = String(cmd.id).slice(0, 90), at = Date.now();
+      var current = family.status && family.status().settings;
+      var history = current && Array.isArray(current.remoteCommandHistory) ? current.remoteCommandHistory.slice() : [];
+      var entry = {
+        id: id, status: status, at: at, createdAt: Number(cmd.createdAt) || 0,
+        kind: cmd.kind === 'praise' ? 'praise' : (cmd.kind === 'voice' ? 'voice' : 'preset'),
+        sender: String(cmd.sender || '').slice(0, 10), text: String(cmd.text || '').slice(0, 80)
+      };
+      var found = false;
+      for (var i = 0; i < history.length; i++) {
+        if (history[i] && history[i].id === id) { history[i] = entry; found = true; break; }
+      }
+      if (!found) history.push(entry);
+      history.sort(function (a, b) { return (Number(a.at) || 0) - (Number(b.at) || 0); });
       family.setLocalSettings({
-        remoteCommandAck: {
-          id: String(cmd.id).slice(0, 90),
-          status: status,
-          at: Date.now()
-        }
+        remoteCommandAck: { id: id, status: status, at: at },
+        remoteCommandHistory: history.slice(-20)
       });
     } catch (e) {}
   }

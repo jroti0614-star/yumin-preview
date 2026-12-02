@@ -685,6 +685,10 @@ main{padding:18px 16px 0}
         <b id="deviceBatteryCharging">—</b>
       </div>
       <p class="badge-line" id="deviceBatteryUpdated">태블릿에서 배터리 정보를 받으면 표시돼요.</p>
+      <div class="btns" style="margin-top:10px;">
+        <button class="btn primary" id="nativeUpdateRequestBtn" type="button">네이티브 업데이트 확인</button>
+      </div>
+      <p class="state" id="nativeUpdateRequestState">태블릿이 온라인일 때 업데이트 확인 요청을 전달해요.</p>
     </div>
 
     <div class="card">
@@ -2508,6 +2512,22 @@ main{padding:18px 16px 0}
       if (!settings) return;
       push({ blockInstall: !settings.blockInstall },
         settings.blockInstall ? '새 앱 설치 막기를 풀었어요' : '이제 태블릿에 새 앱이 설치되지 않아요');
+    });
+  }
+
+  if ($('nativeUpdateRequestBtn')) {
+    $('nativeUpdateRequestBtn').addEventListener('click', function () {
+      if (!settings) { toast('가족 설정을 먼저 불러와 주세요.'); return; }
+      if (!window.confirm('유민이 태블릿에 네이티브 업데이트가 있는지 확인하도록 요청할까요? 설치가 필요하면 태블릿에서 승인해야 해요.')) return;
+      var request = { id: makeCommandId(), at: Date.now() };
+      $('nativeUpdateRequestBtn').disabled = true;
+      $('nativeUpdateRequestState').textContent = '태블릿에 업데이트 확인을 요청하는 중…';
+      push({ otaRequest: request }, '태블릿에 업데이트 확인을 요청했어요').then(function (ok) {
+        $('nativeUpdateRequestBtn').disabled = false;
+        $('nativeUpdateRequestState').textContent = ok
+          ? '요청을 보냈어요. 태블릿이 온라인이면 업데이트 확인 안내가 나타나요.'
+          : '요청을 보내지 못했어요. 연결 상태를 확인해 주세요.';
+      });
     });
   }
 

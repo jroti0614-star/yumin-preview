@@ -238,16 +238,23 @@ Deno.serve(async (req: Request) => {
     return json({ ok: false, reason: "bad-family" }, 400, origin);
   }
 
-  /* 토큰 주인이 읽을 수 있는 행만 받는다 — familyId가 없으면 JWT sub */
-  let id = familyId;
-  if (!id) {
-    try {
-      const p = JSON.parse(atob((auth.split(" ")[1] || "").split(".")[1] || "e30="));
-      id = String(p.sub || "");
-    } catch { id = ""; }
+  // Resolve the caller through Supabase Auth instead of trusting an unverified JWT payload.
+  let callerId = "";
+  try {
+    const who = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      headers: { "apikey": ANON_KEY, "Authorization": auth },
+      cache: "no-store",
+    });
+    if (!who.ok) return json({ ok: false, reason: "invalid-session" }, 401, origin);
+    const user = await who.json();
+    callerId = typeof user.id === "string" ? user.id : "";
+  } catch {
+    return json({ ok: false, reason: "auth-unavailable" }, 503, origin);
   }
-  if (!id) return json({ ok: false, reason: "no-family" }, 400, origin);
+  if (!callerId) return json({ ok: false, reason: "invalid-session" }, 401, origin);
 
+  // A supplied family ID is still checked by the caller's RLS policy below.
+  const id = familyId || callerId;
   const row = await readFamily(auth, id);
   if (!row) return json({ ok: false, reason: "forbidden-or-missing" }, 403, origin);
   const settings = (row.settings && typeof row.settings === "object") ? row.settings : {};

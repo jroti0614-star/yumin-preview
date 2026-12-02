@@ -540,13 +540,18 @@ h1,h2,h3,p{margin:0}
 .pin-input:focus{outline:none;border-color:var(--purple);background:#fff}
 .pin-error{min-height:18px;margin-top:8px;font-size:12.5px;color:#c0392b;text-align:center}
 /* 터치 숫자 키패드 — WebView·키오스크에서 가상 키보드가 안 올라와도 답을 넣을 수 있게 */
-.pin-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pin-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .pin-key{
   min-height:54px;border-radius:15px;border:1.5px solid var(--line);background:#fff;
   font-family:var(--display);font-size:23px;line-height:1;color:#2a2f45;
-  box-shadow:0 2px 0 #e9e6f4;cursor:pointer;touch-action:manipulation;
+  box-shadow:0 2px 0 #e9e6f4;cursor:pointer;
+  /* v0.9.25 — 누르자마자 바로 들어가게: 300ms 더블탭 지연·드래그 선택 막기 */
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;
 }
 .pin-key:active{transform:translateY(2px);box-shadow:none;background:#f5f2ff}
+.pin-key.is-hit{transform:translateY(2px);box-shadow:none;background:#f5f2ff}
 .pin-key.is-del{font-size:19px;color:#7a6f9b}
 .pin-key.is-ok{
   background:linear-gradient(135deg,#6f5be7,#8d74f2);color:#fff;border-color:transparent;
@@ -1304,20 +1309,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 #homeDrawerBtn b{font-weight:800}
 #homeDrawerBtn:hover{border-color:#a99cf7;color:#3a2ca8}
 
-/* ── 홈 상단 바로가기 (앱 서랍 · 보호자) ─────────────── */
-.home-quick{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 12px}
-.hq-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  min-height:46px;padding:0 18px;border-radius:15px;border:1.5px solid var(--line);
-  background:#fff;color:#5b5478;font-family:var(--body);font-size:13.5px;font-weight:800;
-  box-shadow:0 2px 0 #eae7f5;cursor:pointer;touch-action:manipulation;
-}
-.hq-btn span[aria-hidden]{font-size:16px;line-height:1}
-.hq-btn:active{transform:translateY(2px);box-shadow:none;background:#f8f6ff}
-.hq-drawer{background:linear-gradient(135deg,#efeaff,#fbf9ff);border-color:#c9c1f5;color:#4a3ab5}
-.hq-drawer.on{border-color:#7d6cf0}
-@media(max-width:520px){.hq-btn{flex:1 1 46%;min-height:44px;padding:0 10px;font-size:12.5px}}
-
 /* ── 홈 아래: 학습 줄 · 보상 ────────────────────────── */
 .home-foot{display:flex;flex-direction:column;gap:10px}
 .home-foot .home-today-line{margin-top:0}
@@ -1801,7 +1792,8 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 @media (min-width:700px) and (max-width:899px){
   .card.home-welcome{display:grid}
   .launch-tile{min-height:186px}
-  .hw-clock{font-size:42px}
+  /* v0.9.25 — 세로 태블릿에서도 시계를 큼직하게 */
+  .hw-clock{font-size:48px}
   .card.home-cheer .hc-line{font-size:19px}
 }
 @media (min-width:900px){
@@ -1943,7 +1935,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   .home-foot .home-reward .hr-title{font-size:21px}
   .home-foot .home-reward .hr-sub{font-size:13px;margin-top:3px}
   .home-foot .home-reward .hr-btn{padding:12px 20px;font-size:15px;border-radius:14px}
-  .home-foot .home-reward .hr-time{font-size:20px;padding:8px 14px}
+  .home-foot .home-reward .hr-time{font-size:27px;padding:9px 16px}
   .home-foot .home-today-line{padding:12px 18px;border-radius:18px}
   .home-foot .home-today-line strong{font-size:16px}
   .home-foot .home-today-line small{font-size:12.5px}
@@ -1999,7 +1991,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 }
 /* ══ 2026-12-01 홈 화면 정리: 출동 차량·학습 앱이 주인공, 한 화면에 담기 ══ */
 @media (min-width:900px){
-  #panelHome{display:flex;flex-direction:column;gap:12px;height:calc(100dvh - 200px);min-height:520px}
+  #panelHome{display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 154px);min-height:520px}
   #panelHome .v2-homecar{flex:0 0 auto;margin:0}
   #panelHome .home-dash{flex:1 1 auto;height:auto;min-height:0}
   #panelHome .home-side{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
@@ -2008,6 +2000,12 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   #panelHome .home-side>.home-cheer{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
   #panelHome .home-foot{margin-top:0}
   #panelHome .home-foot .home-reward{flex:1 1 100%;margin-top:0}
+  /* 레벨 줄은 한 줄로 줄여서 학습 앱 타일에 높이를 내준다 */
+  #panelHome .bk-level{margin:0;padding:8px 14px;gap:10px;border-radius:18px}
+  #panelHome .bk-lv-emoji{width:38px;height:38px;font-size:24px;border-radius:13px}
+  #panelHome .bk-lv-bar{height:6px;margin:5px 0 3px}
+  #panelHome .bk-lv-next{display:none}
+  #panelHome .bk-lv-go{padding:6px 11px;font-size:11.5px}
   /* 인사말은 한 줄로 줄여 학습 앱 타일 자리를 넓힌다 */
   #panelHome .launch-hero{display:flex;margin:0 4px 0;align-items:baseline;gap:10px}
   #panelHome .launch-title{font-size:19px;letter-spacing:-.2px}
@@ -2016,20 +2014,38 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   #panelHome .hs-bar{flex:0 0 10px;height:10px}
   #panelHome .home-main{gap:10px}
   #panelHome .launch-grid{grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;flex:1 1 auto;min-height:0}
-  #panelHome .launch-tile{padding:9px 16px;gap:3px;border-radius:22px}
-  #panelHome .lt-icon{width:clamp(52px,8.6vh,84px);height:clamp(52px,8.6vh,84px);border-radius:22px;font-size:clamp(24px,4vh,40px)}
-  #panelHome .lt-name{font-size:clamp(18px,2.5vh,26px)}
-  #panelHome .lt-app,#panelHome .lt-go{font-size:11.5px;min-height:0}
+  /* v0.9.25 — 태블릿에서는 학습 앱 타일을 큼직하게: 아이콘·이름을 크게, 군더더기 줄은 숨김 */
+  #panelHome .launch-tile{padding:clamp(10px,1.6vh,18px) 18px;gap:clamp(4px,1vh,10px);border-radius:26px;justify-content:center;align-items:center;text-align:center}
+  #panelHome .lt-icon{width:clamp(64px,10.4vh,92px);height:clamp(64px,10.4vh,92px);border-radius:27px;font-size:clamp(32px,5.2vh,46px)}
+  #panelHome .lt-name{font-size:clamp(24px,3.9vh,32px)}
+  #panelHome .lt-app,#panelHome .lt-go{display:none}
   #panelHome .external-study-card{margin:0;padding:9px 14px;border-radius:16px}
   #panelHome .home-reward{padding:10px 16px;border-radius:18px}
   #panelHome .home-reward .hr-ico{width:44px;height:44px;flex:0 0 44px;border-radius:14px;font-size:24px}
   #panelHome .home-side{gap:8px}
   #panelHome .home-side>.card{padding:12px 16px;border-radius:18px;min-height:auto}
-  #panelHome .hw-clock{font-size:34px}
+  /* v0.9.25 — 시간 표시도 태블릿 화면에 맞게 큼직하게 */
+  #panelHome .hw-clock{font-size:clamp(40px,5.6vh,54px);letter-spacing:-1px}
+  #panelHome .hw-date{font-size:13.5px}
   #panelHome .card.home-cheer .hc-line{font-size:15px}
   .home-side .home-today-line{margin:0;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px;box-shadow:var(--shadow)}
   .home-side .home-today-line .htl-go{margin-left:auto}
   .home-side .home-today-line strong{font-size:15px}
+}
+/* 낮은 가로 화면(1024×768 등)에서는 인사말 한 줄을 줄여 타일 크기를 지킨다 */
+@media (min-width:900px) and (max-height:780px){
+  #panelHome .launch-sub{display:none}
+  #panelHome .lt-icon{width:clamp(62px,9vh,86px);height:clamp(62px,9vh,86px);font-size:clamp(30px,4.4vh,42px)}
+  #panelHome .lt-name{font-size:clamp(22px,3.4vh,29px)}
+}
+@media (min-width:700px) and (max-width:899px){
+  /* 세로 태블릿: 타일과 시계를 한 단계 더 큼직하게 */
+  .launch-tile{min-height:212px;padding:18px 18px 16px;gap:7px;border-radius:24px}
+  .lt-icon{width:80px;height:80px;border-radius:24px;font-size:38px}
+  .lt-name{font-size:24px}
+  .lt-app{font-size:13px}
+  .lt-go{font-size:13.5px}
+  .launch-time{font-size:24px;padding:6px 13px;border-radius:14px}
 }
 </style>
 <style>
@@ -2092,12 +2108,12 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 }
 /* 취침 예고 바가 떠 있을 때는 홈 높이를 그만큼 줄여 아래 '유튜브 키즈' 카드가 바에 가리지 않게 한다 */
 @media (min-width:900px){
-  body[data-cd="1"] #panelHome{height:calc(100dvh - 280px);min-height:480px}
+  body[data-cd="1"] #panelHome{height:calc(100dvh - 234px);min-height:480px}
   /* 가로 화면의 홈은 위에서 이미 높이를 줄였으니 아래 여백은 두지 않는다(쓸데없는 스크롤 방지) */
   body[data-cd="1"][data-tab="home"] .wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 }
 </style>
-<script src="sync.js?v=20261202-16"></script>
+<script src="sync.js?v=20261203-25"></script>
 </head>
 <body>
 
@@ -2217,16 +2233,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         </div>
 
         <div class="launch-grid" id="launchGrid"></div>
-
-        <!-- 어른용 바로가기: 홈 화면 위쪽에서 바로 보이게 둔다 (앱 서랍 · 보호자) -->
-        <div class="home-quick" id="homeQuick" role="group" aria-label="어른용 바로가기">
-          <button class="hq-btn hq-drawer" id="homeDrawerBtn2" type="button" aria-label="앱 서랍 열기">
-            <span aria-hidden="true">▦</span> 앱 서랍
-          </button>
-          <button class="hq-btn" id="homeParentBtn" type="button" aria-label="보호자 메뉴 열기">
-            <span aria-hidden="true">🔒</span> 보호자
-          </button>
-        </div>
 
         <section class="external-study-card" id="externalStudyCard" aria-live="polite">
           <div class="external-study-copy">
@@ -2605,7 +2611,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
     <h2 id="pinTitle">🔒 보호자 확인</h2>
     <p class="modal-sub" id="pinSub">어른만 풀 수 있는 문제예요. 답을 적어 주세요.</p>
     <div class="pin-quiz" id="pinQuiz">-- + -- = ?</div>
-    <input class="pin-input" id="pinInput" type="text" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="문제의 답">
+    <input class="pin-input" id="pinInput" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="4" aria-label="문제의 답">
     <div class="pin-pad" id="pinPad" role="group" aria-label="숫자 키패드">
       <button class="pin-key" type="button" data-pin-key="1">1</button>
       <button class="pin-key" type="button" data-pin-key="2">2</button>
@@ -9636,14 +9642,18 @@ var ART_ORDER = [
   });
   /* 화면 터치 숫자 키패드 — 안드로이드 WebView·키오스크에서 입력창을 눌러도 가상 키보드가
      올라오지 않는 경우가 있어, 숫자를 직접 눌러 넣을 수 있게 둔다.
-     입력창에 키보드로 써도 똑같이 동작하고, 확인은 기존 검사(pinConfirm)를 그대로 부른다. */
+     입력창에 키보드로 써도 똑같이 동작하고, 확인은 기존 검사(pinConfirm)를 그대로 부른다.
+     v0.9.25 — click 은 모바일 WebView 에서 300ms 늦게 올 수 있어 pointerdown 으로 바로 넣는다.
+     (마우스·보조기기처럼 pointerdown 이 없는 경우만 click 으로 받고, 같은 탭은 중복 처리하지 않는다) */
   var pinPad = $('pinPad');
   if (pinPad) {
-    pinPad.addEventListener('click', function (e) {
+    var padKeyOf = function (e) {
       var el = e.target;
       while (el && el !== pinPad && !(el.getAttribute && el.getAttribute('data-pin-key'))) el = el.parentNode;
-      if (!el || el === pinPad) return;
-      var key = el.getAttribute('data-pin-key');
+      if (!el || el === pinPad) return null;
+      return el.getAttribute('data-pin-key');
+    };
+    var padType = function (key) {
       var input = $('pinInput');
       if (key === 'ok') { $('pinConfirm').click(); return; }
       if (key === 'del') {
@@ -9654,6 +9664,27 @@ var ART_ORDER = [
       if (input.value.length >= 4) return;
       input.value = input.value + key;
       $('pinError').textContent = '';
+    };
+    var handledKey = null, handledAt = 0;
+    pinPad.addEventListener('pointerdown', function (e) {
+      if (e.button && e.button !== 0) return;
+      var el = e.target;
+      while (el && el !== pinPad && !(el.getAttribute && el.getAttribute('data-pin-key'))) el = el.parentNode;
+      if (!el || el === pinPad) return;
+      var key = el.getAttribute('data-pin-key');
+      handledKey = key; handledAt = Date.now();
+      /* 누른 느낌이 바로 보이게 (preventDefault 로 :active 가 감춰지는 브라우저 대비) */
+      el.classList.add('is-hit');
+      window.setTimeout(function () { el.classList.remove('is-hit'); }, 140);
+      try { e.preventDefault(); } catch (err) {}
+      padType(key);
+    });
+    pinPad.addEventListener('click', function (e) {
+      var key = padKeyOf(e);
+      if (key == null) return;
+      /* 바로 앞 pointerdown 이 이미 처리한 같은 키의 click 은 무사한다 */
+      if (key === handledKey && Date.now() - handledAt < 800) { handledKey = null; return; }
+      padType(key);
     });
   }
   /* 숨은 학습 화면: 문제 답 대신 유민이 생일 네 자리(0607)를 넣으면 연다.
@@ -9753,13 +9784,10 @@ var ART_ORDER = [
     });
   }
 
-  /* 홈의 '앱 서랍'(어른용) 바로가기 — 상단바·홈 위쪽 두 곳을 같은 동작에 묶는다 */
+  /* 홈의 '앱 서랍'(어른용) 바로가기 — 상단바 버튼 하나로만 연다
+     (v0.9.25: 홈 본문에 중복으로 있던 홈 안 버튼은 없앴습니다) */
   var homeDrawerBtn = $('homeDrawerBtn');
   if (homeDrawerBtn) homeDrawerBtn.addEventListener('click', function () { jumpGuardian('drawer'); });
-  var homeDrawerBtn2 = $('homeDrawerBtn2');
-  if (homeDrawerBtn2) homeDrawerBtn2.addEventListener('click', function () { jumpGuardian('drawer'); });
-  var homeParentBtn = $('homeParentBtn');
-  if (homeParentBtn) homeParentBtn.addEventListener('click', function () { enterGuardian(null, null); });
 
   function openGuardian(jump) {
     resetGuardianDraft();

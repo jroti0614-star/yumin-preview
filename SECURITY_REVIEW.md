@@ -11,6 +11,10 @@
 - [x] Android WebView 최상위/프레임 탐색 허용 범위를 HTTPS, 기본 포트, `jroti0614-star.github.io/yumin-preview` 경로로 제한
 - [x] PIN이 암호화 저장된다는 부정확한 안내를 해시 저장 안내로 수정
 - [x] Android 앱은 `allowBackup=false`, `usesCleartextTraffic=false` 설정 사용
+- [x] Android WebView의 mixed content를 전면 차단하고 file URL에서 다른 파일/출처로 접근하는 설정을 비활성화
+- [x] WebView의 서드파티 쿠키 수용 비활성화
+- [x] WebView 내 TLS 인증서 오류는 사용자 우회 없이 즉시 연결 취소
+- [x] 미디어 자동 재생은 사용자 동작을 요구
 
 ## 추가 확인 및 조치 필요
 
@@ -25,6 +29,10 @@
 - `byeol_my_family`가 호출자의 `auth.uid()`를 기준으로만 가족 정보를 반환하는지
 - SECURITY DEFINER 함수라면 고정된 `search_path`와 최소 권한을 사용하는지
 - 브라우저에 노출된 키가 publishable/anon 키인지, service-role 키가 아닌지
+
+### 추가 조치 — WebView 네트워크 경계
+
+Android WebView에서 혼합 콘텐츠, file URL 상호 접근, 서드파티 쿠키를 비활성화하고 TLS 인증서 오류를 항상 취소하도록 강화했습니다. 이 조치는 네트워크 및 웹 콘텐츠 공격면을 줄이지만, JavaScript 브리지의 프레임별 호출 출처를 검증하는 대체 수단은 아닙니다.
 
 ### 높음 — WebView JavaScript 브리지
 

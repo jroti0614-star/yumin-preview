@@ -5917,7 +5917,7 @@ var ART_ORDER = [
     return Math.max(1, Math.round((Number(s.requiredSeconds) || 300) / 60));
   }
   function refreshExternalStudyReward() {
-    var bridge = window.YuminLauncherBridge;
+    var bridge = null; // External learning reward API is not exposed by the secure native bridge yet.
     var card = $('externalStudyCard');
     var btn = $('externalStudyBtn');
     if (!card || !btn) return;
@@ -9230,14 +9230,14 @@ var ART_ORDER = [
   if (/[?&]quiz=1(&|$)/.test(location.search)) TEMP_SKIP_GUARDIAN_QUIZ = false;
 
   /* ── 보호자 잠금: 안드로이드 지문·기기 잠금 ─────────────────────
-     태블릿 앱(YuminLauncherBridge)에서는 산수 문제 대신 안드로이드 지문·기기 잠금 창
+     태블릿 네이티브 생체 인증은 아직 연결하지 않아 산수 문제로 보호자 화면을 엽니다.
      (BiometricPrompt)으로 보호자 화면을 엽니다. 지문·화면 잠금이 등록돼 있지 않거나,
      컴퓨터 브라우저·구버전 앱처럼 앱 다리가 없으면 예전처럼 산수 문제로 조용히 넘어갑니다.
      (?quiz=0 시험 모드는 그대로 — 문제 없이 바로 열립니다) */
   var guardianReason = '';        // 문제로 넘어갈 때 보여 줄 안내
   var guardianBioWaiting = false; // 안드로이드 인증 창의 답을 기다리는 중
 
-  /** 앱 다리(YuminLauncherBridge) 중 보호자 인증에 쓸 수 있는 것만 돌려줍니다. */
+  /** 생체 인증 브리지는 아직 제공하지 않으므로 PIN 인증으로 대체합니다. */
   function guardianBridge() {
     // BiometricPrompt is not exposed by the native message API yet; use the guardian PIN fallback.
     return null;

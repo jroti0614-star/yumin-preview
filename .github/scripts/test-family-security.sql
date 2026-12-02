@@ -81,7 +81,7 @@ update public.family_state
  where id = 'family-a';
 
 -- A malformed acknowledgement status is rejected.
-do $
+do $test$
 begin
   begin
     update public.family_state
@@ -99,6 +99,6 @@ begin
     when invalid_parameter_value then null;
   end;
 end
-$;
+$test$;
 
 reset role;

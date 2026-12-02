@@ -309,6 +309,15 @@ class MainActivity : Activity() {
             }
         }
 
+        /**
+         * Returns battery state from this Android tablet only.
+         * The WebView parent page must never substitute the guardian phone's battery.
+         */
+        @JavascriptInterface
+        fun getBatteryInfo(): String {
+            return BatteryInfoProvider(this@MainActivity).getBatteryInfo()
+        }
+
         @JavascriptInterface
         fun getPlatform(): String = "android"
     }

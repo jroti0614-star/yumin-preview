@@ -2571,6 +2571,18 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
     <!-- 이 화면에는 기기에서만 할 수 있는 일만 남긴다. 시간·잠금·별·쿠폰·앱 관리는 부모님 폰(parent.html)에서. -->
     <div class="g-panel" id="gPanelCore" data-gpanel="core" role="tabpanel" aria-label="기기 설정">
 
+      <div class="card g-card" id="tabletStatusCard">
+        <h3>📟 이 태블릿 상태</h3>
+        <div class="upd-line"><span class="upd-ver">배터리<small id="guardianBatteryLabel">태블릿 앱에서 확인해요</small></span><span id="guardianBatteryIcon">🔋</span></div>
+        <div class="upd-line"><span class="upd-ver">앱 보호 권한<small id="guardianPermissionLabel">확인 중…</small></span></div>
+        <div class="g-actions">
+          <button class="btn" id="guardianRefreshStatus" type="button">상태 새로고침</button>
+          <button class="btn" id="guardianUsagePermission" type="button">사용 기록 권한</button>
+          <button class="btn" id="guardianAccessibilityPermission" type="button">앱 시간 제한 권한</button>
+        </div>
+        <p class="g-state" id="guardianStatusNote" role="status">배터리와 권한 상태는 태블릿 자체에서 확인해요. 웹 미리보기에서는 표시되지 않을 수 있어요.</p>
+      </div>
+
       <div class="card g-card" id="coreParentNote" style="border:1px solid #dcd6fb;background:linear-gradient(140deg,#f7f5ff,#ffffff);">
         <h3>📱 상세 관리는 부모님 폰에서 해요</h3>
         <p class="g-hint">시간 제한·취침 잠금·유튜브 키즈 시간·별 선물·약속 쿠폰·앱 연결은 부모님 폰 화면(<b>parent.html</b>)에서 한 번에 바꿔요. 이 태블릿에는 아이가 만져서는 안 되는 <b>기기 설정만</b> 남겼어요.</p>
@@ -9503,6 +9515,63 @@ var ART_ORDER = [
     var st = $('netSettingsBtn');
     if (st) st.hidden = !(window.YuminLauncherBridge && typeof window.YuminLauncherBridge.launchApp === 'function');
   }
+
+  /* 태블릿 자체 상태: 휴대폰 배터리나 브라우저 정보로 대체하지 않는다. */
+  function guardianParse(raw) {
+    if (!raw) return null;
+    if (typeof raw === 'object') return raw;
+    try { return JSON.parse(String(raw)); } catch (e) { return null; }
+  }
+  function renderTabletGuardianStatus() {
+    var b = window.YuminLauncherBridge;
+    var battery = $('guardianBatteryLabel');
+    var permission = $('guardianPermissionLabel');
+    var note = $('guardianStatusNote');
+    if (!b) {
+      if (battery) battery.textContent = '태블릿 앱에서 열면 확인할 수 있어요';
+      if (permission) permission.textContent = '네이티브 앱에서 확인 가능';
+      if (note) note.textContent = '현재 웹 미리보기에서는 태블릿 하드웨어 상태를 읽지 않아요.';
+      return;
+    }
+    try {
+      var raw = typeof b.getBatteryInfo === 'function' ? guardianParse(b.getBatteryInfo()) : null;
+      if (raw && battery) {
+        var pct = Number(raw.level);
+        battery.textContent = isFinite(pct) ? Math.max(0, Math.min(100, Math.round(pct))) + '%' +
+          (raw.isCharging ? ' · 충전 중' : ' · 배터리 사용 중') : '정보를 읽지 못했어요';
+        var ico = $('guardianBatteryIcon');
+        if (ico) ico.textContent = raw.isCharging ? '⚡' : '🔋';
+      } else if (battery) battery.textContent = '배터리 정보 API를 사용할 수 없어요';
+      var info = typeof b.getAppInfo === 'function' ? guardianParse(b.getAppInfo()) : null;
+      if (info && permission) {
+        var labels = [];
+        labels.push(info.hasUsageAccess ? '사용 기록 허용' : '사용 기록 미허용');
+        labels.push(info.appLimitServiceEnabled ? '앱 시간 제한 켜짐' : '앱 시간 제한 미설정');
+        permission.textContent = labels.join(' · ');
+      } else if (permission) permission.textContent = '권한 상태를 읽지 못했어요';
+      if (note) note.textContent = '표시되는 배터리는 이 태블릿의 Android 배터리 정보예요.';
+    } catch (e) {
+      if (note) note.textContent = '상태를 불러오지 못했어요. 다시 확인해 주세요.';
+    }
+  }
+  (function wireTabletGuardianStatus() {
+    var refresh = $('guardianRefreshStatus');
+    if (refresh) refresh.addEventListener('click', renderTabletGuardianStatus);
+    var usage = $('guardianUsagePermission');
+    if (usage) usage.addEventListener('click', function () {
+      var b = window.YuminLauncherBridge;
+      if (b && typeof b.openUsageAccessSettings === 'function') {
+        try { b.openUsageAccessSettings(); } catch (e) {}
+      } else if ($('guardianStatusNote')) $('guardianStatusNote').textContent = '태블릿 앱에서만 권한 설정을 열 수 있어요.';
+    });
+    var access = $('guardianAccessibilityPermission');
+    if (access) access.addEventListener('click', function () {
+      var b = window.YuminLauncherBridge;
+      if (b && typeof b.openAccessibilitySettings === 'function') {
+        try { b.openAccessibilitySettings(); } catch (e) {}
+      } else if ($('guardianStatusNote')) $('guardianStatusNote').textContent = '태블릿 앱에서만 권한 설정을 열 수 있어요.';
+    });
+  })();
 
   (function wireCoreGuardian() {
     var link = $('coreParentLink');

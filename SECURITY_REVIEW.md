@@ -34,8 +34,8 @@
 - [x] OTA 확인/설치 요청을 Promise 기반 보안 브리지로 이전
 - [x] 원격 화면 끄기 명령을 비동기 보안 브리지로 이전
 - [x] 동기 snapshot은 비동기 네이티브 호출을 직접 실행하지 않고 캐시만 사용
-- [ ] 기존 `addJavascriptInterface` 및 `@JavascriptInterface` 제거
-- [ ] Android WebMessageListener 미지원 WebView에서 네이티브 기능을 fail-closed로 차단하는 최종 전환
+- [x] 기존 `addJavascriptInterface` 등록 제거 (어노테이션이 붙은 내부 메서드는 dispatcher 내부에서만 사용)
+- [x] Android WebMessageListener 미지원 WebView에서는 레거시 브리지 없이 네이티브 기능이 비활성화되는 fail-closed 구조
 - [x] 홈 학습 슬롯 앱 실행을 Promise 기반 보안 브리지로 이전
 - [x] 보상 앱(시청 앱) 실행을 Promise 기반 보안 브리지로 이전
 - [x] 보호자 앱 선택기의 설치 앱 목록 조회를 비동기 보안 브리지로 이전
@@ -143,3 +143,12 @@ APK SHA-256 검사는 다운로드 파일 손상을 탐지하지만, manifest와
 - [ ] Android 빌드 결과 확인 및 실기기에서 각 원격 설정 동작 확인
 
 이번 수정은 잘못된 형식의 메시지와 패키지 문자열을 거부하는 방어층입니다. 부모 앱 인증·가족 권한(RLS) 검증을 대체하지 않으며, 실기기에서 Device Owner 권한이 없는 경우의 UI 안내도 별도 확인이 필요합니다.
+
+
+## 레거시 JS 인터페이스 제거 (2026-12-02)
+
+- `MainActivity`에서 `webView.addJavascriptInterface(...) 등록을 제거했습니다.
+- 웹의 실제 구현 메서드 호출은 `YuminSecureBridge`로 이전되어 있는지 검색했습니다. 기존 `YuminLauncherBridge` 참조 중 TTS, 생체 인증, 앱 아이콘, 외부 학습 보상, 화면 고정 등은 현재 Kotlin 브리지에 구현이 없는 기능 감지/폴백 코드로 확인했습니다.
+- Google 로그인 환경 감지는 레거시 객체 존재 여부 대신 `YuminSecureBridge.available()`를 사용하도록 바꿨습니다.
+- WebMessageListener 미지원 환경에서는 브리지 객체가 제공되지 않으므로 `available()`가 false가 되고, 네이티브 기능을 웹 미리보기 수준으로 제한합니다. 기존 JavaScript 인터페이스로 후퇴하지 않습니다.
+- Android 빌드 run `46823738423`은 현재 실행 중이며, 성공 여부를 확인한 뒤 이 변경을 완료 처리해야 합니다.

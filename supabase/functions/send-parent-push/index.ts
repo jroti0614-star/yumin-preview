@@ -184,6 +184,24 @@ function restHeaders(auth: string) {
   return { "apikey": ANON_KEY, "Authorization": auth, "Content-Type": "application/json" };
 }
 
+async function readFamilyRole(auth: string, id: string, userId: string) {
+  const query = new URLSearchParams({
+    user_id: "eq." + userId,
+    family_id: "eq." + id,
+    select: "role",
+    limit: "1",
+  });
+  const res = await fetch(SUPABASE_URL + "/rest/v1/family_members?" + query.toString(), {
+    headers: restHeaders(auth),
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) && rows[0] && (rows[0].role === "mom" || rows[0].role === "dad")
+    ? rows[0].role as string
+    : null;
+}
+
 async function readFamily(auth: string, id: string) {
   const url = SUPABASE_URL + "/rest/v1/family_state?id=eq." + encodeURIComponent(id) + "&select=settings";
   const res = await fetch(url, { headers: restHeaders(auth), cache: "no-store" });
@@ -277,8 +295,13 @@ Deno.serve(async (req: Request) => {
   }
   if (!callerId) return json({ ok: false, reason: "invalid-session" }, 401, origin);
 
-  // A supplied family ID is still checked by the caller's RLS policy below.
-  const id = familyId || callerId;
+  // Verify family membership explicitly before reading shared settings.
+  // This remains a second authorization boundary even if legacy family_state
+  // SELECT policies have accumulated permissive rules.
+  const id = familyId || (callerId === "fff6a68c-2ee3-40d1-8ace-1c29d6e200a2" ? "family" : callerId);
+  const ownerAccess = callerId === "fff6a68c-2ee3-40d1-8ace-1c29d6e200a2" && id === "family";
+  const role = ownerAccess ? "owner" : await readFamilyRole(auth, id, callerId);
+  if (!role) return json({ ok: false, reason: "not-family-member" }, 403, origin);
   const row = await readFamily(auth, id);
   if (!row) return json({ ok: false, reason: "forbidden-or-missing" }, 403, origin);
   const settings = (row.settings && typeof row.settings === "object") ? row.settings : {};

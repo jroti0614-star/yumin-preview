@@ -9600,18 +9600,24 @@ var ART_ORDER = [
     var refresh = $('guardianRefreshStatus');
     if (refresh) refresh.addEventListener('click', renderTabletGuardianStatus);
     var usage = $('guardianUsagePermission');
-    if (usage) usage.addEventListener('click', function () {
-      var b = window.YuminLauncherBridge;
-      if (b && typeof b.openUsageAccessSettings === 'function') {
-        try { b.openUsageAccessSettings(); } catch (e) {}
-      } else if ($('guardianStatusNote')) $('guardianStatusNote').textContent = '태블릿 앱에서만 권한 설정을 열 수 있어요.';
+    if (usage) usage.addEventListener('click', async function () {
+      var b = window.YuminSecureBridge;
+      if (!b || !b.available()) {
+        if ($('guardianStatusNote')) $('guardianStatusNote').textContent = '태블릿 앱에서만 권한 설정을 열 수 있어요.';
+        return;
+      }
+      try { await b.openUsageAccessSettings(); }
+      catch (e) { if ($('guardianStatusNote')) $('guardianStatusNote').textContent = '사용 기록 설정을 열지 못했어요.'; }
     });
     var access = $('guardianAccessibilityPermission');
-    if (access) access.addEventListener('click', function () {
-      var b = window.YuminLauncherBridge;
-      if (b && typeof b.openAccessibilitySettings === 'function') {
-        try { b.openAccessibilitySettings(); } catch (e) {}
-      } else if ($('guardianStatusNote')) $('guardianStatusNote').textContent = '태블릿 앱에서만 권한 설정을 열 수 있어요.';
+    if (access) access.addEventListener('click', async function () {
+      var b = window.YuminSecureBridge;
+      if (!b || !b.available()) {
+        if ($('guardianStatusNote')) $('guardianStatusNote').textContent = '태블릿 앱에서만 권한 설정을 열 수 있어요.';
+        return;
+      }
+      try { await b.openAccessibilitySettings(); }
+      catch (e) { if ($('guardianStatusNote')) $('guardianStatusNote').textContent = '접근성 설정을 열지 못했어요.'; }
     });
   })();
 
@@ -9883,8 +9889,8 @@ var ART_ORDER = [
   };
 
   function updBridge() {
-    var b = window.YuminLauncherBridge;
-    return (b && typeof b.checkForUpdate === 'function') ? b : null;
+    var b = window.YuminSecureBridge;
+    return (b && b.available() && typeof b.checkForUpdate === 'function') ? b : null;
   }
   function updSay(text) {
     var el = $('appUpdateState');
@@ -9927,22 +9933,24 @@ var ART_ORDER = [
       el.textContent = '음성 안내: 이 태블릿에서 음성 엔진을 찾지 못했어요. Play 스토어에서 ‘Google 음성 서비스(Google TTS)’를 설치하고 한국어를 추가한 뒤 앱을 다시 열어 주세요.';
     }
   }
-  function updVersionLabel() {
+  async function updVersionLabel() {
     var el = $('appVersionLabel');
     if (!el) return;
-    var b = window.YuminLauncherBridge;
-    if (b && typeof b.getAppInfo === 'function') {
-      var info = updParse(b.getAppInfo());
-      if (info) {
-        UPD.info = info;
-        UPD.pinOn = !!info.screenPinned;
-        el.innerHTML = '설치된 버전 v' + String(info.versionName || '') +
-          '<small>버전 번호 ' + String(info.versionCode || '') + '</small>';
-        updPinButton();
-        renderSleepPinNote();
-        updVoiceNote();
-        return;
-      }
+    var b = window.YuminSecureBridge;
+    if (b && b.available()) {
+      try {
+        var info = updParse(await b.getAppInfo());
+        if (info) {
+          UPD.info = info;
+          UPD.pinOn = !!info.screenPinned;
+          el.innerHTML = '설치된 버전 v' + String(info.versionName || '') +
+            '<small>버전 번호 ' + String(info.versionCode || '') + '</small>';
+          updPinButton();
+          renderSleepPinNote();
+          updVoiceNote();
+          return;
+        }
+      } catch (e) {}
     }
     el.innerHTML = '지금은 웹 미리보기예요<small>태블릿 앱에서 열면 버전을 확인해요</small>';
     updPinButton();

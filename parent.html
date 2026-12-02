@@ -389,8 +389,8 @@ main{padding:18px 16px 0}
   <section class="panel" id="joinPanel" hidden>
     <div class="card" id="joinCard">
       <h2>🏠 우리 집 태블릿 연결</h2>
-      <p class="hint">태블릿 <b>보호자 → 기기 설정 → 🏠 가족 연결</b>에 있는 6자리를 넣고, 내가 <b>엄마</b>인지 <b>아빠</b>인지 골라 주세요. 한 번만 하면 다음부터는 내 아이디로 들어와도 자동으로 이어져요.</p>
-      <label class="field" id="joinCodeField"><span>가족 연결 코드 (6자리)</span><input id="joinCode" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="123456"></label>
+      <p class="hint">태블릿 <b>보호자 → 기기 설정 → 🏠 가족 연결</b>에 있는 8자리 코드(15분 안에)를 넣고, 내가 <b>엄마</b>인지 <b>아빠</b>인지 골라 주세요. 한 번만 하면 다음부터는 내 아이디로 들어와도 자동으로 이어져요.</p>
+      <label class="field" id="joinCodeField"><span>가족 연결 코드 (8자리)</span><input id="joinCode" type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="12345678"></label>
       <p class="hint" id="joinOwnerHint" hidden>이 계정은 태블릿과 <b>같은 계정</b>이에요. 코드 없이 역할만 골라 주세요.</p>
       <div class="sender-row" style="border-top:none;margin-top:2px;padding-top:0;">
         <span class="label">내 역할</span>
@@ -2454,7 +2454,7 @@ main{padding:18px 16px 0}
 
   /* ══════════════════════════════════════════════════════════
      가족 연결 (아빠·엄마 각자 아이디 — 2026-12-02)
-     · 태블릿이 만든 6자리 코드를 넣고 내 역할(엄마/아빠)을 고르면
+     · 태블릿이 만든 8자리 코드를 넣고 내 역할(엄마/아빠)을 고르면
        family_members 에 저장되어 같은 가족 기록을 함께 쓴다.
      · 태블릿과 같은 계정(주인 계정)은 코드 없이 역할만 고른다.
      ══════════════════════════════════════════════════════════ */
@@ -2545,7 +2545,7 @@ main{padding:18px 16px 0}
     var btn = $('joinBtn');
     if (!cfg.session) { joinState('먼저 로그인해 주세요.', 'err'); return; }
     if (!role) { joinState('내가 엄마인지 아빠인지 골라 주세요.', 'err'); return; }
-    if (!isOwnerAccount() && !/^\d{6}$/.test(code)) { joinState('가족 연결 코드 6자리를 넣어 주세요.', 'err'); return; }
+    if (!isOwnerAccount() && !/^\d{6,8}$/.test(code)) { joinState('가족 연결 코드 8자리를 넣어 주세요.', 'err'); return; }
     if (btn) btn.disabled = true;
     joinState('연결하는 중…');
     ensureToken()
@@ -2560,7 +2560,8 @@ main{padding:18px 16px 0}
         if (btn) btn.disabled = false;
         if (!r || !r.ok) {
           var why = r && r.reason;
-          joinState(why === 'no-code' ? '코드가 맞지 않아요. 태블릿의 6자리를 다시 확인해 주세요.'
+          joinState(why === 'no-code' ? '코드가 맞지 않거나 만료됐어요. 태블릿의 8자리를 다시 확인해 주세요.'
+            : why === 'too-many' ? '여러 번 틀려서 잠시 막혔어요. 15분 뒤에 다시 해 주세요.'
             : (why === 'need-role' ? '엄마/아빠를 골라 주세요.' : '연결하지 못했어요. 잠시 뒤 다시 해 주세요.'), 'err');
           return;
         }

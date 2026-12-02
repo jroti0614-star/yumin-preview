@@ -130,7 +130,56 @@ async function encryptPayload(payload: Uint8Array, p256dh: Uint8Array, authSecre
 /* ── 구독 하나로 발송 ──────────────────────────────────── */
 type Sub = { endpoint: string; keys: { p256dh: string; auth: string }; at?: number; ua?: string };
 
+/* 푸시 구독 주소는 family_state.settings 에 들어 있어 로그인한 누구나 값을 바꿀 수 있다.
+   검증 없이 fetch 하면 이 함수가 임의의 주소로 요청을 보내 주는 통로가 되므로(SSRF),
+   브라우저 푸시 서비스의 알려진 호스트만 허용한다. */
+const PUSH_HOST_EXACT = new Set([
+  "fcm.googleapis.com",                 /* Chrome · Edge · Samsung · Android */
+  "updates.push.services.mozilla.com",  /* Firefox */
+  "web.push.apple.com",                 /* Safari · iOS 홈 화면 앱 */
+]);
+const PUSH_HOST_SUFFIX = [
+  ".push.services.mozilla.com",
+  ".push.apple.com",
+  ".notify.windows.com",                /* Edge(WNS) */
+];
+
+function isPushEndpoint(raw: unknown): boolean {
+  if (typeof raw !== "string" || raw.length > 600) return false;
+  let u: URL;
+  try { u = new URL(raw); } catch { return false; }
+  if (u.protocol !== "https:") return false;
+  if (u.username || u.password) return false;
+  if (u.port && u.port !== "443") return false;
+  const host = u.hostname.toLowerCase();
+  if (PUSH_HOST_EXACT.has(host)) return true;
+  return PUSH_HOST_SUFFIX.some((suf) => host.endsWith(suf) && host.length > suf.length);
+}
+
+/* 같은 계정이 한꺼번에 여러 번 부르는 것을 막는다(함수 인스턴스 안에서만 세는 간단한 제한). */
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX = 12;
+const rateHits = new Map<string, number[]>();
+function rateOk(key: string): boolean {
+  const now = Date.now();
+  const hits = (rateHits.get(key) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (hits.length >= RATE_MAX) { rateHits.set(key, hits); return false; }
+  hits.push(now);
+  rateHits.set(key, hits);
+  if (rateHits.size > 500) {
+    for (const [k, v] of rateHits) { if (!v.some((t) => now - t < RATE_WINDOW_MS)) rateHits.delete(k); }
+  }
+  return true;
+}
+
+/* 알림을 눌렀을 때 열 주소는 이 사이트 안의 상대 경로(./parent.html 등)만 받는다. */
+function safeUrl(raw: unknown, fallback: string): string {
+  const s = String(raw || "").trim().slice(0, 300);
+  return /^\.\/[A-Za-z0-9_\-./?=&#%]*$/.test(s) && s.indexOf("..") < 0 ? s : fallback;
+}
+
 async function sendOne(sub: Sub, text: string, keys: { privateKey: CryptoKey; publicBytes: Uint8Array }) {
+  if (!isPushEndpoint(sub.endpoint)) throw new Error("endpoint-not-allowed");
   const body = await encryptPayload(
     utf8(text), b64uToBytes(sub.keys.p256dh), b64uToBytes(sub.keys.auth),
   );
@@ -144,6 +193,8 @@ async function sendOne(sub: Sub, text: string, keys: { privateKey: CryptoKey; pu
       "Urgency": "high",
     },
     body,
+    redirect: "manual",                 /* 허용된 호스트가 다른 곳으로 넘기더라도 따라가지 않는다 */
+    signal: AbortSignal.timeout(8000),
   });
   return { status: res.status, ok: res.ok, gone: res.status === 404 || res.status === 410 };
 }
@@ -190,8 +241,9 @@ Deno.serve(async (req: Request) => {
 
   let input: Record<string, unknown> = {};
   try { input = await req.json(); } catch { input = {}; }
-  const kind = String(input.kind || "habit");
-  const base = COPY[kind] || COPY.habit;
+  const rawKind = String(input.kind || "habit");
+  const kind = Object.prototype.hasOwnProperty.call(COPY, rawKind) ? rawKind : "habit";
+  const base = COPY[kind];
   const familyId = String(input.familyId || "").trim();
 
   /* 토큰 주인이 읽을 수 있는 행만 받는다 — familyId가 없으면 JWT sub */
@@ -203,18 +255,23 @@ Deno.serve(async (req: Request) => {
     } catch { id = ""; }
   }
   if (!id) return json({ ok: false, reason: "no-family" }, 400);
+  if (id.length > 80) return json({ ok: false, reason: "bad-family" }, 400);
+  if (!rateOk(id)) return json({ ok: false, reason: "rate-limited" }, 429);
 
   const row = await readFamily(auth, id);
   if (!row) return json({ ok: false, reason: "forbidden-or-missing" }, 403);
   const settings = (row.settings && typeof row.settings === "object") ? row.settings : {};
   const subs: Sub[] = Array.isArray(settings.pushSubs) ? settings.pushSubs : [];
-  const alive = subs.filter((s) => s && typeof s.endpoint === "string" && s.keys && s.keys.p256dh && s.keys.auth);
-  if (!alive.length) return json({ ok: true, sent: 0, reason: "no-subscriptions" });
+  const shaped = subs.filter((s) => s && typeof s.endpoint === "string" && s.keys && s.keys.p256dh && s.keys.auth);
+  /* 알려진 푸시 서비스가 아닌 주소는 보내지 않고 건너뛴다(저장된 값은 건드리지 않는다). */
+  const alive = shaped.filter((s) => isPushEndpoint(s.endpoint));
+  const rejected = shaped.length - alive.length;
+  if (!alive.length) return json({ ok: true, sent: 0, rejected, reason: shaped.length ? "no-valid-subscriptions" : "no-subscriptions" });
 
   const payload = JSON.stringify({
     title: String(input.title || base.title).slice(0, 80),
     body: String(input.body || base.body).slice(0, 200),
-    url: String(input.url || base.url).slice(0, 300),
+    url: safeUrl(input.url, base.url),
     tag: String(input.tag || base.tag).slice(0, 40),
     kind,
     at: Date.now(),
@@ -231,9 +288,9 @@ Deno.serve(async (req: Request) => {
       if (r.gone) dead.push(sub.endpoint);
       results.push({ status: r.status, ua: sub.ua || "" });
     } catch (e) {
-      results.push({ error: String(e) });
+      results.push({ error: "send-failed" });   /* 오류 내용은 돌려주지 않는다 */
     }
   }
   if (dead.length) await dropSubs(auth, id, settings, dead);
-  return json({ ok: true, sent, failed: alive.length - sent - 0, removed: dead.length, results });
+  return json({ ok: true, sent, failed: alive.length - sent, rejected, removed: dead.length, results });
 });

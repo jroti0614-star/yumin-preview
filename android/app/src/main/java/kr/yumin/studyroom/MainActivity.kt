@@ -6,6 +6,7 @@ import android.app.ActivityManager
 import android.app.AppOpsManager
 import android.app.AlertDialog
 import android.app.admin.DevicePolicyManager
+import android.app.usage.UsageStatsManager
 import android.content.pm.PackageManager
 import android.os.Process
 import android.provider.Settings
@@ -32,6 +33,9 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : Activity() {
     companion object { private const val REQUEST_SCREEN_CAPTURE = 7104 }
@@ -383,6 +387,18 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun usageCategory(pkg: String): String {
+        val p = pkg.lowercase(Locale.ROOT)
+        return when {
+            p.contains("youtube") || p.contains("netflix") || p.contains("disney")
+                || p.contains("tving") || p.contains("wavve") || p.contains("video") -> "video"
+            p.contains("learn") || p.contains("edu") || p.contains("hangul")
+                || p.contains("math") || p.contains("reading") || p.contains("wink")
+                || p.contains("toto") || p.contains("study") -> "edu"
+            else -> "other"
+        }
+    }
+
     private fun hasUsageAccess(): Boolean {
         return try {
             val appOps = getSystemService(APP_OPS_SERVICE) as AppOpsManager
@@ -449,6 +465,102 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun getAppTimeLimits(): String {
             return prefs.getString("app_time_limits", "{}") ?: "{}"
+        }
+
+        @JavascriptInterface
+        fun getUsageReport(): String {
+            val now = System.currentTimeMillis()
+            val start = now - 30L * 24L * 60L * 60L * 1000L
+            val result = JSONObject()
+                .put("hasUsageAccess", hasUsageAccess())
+                .put("generatedAt", now)
+                .put("days", org.json.JSONArray())
+                .put("months", org.json.JSONArray())
+            if (!hasUsageAccess()) return result.toString()
+
+            return try {
+                val manager = getSystemService(USAGE_STATS_SERVICE) as UsageStatsManager
+                val daily = manager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, start, now)
+                val dayMap = linkedMapOf<String, MutableMap<String, Any>>()
+                val appNames = mutableMapOf<String, String>()
+                val dateFmt = SimpleDateFormat("yyyy-MM-dd", Locale.KOREA)
+                val monthFmt = SimpleDateFormat("yyyy-MM", Locale.KOREA)
+
+                daily.forEach { stat ->
+                    val pkg = stat.packageName ?: return@forEach
+                    if (pkg == packageName || stat.totalTimeInForeground <= 0L) return@forEach
+                    val seconds = (stat.totalTimeInForeground / 1000L).toInt()
+                    if (seconds <= 0) return@forEach
+                    val dayKey = dateFmt.format(Date(stat.firstTimeStamp))
+                    val bucket = dayMap.getOrPut(dayKey) {
+                        mutableMapOf(
+                            "total" to 0, "edu" to 0, "video" to 0, "other" to 0,
+                            "apps" to mutableMapOf<String, Int>()
+                        )
+                    }
+                    @Suppress("UNCHECKED_CAST")
+                    val appTotals = bucket["apps"] as MutableMap<String, Int>
+                    appTotals[pkg] = (appTotals[pkg] ?: 0) + seconds
+                    bucket["total"] = (bucket["total"] as Int) + seconds
+                    val category = usageCategory(pkg)
+                    bucket[category] = (bucket[category] as Int) + seconds
+                    if (!appNames.containsKey(pkg)) {
+                        appNames[pkg] = try {
+                            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+                        } catch (_: Exception) { pkg }
+                    }
+                }
+
+                val monthMap = linkedMapOf<String, MutableMap<String, Int>>()
+                val daysJson = org.json.JSONArray()
+                dayMap.toSortedMap(compareByDescending { it }).forEach { (dayKey, bucket) ->
+                    val monthKey = dayKey.substring(0, 7)
+                    val month = monthMap.getOrPut(monthKey) {
+                        mutableMapOf("total" to 0, "edu" to 0, "video" to 0, "other" to 0, "days" to 0)
+                    }
+                    listOf("total", "edu", "video", "other").forEach { key ->
+                        val value = bucket[key] as Int
+                        month[key] = (month[key] ?: 0) + value
+                    }
+                    month["days"] = (month["days"] ?: 0) + 1
+                    val appsJson = org.json.JSONArray()
+                    @Suppress("UNCHECKED_CAST")
+                    val appTotals = bucket["apps"] as MutableMap<String, Int>
+                    appTotals.entries.sortedByDescending { it.value }.forEach { entry ->
+                        appsJson.put(
+                            JSONObject()
+                                .put("p", entry.key)
+                                .put("n", appNames[entry.key] ?: entry.key)
+                                .put("s", entry.value)
+                                .put("c", usageCategory(entry.key))
+                        )
+                    }
+                    daysJson.put(
+                        JSONObject()
+                            .put("d", dayKey)
+                            .put("total", bucket["total"] as Int)
+                            .put("edu", bucket["edu"] as Int)
+                            .put("video", bucket["video"] as Int)
+                            .put("other", bucket["other"] as Int)
+                            .put("apps", appsJson)
+                    )
+                }
+                val monthsJson = org.json.JSONArray()
+                monthMap.toSortedMap(compareByDescending { it }).forEach { (monthKey, values) ->
+                    monthsJson.put(
+                        JSONObject()
+                            .put("m", monthKey)
+                            .put("total", values["total"] ?: 0)
+                            .put("edu", values["edu"] ?: 0)
+                            .put("video", values["video"] ?: 0)
+                            .put("other", values["other"] ?: 0)
+                            .put("days", values["days"] ?: 0)
+                    )
+                }
+                result.put("days", daysJson).put("months", monthsJson).toString()
+            } catch (_: Exception) {
+                result.put("error", "usage_query_failed").toString()
+            }
         }
 
         @JavascriptInterface

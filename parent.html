@@ -900,6 +900,7 @@ main{padding:18px 16px 0}
   /* 내 가족 연결 — family_members 에 저장된 {familyId, role, displayName}. 아빠·엄마는 각자 자기 계정으로 연결한다. */
   var member = null;
   var memberLoaded = false;   /* 로그인 후 가족 연결 확인을 마쳤는지 — 확인 전에 연결 화면이 번쩍이지 않게 */
+  var memberCheckFailed = false; /* 연결 확인 실패는 '미연결'과 구분하고 권한을 닫아 둔다 */
   var draft = { emoji: '🍦', need: 10, sender: '엄마', praiseStars: 1 };
 
   function $(id) { return document.getElementById(id); }
@@ -1049,7 +1050,7 @@ main{padding:18px 16px 0}
 
   /* 로그인한 계정이 어느 가족에 연결되어 있는지 읽는다 (byeol_my_family) */
   function loadMembership() {
-    if (!cfg.session) { member = null; memberLoaded = true; return Promise.resolve(null); }
+    if (!cfg.session) { member = null; memberCheckFailed = false; memberLoaded = true; return Promise.resolve(null); }
     return ensureToken()
       .then(ensureIdentity)
       .then(function () { return req('POST', '/rest/v1/rpc/byeol_my_family', {}); })
@@ -1064,14 +1065,16 @@ main{padding:18px 16px 0}
         } else {
           member = null;
         }
+        memberCheckFailed = false;
         memberLoaded = true;
         return member;
       })
-      .catch(function (e) {
-        /* 연결 확인이 실패해도 저장된 값이 있으면 그대로 쓴다 */
-        if (e && (e.status === 401 || e.expired)) member = null;
+      .catch(function () {
+        /* 서버에서 현재 가족 연결을 확인하지 못하면 이전 권한 정보를 재사용하지 않는다. */
+        member = null;
+        memberCheckFailed = true;
         memberLoaded = true;
-        return member;
+        return null;
       });
   }
 
@@ -1297,7 +1300,7 @@ main{padding:18px 16px 0}
       if (el) el.hidden = !loggedIn || map[name].indexOf(id) < 0;
     });
     if ($('loginPanel')) $('loginPanel').hidden = signed;
-    if ($('joinPanel')) $('joinPanel').hidden = !signed || !!member || !memberLoaded;
+    if ($('joinPanel')) $('joinPanel').hidden = !signed || !!member || !memberLoaded || memberCheckFailed;
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
   }
 
@@ -2347,7 +2350,7 @@ main{padding:18px 16px 0}
     loadMembership().then(function () {
       applyRoleToDraft();
       renderRole();
-      if (cfg.session && !member && !lockShown) { showJoinPanel(); return; }
+      if (cfg.session && !member && !lockShown && !memberCheckFailed) { showJoinPanel(); return; }
       setTab(curTab);
       pull(false);
       startPolling();
@@ -2477,8 +2480,9 @@ main{padding:18px 16px 0}
     if (who) {
       who.textContent = on
         ? (roleLabel(member.role) + (member.displayName ? ' · ' + member.displayName : '') + ' 연결됨 · 가족 기록을 함께 써요')
-        : (cfg.session ? '가족에 연결되지 않았어요 (태블릿의 가족 연결 코드를 넣어 주세요)'
-          : '로그인하지 않았어요');
+        : (memberCheckFailed ? '가족 연결을 확인하지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.'
+          : (cfg.session ? '가족에 연결되지 않았어요 (태블릿의 가족 연결 코드를 넣어 주세요)'
+          : '로그인하지 않았어요'));
       who.setAttribute('data-on', on ? '1' : '0');
     }
     document.querySelectorAll('#acctRoleChips [data-arole]').forEach(function (b) {

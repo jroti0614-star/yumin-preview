@@ -22,17 +22,41 @@ const VAPID_PUBLIC = Deno.env.get("VAPID_PUBLIC_KEY") || "";
 const VAPID_PRIVATE = Deno.env.get("VAPID_PRIVATE_KEY") || "";
 const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") || "mailto:thskek11@naver.com";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const ALLOWED_ORIGINS = new Set([
+  "https://jroti0614-star.github.io",
+]);
 
-function json(body: unknown, status = 200) {
+function corsHeaders(origin: string | null): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Vary": "Origin",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Max-Age": "600",
+  };
+  if (origin && ALLOWED_ORIGINS.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
+}
+
+function json(body: unknown, status = 200, origin: string | null = null) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" },
+    headers: { ...corsHeaders(origin), "Content-Type": "application/json; charset=utf-8" },
   });
+}
+
+function trustedPushEndpoint(value: unknown): value is string {
+  if (typeof value !== "string" || value.length > 2048) return false;
+  try {
+    const u = new URL(value);
+    if (u.protocol !== "https:" || u.username || u.password || u.port) return false;
+    const host = u.hostname.toLowerCase();
+    return host === "fcm.googleapis.com" ||
+      host === "updates.push.services.mozilla.com" ||
+      host === "web.push.apple.com" ||
+      host.endsWith(".notify.windows.com");
+  } catch {
+    return false;
+  }
 }
 
 /* ── base64url ─────────────────────────────────────────── */
@@ -181,18 +205,38 @@ const COPY: Record<string, { title: string; body: string; url: string; tag: stri
 };
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (req.method !== "POST") return json({ ok: false, reason: "method" }, 405);
+  const origin = req.headers.get("Origin");
+  if (req.method === "OPTIONS") {
+    if (!origin || !ALLOWED_ORIGINS.has(origin)) return new Response("forbidden", { status: 403 });
+    return new Response("ok", { headers: corsHeaders(origin) });
+  }
+  if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ ok: false, reason: "origin" }, 403, origin);
+  if (req.method !== "POST") return json({ ok: false, reason: "method" }, 405, origin);
 
   const auth = req.headers.get("Authorization") || "";
-  if (!auth.toLowerCase().startsWith("bearer ")) return json({ ok: false, reason: "no-auth" }, 401);
-  if (!VAPID_PUBLIC || !VAPID_PRIVATE) return json({ ok: false, reason: "no-vapid" }, 500);
+  if (!/^Bearer\\s+[^\\s]+$/i.test(auth)) return json({ ok: false, reason: "no-auth" }, 401, origin);
+  if (!VAPID_PUBLIC || !VAPID_PRIVATE) return json({ ok: false, reason: "no-vapid" }, 500, origin);
 
-  let input: Record<string, unknown> = {};
-  try { input = await req.json(); } catch { input = {}; }
+  const declaredLength = Number(req.headers.get("Content-Length") || "0");
+  if (declaredLength > 8192) return json({ ok: false, reason: "body-too-large" }, 413, origin);
+  let raw = "";
+  try { raw = await req.text(); } catch { return json({ ok: false, reason: "bad-body" }, 400, origin); }
+  if (!raw || raw.length > 8192) return json({ ok: false, reason: "body-too-large" }, 413, origin);
+  let input: Record<string, unknown>;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("bad-json");
+    input = parsed as Record<string, unknown>;
+  } catch {
+    return json({ ok: false, reason: "bad-json" }, 400, origin);
+  }
   const kind = String(input.kind || "habit");
-  const base = COPY[kind] || COPY.habit;
+  if (!Object.prototype.hasOwnProperty.call(COPY, kind)) return json({ ok: false, reason: "bad-kind" }, 400, origin);
+  const base = COPY[kind];
   const familyId = String(input.familyId || "").trim();
+  if (familyId.length > 80 || (familyId && !/^[A-Za-z0-9_-]+$/.test(familyId))) {
+    return json({ ok: false, reason: "bad-family" }, 400, origin);
+  }
 
   /* 토큰 주인이 읽을 수 있는 행만 받는다 — familyId가 없으면 JWT sub */
   let id = familyId;
@@ -202,20 +246,21 @@ Deno.serve(async (req: Request) => {
       id = String(p.sub || "");
     } catch { id = ""; }
   }
-  if (!id) return json({ ok: false, reason: "no-family" }, 400);
+  if (!id) return json({ ok: false, reason: "no-family" }, 400, origin);
 
   const row = await readFamily(auth, id);
-  if (!row) return json({ ok: false, reason: "forbidden-or-missing" }, 403);
+  if (!row) return json({ ok: false, reason: "forbidden-or-missing" }, 403, origin);
   const settings = (row.settings && typeof row.settings === "object") ? row.settings : {};
   const subs: Sub[] = Array.isArray(settings.pushSubs) ? settings.pushSubs : [];
-  const alive = subs.filter((s) => s && typeof s.endpoint === "string" && s.keys && s.keys.p256dh && s.keys.auth);
-  if (!alive.length) return json({ ok: true, sent: 0, reason: "no-subscriptions" });
+  const alive = subs.filter((s) => s && trustedPushEndpoint(s.endpoint) && s.keys && typeof s.keys.p256dh === "string" && typeof s.keys.auth === "string" && s.keys.p256dh.length <= 256 && s.keys.auth.length <= 128).slice(0, 5);
+  if (!alive.length) return json({ ok: true, sent: 0, reason: "no-subscriptions" }, 200, origin);
 
+  // Notification text and destination are server-owned; never accept arbitrary URLs or HTML-like text.
   const payload = JSON.stringify({
-    title: String(input.title || base.title).slice(0, 80),
-    body: String(input.body || base.body).slice(0, 200),
-    url: String(input.url || base.url).slice(0, 300),
-    tag: String(input.tag || base.tag).slice(0, 40),
+    title: base.title,
+    body: base.body,
+    url: "./parent.html",
+    tag: base.tag,
     kind,
     at: Date.now(),
   });
@@ -235,5 +280,5 @@ Deno.serve(async (req: Request) => {
     }
   }
   if (dead.length) await dropSubs(auth, id, settings, dead);
-  return json({ ok: true, sent, failed: alive.length - sent - 0, removed: dead.length, results });
+  return json({ ok: true, sent, failed: alive.length - sent, removed: dead.length, results }, 200, origin);
 });

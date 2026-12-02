@@ -2604,6 +2604,26 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <p class="g-state" id="netDetail" role="status"></p>
       </div>
 
+      <!-- v0.9.22 · 부모님 폰 '지금 화면 보기' + TV 화면 연결 -->
+      <div class="card g-card" id="coreScreenCard">
+        <h3>📷 부모님 폰에서 화면 보기</h3>
+        <p class="g-hint">부모님이 부모님 폰에서 <b>📷 지금 화면 보기</b>를 누르면, 이 태블릿에 보이는 화면을 조용히 한 장 찍어 보내요. 셔터음·깜빡임·팝업이 없어 아이가 방해받지 않고, 유튜브 키즈 같은 다른 앱 화면도 찍혀요.</p>
+        <div class="upd-line">
+          <span class="upd-ver">지금 상태<small id="gScreenPermState">확인 중…</small></span>
+          <button class="btn" id="gScreenPermBtn" type="button">화면 보기 권한 켜기</button>
+        </div>
+        <p class="g-state" id="gScreenState" role="status"></p>
+      </div>
+
+      <div class="card g-card" id="coreCastCard">
+        <h3>📺 TV 화면 연결 (무선 미러링)</h3>
+        <p class="g-hint">거실 TV에 수업 화면을 크게 띄울 때 눌러요. 태블릿의 <b>화면 전송(캐스트)</b> 화면이 바로 열려요. TV가 미라캐스트나 크롬캐스트를 지원해야 해요.</p>
+        <div class="g-actions">
+          <button class="btn primary" id="gCastBtn" type="button">TV 연결 열기</button>
+        </div>
+        <p class="g-state" id="gCastState" role="status"></p>
+      </div>
+
       <div class="card g-card" id="accountCard">
         <h3>🔑 계정</h3>
         <p class="g-hint">부모님 폰과 <b>같은 계정</b>으로 로그인하면 별·진도·쿠폰이 하나로 이어져요. 로그인하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>
@@ -9550,6 +9570,22 @@ var ART_ORDER = [
     }
     var st = $('netSettingsBtn');
     if (st) st.hidden = !(window.YuminLauncherBridge && typeof window.YuminLauncherBridge.launchApp === 'function');
+    /* v0.9.22: 화면 보기 권한(접근성) 상태 */
+    var peek = bridgeJson(callBridge('screenCaptureState', []));
+    var peekEl = $('gScreenPermState');
+    var peekBtn = $('gScreenPermBtn');
+    if (peekEl) {
+      if (!peek) peekEl.textContent = '웹 미리보기 · 앱에서만 쓸 수 있어요';
+      else if (peek.ready) peekEl.textContent = '켜짐 · 조용한 화면 캡처 가능';
+      else peekEl.textContent = '꺼짐 · 한 번만 켜 주세요';
+    }
+    if (peekBtn) peekBtn.textContent = (peek && peek.ready) ? '권한 설정 열기' : '화면 보기 권한 켜기';
+  }
+  function gSay(id, msg, kind) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'g-state' + (kind ? ' ' + kind : '');
   }
 
   (function wireCoreGuardian() {
@@ -9613,6 +9649,39 @@ var ART_ORDER = [
 
     window.addEventListener('online', renderCoreGuardian);
     window.addEventListener('offline', renderCoreGuardian);
+
+    /* v0.9.22: 화면 보기 권한(접근성 설정) 열기 */
+    var permBtn = $('gScreenPermBtn');
+    if (permBtn) permBtn.addEventListener('click', function () {
+      var bridge = window.YuminLauncherBridge;
+      if (!bridge || typeof bridge.openScreenCaptureSettings !== 'function') {
+        gSay('gScreenState', '웹 미리보기에서는 열 수 없어요. 태블릿 앱에서 열어 주세요.');
+        return;
+      }
+      var ok = false;
+      try { ok = !!bridge.openScreenCaptureSettings(); } catch (e) { ok = false; }
+      gSay('gScreenState', ok
+        ? '접근성 설정을 열었어요. 목록에서 “별별 탐험대 화면 보기”를 찾아 켜 주세요.'
+        : '설정을 열지 못했어요. 태블릿 설정 > 접근성에서 직접 켜 주세요.', ok ? '' : 'err');
+      setTimeout(function () { renderCoreGuardian(); }, 1200);
+    });
+
+    /* v0.9.22: TV 화면 연결(무선 미러링) — 기기 기본 캐스트 화면 열기 */
+    var castBtn = $('gCastBtn');
+    if (castBtn) castBtn.addEventListener('click', function () {
+      var bridge = window.YuminLauncherBridge;
+      if (!bridge || typeof bridge.openCastSettings !== 'function') {
+        gSay('gCastState', '웹 미리보기에서는 열 수 없어요. 태블릿 앱에서 열어 주세요.');
+        return;
+      }
+      var res = {};
+      try { res = bridgeJson(bridge.openCastSettings()) || {}; } catch (e) { res = {}; }
+      if (res && res.ok) {
+        gSay('gCastState', '화면 전송 화면을 열었어요. 목록에서 거실 TV를 골라 주세요.', 'ok');
+      } else {
+        gSay('gCastState', '화면 전송 화면을 열지 못했어요. 태블릿 설정 > 연결된 기기에서 확인해 주세요.', 'err');
+      }
+    });
   })();
 
   /* 기기 설정 접이식 섹션: 펼친 상태를 이번 실행 동안 기억한다 */
@@ -9891,13 +9960,28 @@ var ART_ORDER = [
     var btn = $('appUpdateCheck');
     if (btn) { btn.disabled = false; btn.textContent = '앱 업데이트 확인'; }
     var res = updParse(raw);
-    if (!res) { updSay('업데이트 정보를 읽지 못했어요. 잠시 뒤 다시 확인해 주세요.'); return; }
+    if (!res) {
+      updSay('업데이트 정보를 읽지 못했어요. 잠시 뒤 다시 확인해 주세요.');
+      try { publishUpdate({ ok: false, error: '업데이트 정보를 읽지 못했어요' }); } catch (e) {}
+      return;
+    }
     if (!res.ok) {
       updSay(res.error || '업데이트를 확인하지 못했어요. 인터넷 연결을 확인해 주세요.');
+      try { publishUpdate({ ok: false, current: res.currentVersionName || '', error: res.error || '업데이트를 확인하지 못했어요' }); } catch (e) {}
       return;
     }
     UPD.latest = res;
     var cur = String(res.currentVersionName || '');
+    /* v0.9.22: 확인 결과를 부모님 폰 '앱·계정' 탭에도 보이게 남긴다 */
+    try {
+      publishUpdate({
+        ok: true,
+        current: cur,
+        latest: String(res.latestVersionName || ''),
+        hasUpdate: !!res.hasUpdate,
+        notes: String(res.notes || '').slice(0, 160)
+      });
+    } catch (e) {}
     if (res.hasUpdate) {
       var name = String(res.latestVersionName || '');
       updSay('새 버전 v' + name + '이 있어요. (지금 v' + cur + ')' + (res.notes ? ' · ' + String(res.notes) : ''));
@@ -11367,7 +11451,27 @@ var ART_ORDER = [
     };
     var battery = readBattery();
     if (battery) snap.battery = { level: battery.level, charging: battery.charging };
+    /* v0.9.22: 태블릿에 깔린 앱 버전 — 부모님 폰 상태 카드에 '앱 v0.9.22'로 보인다 */
+    var ver = readAppVersion();
+    if (ver) snap.app = { versionName: ver.versionName, versionCode: ver.versionCode };
     return snap;
+  }
+
+  /* 앱 버전 — 네이티브 앱에서만 알 수 있다. 1분에 한 번만 새로 읽는다. */
+  var APP_VER = { at: 0, data: null };
+  function readAppVersion() {
+    if (APP_VER.data && Date.now() - APP_VER.at < 60000) return APP_VER.data;
+    try {
+      var bridge = window.YuminLauncherBridge;
+      if (!bridge || typeof bridge.getAppInfo !== 'function') return APP_VER.data;
+      var info = bridgeJson(typeof bridge.getAppInfo === 'function' ? bridge.getAppInfo() : null);
+      if (!info) return APP_VER.data;
+      var name = String(info.versionName || '').trim();
+      if (!name) return APP_VER.data;
+      APP_VER.data = { versionName: name.slice(0, 16), versionCode: Number(info.versionCode) || 0 };
+      APP_VER.at = Date.now();
+      return APP_VER.data;
+    } catch (e) { return APP_VER.data; }
   }
 
   /* ── 외부 앱을 열기 '직전'에 '앱 이용 중'을 바로 알린다 (v0.9.21) ──
@@ -11496,6 +11600,8 @@ var ART_ORDER = [
       },
       /* 레벨·도감·캡슐뽑기·미션·보물상자 기록 — sync.js mergeBook 이 합친다 */
       book: state.book,
+      /* v0.9.22: 태블릿이 확인한 앱 업데이트 상태 — 부모님 폰 '앱·계정' 탭 */
+      update: (state.update && state.update.checkedAt) ? state.update : undefined,
       /* 부모님 폰에서 앱을 고를 수 있게, 이 태블릿에 깔린 앱 목록을 함께 보낸다
          (목록이 없으면 브리지가 없는 웹 미리보기 — 보내지 않는다) */
       apps: (function () {
@@ -11925,13 +12031,134 @@ var ART_ORDER = [
     }
   }
 
+  /* ── 📷 부모님 폰 '지금 화면 보기' (v0.9.22) ─────────────────
+     부모님 폰이 family_state.screen_req = {id, at} 를 올리면,
+     앱 다리(YuminLauncherBridge.captureScreen)로 화면을 한 장 찍어
+     window.YuminScreenCapture.onResult(JSON) 로 돌려받아 family_state.screen 에 올린다.
+     · 처리한 요청 id 는 localStorage 에 남겨 같은 요청을 두 번 찍지 않는다
+     · 3분이 지난 옛 요청은 실행하지 않는다(앱을 다시 켰을 때 갑자기 찍히지 않게)
+     · 앱이 없으면(웹 미리보기) '웹에서는 볼 수 없다'는 결과만 올린다 */
+  var SCREEN_REQ_KEY = 'byeol-screen-req-v1';
+  var SCREEN_SHOT = null;
+  function lastScreenReqId() {
+    try { return String(window.localStorage.getItem(SCREEN_REQ_KEY) || ''); } catch (e) { return ''; }
+  }
+  function saveScreenReqId(id) {
+    try { window.localStorage.setItem(SCREEN_REQ_KEY, String(id)); } catch (e) {}
+  }
+  function publishScreenShot(res) {
+    var fam = window.ByeolFamily;
+    if (!fam || typeof fam.pushScreenCapture !== 'function') return;
+    try { fam.pushScreenCapture(res); } catch (e) {}
+  }
+  function finishScreenShot(id, res) {
+    if (SCREEN_SHOT && SCREEN_SHOT.id === id) SCREEN_SHOT = null;
+    var out = (res && typeof res === 'object') ? res : { ok: false, reason: 'failed' };
+    out.id = id;
+    out.at = Number(out.at) || Date.now();
+    publishScreenShot(out);
+    try { if ($('gScreenState')) screenGuardianSay(out); } catch (e) {}
+  }
+  function startScreenCapture(id) {
+    var bridge = window.YuminLauncherBridge;
+    if (!bridge || typeof bridge.captureScreen !== 'function') {
+      finishScreenShot(id, { ok: false, reason: 'no_app' });
+      return;
+    }
+    SCREEN_SHOT = { id: id, at: Date.now() };
+    setTimeout(function () {
+      if (SCREEN_SHOT && SCREEN_SHOT.id === id) finishScreenShot(id, { ok: false, reason: 'timeout' });
+    }, 9000);
+    try { bridge.captureScreen(); } catch (e) { finishScreenShot(id, { ok: false, reason: 'failed' }); }
+  }
+  function applyScreenRequest(req) {
+    if (!req || typeof req !== 'object') return;
+    var id = String(req.id || '').slice(0, 60);
+    if (!id || id === lastScreenReqId()) return;
+    saveScreenReqId(id);
+    var at = Number(req.at) || 0;
+    if (at && Math.abs(Date.now() - at) > 3 * 60 * 1000) return;
+    startScreenCapture(id);
+  }
+  window.YuminScreenCapture = {
+    onResult: function (raw) {
+      var res = bridgeJson(raw);
+      var pending = SCREEN_SHOT;
+      if (!pending) return;
+      finishScreenShot(pending.id, res);
+    }
+  };
+  function screenGuardianSay(res) {
+    var el = $('gScreenState');
+    if (!el) return;
+    var at = Number(res && res.at) || Date.now();
+    var t = new Date(at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    el.textContent = res && res.ok
+      ? ('방금 화면을 찍어 보냈어요 · ' + t)
+      : ('화면을 찍지 못했어요' + (res && res.reason === 'permission' ? ' · 화면 보기 권한을 켜 주세요' : ''));
+  }
+
+  /* ── 🔄 부모님 폰에서 보낸 '태블릿 앱 업데이트 확인' (v0.9.22) ──
+     remoteCommand(kind:'checkUpdate') 를 받으면 앱(OTA)에 확인을 시키고,
+     결과는 book.update 에 남겨 부모님 폰 '앱·계정' 탭에 그대로 보인다. */
+  var UPD_REQ_KEY = 'byeol-update-req-v1';
+  function lastUpdateReqId() {
+    try { return String(window.localStorage.getItem(UPD_REQ_KEY) || ''); } catch (e) { return ''; }
+  }
+  function saveUpdateReqId(id) {
+    try { window.localStorage.setItem(UPD_REQ_KEY, String(id)); } catch (e) {}
+  }
+  function applyUpdateCheckRequest(cmd) {
+    if (!cmd || typeof cmd !== 'object') return;
+    var id = String(cmd.id || '').slice(0, 90);
+    if (!id || id === lastUpdateReqId()) return;
+    saveUpdateReqId(id);
+    var at = Number(cmd.createdAt) || 0;
+    if (at && Math.abs(Date.now() - at) > 5 * 60 * 1000) return;
+    var bridge = updBridge();
+    if (!bridge) {
+      publishUpdate({ ok: false, current: tabletVersionName(), error: '태블릿 앱에서만 확인할 수 있어요' });
+      return;
+    }
+    publishUpdate({ ok: true, pending: true, current: tabletVersionName() });
+    try { bridge.checkForUpdate(); } catch (e) {
+      publishUpdate({ ok: false, current: tabletVersionName(), error: '업데이트를 확인하지 못했어요' });
+    }
+  }
+  function tabletVersionName() {
+    var info = bridgeJson(callBridge('getAppInfo', []));
+    return info && info.versionName ? String(info.versionName) : '';
+  }
+  function publishUpdate(res) {
+    if (!state.update || typeof state.update !== 'object') state.update = {};
+    state.update = {
+      checkedAt: Date.now(),
+      ok: !res || res.ok !== false,
+      pending: !!(res && res.pending),
+      current: String((res && res.current) || tabletVersionName() || '').slice(0, 20),
+      latest: String((res && res.latest) || '').slice(0, 20),
+      hasUpdate: !!(res && res.hasUpdate),
+      error: String((res && res.error) || '').slice(0, 90),
+      notes: String((res && res.notes) || '').slice(0, 160)
+    };
+    try { saveState(); } catch (e) {}
+    if (window.ByeolFamily && typeof window.ByeolFamily.markDirty === 'function') {
+      try { window.ByeolFamily.markDirty(); } catch (e) {}
+    }
+    try { if (typeof renderCoreGuardian === 'function') renderCoreGuardian(); } catch (e) {}
+  }
+
   function applySyncSettings(s, extra) {
     if (!s) return;
     try { handleScreenOffAt(s.screenOffAt); } catch (e) {}
     try { applyParentDeviceSettings(s); } catch (e) {}
     try { if (typeof renderAppDrawer === 'function') renderAppDrawer(); } catch (e) {}
     try {
-      if (s.remoteCommand) showRemoteCall(s.remoteCommand, s.voiceClip, voiceClipFor(s, s.remoteCommand));
+      if (s.remoteCommand && s.remoteCommand.kind === 'checkUpdate') {
+        applyUpdateCheckRequest(s.remoteCommand);
+      } else if (s.remoteCommand) {
+        showRemoteCall(s.remoteCommand, s.voiceClip, voiceClipFor(s, s.remoteCommand));
+      }
     } catch (e) {}
     applyingRemote = true;
     try {
@@ -11984,6 +12211,8 @@ var ART_ORDER = [
     getBook: syncSnapshot,
     applyBook: applySyncBook,
     applySettings: applySyncSettings,
+    /* v0.9.22: 부모님 폰 '지금 화면 보기' 요청 — 런처가 앞에 있을 때 웹이 처리한다 */
+    applyScreenRequest: applyScreenRequest,
     /* 태블릿 '기기 설정'에서 직접 바꾼 시간 제한을 부모 폰과 맞출 때 쓴다 */
     getLockSettings: function () {
       if (!state.lock || typeof state.lock !== 'object') return null;
@@ -12090,6 +12319,25 @@ var ART_ORDER = [
   if (window.ByeolFamily && typeof window.ByeolFamily.attach === 'function') {
     try { window.ByeolFamily.attach(window.ByeolFamilyApp); } catch (e) {}
   }
+  /* [v0.9.22] 런처가 뒤에 있을 때(유튜브 키즈 등) 부모님이 '지금 화면 보기'를 누르면
+     앱(네이티브)이 대신 찍어 올릴 수 있게, 로그인 정보를 앱에 계속 넘겨 둔다.
+     토큰이 새로 발급되면 이 콜백이 10초 동기화마다 다시 불린다. */
+  (function screenMonitorLink() {
+    var fam = window.ByeolFamily;
+    if (!fam || typeof fam.onStatus !== 'function' || typeof fam.nativeSession !== 'function') return;
+    function pushSession() {
+      var bridge = window.YuminLauncherBridge;
+      if (!bridge || typeof bridge.setScreenMonitor !== 'function') return;
+      try {
+        var s = fam.nativeSession();
+        if (!s || !s.token || !s.family) return;
+        bridge.setScreenMonitor(JSON.stringify(s));
+      } catch (e) {}
+    }
+    try { fam.onStatus(pushSession); } catch (e) {}
+    pushSession();
+    setInterval(pushSession, 60000);
+  })();
   presenceStart();          /* 부모님 폰 배지: 25초 하트비트 시작 */
   recLoad().then(function () {
     if (!$('guardianSheet').hidden) renderVoices();

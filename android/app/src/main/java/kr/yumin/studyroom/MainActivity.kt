@@ -237,7 +237,8 @@ class MainActivity : Activity() {
             .setMessage(
                 "보호자 PIN이 준비됐습니다.\\n\\n" +
                     lockText + "\\n\\n" +
-                    "실시간 화면 공유는 아직 영상 연결 기능을 개발 중이며, " +
+                    "앱별 하루 사용 시간 제한을 실제로 적용하려면 아래 '앱 제한 권한 설정'에서 별별 탐험대 접근성 서비스를 켜야 합니다. 이 서비스는 앱 이름과 사용 시간만 확인하고 화면 내용이나 입력 정보는 읽지 않습니다.\\n\\n" +
+                "실시간 화면 공유는 아직 영상 연결 기능을 개발 중이며, " +
                     "안드로이드 시스템 권한 확인을 새 세션마다 요청할 수 있습니다. " +
                     "유민이가 승인할 필요가 없도록 보호자가 태블릿에서 이 확인을 처리해 주세요.\\n\\n" +
                     "설정을 마친 뒤 보호자 PIN으로 유민이 모드에 전환할 수 있습니다."
@@ -291,6 +292,9 @@ class MainActivity : Activity() {
                             } else {
                                 activateParentMode()
                                 dialog.dismiss()
+                                if (!hasUsageAccess() || !isAppLimitServiceEnabled()) {
+                                    webView.post { showInitialSetupSummary() }
+                                }
                             }
                         } else {
                             input.error = "PIN이 일치하지 않습니다."
@@ -433,6 +437,19 @@ class MainActivity : Activity() {
                 || p.contains("math") || p.contains("reading") || p.contains("wink")
                 || p.contains("toto") || p.contains("study") -> "edu"
             else -> "other"
+        }
+    }
+
+    private fun isAppLimitServiceEnabled(): Boolean {
+        return try {
+            val enabled = Settings.Secure.getString(
+                contentResolver,
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+            ) ?: return false
+            val component = ComponentName(this, AppLimitAccessibilityService::class.java).flattenToString()
+            enabled.split(':').any { it.equals(component, ignoreCase = true) }
+        } catch (_: Exception) {
+            false
         }
     }
 

@@ -31,6 +31,8 @@ import android.webkit.WebViewClient
 import android.webkit.WebSettings
 import android.webkit.SslErrorHandler
 import android.webkit.CookieManager
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import android.net.http.SslError
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -97,6 +99,37 @@ class MainActivity : Activity() {
         }
         // Third-party cookies are unnecessary for the first-party launcher and parent flows.
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false)
+        // Origin-restricted bridge pilot. Keep legacy calls until all synchronous
+        // web call sites are migrated to the asynchronous message protocol.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(
+                webView,
+                "YuminNativeBridge",
+                setOf("https://jroti0614-star.github.io")
+            ) { view, message, sourceOrigin, isMainFrame, replyProxy ->
+                val currentUrl = view.url?.let { Uri.parse(it) }
+                val originTrusted = sourceOrigin.scheme == "https" &&
+                    sourceOrigin.host == "jroti0614-star.github.io" && sourceOrigin.port == -1
+                val pageTrusted = currentUrl?.let { isTrustedLauncherUrl(it) } == true
+                if (!isMainFrame || !originTrusted || !pageTrusted) {
+                    replyProxy.postMessage(JSONObject().put("ok", false).put("error", "untrusted_context").toString())
+                    return@addWebMessageListener
+                }
+                try {
+                    val request = JSONObject(message.data)
+                    val id = request.optString("id").take(80)
+                    val response = when (request.optString("method")) {
+                        "ping" -> JSONObject().put("id", id).put("ok", true)
+                            .put("result", JSONObject().put("platform", "android"))
+                        else -> JSONObject().put("id", id).put("ok", false)
+                            .put("error", "method_not_migrated")
+                    }
+                    replyProxy.postMessage(response.toString())
+                } catch (_: Exception) {
+                    replyProxy.postMessage(JSONObject().put("ok", false).put("error", "invalid_request").toString())
+                }
+            }
+        }
         webView.addJavascriptInterface(YuminLauncherBridge(), "YuminLauncherBridge")
         webView.webChromeClient = object : WebChromeClient() {
             override fun onJsConfirm(

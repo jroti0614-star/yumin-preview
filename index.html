@@ -4761,6 +4761,7 @@ var ART_ORDER = [
         reward: state.reward,
         lock: state.lock,
         launcher: state.launcher,
+        update: state.update,
         book: state.book
       }));
     } catch (e) { /* 저장을 못 해도 화면은 그대로 동작합니다 */ }
@@ -4793,6 +4794,10 @@ var ART_ORDER = [
         state.todayDone = { date: typeof s.todayDone.date === 'string' ? s.todayDone.date : '', subs: tds };
       }
       state.profileSet = !!s.profileSet;
+      /* v0.9.22: 태블릿이 마지막으로 확인한 앱 업데이트 상태(부모님 폰 '앱·계정' 탭) */
+      if (s.update && typeof s.update === 'object' && typeof s.update.checkedAt === 'number') {
+        state.update = s.update;
+      }
       if (s.age === 0 || s.age === 1 || s.age === 2) state.age = s.age;
       if (s.level === 0 || s.level === 1 || s.level === 2) state.level = s.level;
       if (s.lessons && typeof s.lessons === 'object') state.lessons = s.lessons;

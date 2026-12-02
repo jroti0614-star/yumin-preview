@@ -214,3 +214,19 @@ APK SHA-256 검사는 다운로드 파일 손상을 탐지하지만, manifest와
 - [ ] Pages 배포 성공 확인 (최신 run 46832535244 실행 중 확인 시점)
 
 중요: SQL 수정과 Deno 타입 검사는 GitHub 소스/CI에만 반영되었습니다. Supabase 프로젝트 연결이 확인되지 않아 실제 DB 마이그레이션과 Edge Function 배포는 하지 않았습니다. 타입 검사는 컴파일 정합성만 확인하며, 푸시 발송 암호화의 실제 브라우저 호환성까지 검증하지 않습니다.
+
+
+## 가족 원격 제어 서버 측 검증 (2026-12-02)
+
+- [x] family_state INSERT/UPDATE 트리거에서 auth.uid()를 확인하고 family_members의 실제 mom/dad 소속을 재검증
+- [x] 기존 permissive RLS 정책이 누적되어 있어도 다른 가족 행의 쓰기를 트리거에서 거부
+- [x] family_state 행 ID 변경과 행 삭제를 차단
+- [x] remoteCommand 종류(preset/praise/voice), 호출 프리셋 allowlist, 요청 ID, 텍스트/이모지 길이, 별 개수, 생성 시각을 DB에서 검증
+- [x] OTA/화면 공유/앱 제거 요청의 필수 식별자와 패키지 형식 검증
+- [x] 부모 푸시 Edge Function이 family_state를 읽기 전에 호출자의 family_members 소속과 mom/dad 역할을 별도 조회
+- [x] family_members/family_invites Data API 권한을 명시적으로 부여하고 RLS 정책으로 행 접근 제한
+- [x] Deno 타입 검사 및 격리된 PostgreSQL 16에서 가족 SQL 적용 테스트 통과 (run 46833437442)
+- [ ] 운영 Supabase에서 RLS 정책 전체 점검 및 실제 가족 계정으로 원격 명령 테스트
+- [ ] 운영 Supabase에 SQL 적용 및 Edge Function 배포
+
+현재 mom/dad는 동등한 보호자 권한으로 처리합니다. 역할별로 서로 다른 권한을 주는 정책은 제품 요구가 정해지지 않아 임의로 차등 적용하지 않았습니다. SQL 트리거는 쓰기를 보호하지만, family_state의 기존 SELECT 정책 전체를 대체하지 않으므로 읽기 정책의 운영 DB 점검은 여전히 필요합니다.

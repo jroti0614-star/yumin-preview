@@ -1074,7 +1074,7 @@ main{padding:18px 16px 0}
       ytMinutes: 20, ytDailySessions: 0, rewardNeed: 2, dailyCap: 2,
       lockOn: false, lockStart: '21:00', lockEnd: '07:00',
       remoteLock: false, bonusDate: '', bonusMinutes: 0,
-      remoteCommand: null, voiceClip: null, voices: { mom: null, dad: null },
+      remoteCommand: null, otaRequest: null, voiceClip: null, voices: { mom: null, dad: null },
       promises: [], slots: null, syncedAt: 0, pushSubs: [],
       maxVolumePct: 0, blockInstall: false, hiddenApps: [], uninstallReq: null
     };
@@ -1089,6 +1089,9 @@ main{padding:18px 16px 0}
     d.remoteLock = !!s.remoteLock;
     d.bonusDate = typeof s.bonusDate === 'string' ? s.bonusDate : '';
     d.bonusMinutes = clamp(num(s.bonusMinutes, 0), 0, 240);
+    var ota = s.otaRequest;
+    d.otaRequest = (ota && typeof ota === 'object' && ota.id)
+      ? { id: String(ota.id).slice(0, 90), at: num(ota.at, 0) } : null;
     var rc = s.remoteCommand;
     d.remoteCommand = (rc && typeof rc === 'object' && typeof rc.id === 'string' && rc.id.length <= 90)
       ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : (rc.kind === 'praise' ? 'praise' : 'preset'),

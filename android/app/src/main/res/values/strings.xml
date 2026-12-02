@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="device_admin_description">유민공부방의 보호자 잠금 기능을 관리합니다.</string>
+    <string name="app_limit_service_description">보호자가 정한 앱별 하루 사용 시간을 계산하고, 시간이 끝난 앱을 닫아 아이 화면으로 돌아옵니다. 화면 내용이나 입력 정보는 읽지 않습니다.</string>
 </resources>

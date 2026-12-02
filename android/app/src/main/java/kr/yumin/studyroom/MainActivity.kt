@@ -46,7 +46,17 @@ import java.util.Locale
 class MainActivity : Activity() {
     companion object { private const val REQUEST_SCREEN_CAPTURE = 7104 }
     private lateinit var webView: WebView
+    @Volatile private var bridgePageTrusted = false
     private val prefs by lazy { getSharedPreferences("guardian_settings", MODE_PRIVATE) }
+
+    private fun isTrustedLauncherUrl(uri: Uri): Boolean {
+        val path = uri.path.orEmpty()
+        return uri.scheme == "https" &&
+            uri.host == "jroti0614-star.github.io" &&
+            uri.port == -1 &&
+            uri.userInfo == null &&
+            (path == "/yumin-preview" || path.startsWith("/yumin-preview/"))
+    }
 
     private val devicePolicyManager by lazy {
         getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
@@ -106,6 +116,16 @@ class MainActivity : Activity() {
             }
         }
         webView.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                bridgePageTrusted = url?.let { isTrustedLauncherUrl(Uri.parse(it)) } == true
+            }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                bridgePageTrusted = url?.let { isTrustedLauncherUrl(Uri.parse(it)) } == true
+            }
+
             override fun onReceivedSslError(
                 view: WebView?,
                 handler: SslErrorHandler?,
@@ -120,13 +140,8 @@ class MainActivity : Activity() {
                 view: WebView,
                 request: WebResourceRequest
             ): Boolean {
-                val uri = request.url
-                val path = uri.path.orEmpty()
-                val trustedOrigin = uri.scheme == "https" &&
-                    uri.host == "jroti0614-star.github.io" &&
-                    uri.port == -1 &&
-                    uri.userInfo == null &&
-                    (path == "/yumin-preview" || path.startsWith("/yumin-preview/"))
+                val trustedOrigin = isTrustedLauncherUrl(request.url)
+                if (request.isForMainFrame) bridgePageTrusted = false
                 if (!trustedOrigin) {
                     Toast.makeText(this@MainActivity, "허용되지 않은 연결이에요.", Toast.LENGTH_SHORT).show()
                 }
@@ -563,6 +578,8 @@ class MainActivity : Activity() {
     inner class YuminLauncherBridge {
         @JavascriptInterface
         fun launchApp(packageName: String, appName: String) {
+            if (!bridgePageTrusted) return
+
             runOnUiThread {
                 if (packageName !in approvedChildPackages) {
                     Toast.makeText(this@MainActivity, "$appName 앱은 보호자 허용 목록에 없어요.", Toast.LENGTH_SHORT).show()
@@ -590,6 +607,8 @@ class MainActivity : Activity() {
          */
         @JavascriptInterface
         fun setAppTimeLimits(json: String): Boolean {
+            if (!bridgePageTrusted) return false
+
             return try {
                 val incoming = JSONObject(json)
                 val clean = JSONObject()
@@ -611,11 +630,15 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun getAppTimeLimits(): String {
+            if (!bridgePageTrusted) return ""
+
             return prefs.getString("app_time_limits", "{}") ?: "{}"
         }
 
         @JavascriptInterface
         fun getUsageReport(): String {
+            if (!bridgePageTrusted) return ""
+
             val now = System.currentTimeMillis()
             val start = now - 30L * 24L * 60L * 60L * 1000L
             val result = JSONObject()
@@ -713,6 +736,8 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun getInstalledApps(): String {
+            if (!bridgePageTrusted) return ""
+
             val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             val apps = packageManager.queryIntentActivities(intent, 0)
                 .mapNotNull { info ->
@@ -731,6 +756,8 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun openAccessibilitySettings(): Boolean {
+            if (!bridgePageTrusted) return false
+
             return try {
                 val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -743,6 +770,8 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun openUsageAccessSettings(): Boolean {
+            if (!bridgePageTrusted) return false
+
             return try {
                 val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -755,11 +784,15 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun getBatteryInfo(): String {
+            if (!bridgePageTrusted) return ""
+
             return BatteryInfoProvider(this@MainActivity).getBatteryInfo()
         }
 
         @JavascriptInterface
         fun getAppInfo(): String {
+            if (!bridgePageTrusted) return ""
+
             val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
             } else {
@@ -783,6 +816,8 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun checkForUpdate(): Boolean {
+            if (!bridgePageTrusted) return false
+
             NativeUpdateManager(this@MainActivity).check { result ->
                 runOnUiThread {
                     webView.evaluateJavascript(
@@ -797,6 +832,8 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun installUpdate(url: String, sha256: String) {
+            if (!bridgePageTrusted) return
+
             NativeUpdateManager(this@MainActivity).install(url, sha256) { result ->
                 runOnUiThread {
                     webView.evaluateJavascript(
@@ -810,12 +847,16 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun requestScreenShareConsent(): Boolean {
+            if (!bridgePageTrusted) return false
+
             runOnUiThread { requestScreenCaptureConsent() }
             return true
         }
 
         @JavascriptInterface
         fun screenOff(): Boolean {
+            if (!bridgePageTrusted) return false
+
             if (!devicePolicyManager.isAdminActive(adminComponent)) return false
             return try {
                 devicePolicyManager.lockNow()
@@ -827,6 +868,8 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun setMaxVolumePct(percent: Int): Boolean {
+            if (!bridgePageTrusted) return false
+
             val audio = getSystemService(AUDIO_SERVICE) as AudioManager
             val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
             val target = (max * percent.coerceIn(0, 100)) / 100
@@ -836,6 +879,8 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun setInstallBlocked(blocked: Boolean): String {
+            if (!bridgePageTrusted) return ""
+
             if (!devicePolicyManager.isDeviceOwnerApp(packageName)) {
                 return JSONObject().put("ok", false).put("error", "device_owner_required").toString()
             }
@@ -853,6 +898,8 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun setAppHidden(packageToHide: String, hidden: Boolean): Boolean {
+            if (!bridgePageTrusted) return false
+
             if (!devicePolicyManager.isDeviceOwnerApp(packageName) || packageToHide == packageName) return false
             return try {
                 devicePolicyManager.setApplicationHidden(adminComponent, packageToHide, hidden)
@@ -863,6 +910,8 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun uninstallApp(packageToRemove: String): Boolean {
+            if (!bridgePageTrusted) return false
+
             if (packageToRemove.isBlank() || packageToRemove == packageName) return false
             return try {
                 val intent = Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageToRemove"))
@@ -875,6 +924,6 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun getPlatform(): String = "android"
+        fun getPlatform(): String = if (bridgePageTrusted) "android" else ""
     }
 }

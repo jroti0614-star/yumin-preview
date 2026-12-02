@@ -5973,7 +5973,7 @@ var ART_ORDER = [
 
   function claimExternalStudyReward(isAuto) {
     var auto = isAuto === true;
-    var bridge = window.YuminLauncherBridge;
+    var bridge = null; // External learning reward API is not exposed by the secure native bridge yet.
     if (!bridge) return;
     var s = externalStudyStatus || {};
     if (!s.hasUsageAccess) {

@@ -330,6 +330,7 @@ main{padding:18px 16px 0}
 .home-shortcut i{margin-left:auto;font-size:23px;color:#a0adbd;font-style:normal}
 @media(max-width:390px){.app-head{padding-left:12px;padding-right:12px}.summary-strip{gap:5px}.sum{padding:8px 3px}.sum b{font-size:15px}.tab{font-size:10.5px}}
 
+.home-stat:first-child b{font-size:17px}
 </style>
 </head>
 <body>
@@ -1233,6 +1234,8 @@ main{padding:18px 16px 0}
     var r = b.reward && typeof b.reward === 'object' ? b.reward : {};
     var today = todayStr();
     if ($('sumLearn')) $('sumLearn').textContent = ((r.date === today) ? num(r.lessons, 0) : 0) + '회';
+    if ($('homeStars')) $('homeStars').textContent = num(b.stars, 0) + '개';
+    if ($('homeTodayUse')) $('homeTodayUse').textContent = ((r.date === today) ? num(r.lessons, 0) : 0) + '회';
     var tickets = num(b.tickets, 0);
     if ($('sumCoupon')) $('sumCoupon').textContent = tickets + '장';
   }
@@ -1296,6 +1299,8 @@ main{padding:18px 16px 0}
     var mark = !v ? '⚫ ' : (v.kind === 'on' ? '🟢 ' : (v.kind === 'app' ? '🔵 ' : '⚫ '));
     pill.setAttribute('data-kind', v ? v.kind : 'off');
     txt.textContent = mark + (v ? v.text : '오프라인 (기록 없음)');
+    var homePresence = $('homePresence');
+    if (homePresence) homePresence.textContent = v ? v.text : '오프라인';
     renderBattery();
   }
 
@@ -2131,7 +2136,7 @@ main{padding:18px 16px 0}
     state('');
     lgBusy(false);
     lgState(msg || '로그인이 만료됐어요. 다시 로그인해 주세요.', 'err');
-    setTab('call');
+    setTab('remote');
   }
   function lgBusy(on, text) {
     ['loginBtn', 'signupBtn', 'lgKakao', 'lgGoogle'].forEach(function (id) {
@@ -2390,7 +2395,7 @@ main{padding:18px 16px 0}
   /* 앱·계정 탭에서 내 역할 바꾸기 (이미 연결된 계정) */
   function switchRole(role) {
     if (!cfg.session) return;
-    if (!member) { setTab('acct'); showJoinPanel(); return; }
+    if (!member) { setTab('device'); showJoinPanel(); return; }
     if (member.role === role) return;
     var el = $('roleState');
     if (el) { el.textContent = '역할을 바꾸는 중…'; el.className = 'state'; }
@@ -2898,6 +2903,10 @@ main{padding:18px 16px 0}
       if (!cfg.session) { lgState('로그인하면 이 메뉴를 쓸 수 있어요.', 'err'); return; }
       setTab(this.getAttribute('data-ptab'));
     });
+  });
+
+  document.querySelectorAll('[data-home-go]').forEach(function (b) {
+    b.addEventListener('click', function () { setTab(this.getAttribute('data-home-go')); });
   });
 
   /* ══ 화면 잠금 (Face ID / 지문 + 4자리 백업 PIN) ═══════════════ */

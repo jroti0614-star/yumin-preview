@@ -45,6 +45,7 @@
     blockInstall: false,      /* 새 앱 설치·구매 차단 (기기 소유자일 때만 실제로 걸린다) */
     hiddenApps: null,         /* 런처에서 숨긴 앱 패키지 목록 */
     uninstallReq: null,       /* 부모님이 보낸 앱 제거 요청 {id,pkg,at} — 1회만 처리 */
+    otaRequest: null,         /* 보호자가 보낸 네이티브 OTA 확인 요청 {id,at} */
     pushSubs: null            /* 부모님 폰 잠금화면 웹 푸시 구독 [{endpoint,keys:{p256dh,auth},at,ua}] */
   };
 
@@ -518,6 +519,13 @@
       /* v0.9.21: 최대 볼륨 상한 · 설치 차단 · 숨긴 앱 · 앱 제거 요청 */
       out.maxVolumePct = Math.min(100, Math.max(0, Math.round(num(s.maxVolumePct, 0))));
       out.blockInstall = !!s.blockInstall;
+      var ota = s.otaRequest;
+      if (ota && typeof ota === 'object' && ota.id) {
+        out.otaRequest = {
+          id: String(ota.id).slice(0, 90),
+          at: Math.max(0, Math.round(num(ota.at, 0)))
+        };
+      }
       var ur = s.uninstallReq;
       if (ur && typeof ur === 'object') {
         var urPkg = String(ur.pkg || '').trim().slice(0, 80);

@@ -1094,6 +1094,22 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   animation:sleepIn .3s ease;
 }
 .sleep-lock[hidden]{display:none}
+/* v0.9.24 · 👀 눈 보호 — 앱이 다른 앱 위에 창을 띄울 수 없을 때 런처 화면에 보여 주는 안내 */
+.eye-near{
+  position:fixed;inset:0;z-index:520;
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  background:linear-gradient(135deg,#fdf3e3 0%,#fde9f2 55%,#e9e5ff 100%);
+  color:#6b4a2f;text-align:center;
+  animation:eyeNearIn .3s ease;
+}
+.eye-near[hidden]{display:none}
+@keyframes eyeNearIn{from{opacity:0}to{opacity:1}}
+.eye-near-card{max-width:560px}
+.eye-near-art{width:min(38vh,200px);height:auto;display:block;margin:0 auto;
+  filter:drop-shadow(0 10px 18px rgba(120,84,55,.18))}
+.eye-near h2{margin:12px 0 6px;font-size:clamp(24px,5vw,34px);font-weight:900}
+.eye-near p{margin:0;font-size:clamp(17px,3vw,24px);font-weight:700;color:#785437}
+.eye-near small{display:block;margin-top:14px;font-size:13px;color:#967c64}
 @keyframes sleepIn{from{opacity:0}to{opacity:1}}
 .sleep-stars{
   position:absolute;inset:0;pointer-events:none;opacity:.45;
@@ -2673,6 +2689,17 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <p class="g-state" id="gScreenState" role="status"></p>
       </div>
 
+      <!-- v0.9.24 · 👀 눈 보호 (화면 거리 경고) -->
+      <div class="card g-card" id="coreEyeCard">
+        <h3>👀 눈 보호 (화면 거리 경고)</h3>
+        <p class="g-hint"><span class="kid-name">유민이</span>가 화면에 얼굴을 너무 가까이 대면 도래가 나와서 <b>한 걸음 뒤로 물러나 볼까요?</b> 하고 알려 줘요. 10초에 한 번 얼굴이 얼마나 크게 보이는지만 확인하고, 사진은 <b>저장하거나 보내지 않아요</b>. 켜고 끄는 것은 부모님 폰 <b>시간·취침</b> 탭에서 해요.</p>
+        <div class="upd-line">
+          <span class="upd-ver">지금 상태<small id="eyeStateLabel">확인 중…</small></span>
+          <button class="btn" id="eyePermBtn" type="button">카메라 허용</button>
+        </div>
+        <p class="g-state" id="eyeDetail" role="status"></p>
+      </div>
+
       <div class="card g-card" id="coreCastCard">
         <h3>📺 TV 화면 연결 (무선 미러링)</h3>
         <p class="g-hint">거실 TV에 수업 화면을 크게 띄울 때 눌러요. 태블릿의 <b>화면 전송(캐스트)</b> 화면이 바로 열려요. TV가 미라캐스트나 크롬캐스트를 지원해야 해요.</p>
@@ -2996,6 +3023,18 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       <button class="btn sleep-btn" id="sleepParent" type="button" hidden>보호자 해제</button>
       <p class="sleep-hint" id="sleepHint">부모님 폰에서 시간 제한을 끄거나 시간을 바꾸면 풀려요.</p>
     </div>
+  </div>
+</div>
+
+<!-- ══════════════ v0.9.24 · 👀 눈 보호 (화면 거리 경고) ══════════════
+     태블릿 앱이 '다른 앱 위에 표시' 권한 없이 안내 창을 못 띄울 때만
+     런처 화면 위에 같은 안내를 직접 보여 준다. -->
+<div class="eye-near" id="eyeNear" role="alertdialog" aria-modal="true" aria-labelledby="eyeNearTitle" hidden>
+  <div class="eye-near-card">
+    <img class="eye-near-art" src="assets/dorae/stand.png" alt="도래">
+    <h2 id="eyeNearTitle">너무 가까워요! 👀</h2>
+    <p>한 걸음 뒤로 물러나 볼까요?</p>
+    <small>거리가 멀어지면 저절로 사라져요</small>
   </div>
 </div>
 
@@ -4884,6 +4923,7 @@ var ART_ORDER = [
         lock: state.lock,
         launcher: state.launcher,
         update: state.update,
+        eye: state.eye,
         book: state.book
       }));
     } catch (e) { /* 저장을 못 해도 화면은 그대로 동작합니다 */ }
@@ -4919,6 +4959,10 @@ var ART_ORDER = [
       /* v0.9.22: 태블릿이 마지막으로 확인한 앱 업데이트 상태(부모님 폰 '앱·계정' 탭) */
       if (s.update && typeof s.update === 'object' && typeof s.update.checkedAt === 'number') {
         state.update = s.update;
+      }
+      /* v0.9.24: 태블릿이 마지막으로 확인한 눈 보호 상태 */
+      if (s.eye && typeof s.eye === 'object' && typeof s.eye.at === 'number') {
+        state.eye = s.eye;
       }
       if (s.age === 0 || s.age === 1 || s.age === 2) state.age = s.age;
       if (s.level === 0 || s.level === 1 || s.level === 2) state.level = s.level;
@@ -10157,6 +10201,7 @@ var ART_ORDER = [
         renderSleepPinNote();
         updVoiceNote();
         otaAutoButton();
+        eyeCardRender();
         return;
       }
     }
@@ -10286,6 +10331,22 @@ var ART_ORDER = [
     otaStart(false);
   });
   otaAutoButton();
+
+  /* v0.9.24 · 👀 눈 보호 — 카메라 권한이 없으면 보호자가 여기서 바로 허용할 수 있다 */
+  var eyePermBtn = $('eyePermBtn');
+  if (eyePermBtn) eyePermBtn.addEventListener('click', function () {
+    var b = window.YuminLauncherBridge;
+    if (!b) return;
+    try {
+      if (typeof b.requestEyeCameraPermission === 'function') {
+        b.requestEyeCameraPermission();
+        if ($('eyeDetail')) $('eyeDetail').textContent = '태블릿 화면에 뜨는 카메라 허용 창에서 ‘허용’을 눌러 주세요.';
+      } else if (typeof b.openEyeCameraSettings === 'function') {
+        b.openEyeCameraSettings();
+      }
+    } catch (e) {}
+    setTimeout(eyeCardRender, 1200);
+  });
 
   var pinBtn = $('pinToggle');
   if (pinBtn) pinBtn.addEventListener('click', function () {
@@ -11284,6 +11345,8 @@ var ART_ORDER = [
   function refreshSleep() {
     var el = $('sleepLock');
     if (!el) return;
+    /* v0.9.24: 취침 잠금 시간이 바뀌면 앱의 눈 보호 검사도 같이 쉽니다 */
+    try { eyeNativePush(); } catch (e) {}
     /* 보호자 화면(산수 확인을 통과한 어른 자리)을 열어 둔 동안에는 덮지 않는다 */
     var blocked = sleepBlocked() && $('guardianSheet').hidden;
     var showing = !el.hidden;
@@ -11821,6 +11884,8 @@ var ART_ORDER = [
       book: state.book,
       /* v0.9.22: 태블릿이 확인한 앱 업데이트 상태 — 부모님 폰 '앱·계정' 탭 */
       update: (state.update && state.update.checkedAt) ? state.update : undefined,
+      /* v0.9.24: 태블릿이 확인한 눈 보호 상태 — 부모님 폰 '시간·취침' 탭 */
+      eye: (state.eye && state.eye.at) ? state.eye : undefined,
       /* 부모님 폰에서 앱을 고를 수 있게, 이 태블릿에 깔린 앱 목록을 함께 보낸다
          (목록이 없으면 브리지가 없는 웹 미리보기 — 보내지 않는다) */
       apps: (function () {
@@ -12556,8 +12621,136 @@ var ART_ORDER = [
     try { if (typeof renderCoreGuardian === 'function') renderCoreGuardian(); } catch (e) {}
   }
 
+  /* ══════════════════════════════════════════════════════
+     v0.9.24 · 👀 눈 보호 (화면 거리 경고)
+     - 태블릿 앱이 10초에 한 번 전면 카메라로 한 장만 받아 '얼굴 크기 비율'만 보고
+       너무 가까우면 도래 안내 창을 띄운다. 사진은 저장도 전송도 하지 않는다.
+     - 여기서는 ① 부모님이 정한 켜기/끄기·취침 시간을 앱에 알리고
+                ② 앱이 알려 준 상태를 book.eye 에 남겨 부모님 폰에서 보이게 한다.
+     - '다른 앱 위에 표시' 권한이 없어 앱이 창을 못 띄울 때만, 런처 화면 위에
+       같은 안내를 직접 보여 준다(두 개가 겹치지 않게).
+     ══════════════════════════════════════════════════════ */
+  var EYE = { last: '', nearTimer: null, near: false, perm: '', overlay: true, on: true, applied: null };
+
+  /* 앱(EyeGuardService)이 상태를 알려 주는 다리 */
+  window.YuminEye = {
+    onState: function (raw) { eyeReceive(raw); }
+  };
+
+  function eyeSettings() {
+    try {
+      var fam = window.ByeolFamily;
+      if (fam && typeof fam._normalizeSettings === 'function') {
+        return fam._normalizeSettings(fam._cfg && fam._cfg.settings);
+      }
+    } catch (e) {}
+    return null;
+  }
+  /* 부모님 폰 설정이 없으면 기본은 켜짐.
+     동기화가 막 넘긴 설정(EYE.applied)을 가장 먼저 믿는다. */
+  function eyeWanted() {
+    if (EYE.applied && typeof EYE.applied.eyeProtection === 'boolean') {
+      return EYE.applied.eyeProtection !== false;
+    }
+    var s = eyeSettings();
+    return !s || s.eyeProtection !== false;
+  }
+
+  /* 부모님이 정한 값·취침 시간을 앱에 알린다 (바뀔 때만) */
+  function eyeNativePush(force) {
+    var bridge = window.YuminLauncherBridge;
+    if (!bridge || typeof bridge.setEyeProtection !== 'function') return null;
+    var c = sleepCfg(), fam = eyeSettings();
+    var payload = {
+      on: eyeWanted(),
+      lockOn: !!c.on, lockStart: c.start, lockEnd: c.end,
+      remoteLock: !!(fam && fam.remoteLock)
+    };
+    var key = JSON.stringify(payload);
+    if (!force && key === EYE.last) return null;
+    EYE.last = key;
+    try { return updParse(bridge.setEyeProtection(key)); } catch (e) { return null; }
+  }
+
+  function eyeReceive(raw) {
+    var s = updParse(raw);
+    if (!s) return;
+    EYE.near = !!s.near;
+    EYE.perm = String(s.perm || '');
+    EYE.overlay = s.overlay !== false;
+    EYE.on = s.on !== false;
+    var prev = (state.eye && typeof state.eye === 'object') ? state.eye : null;
+    var rec = {
+      at: Number(s.at) || Date.now(),
+      on: EYE.on, perm: EYE.perm, overlay: EYE.overlay, near: EYE.near,
+      ratio: Math.max(0, Math.min(1, Number(s.ratio) || 0)),
+      cm: Math.max(0, Math.round(Number(s.cm) || 0)),
+      message: String(s.message || '').slice(0, 90)
+    };
+    var changed = !prev || prev.on !== rec.on || prev.perm !== rec.perm ||
+      prev.near !== rec.near || prev.overlay !== rec.overlay || prev.cm !== rec.cm;
+    state.eye = rec;
+    if (changed) { try { saveState(); } catch (e) {} }
+    /* 앱이 다른 앱 위에 창을 띄울 수 없을 때만 런처 화면에 직접 보여 준다 */
+    eyeNearApply(EYE.near && EYE.on && !EYE.overlay);
+    try { eyeCardRender(); } catch (e) {}
+  }
+
+  /* 거리가 확보되면 2초 뒤 저절로 사라진다 (앱 쪽 안내와 같은 규칙) */
+  function eyeNearApply(show) {
+    var el = $('eyeNear');
+    if (!el) return;
+    if (show) {
+      if (EYE.nearTimer) { clearTimeout(EYE.nearTimer); EYE.nearTimer = null; }
+      if (!el.hidden) return;
+      el.hidden = false;
+      try { speak('너무 가까워요! 한 걸음 뒤로 물러나 볼까요?', 'ko-KR'); } catch (e) {}
+      return;
+    }
+    if (el.hidden || EYE.nearTimer) return;
+    EYE.nearTimer = setTimeout(function () {
+      EYE.nearTimer = null;
+      if (!EYE.near) el.hidden = true;
+    }, 2000);
+  }
+
+  /* 보호자 화면의 👀 눈 보호 카드 — 지금 상태·카메라 권한 */
+  function eyeCardRender() {
+    var label = $('eyeStateLabel'), btn = $('eyePermBtn'), detail = $('eyeDetail');
+    if (!label || !btn) return;
+    var bridge = window.YuminLauncherBridge;
+    var st = null;
+    try {
+      st = (bridge && typeof bridge.eyeProtectionState === 'function')
+        ? updParse(bridge.eyeProtectionState()) : null;
+    } catch (e) {}
+    if (!st) {
+      label.textContent = '태블릿 앱에서만 켤 수 있어요';
+      btn.hidden = true;
+      if (detail) detail.textContent = '';
+      return;
+    }
+    var on = st.on !== false, perm = String(st.perm || ''), overlay = st.overlay !== false, near = !!st.near;
+    btn.hidden = perm === 'granted';
+    if (!on) label.textContent = '부모님 폰에서 꺼져 있어요';
+    else if (perm !== 'granted') label.textContent = '카메라 권한이 필요해요';
+    else if (!overlay) label.textContent = '켜짐 · 다른 앱 위에 표시 권한이 없어요';
+    else label.textContent = near ? '켜짐 · 지금 가까워요' : '켜짐 · 10초마다 살펴보는 중';
+    if (detail) {
+      if (perm !== 'granted') {
+        detail.textContent = '카메라를 허용해야 눈 보호가 동작해요. 사진은 저장하거나 보내지 않아요.';
+      } else if (st.message) {
+        detail.textContent = '최근: ' + st.message + (st.cm ? ' · 약 ' + st.cm + 'cm' : '');
+      } else {
+        detail.textContent = '';
+      }
+    }
+  }
+
   function applySyncSettings(s, extra) {
     if (!s) return;
+    /* v0.9.24: 방금 받은 설정을 눈 보호 판단의 기준으로 둔다 */
+    EYE.applied = s;
     try { handleScreenOffAt(s.screenOffAt); } catch (e) {}
     try { applyParentDeviceSettings(s); } catch (e) {}
     try { if (typeof renderAppDrawer === 'function') renderAppDrawer(); } catch (e) {}
@@ -12614,6 +12807,8 @@ var ART_ORDER = [
       }
       if (typeof refreshSleep === 'function') { try { refreshSleep(); } catch (e) {} }
       if (typeof renderSleepCard === 'function') { try { renderSleepCard(); } catch (e) {} }
+      /* v0.9.24: 부모님이 바꾼 눈 보호·취침 시간을 앱에 바로 알린다 */
+      try { eyeReceive(eyeNativePush()); } catch (e) {}
     } finally { applyingRemote = false; }
   }
 
@@ -12728,6 +12923,14 @@ var ART_ORDER = [
   if (window.ByeolFamily && typeof window.ByeolFamily.attach === 'function') {
     try { window.ByeolFamily.attach(window.ByeolFamilyApp); } catch (e) {}
   }
+  /* v0.9.24: 👀 눈 보호 — 앱에 지금 설정을 알리고, 앱이 알려 주는 상태를 받는다 */
+  setTimeout(function () {
+    try { eyeReceive(eyeNativePush(true)); } catch (e) {}
+  }, 1200);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    setTimeout(function () { try { eyeReceive(eyeNativePush(true)); } catch (e) {} }, 800);
+  });
   /* [v0.9.22] 런처가 뒤에 있을 때(유튜브 키즈 등) 부모님이 '지금 화면 보기'를 누르면
      앱(네이티브)이 대신 찍어 올릴 수 있게, 로그인 정보를 앱에 계속 넘겨 둔다.
      토큰이 새로 발급되면 이 콜백이 10초 동기화마다 다시 불린다. */

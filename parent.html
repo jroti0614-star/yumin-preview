@@ -641,6 +641,17 @@ main{padding:16px 16px 0;}
       <p class="hint" style="margin:6px 0 0;">잠금과 달라요 — 학습을 막지 않고 화면만 꺼요. 태블릿을 다시 켜면 하던 화면 그대로예요.</p>
       <p class="state" id="timeState"></p>
     </div>
+
+    <div class="card" id="eyeCard">
+      <h2>👀 눈 보호 (화면 거리 경고)</h2>
+      <p class="hint">태블릿 전면 카메라로 <b>10초에 한 번</b> 얼굴이 얼마나 크게 보이는지만 살펴보고, <b>30cm 안쪽</b>으로 너무 가까워지면 도래가 나와 <b>“너무 가까워요! 한 걸음 뒤로 물러나 볼까요?”</b> 하고 알려 줘요. 사진은 <b>저장하거나 보내지 않고</b> 바로 지워요.</p>
+      <div class="row">
+        <div class="label">눈 보호 켜기<small>기본 켜짐 · 화면이 꺼져 있거나 취침 시간에는 쉬어요</small></div>
+        <button class="toggle" id="eyeToggle" type="button" aria-pressed="true" aria-label="눈 보호"><i></i></button>
+      </div>
+      <p class="badge-line" id="eyeLine">태블릿 상태 확인 중…</p>
+      <p class="hint" style="margin:6px 0 0;">처음 한 번은 태블릿에서 <b>카메라 권한</b>을 허용해야 해요. 태블릿 > 보호자 > 기기 설정 > 👀 눈 보호에서 허용할 수 있어요.</p>
+    </div>
   </section>
 
   <!-- ══════════ 3. 쿠폰 · 목소리 ══════════ -->
@@ -1246,7 +1257,8 @@ main{padding:16px 16px 0;}
       remoteLock: false, bonusDate: '', bonusMinutes: 0,
       remoteCommand: null, voiceClip: null, voices: { mom: null, dad: null },
       promises: [], slots: null, syncedAt: 0, pushSubs: [],
-      maxVolumePct: 0, blockInstall: false, hiddenApps: [], uninstallReq: null
+      maxVolumePct: 0, blockInstall: false, hiddenApps: [], uninstallReq: null,
+      eyeProtection: true
     };
     if (!s || typeof s !== 'object') return d;
     d.ytMinutes = clamp(num(s.ytMinutes, 20), 5, 180);
@@ -1277,6 +1289,8 @@ main{padding:16px 16px 0;}
     /* v0.9.21 부모관리 4종 */
     d.maxVolumePct = clamp(num(s.maxVolumePct, 0), 0, 100);
     d.blockInstall = !!s.blockInstall;
+    /* v0.9.24: 👀 눈 보호(화면 거리 경고) — 기본 켜짐, false 일 때만 끔 */
+    d.eyeProtection = s.eyeProtection !== false;
     d.hiddenApps = (function () {
       var out = [], seen = {};
       var list = s.hiddenApps;
@@ -1697,10 +1711,41 @@ main{padding:16px 16px 0;}
     }, 11000);
   }
 
+  /* v0.9.24 · 👀 눈 보호 — 태블릿이 마지막으로 알린 상태(book.eye)를 한 줄로 */
+  function renderEyeLine() {
+    var el = $('eyeLine');
+    if (!el) return;
+    var on = !settings || settings.eyeProtection !== false;
+    if (!on) {
+      el.textContent = '꺼져 있어요. 켜면 태블릿이 화면과의 거리를 살펴봐요.';
+      return;
+    }
+    var e = (book && book.eye && typeof book.eye === 'object') ? book.eye : null;
+    if (!e || !Number(e.at)) {
+      el.textContent = '아직 태블릿에서 확인한 기록이 없어요. 태블릿을 켜 두면 곧 나타나요.';
+      return;
+    }
+    var min = Math.max(0, Math.round((Date.now() - Number(e.at)) / 60000));
+    var when = min < 2 ? '방금' : (min < 60 ? min + '분 전' : Math.round(min / 60) + '시간 전');
+    if (String(e.perm || '') !== 'granted') {
+      el.textContent = '태블릿 카메라 권한이 없어 동작하지 않아요 · 태블릿 > 보호자 > 기기 설정 > 👀 눈 보호에서 허용해 주세요.';
+      return;
+    }
+    if (!e.overlay) {
+      el.textContent = '동작 중(' + when + ') · 태블릿에서 ‘다른 앱 위에 표시’를 켜면 유튜브를 볼 때도 알려 줘요.';
+      return;
+    }
+    el.textContent = '동작 중 · ' + when +
+      (e.cm ? ' · 최근 거리 약 ' + e.cm + 'cm' : '') +
+      (e.near ? ' · 지금 가까워요' : '');
+  }
+
   function render() {
     if (!settings) return;
     setToggle($('lockToggle'), !!settings.lockOn);
     setToggle($('remoteToggle'), !!settings.remoteLock);
+    setToggle($('eyeToggle'), settings.eyeProtection !== false);
+    renderEyeLine();
     $('ytMinutesVal').textContent = settings.ytMinutes + '분';
     $('rewardNeedVal').textContent = settings.rewardNeed + '회';
     $('dailyCapVal').textContent = settings.dailyCap ? settings.dailyCap + '개' : '제한 없음';
@@ -3241,6 +3286,12 @@ main{padding:16px 16px 0;}
 
   $('lockToggle').addEventListener('click', function () {    if (!settings) return;
     push({ lockOn: !settings.lockOn }, settings.lockOn ? '시간 제한을 껐어요' : '시간 제한을 켰어요');
+  });
+  /* v0.9.24 · 👀 눈 보호 — 태블릿이 10초에 한 번 거리를 살펴볼지 정한다(기본 켜짐) */
+  $('eyeToggle').addEventListener('click', function () {
+    if (!settings) return;
+    var next = settings.eyeProtection === false;
+    push({ eyeProtection: next }, next ? '눈 보호를 켰어요' : '눈 보호를 껐어요');
   });
   $('remoteToggle').addEventListener('click', function () {
     if (!settings) return;

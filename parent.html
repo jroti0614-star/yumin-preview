@@ -1218,7 +1218,7 @@ main{padding:18px 16px 0}
       var out = {}, src = s.appTimeLimits;
       if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
       Object.keys(src).slice(0, 80).forEach(function (pkg) {
-        if (!/^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+$/.test(pkg)) return;
+        if (!/^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$/.test(pkg)) return;
         var mins = Math.max(0, Math.min(360, Math.round(num(src[pkg], 0))));
         if (mins > 0) out[pkg] = mins;
       });

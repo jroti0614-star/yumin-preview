@@ -2087,7 +2087,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
     'getAppTimeLimits', 'setAppTimeLimits', 'launchApp', 'screenOff',
     'setMaxVolumePct', 'checkForUpdate', 'requestScreenShareConsent',
     'openUsageAccessSettings', 'openAccessibilitySettings', 'setInstallBlocked',
-    'setAppHidden', 'uninstallApp', 'installUpdate', 'getPlatform'
+    'setAppHidden', 'uninstallApp', 'installUpdate', 'setScreenPinning', 'getPlatform'
   ].forEach(function (method) {
     secure[method] = function () {
       return window.yuminNativeRequest(method, Array.prototype.slice.call(arguments));
@@ -9904,8 +9904,8 @@ var ART_ORDER = [
   function updPinButton() {
     var btn = $('pinToggle');
     if (!btn) return;
-    var b = window.YuminLauncherBridge;
-    var can = !!(b && typeof b.setScreenPinning === 'function');
+    var b = window.YuminSecureBridge;
+    var can = !!(b && b.available());
     btn.disabled = !can;
     btn.textContent = UPD.pinOn ? '끄기' : '켜기';
     btn.className = UPD.pinOn ? 'btn primary' : 'btn';
@@ -10051,11 +10051,28 @@ var ART_ORDER = [
   });
 
   var pinBtn = $('pinToggle');
-  if (pinBtn) pinBtn.addEventListener('click', function () {
-    var b = window.YuminLauncherBridge;
-    if (!b || typeof b.setScreenPinning !== 'function') return;
-    try { b.setScreenPinning(!UPD.pinOn); }
-    catch (e) { updSay('화면 고정을 바꾸지 못했어요.'); }
+  if (pinBtn) pinBtn.addEventListener('click', async function () {
+    var b = window.YuminSecureBridge;
+    if (!b || !b.available()) return;
+    var desired = !UPD.pinOn;
+    pinBtn.disabled = true;
+    try {
+      var accepted = await b.setScreenPinning(desired);
+      if (!accepted) throw new Error('screen_pinning_rejected');
+      updSay(desired ? '화면 고정 요청을 보냈어요. Android 확인 창이 나오면 시작을 눌러 주세요.' : '화면 고정을 해제했어요.');
+      await new Promise(function (resolve) { setTimeout(resolve, 900); });
+      var info = updParse(await b.getAppInfo());
+      if (info) {
+        UPD.info = info;
+        UPD.pinOn = !!info.screenPinned;
+        updPinButton();
+      }
+      if (UPD.pinOn !== desired && desired) updSay('화면 고정 확인 창에서 시작을 눌러야 적용돼요.');
+    } catch (e) {
+      updSay('화면 고정을 바꾸지 못했어요. 태블릿 권한과 기기 잠금 상태를 확인해 주세요.');
+    } finally {
+      pinBtn.disabled = false;
+    }
   });
 
   /* ── 처음 시작: 아이 프로필 (딱 1회) ──────────────── */
@@ -11133,8 +11150,8 @@ var ART_ORDER = [
   function renderSleepPinNote() {
     var note = $('sleepPinNote'), btn = $('sleepPinBtn');
     if (!note) return;
-    var b = window.YuminLauncherBridge;
-    var can = !!(b && typeof b.setScreenPinning === 'function');
+    var b = window.YuminSecureBridge;
+    var can = !!(b && b.available());
     var pinned = !!UPD.pinOn;
     note.hidden = false;
     note.className = 'sleep-warn';
@@ -11226,12 +11243,29 @@ var ART_ORDER = [
     });
 
     var pinBtn2 = $('sleepPinBtn');
-    if (pinBtn2) pinBtn2.addEventListener('click', function () {
-      var b = window.YuminLauncherBridge;
-      if (!b || typeof b.setScreenPinning !== 'function') return;
-      try { b.setScreenPinning(true); } catch (e) {}
+    if (pinBtn2) pinBtn2.addEventListener('click', async function () {
+      var b = window.YuminSecureBridge;
+      if (!b || !b.available()) return;
       var st = $('sleepPinState');
-      if (st) st.textContent = '화면 고정을 켜는 중이에요…';
+      pinBtn2.disabled = true;
+      if (st) st.textContent = '화면 고정을 요청하고 있어요…';
+      try {
+        var accepted = await b.setScreenPinning(true);
+        if (!accepted) throw new Error('screen_pinning_rejected');
+        if (st) st.textContent = 'Android 확인 창이 나오면 시작을 눌러 주세요.';
+        await new Promise(function (resolve) { setTimeout(resolve, 900); });
+        var info = updParse(await b.getAppInfo());
+        if (info) {
+          UPD.info = info;
+          UPD.pinOn = !!info.screenPinned;
+          updPinButton();
+          renderSleepPinNote();
+        }
+      } catch (e) {
+        if (st) st.textContent = '화면 고정을 켜지 못했어요. 태블릿 권한을 확인해 주세요.';
+      } finally {
+        pinBtn2.disabled = false;
+      }
     });
 
     var parentBtn = $('sleepParent');

@@ -279,58 +279,29 @@ main{padding:14px 16px 0;}
 .habit-row .btn.habit-ok{background:linear-gradient(110deg,#ffe08a,#ffc94d);border-color:#efb733;color:#5a3d00;}
 .habit-row .btn.habit-no{background:#fff;color:#8b7857;}
 /* ── v0.9.21 · 소리 크기 슬라이더 ───────────────────── */
+/* ── 태블릿 상태 카드(부모앱 전용) ──────────────────── */
+.device-card{margin:0 0 12px;padding:14px 16px;border-radius:20px;border:1px solid #e6e2f5;background:linear-gradient(160deg,#ffffff,#f7f5ff 70%,#eef6ff);}
+.device-card .dsc-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.device-card .presence-pill,.device-card .battery-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:800;background:#fff;border:1px solid #e6e2f5;}
+.device-card .presence-pill[data-kind=on]{background:#e9fbf1;border-color:#b7ead0;color:#127a4a;}
+.device-card .presence-pill[data-kind=app]{background:#eaf2ff;border-color:#bfd6ff;color:#2453a6;}
+.device-card .presence-pill[data-kind=off]{background:#f3f2f8;border-color:#e2e0ee;color:#75718f;}
+.device-card .dsc-now{margin:10px 0 0;font-size:17px;font-weight:900;color:#2f2b52;letter-spacing:-.02em;}
+.device-card .dsc-meta{margin:4px 0 0;font-size:12.5px;color:#7b7699;}
+.device-card .dsc-off{margin:8px 0 0;font-size:12px;color:#9a7a2f;background:#fff8e3;border:1px solid #f3e3ae;border-radius:12px;padding:8px 10px;}
+/* ── 태블릿 앱 관리 접기/펼치기 ──────────────────────── */
+.app-mgmt{margin-top:12px;border-top:1px solid #ece9f7;padding-top:10px;}
+.app-mgmt>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:10px 12px;border-radius:14px;background:#f6f4ff;border:1px solid #e6e1f8;font-size:14px;color:#3b3570;}
+.app-mgmt>summary::-webkit-details-marker{display:none;}
+.app-mgmt>summary::after{content:'▼';margin-left:auto;font-size:11px;color:#8a84ad;}
+.app-mgmt[open]>summary::after{content:'▲';}
+.app-mgmt>summary small{margin-left:auto;font-size:11.5px;color:#8a84ad;font-weight:700;}
+.app-mgmt[open]>summary small{display:none;}
 .vol-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px;}
 .vol-head b{font-size:20px;letter-spacing:-.02em;color:var(--accent);}
 .vol-head .mini{font-size:11.5px;}
 .vol-range{width:100%;margin:8px 0 2px;accent-color:var(--accent);height:34px;}
 .vol-marks{display:flex;justify-content:space-between;font-size:10.5px;color:#9a95b5;margin-top:-2px;}
- 
-/* 부모 앱 새 화면 테마: 기존 기능과 컴포넌트 ID는 유지 */
-:root{--bg:#f3f6fb;--card:#fff;--ink:#18243a;--sub:#718096;--line:#e5ebf3;--accent:#3478f6;--accent-soft:#eaf2ff;--good:#21966b;--warn:#d1495b;--gold:#c58a27}
-body{max-width:680px;background:#f3f6fb;padding-bottom:86px}
-.app-head{background:rgba(248,250,253,.94);border-bottom:1px solid #e5ebf3;padding:16px 18px 0}
-.head-top{align-items:center}
-h1{font-size:20px;font-weight:850;letter-spacing:-.04em}
-.head-top .who{font-size:11px}
-.summary-strip{gap:8px;margin-top:14px}
-.sum{border:1px solid #e7edf5;border-radius:15px;padding:10px 6px;box-shadow:0 3px 12px rgba(31,54,88,.035)}
-.sum b{font-size:17px;color:#1c2d48}
-.sum span{font-size:10px}
-.tabs{grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 0}
-.tab{border-radius:13px 13px 0 0;padding:10px 2px 11px;font-size:11.5px;color:#8491a5}
-.tab span{font-size:17px}
-.tab.on{background:#fff;color:#2869dc;border-color:#e5ebf3;border-bottom-color:#fff;box-shadow:none}
-main{padding:18px 16px 0}
-.card{border:1px solid #e7edf5;border-radius:20px;padding:17px;margin-bottom:13px;box-shadow:0 7px 22px rgba(31,54,88,.045)}
-.card h2{font-size:15px;font-weight:800;color:#24334b}
-.card p.hint{line-height:1.65}
-.btn{border-radius:13px}
-.btn.primary{background:#3478f6;border-color:#3478f6}
-.rnd{color:#3478f6;border-color:#e2eaf5}
-.group-title{color:#7e8ca2}
-.home-welcome{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:23px 21px;margin-bottom:13px;border-radius:23px;background:linear-gradient(125deg,#1e3b68,#3478f6);color:#fff;box-shadow:0 12px 28px rgba(52,120,246,.18)}
-.home-welcome .eyebrow{font-size:9px;font-weight:900;letter-spacing:.16em;opacity:.72}
-.home-welcome h2{font-size:21px;letter-spacing:-.04em;margin:7px 0 5px}
-.home-welcome p{font-size:12px;margin:0;color:#e1ebff}
-.home-orbit{width:60px;height:60px;flex:none;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:22px;background:rgba(255,255,255,.13);font-size:30px}
-.home-status{padding:16px 17px}
-.home-status-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
-.status-dot{width:8px;height:8px;border-radius:50%;background:#25b77d;box-shadow:0 0 0 4px #e7f8f0}
-.home-status-live{margin-left:auto;color:#25845f;font-size:11px;font-weight:800}
-.home-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
-.home-stat{padding:16px;border:1px solid #e7edf5;border-radius:19px;background:#fff}
-.home-stat span,.home-stat small{display:block;color:#7c8ba0;font-size:11px}
-.home-stat b{display:block;margin:8px 0 4px;color:#243a5a;font-size:20px}
-.home-shortcuts{padding-bottom:8px}
-.home-shortcut{display:flex;align-items:center;gap:12px;width:100%;padding:13px 2px;border:0;border-top:1px solid #edf1f6;background:transparent;text-align:left;color:#253650}
-.home-shortcut>span:first-child{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:#edf4ff;color:#3478f6;font-size:19px}
-.home-shortcut b,.home-shortcut small{display:block}
-.home-shortcut b{font-size:13px}
-.home-shortcut small{margin-top:3px;color:#8794a7;font-size:11px}
-.home-shortcut i{margin-left:auto;font-size:23px;color:#a0adbd;font-style:normal}
-@media(max-width:390px){.app-head{padding-left:12px;padding-right:12px}.summary-strip{gap:5px}.sum{padding:8px 3px}.sum b{font-size:15px}.tab{font-size:10.5px}}
-
-.home-stat:first-child b{font-size:17px}
 </style>
 </head>
 <body>
@@ -340,23 +311,33 @@ main{padding:18px 16px 0}
     <h1>별별 탐험대 · 부모님</h1>
     <span class="who" id="headWho"></span>
   </div>
-  <p class="presence-row"><span class="presence-pill" id="presenceBadge" data-kind="off" role="status" hidden><span id="presenceText">태블릿 상태 확인 중</span></span><span class="battery-pill" id="batteryBadge" role="status" hidden><span id="batteryText">🔋 –</span></span></p>
   <div class="summary-strip" id="summaryStrip">
     <div class="sum"><b id="sumStars">–</b><span>모은 별</span></div>
     <div class="sum"><b id="sumMap">–</b><span>별 지도</span></div>
-    <div class="sum"><b id="sumLearn">–</b><span>오늘 완료</span></div>
+    <div class="sum"><b id="sumLearn">–</b><span>오늘 학습</span></div>
     <div class="sum"><b id="sumCoupon">–</b><span>소원 쿠폰</span></div>
   </div>
   <p class="sync-line" id="syncLine">부모님 계정으로 로그인하면 유민이 기록이 여기로 이어져요.</p>
   <nav class="tabs" role="tablist" aria-label="부모님 메뉴">
-    <button class="tab on" type="button" role="tab" data-ptab="home" aria-selected="true"><span>⌂</span>홈</button>
-    <button class="tab" type="button" role="tab" data-ptab="device" aria-selected="false"><span>▣</span>기기관리</button>
-    <button class="tab" type="button" role="tab" data-ptab="remote" aria-selected="false"><span>⌁</span>리모트</button>
-    <button class="tab" type="button" role="tab" data-ptab="premium" aria-selected="false"><span>✦</span>프리미엄</button>
+    <button class="tab on" type="button" role="tab" data-ptab="call" aria-selected="true"><span>📣</span>호출·칭찬</button>
+    <button class="tab" type="button" role="tab" data-ptab="time" aria-selected="false"><span>🕒</span>시간·취침</button>
+    <button class="tab" type="button" role="tab" data-ptab="wish" aria-selected="false"><span>🎙️</span>쿠폰·목소리</button>
+    <button class="tab" type="button" role="tab" data-ptab="acct" aria-selected="false"><span>⚙️</span>앱·계정</button>
+    <button class="tab" type="button" role="tab" data-ptab="report" aria-selected="false"><span>📊</span>리포트</button>
   </nav>
 </header>
 
 <main>
+  <!-- 태블릿 상태(부모앱에서만 보는 기기 상태) -->
+  <section class="card device-card" id="deviceStatusCard" aria-label="태블릿 상태" hidden>
+    <div class="dsc-head">
+      <span class="presence-pill" id="presenceBadge" data-kind="off" role="status" hidden><span id="presenceText">태블릿 상태 확인 중</span></span>
+      <span class="battery-pill" id="batteryBadge" role="status" hidden><span id="batteryText">🔋 –</span></span>
+    </div>
+    <p class="dsc-now" id="deviceNow">–</p>
+    <p class="dsc-meta" id="deviceMeta">오늘 사용 – · 마지막 확인 –</p>
+    <p class="dsc-off" id="deviceOff" hidden>태블릿이 꺼져 있거나 인터넷이 없어요. 마지막으로 본 상태를 보여 드려요.</p>
+  </section>
   <!-- 로그인 -->
   <section class="panel on" id="loginPanel">
     <div class="card" id="loginCard">
@@ -409,25 +390,6 @@ main{padding:18px 16px 0}
   </section>
 
   <!-- ══════════ 1. 호출 · 칭찬 ══════════ -->
-  <section class="panel" id="panelHome" hidden>
-    <div class="home-welcome">
-      <div><span class="eyebrow">BYEOLBYEOL FAMILY</span><h2>유민이와 연결된 하루</h2><p>태블릿 상태와 오늘의 기록을 한눈에 확인해요.</p></div>
-      <div class="home-orbit" aria-hidden="true">✦</div>
-    </div>
-    <div class="home-status card">
-      <div class="home-status-head"><span class="status-dot"></span><b>태블릿 연결 상태</b><span class="home-status-live" id="homePresence">상태 확인 중</span></div>
-      <p class="sub">연결 상태와 배터리는 화면 상단에서도 확인할 수 있어요.</p>
-    </div>
-    <div class="home-stats">
-      <div class="home-stat"><span>오늘 완료</span><b id="homeTodayUse">–</b><small>완료한 활동 수</small></div>
-      <div class="home-stat"><span>모은 별</span><b id="homeStars">–</b><small>유민이의 별</small></div>
-    </div>
-    <div class="card home-shortcuts">
-      <h2>빠른 메뉴</h2>
-      <button class="home-shortcut" type="button" data-home-go="device"><span>▣</span><span><b>기기관리</b><small>사용 시간과 앱 설정</small></span><i>›</i></button>
-      <button class="home-shortcut" type="button" data-home-go="remote"><span>⌁</span><span><b>리모트</b><small>호출과 칭찬, 목소리 보내기</small></span><i>›</i></button>
-    </div>
-  </section>
   <section class="panel" id="panelCall" hidden>
     <div class="card habit-card" id="habitCard" hidden>
       <h2>🪥 생활 미션 확인</h2>
@@ -675,15 +637,18 @@ main{padding:18px 16px 0}
 
     <div class="card">
       <h2>📱 태블릿 앱 관리</h2>
-      <p class="hint"><b>숨기기</b>는 아이 화면(홈·앱 서랍)에서만 감추고, <b>제거</b>는 태블릿에서 앱을 지워요. 새 앱 설치는 막아 둘 수 있어요.</p>
-      <div class="row">
+      <div class="row" style="margin-top:2px;">
         <div class="label">새 앱 설치 막기<small>마켓·APK 설치를 막아요</small></div>
         <button class="toggle" id="blockInstallToggle" type="button" aria-pressed="false" aria-label="새 앱 설치 막기"><i></i></button>
       </div>
       <p class="badge-line" id="deviceLine"></p>
-      <label class="field" style="margin-top:10px;"><span>앱 찾기</span><input id="appMgmtSearch" type="text" placeholder="앱 이름이나 패키지 이름"></label>
-      <div id="appMgmtList"></div>
-      <p class="state" id="appMgmtState"></p>
+      <details class="app-mgmt" id="appMgmtBox">
+        <summary><b id="appMgmtSummary">설치된 앱 관리</b><small>숨기기 · 제거</small></summary>
+        <p class="hint"><b>숨기기</b>는 아이 화면(홈·앱 서랍)에서만 감추고, <b>제거</b>는 태블릿에서 앱을 지워요.</p>
+        <label class="field" style="margin-top:10px;"><span>앱 찾기</span><input id="appMgmtSearch" type="text" placeholder="앱 이름이나 패키지 이름"></label>
+        <div id="appMgmtList"></div>
+        <p class="state" id="appMgmtState"></p>
+      </details>
     </div>
 
 
@@ -1133,17 +1098,12 @@ main{padding:18px 16px 0}
   }
 
   /* ── 화면 ─────────────────────────────────────────────── */
-  var PTABS = ['home', 'device', 'remote', 'premium'];
-  var curTab = 'home';
-  try {
-    var savedTab = localStorage.getItem(TAB_KEY) || '';
-    var tabMigration = { call: 'remote', time: 'device', wish: 'remote', acct: 'device', report: 'premium' };
-    savedTab = tabMigration[savedTab] || savedTab;
-    if (PTABS.indexOf(savedTab) >= 0) curTab = savedTab;
-  } catch (e) {}
+  var PTABS = ['call', 'time', 'wish', 'acct', 'report'];
+  var curTab = 'call';
+  try { var savedTab = localStorage.getItem(TAB_KEY) || ''; if (PTABS.indexOf(savedTab) >= 0) curTab = savedTab; } catch (e) {}
 
   function setTab(name) {
-    if (PTABS.indexOf(name) < 0) name = 'home';
+    if (PTABS.indexOf(name) < 0) name = 'call';
     curTab = name;
     try { localStorage.setItem(TAB_KEY, name); } catch (e) {}
     var signed = !!cfg.session && !lockShown;
@@ -1160,15 +1120,10 @@ main{padding:18px 16px 0}
     if (panels.length) {
       for (var j = 0; j < panels.length; j++) panels[j].hidden = panels[j].getAttribute('data-ptab-panel') !== name;
     }
-    var map = {
-      home: ['panelHome'],
-      device: ['panelTime', 'panelAcct'],
-      remote: ['panelCall', 'panelWish'],
-      premium: ['panelReport']
-    };
-    ['panelHome','panelCall','panelTime','panelWish','panelAcct','panelReport'].forEach(function (id) {
-      var el = $(id);
-      if (el) el.hidden = !loggedIn || map[name].indexOf(id) < 0;
+    var map = { call: 'panelCall', time: 'panelTime', wish: 'panelWish', acct: 'panelAcct', report: 'panelReport' };
+    PTABS.forEach(function (k) {
+      var el = $(map[k]);
+      if (el) el.hidden = !loggedIn || (k !== name);
     });
     if ($('loginPanel')) $('loginPanel').hidden = signed;
     if ($('joinPanel')) $('joinPanel').hidden = !signed || !!member || !memberLoaded;
@@ -1234,8 +1189,6 @@ main{padding:18px 16px 0}
     var r = b.reward && typeof b.reward === 'object' ? b.reward : {};
     var today = todayStr();
     if ($('sumLearn')) $('sumLearn').textContent = ((r.date === today) ? num(r.lessons, 0) : 0) + '회';
-    if ($('homeStars')) $('homeStars').textContent = num(b.stars, 0) + '개';
-    if ($('homeTodayUse')) $('homeTodayUse').textContent = ((r.date === today) ? num(r.lessons, 0) : 0) + '회';
     var tickets = num(b.tickets, 0);
     if ($('sumCoupon')) $('sumCoupon').textContent = tickets + '장';
   }
@@ -1292,16 +1245,48 @@ main{padding:18px 16px 0}
   }
   function renderPresence() {
     var pill = $('presenceBadge'), txt = $('presenceText');
+    var card = $('deviceStatusCard');
     if (!pill || !txt) return;
-    if (!cfg.session) { pill.hidden = true; return; }
+    if (!cfg.session) {
+      pill.hidden = true;
+      if (card) card.hidden = true;
+      return;
+    }
     pill.hidden = false;
+    if (card) card.hidden = false;
     var v = presenceView();
     var mark = !v ? '⚫ ' : (v.kind === 'on' ? '🟢 ' : (v.kind === 'app' ? '🔵 ' : '⚫ '));
     pill.setAttribute('data-kind', v ? v.kind : 'off');
     txt.textContent = mark + (v ? v.text : '오프라인 (기록 없음)');
-    var homePresence = $('homePresence');
-    if (homePresence) homePresence.textContent = v ? v.text : '오프라인';
+    renderDeviceStatus(v);
     renderBattery();
+  }
+
+  /* 태블릿 상태 카드 — 온라인 여부·지금 하는 일·오늘 사용·마지막 확인 */
+  function renderDeviceStatus(v) {
+    var now = $('deviceNow'), meta = $('deviceMeta'), off = $('deviceOff');
+    if (!now || !meta) return;
+    var p = (book && book.presence && typeof book.presence === 'object') ? book.presence : null;
+    var act = p ? String(p.activity || '').trim() : '';
+    var appName = p ? String(p.appName || '').trim() : '';
+    var t = p ? Date.parse(String(p.updatedAt || '')) : NaN;
+    var ago = isFinite(t) ? Math.max(0, Date.now() - t) : 0;
+    if (v && v.kind === 'on') now.textContent = '태블릿에서 ' + (act || '홈 화면') + ' 화면을 보고 있어요';
+    else if (v && v.kind === 'app') now.textContent = '지금 ' + (appName || '다른 앱') + ' 앱을 쓰고 있어요';
+    else now.textContent = '태블릿이 꺼져 있어요';
+    /* 오늘 화면 사용 시간(태블릿 사용 기록) */
+    var today = todayStr(), total = null;
+    var u = (book && book.usage && typeof book.usage === 'object') ? book.usage : null;
+    var days = (u && Object.prototype.toString.call(u.days) === '[object Array]') ? u.days : [];
+    for (var i = 0; i < days.length; i++) {
+      if (days[i] && String(days[i].d) === today) { total = Number(days[i].total) || 0; break; }
+    }
+    var parts = [];
+    parts.push(total == null ? '오늘 사용 기록 없음' : ('오늘 화면 사용 ' + fmtDur(total)));
+    if (p && t) parts.push('마지막 확인 ' + presenceAgo(ago));
+    if (u && u.hasUsageAccess === false) parts.push('사용 정보 접근 꺼짐');
+    meta.textContent = parts.join(' · ');
+    if (off) off.hidden = !!(v && v.kind !== 'off');
   }
 
   function render() {
@@ -1687,6 +1672,12 @@ main{padding:18px 16px 0}
     if (!box || !settings) return;
     var apps = tabletApps();
     var hidden = Object.prototype.toString.call(settings.hiddenApps) === '[object Array]' ? settings.hiddenApps : [];
+    var sumEl = $('appMgmtSummary');
+    if (sumEl) {
+      sumEl.textContent = apps.length
+        ? ('설치된 앱 관리 · ' + apps.length + '개' + (hidden.length ? ' · 숨김 ' + hidden.length + '개' : ''))
+        : '설치된 앱 관리';
+    }
     var q = String($('appMgmtSearch') ? $('appMgmtSearch').value : '').trim().toLowerCase();
     var rows = [];
     /* 숨긴 앱은 설치 목록에 없어도 맨 위에 남겨 '보이기'를 할 수 있게 한다 */
@@ -2136,7 +2127,7 @@ main{padding:18px 16px 0}
     state('');
     lgBusy(false);
     lgState(msg || '로그인이 만료됐어요. 다시 로그인해 주세요.', 'err');
-    setTab('remote');
+    setTab('call');
   }
   function lgBusy(on, text) {
     ['loginBtn', 'signupBtn', 'lgKakao', 'lgGoogle'].forEach(function (id) {
@@ -2249,7 +2240,7 @@ main{padding:18px 16px 0}
     state('');
     lgState('');
     lgBusy(false);
-    setTab('home');
+    setTab('call');
     toast('로그아웃했어요');
   });
   $('refreshBtn').addEventListener('click', function () { pull(false); });
@@ -2395,7 +2386,7 @@ main{padding:18px 16px 0}
   /* 앱·계정 탭에서 내 역할 바꾸기 (이미 연결된 계정) */
   function switchRole(role) {
     if (!cfg.session) return;
-    if (!member) { setTab('device'); showJoinPanel(); return; }
+    if (!member) { setTab('acct'); showJoinPanel(); return; }
     if (member.role === role) return;
     var el = $('roleState');
     if (el) { el.textContent = '역할을 바꾸는 중…'; el.className = 'state'; }
@@ -2903,10 +2894,6 @@ main{padding:18px 16px 0}
       if (!cfg.session) { lgState('로그인하면 이 메뉴를 쓸 수 있어요.', 'err'); return; }
       setTab(this.getAttribute('data-ptab'));
     });
-  });
-
-  document.querySelectorAll('[data-home-go]').forEach(function (b) {
-    b.addEventListener('click', function () { setTab(this.getAttribute('data-home-go')); });
   });
 
   /* ══ 화면 잠금 (Face ID / 지문 + 4자리 백업 PIN) ═══════════════ */

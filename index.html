@@ -2128,6 +2128,9 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       </span>
     </div>
     <div class="top-actions">
+      <button class="top-adult" id="homeDrawerBtn" type="button" aria-label="앱 서랍 열기">
+        <span aria-hidden="true">▦</span><b>앱 서랍</b>
+      </button>
       <button class="top-adult" id="parentBtn" type="button" aria-label="보호자 메뉴 열기">
         <span aria-hidden="true">🔒</span><b>보호자</b>
       </button>
@@ -2370,7 +2373,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 <nav class="tabbar" aria-label="메인 탭">
   <div class="tabbar-inner">
     <button class="tab on" type="button" data-tab="home"><span aria-hidden="true">🏠</span><b>홈</b></button>
-    <button class="tab" type="button" data-tab="learn"><span aria-hidden="true">📚</span><b>학습</b></button>
     <button class="tab" type="button" data-tab="board"><span aria-hidden="true">🌟</span><b>별 지도</b></button>
     <button class="tab" type="button" data-tab="shop"><span aria-hidden="true">🎟️</span><b>소원 쿠폰</b></button>
   </div>
@@ -2544,7 +2546,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
     <h2 id="pinTitle">🔒 보호자 확인</h2>
     <p class="modal-sub" id="pinSub">어른만 풀 수 있는 문제예요. 답을 적어 주세요.</p>
     <div class="pin-quiz" id="pinQuiz">-- + -- = ?</div>
-    <input class="pin-input" id="pinInput" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="문제의 답">
+    <input class="pin-input" id="pinInput" type="text" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="문제의 답">
     <p class="pin-error" id="pinError" role="alert"></p>
     <div class="modal-actions">
       <button class="btn" id="pinCancel" type="button">취소</button>
@@ -4445,6 +4447,7 @@ var ART_ORDER = [
     gift: null,        // 아직 받지 않은 별 선물 { count, msg, from, time }
     giftStars: 0,      // 부모님이 선물해서 받은 별(하루 한도와 따로 센다)
     lastGiftAt: 0,     // 마지막으로 받은 선물 시각 — 같은 선물이 동기화로 되살아나도 두 번 받지 않는다
+    claimedGifts: [],  // 이미 받은 선물의 고유 키 — 동기화로 다시 내려와도 두 번 받지 않는다
     voices: [],
     reward: { date: '', lessons: 0, sessions: 0, endsAt: 0 },   // 보상: 오늘 학습 횟수·본 횟수·끝나는 시각
     lock: { on: false, start: '21:00', end: '07:00', days: [] },  // 사용 시간 제한(취침 잠금)
@@ -4733,6 +4736,7 @@ var ART_ORDER = [
         coupons: state.coupons,
         requests: state.requests, gift: liveGift(), giftStars: state.giftStars,
         lastGiftAt: Number(state.lastGiftAt) || 0,
+        claimedGifts: (state.claimedGifts || []).slice(-40),
         reward: state.reward,
         lock: state.lock,
         launcher: state.launcher,
@@ -4793,6 +4797,9 @@ var ART_ORDER = [
       if (Array.isArray(s.requests)) state.requests = s.requests;
       if (s.gift && typeof s.gift === 'object') state.gift = s.gift;
       if (typeof s.lastGiftAt === 'number') state.lastGiftAt = Math.max(0, Number(s.lastGiftAt) || 0);
+      if (Array.isArray(s.claimedGifts)) {
+        state.claimedGifts = s.claimedGifts.filter(function (k) { return typeof k === 'string' && k.length <= 80; }).slice(-40);
+      }
       if (s.reward && typeof s.reward === 'object') {
         state.reward = {
           date: typeof s.reward.date === 'string' ? s.reward.date : '',
@@ -4955,10 +4962,31 @@ var ART_ORDER = [
     var t = Number(g.at || g.time || 0);
     return isFinite(t) && t > 0 ? t : 0;
   }
+  /* 선물 하나를 가리키는 고유 열쇠 — 한 번 받은 선물은 다시 받지 않는다(멱등) */
+  function giftKey(g) {
+    if (!g || typeof g !== 'object') return '';
+    var id = String(g.id || g.giftId || '').trim();
+    if (id) return 'id:' + id.slice(0, 60);
+    var t = giftAt(g);
+    return 'at:' + t + ':' + (Math.max(0, Math.floor(Number(g.count) || 0))) + ':' + String(g.from || '').slice(0, 20);
+  }
+  function giftAlreadyClaimed(g) {
+    var k = giftKey(g);
+    if (!k) return false;
+    return (state.claimedGifts || []).indexOf(k) >= 0;
+  }
+  function markGiftClaimed(g) {
+    var k = giftKey(g);
+    if (!k) return;
+    var list = (state.claimedGifts || []).filter(function (x) { return x !== k; });
+    list.push(k);
+    state.claimedGifts = list.slice(-40);
+  }
   /* 아직 안 받은 선물만 돌려준다. 이미 받은 시각(lastGiftAt) 이전·같은 선물은 무시한다. */
   function liveGift() {
     var g = state.gift;
     if (!g || typeof g !== 'object') return null;
+    if (giftAlreadyClaimed(g)) return null;
     var t = giftAt(g);
     if (t && t <= (Number(state.lastGiftAt) || 0)) return null;
     return g;
@@ -9177,6 +9205,7 @@ var ART_ORDER = [
     /* 받은 시각을 남겨, 같은 선물이 동기화로 다시 내려와도 두 번 받지 않는다 */
     var at = giftAt(g) || Date.now();
     state.lastGiftAt = Math.max(Number(state.lastGiftAt) || 0, at);
+    markGiftClaimed(g);
     state.gift = null;
     saveState();
     renderAll();
@@ -9357,8 +9386,19 @@ var ART_ORDER = [
   $('pinInput').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); $('pinConfirm').click(); }
   });
+  /* 숨은 학습 화면: 문제 답 대신 유민이 생일 네 자리(0607)를 넣으면 연다.
+     하단 탭에서 '학습'을 뺐으니 이 코드로만 들어갈 수 있다. */
+  var HIDDEN_LEARN_CODE = '0607';
+  function openHiddenLearn() {
+    guardianJump = null;
+    pinAction = null;
+    closePin();
+    switchTab('learn');
+  }
   $('pinConfirm').addEventListener('click', function () {
-    if (pinQuiz && $('pinInput').value.trim() === String(pinQuiz.answer)) {
+    var typed = $('pinInput').value.trim();
+    if (typed === HIDDEN_LEARN_CODE) { openHiddenLearn(); return; }
+    if (pinQuiz && typed === String(pinQuiz.answer)) {
       var jump = guardianJump; guardianJump = null;
       var act = pinAction; pinAction = null;
       closePin();
@@ -9385,7 +9425,7 @@ var ART_ORDER = [
 
   function setGuardianTab(name, keepScroll) {
     if (name === 'launch' || name === 'apps') name = 'core';   /* 앱 연결 → 부모님 폰 안내 */
-    if (name === 'study' || name === 'drawer' || name === 'device') name = 'core';
+    if (name === 'study' || name === 'device') name = 'core';
     if (GUARDIAN_TABS.indexOf(name) < 0) name = 'core';
     guardianTab = name;
     var tabs = document.querySelectorAll('.g-tab');
@@ -9419,18 +9459,20 @@ var ART_ORDER = [
 
   function applyGuardianJump(jump) {
     if (!jump) return;
-    setGuardianTab('core', true);
+    var target = jump.tab === 'drawer' ? 'drawer' : 'core';
+    setGuardianTab(target, true);
     var sheet = $('guardianSheet');
     if (sheet) sheet.scrollTop = 0;
+    if (target === 'drawer') renderAppDrawer();
     if (jump.tab === 'launch' || jump.tab === 'apps') {
       toast('앱 연결은 부모님 폰(parent.html) > 앱·계정에서 바꿔요');
     }
   }
 
   function jumpGuardian(tab, key) {
-    var jump = { tab: 'core' };
+    var jump = { tab: tab === 'drawer' ? 'drawer' : 'core' };
     if (!$('guardianSheet').hidden) { applyGuardianJump(jump); return; }
-    enterGuardian('앱 연결은 부모님 폰에서 해요. 보호자 확인이 필요해요.', jump);
+    enterGuardian('보호자 확인이 필요해요.', jump);
   }
 
   /* 보호자 시트 상단 하위 탭 */
@@ -11149,6 +11191,14 @@ var ART_ORDER = [
      - 화면이 꺼지거나 앱을 나가면 state:'offline' 으로 남긴다.
      ══════════════════════════════════════════════════════ */
   var PRESENCE_LS = 'byeol-presence-v1';
+  /* 부모님 폰 배지(온라인·사용 중인 앱·배터리)는 태블릿 네이티브 앱에서만 올린다.
+     아이폰 사파리·PC 브라우저로 index.html 을 열어도 태블릿이 켜진 것으로 보이면 안 된다. */
+  function isTabletNative() {
+    try {
+      var b = window.YuminLauncherBridge;
+      return !!(b && typeof b.getAppInfo === 'function');
+    } catch (e) { return false; }
+  }
   var PRESENCE_BEAT = 25000;                 /* 켜져 있는 동안 25초마다 */
   var PRESENCE_AWAY_MAX = 25 * 60 * 1000;    /* 외부 앱을 연 뒤 이만큼은 '앱 이용 중' */
   var PRESENCE = {
@@ -11293,6 +11343,8 @@ var ART_ORDER = [
 
   function presenceStart() {
     if (PRESENCE.started) return;
+    /* 웹 브라우저(태블릿 앱 아님)에서는 presence 를 서버로 보내지 않는다 */
+    if (!isTabletNative()) return;
     PRESENCE.started = true;
     if (PRESENCE.ext) presenceSet('away', PRESENCE.ext.activity, PRESENCE.ext.name);
     else presenceSet(document.hidden ? 'offline' : 'online', presenceBaseActivity(), '');
@@ -11452,13 +11504,15 @@ var ART_ORDER = [
       var garage = window.ByeolGarage && window.ByeolGarage.snapshot ? window.ByeolGarage.snapshot() : null;
       if (garage) snap.garage = garage;
     } catch (e) {}
-    /* 부모님 폰 상단 배지: 지금 태블릿이 무엇을 하는지 */
-    try { snap.presence = presenceSnapshot(); } catch (e) {}
-    /* 부모님 폰 '리포트' 탭: 최근 30일 사용 기록 + 기기 상태 */
+    /* 부모님 폰 상단 배지: 지금 태블릿이 무엇을 하는지 — 태블릿 앱에서만 */
+    try { if (isTabletNative()) snap.presence = presenceSnapshot(); } catch (e) {}
+    /* 부모님 폰 '리포트' 탭: 최근 30일 사용 기록 + 기기 상태 — 태블릿 앱에서만 */
     try {
-      var usage = readUsageReport(false);
-      if (usage) snap.usage = usage;
-      snap.device = deviceState();
+      if (isTabletNative()) {
+        var usage = readUsageReport(false);
+        if (usage) snap.usage = usage;
+        snap.device = deviceState();
+      }
     } catch (e) {}
     return snap;
   }
@@ -11576,12 +11630,22 @@ var ART_ORDER = [
      한 번 본 명령(같은 id)은 다시 띄우지 않고, 칭찬 보너스 별도 한 번만 준다. */
   function showRemoteCall(cmd, voiceClip, voice) {
     if (!cmd || typeof cmd !== 'object' || !cmd.id) return;
-    var id = String(cmd.id).slice(0, 90), seen = '';
-    try { seen = localStorage.getItem('byeol-remote-call-seen-v1') || ''; } catch (e) {}
-    if (seen === id) return;
+    var id = String(cmd.id).slice(0, 90), seenList = [];
+    try {
+      var rawSeen = localStorage.getItem('byeol-remote-call-seen-v1') || '';
+      if (rawSeen.charAt(0) === '[') {
+        var parsed = JSON.parse(rawSeen);
+        if (Array.isArray(parsed)) seenList = parsed.filter(function (x) { return typeof x === 'string'; });
+      } else if (rawSeen) {
+        seenList = [rawSeen];   /* 예전 형식(한 개만 저장) */
+      }
+    } catch (e) {}
+    if (seenList.indexOf(id) >= 0) return;
     var created = Number(cmd.createdAt) || 0;
     if (created && Date.now() - created > 12 * 60 * 60 * 1000) return;
-    try { localStorage.setItem('byeol-remote-call-seen-v1', id); } catch (e) {}
+    seenList.push(id);
+    seenList = seenList.slice(-50);
+    try { localStorage.setItem('byeol-remote-call-seen-v1', JSON.stringify(seenList)); } catch (e) {}
     var old = document.getElementById('byeolRemoteCall');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     stopRemoteCallAudio();

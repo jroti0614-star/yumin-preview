@@ -1131,7 +1131,7 @@
   }
 
   /* ── 서버 통신 ─────────────────────────────────────────── */
-  var state = { busy: false, error: '', lastSync: cfg.lastSync || 0, pending: false };
+  var state = { busy: false, error: '', lastSync: cfg.lastSync || 0, pending: false, manual: false, nextTryAt: 0 };
   var listeners = [];
   function emit() {
     for (var i = 0; i < listeners.length; i++) {
@@ -1148,6 +1148,7 @@
       email: (cfg.session && cfg.session.user && cfg.session.user.email) || cfg.email || '',
       lastSync: state.lastSync,
       busy: state.busy,
+      manual: state.manual,
       pending: state.pending,
       error: state.error,
       expired: !signedIn() && !!cfg.expired,
@@ -1280,6 +1281,10 @@
     }
     /* 동기화 중에 바뀐 기록을 놓치지 않게, 끝나는 대로 한 번 더 돈다 */
     if (state.busy) { state.rerun = true; return Promise.resolve(false); }
+    /* 실패한 뒤에는 60초 쉬었다가 다시 시도한다(짧은 간격 재시도로 서버를 두드리지 않게).
+       부모님이 '지금 동기화'를 누른 경우(force)에는 바로 시도한다. */
+    if (!force && state.nextTryAt && nowMs() < state.nextTryAt) return Promise.resolve(false);
+    state.manual = !!force;
     state.busy = true; state.error = ''; emit();
     var prevSettings = settings();
 
@@ -1353,13 +1358,17 @@
       .then(function (ok) {
         var again = state.rerun;
         state.rerun = false;
-        state.busy = false; state.pending = !!again; state.error = ''; emit();
+        state.busy = false; state.pending = !!again; state.error = ''; state.manual = false;
+        state.nextTryAt = 0;
+        emit();
         if (again) setTimeout(function () { syncNow(false); }, 0);
         return ok;
       })
       .catch(function (e) {
         state.busy = false;
-        state.rerun = false;   /* 실패하면 다음 60초 주기에 다시 시도한다 */
+        state.manual = false;
+        state.rerun = false;   /* 실패하면 60초 뒤에 다시 시도한다 */
+        state.nextTryAt = nowMs() + 60000;
         if (e && (e.expired || (e.code === 'signed_out' && signedIn()))) {
           /* 서버가 토큰을 거절했다 — 세션 삭제 + 만료 표시 */
           dropExpiredSession();
@@ -1779,7 +1788,7 @@
     if (onBox) onBox.hidden = !on;
     if (stateEl) {
       stateEl.textContent = on
-        ? (st.busy ? '동기화하는 중…' : (st.error || '연결됨 · 부모 폰과 같은 기록을 써요'))
+        ? ((st.busy && st.manual) ? '동기화하는 중…' : (st.error || '연결됨 · 부모 폰과 같은 기록을 써요'))
         : (st.expired ? '로그인이 만료됐어요 (다시 로그인해 주세요)'
           : (endpoint() ? '아직 연결하지 않았어요 (이 태블릿에만 저장 중)' : '서버 주소가 설정되지 않았어요'));
       stateEl.setAttribute('data-on', on ? '1' : '0');

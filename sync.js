@@ -505,7 +505,8 @@
       var rc = s.remoteCommand;
       out.remoteCommand = (rc && typeof rc === 'object' && typeof rc.id === 'string' && rc.id.length <= 90)
         ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : (rc.kind === 'praise' ? 'praise'
-              : (rc.kind === 'checkUpdate' ? 'checkUpdate' : 'preset')),
+              : (rc.kind === 'checkUpdate' ? 'checkUpdate'
+                : (rc.kind === 'autoUpdate' ? 'autoUpdate' : 'preset'))),
             preset: String(rc.preset || '').slice(0, 16), sender: String(rc.sender || '').slice(0, 10),
             useVoice: (rc.useVoice === 'mom' || rc.useVoice === 'dad') ? rc.useVoice : '',
             text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
@@ -872,7 +873,13 @@
       latest: String(u.latest || '').slice(0, 20),
       hasUpdate: !!u.hasUpdate,
       error: String(u.error || '').slice(0, 90),
-      notes: String(u.notes || '').slice(0, 160)
+      notes: String(u.notes || '').slice(0, 160),
+      /* v0.9.23: 원격 자동 업데이트 진행 단계(checking/downloading/installing/installed/error)
+         — 부모님 폰 '앱·계정' 탭에 진행률과 함께 보인다 */
+      phase: String(u.phase || '').slice(0, 20),
+      percent: Math.min(100, Math.max(0, Math.round(num(u.percent, 0)))),
+      message: String(u.message || '').slice(0, 120),
+      auto: !!u.auto
     };
   }
   function mergeUpdate(a, b) {
@@ -1340,6 +1347,9 @@
       payload.bytes = num(res.bytes, 0);
     } else {
       payload.reason = String(res.reason || 'failed').slice(0, 30);
+      /* v0.9.23: '태블릿 화면이 꺼져 있어요' 같은 안내 문구도 부모님 폰에 그대로 보이게 */
+      var msg = String(res.message || '').slice(0, 80);
+      if (msg) payload.message = msg;
     }
     return ensureToken().then(function () {
       return request('PATCH', rowIdPath(),

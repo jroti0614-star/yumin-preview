@@ -216,15 +216,19 @@ main{padding:16px 16px 0;}
 .claims-done[open]>summary::after{content:'▲';}
 .claims-done .claim-row{opacity:.9;}
 
-/* ── 앱 연결 ──────────────────────────────────────── */
-.slot-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1eefb;}
+/* ── 앱 연결 (v0.9.23: 좁은 폰에서도 안 깨지게 위아래 2단으로) ──────── */
+.slot-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 11px;align-items:center;
+  padding:13px 0;border-top:1px solid #f1eefb;}
 .slot-row:first-of-type{border-top:none;}
-.slot-row .semo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:var(--accent-soft);flex:0 0 auto;}
-.slot-row .sbody{flex:1 1 auto;min-width:0;}
-.slot-row .stitle{font-size:13.5px;font-weight:800;}
-.slot-row .scur{font-size:11.5px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.slot-row select{max-width:46%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 6px;font-size:12.5px;color:var(--ink);}
-.slot-row select:disabled{opacity:.5;}
+.slot-row .semo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+  background:var(--accent-soft);grid-column:1;grid-row:1;}
+.slot-row .sbody{grid-column:2;grid-row:1;min-width:0;}
+.slot-row .stitle{font-size:14.5px;font-weight:800;letter-spacing:-.01em;}
+.slot-row .scur{font-size:12px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.slot-row select{grid-column:1 / -1;grid-row:2;width:100%;max-width:none;margin-top:9px;min-height:44px;
+  border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;
+  font-size:14px;font-weight:700;color:var(--ink);}
+.slot-row select:disabled{opacity:.55;background:#faf9ff;}
 .upd-line{display:flex;align-items:center;justify-content:space-between;gap:10px;}
 .acct-who{font-size:12.5px;font-weight:700;color:var(--sub);margin:0 0 10px;}
 .acct-who[data-on="1"]{color:var(--good);}
@@ -735,10 +739,13 @@ main{padding:16px 16px 0;}
 
     <div class="card" id="updCard">
       <h2>⬆️ 태블릿 앱 업데이트</h2>
-      <p class="hint">태블릿에 깔린 별별 탐험대 앱 버전을 확인하고, 새 버전이 있으면 태블릿에 업데이트 확인을 시켜요. 실제 설치는 태블릿 <b>보호자 → 기기 설정 → 앱 업데이트</b>에서 해요.</p>
+      <p class="hint">태블릿에 깔린 별별 탐험대 앱 버전을 확인하고, 새 버전이 있으면 태블릿이 직접 내려받아 설치해요. <b>🚀 태블릿 자동 업데이트 실행</b>을 누르면 기기 소유자(키오스크) 태블릿은 확인 창 없이 바로 설치하고 앱이 다시 켜져요. (이번 버전은 태블릿에서 한 번만 직접 설치하면 돼요.)</p>
       <div class="upd-box">
         <span class="ver" id="updVer">–</span>
         <button class="btn" id="updCheckBtn" type="button">🔄 업데이트 확인</button>
+      </div>
+      <div class="upd-box" style="margin-top:8px;">
+        <button class="btn primary" id="updAutoBtn" type="button" style="width:100%;margin-left:0;">🚀 태블릿 자동 업데이트 실행</button>
       </div>
       <p class="badge-line" id="updLine"></p>
       <p class="state" id="updState"></p>
@@ -874,7 +881,7 @@ main{padding:16px 16px 0;}
       <div class="row"><span class="label">자녀 보호 고급 설정<small>요일별 시간표 · 앱별 제한 · 원격 잠금</small></span><b>준비 중</b></div>
       <div class="row"><span class="label">기기 상태 모니터링<small>배터리 · 저장공간 · 네트워크</small></span><b>준비 중</b></div>
       <div class="row"><span class="label">원격 관리<small>화면 공유 · 권한 기반 원격 지원</small></span><b>개발 예정</b></div>
-      <div class="row"><span class="label">업데이트 관리<small>OTA 확인 · 버전 관리</small></span><b>기반 구축 중</b></div>
+      <div class="row"><span class="label">업데이트 관리<small>OTA 확인 · 원격 자동 설치</small></span><b>지원</b></div>
       <p class="hint" style="margin-top:10px;">현재 프리미엄 활성화는 이 부모 기기에서만 적용되는 개발·테스트용입니다. 실제 결제나 서버 인증은 연결되어 있지 않아요.</p>
       <div class="btns">
         <button class="btn primary" id="premiumTestActivate" type="button">테스트용 프리미엄 활성화</button>
@@ -1255,7 +1262,8 @@ main{padding:16px 16px 0;}
     var rc = s.remoteCommand;
     d.remoteCommand = (rc && typeof rc === 'object' && typeof rc.id === 'string' && rc.id.length <= 90)
       ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : (rc.kind === 'praise' ? 'praise'
-            : (rc.kind === 'checkUpdate' ? 'checkUpdate' : 'preset')),
+            : (rc.kind === 'checkUpdate' ? 'checkUpdate'
+              : (rc.kind === 'autoUpdate' ? 'autoUpdate' : 'preset'))),
           preset: String(rc.preset || '').slice(0, 16), sender: String(rc.sender || '').slice(0, 10),
           useVoice: (rc.useVoice === 'mom' || rc.useVoice === 'dad') ? rc.useVoice : '',
           text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
@@ -1512,26 +1520,57 @@ main{padding:16px 16px 0;}
   }
 
   /* ── v0.9.22 · ⬆️ 태블릿 앱 업데이트 상태 ─────────────── */
+  /* ── v0.9.22 · ⬆️ 태블릿 앱 업데이트 상태 (v0.9.23: 원격 자동 업데이트 진행률) ── */
+  /* 자동 업데이트 명령을 보낸 시각 — 태블릿의 새 진행 상황이 올 때까지 '보냈어요'를 보여 준다 */
+  var UPD_SENT = 0;
+  function updatePhaseText(u) {
+    if (!u) return '';
+    var ph = String(u.phase || '');
+    var pct = Math.max(0, Math.min(100, Math.round(Number(u.percent) || 0)));
+    if (ph === 'checking') return '태블릿이 새 버전을 확인하는 중이에요…';
+    if (ph === 'found') return '새 버전 v' + (u.latest || '?') + '을(를) 찾았어요 · 내려받을게요';
+    if (ph === 'downloading') return '태블릿이 새 버전을 내려받는 중이에요… ' + pct + '%';
+    if (ph === 'installing') return '태블릿에 설치하는 중이에요… 확인 창 없이 설치해요';
+    if (ph === 'installed') return '업데이트를 마쳤어요' + (u.current ? ' · 지금 v' + u.current : '') + ' · 앱이 다시 켜져요';
+    if (ph === 'uptodate') return '지금이 최신이에요' + (u.current ? ' (v' + u.current + ')' : '');
+    if (ph === 'fallback') return '태블릿 화면에서 설치를 한 번만 확인해 주세요';
+    if (ph === 'permission') return '태블릿에서 ‘알 수 없는 앱 설치’를 허용해 주세요';
+    if (ph === 'busy') return '태블릿이 이미 업데이트를 진행하고 있어요';
+    if (ph === 'error') return u.message || u.error || '업데이트에 실패했어요. 다시 시도해 주세요.';
+    return '';
+  }
   function renderUpdate() {
     var pres = (book && book.presence && typeof book.presence === 'object') ? book.presence : null;
     var appv = (pres && pres.app && pres.app.versionName) ? String(pres.app.versionName) : '';
     var u = (book && book.update && typeof book.update === 'object') ? book.update : null;
     var cur = appv || (u && u.current ? String(u.current) : '');
-    var verEl = $('updVer'), line = $('updLine'), btn = $('updCheckBtn');
+    var verEl = $('updVer'), line = $('updLine'), btn = $('updCheckBtn'), autoBtn = $('updAutoBtn');
     var age = u ? (Date.now() - (Number(u.checkedAt) || 0)) : 0;
+    var phText = updatePhaseText(u);
+    var busyPhase = !!(u && (u.phase === 'checking' || u.phase === 'downloading' || u.phase === 'installing'));
+    var pct = u ? Math.max(0, Math.min(100, Math.round(Number(u.percent) || 0))) : 0;
     if (verEl) verEl.textContent = cur ? ('태블릿 앱 v' + cur) : '버전 확인 전';
     if (line) {
       if (!u) line.textContent = '아직 업데이트를 확인하지 않았어요.';
+      else if (phText) line.textContent = phText + (!u.pending && u.checkedAt ? ' · ' + timeLabel(u.checkedAt) : '');
+      else if (UPD_SENT && Date.now() - UPD_SENT < 90000 && (!u.checkedAt || u.checkedAt < UPD_SENT)) line.textContent = '태블릿에 자동 업데이트를 보냈어요 · 잠시 기다려 주세요…';
       else if (u.pending && age < 60000) line.textContent = '태블릿이 업데이트를 확인하는 중이에요…';
       else if (u.pending) line.textContent = '태블릿이 아직 답하지 않았어요 · 태블릿이 켜져 있고 인터넷이 되는지 확인해 주세요.';
       else if (u.ok === false) line.textContent = u.error || '업데이트를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
-      else if (u.hasUpdate) line.textContent = '새 버전 v' + (u.latest || '?') + '이 있어요 · 태블릿 보호자 → 기기 설정 → 앱 업데이트에서 설치해 주세요.';
-      else line.textContent = '지금이 최신이에요 · ' + (u.checkedAt ? timeLabel(u.checkedAt) + ' 확인' : '');
+      else if (u.hasUpdate) line.textContent = '새 버전 v' + (u.latest || '?') + '이 있어요 · 🚀 태블릿 자동 업데이트 실행을 눌러 주세요.';
+      else line.textContent = '지금이 최신이에요' + (u.checkedAt ? ' · ' + timeLabel(u.checkedAt) + ' 확인' : '');
     }
     if (btn) {
       var waiting = !!(u && u.pending && age < 45000);
       btn.disabled = waiting;
       btn.textContent = waiting ? '확인 중…' : '🔄 업데이트 확인';
+    }
+    if (autoBtn) {
+      autoBtn.disabled = busyPhase;
+      autoBtn.textContent = busyPhase
+        ? (u.phase === 'downloading' ? '내려받는 중… ' + pct + '%'
+          : (u.phase === 'installing' ? '설치하는 중…' : '확인 중…'))
+        : '🚀 태블릿 자동 업데이트 실행';
     }
   }
 
@@ -1567,9 +1606,20 @@ main{padding:16px 16px 0;}
   function peekFailText(reason) {
     var r = String(reason || '');
     if (r === 'permission') return '태블릿에서 화면 보기 권한이 꺼져 있어요.<br>태블릿 보호자 → 기기 설정 → 📷 화면 보기에서 <b>화면 보기 권한 켜기</b>를 눌러 주세요.';
+    if (r === 'screen_off') return '태블릿 화면이 꺼져 있어요.<br>태블릿을 켜 둔 뒤 다시 <b>지금 화면 보기</b>를 눌러 주세요.';
     if (r === 'no_app') return '태블릿 앱에서만 화면을 볼 수 있어요.<br>(지금은 브라우저로 열린 화면이에요)';
     if (r === 'unsupported') return '이 태블릿(안드로이드 버전)에서는 화면을 찍을 수 없어요.';
     return '태블릿이 화면을 보내지 못했어요.<br>태블릿이 켜져 있고 인터넷이 연결돼 있는지 확인해 주세요.';
+  }
+
+  /* v0.9.23: 태블릿이 꺼져 있거나 오래 소식이 없으면 11초 기다리지 않고 바로 안내한다.
+     (presence.state === 'offline' = 화면 꺼짐·앱 종료, updatedAt 이 3분 넘게 낡음 = 전원 꺼짐) */
+  function tabletLooksOff() {
+    var p = (book && book.presence && typeof book.presence === 'object') ? book.presence : null;
+    if (!p) return false;
+    if (String(p.state || '') === 'offline') return true;
+    var t = p.updatedAt ? Date.parse(p.updatedAt) : 0;
+    return !!(t && Date.now() - t > 3 * 60 * 1000);
   }
   function peekFinish(sc) {
     PEEK.busy = false;
@@ -1590,7 +1640,8 @@ main{padding:16px 16px 0;}
     } else {
       if (e.img) { e.img.hidden = true; try { e.img.removeAttribute('src'); } catch (err) {} }
       if (e.empty) { e.empty.hidden = false; e.empty.innerHTML = peekFailText(sc && sc.reason); }
-      peekSay('지금은 화면을 볼 수 없어요.', 'err');
+      /* v0.9.23: 태블릿이 보낸 안내 문구('태블릿 화면이 꺼져 있어요')가 있으면 그대로 보여 준다 */
+      peekSay(String((sc && sc.message) || '지금은 화면을 볼 수 없어요.'), 'err');
     }
   }
   function peekPoll() {
@@ -1608,6 +1659,18 @@ main{padding:16px 16px 0;}
   function requestPeek() {
     if (!cfg.session) { toast('먼저 로그인해 주세요'); return; }
     if (PEEK.busy) return;
+    /* 태블릿이 꺼져 있으면 요청을 보내고 11초 기다릴 필요가 없다 */
+    if (tabletLooksOff()) {
+      var off = peekEls();
+      if (off.open) off.open.hidden = false;
+      peekReset();
+      if (off.empty) {
+        off.empty.hidden = false;
+        off.empty.innerHTML = '태블릿이 꺼져 있거나 오프라인이라<br>지금은 화면을 볼 수 없어요.';
+      }
+      peekSay('태블릿이 꺼져 있거나 오프라인이라 화면을 볼 수 없어요.', 'err');
+      return;
+    }
     PEEK.id = 'sc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
     PEEK.busy = true;
     var e = peekEls();
@@ -3216,6 +3279,19 @@ main{padding:16px 16px 0;}
     sendCommand({ kind: 'checkUpdate' }, '태블릿에 업데이트 확인을 보냈어요');
     [2500, 7000, 15000, 30000, 50000, 70000].forEach(function (ms) { setTimeout(done, ms); });
     setTimeout(function () { if (updBtn) { updBtn.disabled = false; renderUpdate(); } }, 90000);
+  });
+  /* v0.9.23 · 🚀 태블릿 자동 업데이트 실행 — 내려받는 진행률까지 보려고 오래 받아 온다 */
+  var updAutoBtn = $('updAutoBtn');
+  if (updAutoBtn) updAutoBtn.addEventListener('click', function () {
+    if (!settings) { toast('먼저 로그인해 주세요'); return; }
+    var line = $('updLine');
+    UPD_SENT = Date.now();
+    if (line) line.textContent = '태블릿에 자동 업데이트를 보냈어요 · 내려받는 동안 잠시 기다려 주세요…';
+    var done = function () { pull(true).then(function () { renderUpdate(); }); };
+    sendCommand({ kind: 'autoUpdate' }, '태블릿에 자동 업데이트를 보냈어요');
+    [2500, 7000, 15000, 25000, 40000, 60000, 90000, 120000, 150000, 180000].forEach(function (ms) {
+      setTimeout(done, ms);
+    });
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && PEEK.id) peekHide();

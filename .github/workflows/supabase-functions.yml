@@ -61,3 +61,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d yumin_test -v ON_ERROR_STOP=1 -f supabase/sql/2026-12-02-family-linked-accounts.sql
+      - name: Test family authorization and remote command validation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d yumin_test -v ON_ERROR_STOP=1 -f .github/scripts/test-family-security.sql

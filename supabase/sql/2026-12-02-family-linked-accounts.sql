@@ -409,4 +409,4 @@ revoke execute on function public.byeol_my_family() from anon;
 grant execute on function public.byeol_my_family() to authenticated;
 
 
--- Remote command acknowledgement validation is covered by isolated PostgreSQL regression tests (named DO blocks).
+-- Remote command acknowledgement validation is covered by isolated PostgreSQL regression tests (named DO blocks, including malformed status rejection).

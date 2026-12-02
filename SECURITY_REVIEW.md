@@ -152,3 +152,15 @@ APK SHA-256 검사는 다운로드 파일 손상을 탐지하지만, manifest와
 - Google 로그인 환경 감지는 레거시 객체 존재 여부 대신 `YuminSecureBridge.available()`를 사용하도록 바꿨습니다.
 - WebMessageListener 미지원 환경에서는 브리지 객체가 제공되지 않으므로 `available()`가 false가 되고, 네이티브 기능을 웹 미리보기 수준으로 제한합니다. 기존 JavaScript 인터페이스로 후퇴하지 않습니다.
 - Android 빌드 run `46823738423`은 현재 실행 중이며, 성공 여부를 확인한 뒤 이 변경을 완료 처리해야 합니다.
+
+
+## 화면 고정 보안 브리지 이전 (2026-12-02)
+
+- [x] `@JavascriptInterface` 어노테이션 18개와 관련 import 제거
+- [x] 기존 `addJavascriptInterface` 등록 및 구형 JavaScript 인터페이스 사용 경로 제거 확인
+- [x] 화면 고정 시작/해제 메서드 `setScreenPinning`를 WebMessageListener dispatcher에 추가
+- [x] 부모 앱 화면 고정 버튼과 취침 시간 안내 버튼을 Promise 기반 `YuminSecureBridge`로 이전
+- [x] 화면 고정 요청 후 `getAppInfo`로 실제 lock-task 상태를 다시 읽어 UI 반영
+- [ ] 빌드 완료 후 실기기에서 Device Owner 모드와 일반 화면 고정 확인 창을 각각 테스트
+
+일반 모드에서는 Android 시스템의 화면 고정 확인 창이 표시될 수 있습니다. Device Owner 모드에서는 등록된 키오스크 정책을 사용합니다. 코드 빌드 성공만으로 기기 정책 권한이나 실제 화면 고정 성공을 보증하지 않습니다.

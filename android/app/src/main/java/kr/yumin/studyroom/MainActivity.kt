@@ -19,6 +19,7 @@ import android.view.View
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.JsResult
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -66,7 +67,23 @@ class MainActivity : Activity() {
             safeBrowsingEnabled = true
         }
         webView.addJavascriptInterface(YuminLauncherBridge(), "YuminLauncherBridge")
-        webView.webChromeClient = WebChromeClient()
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onJsConfirm(
+                view: WebView?,
+                url: String?,
+                message: String?,
+                result: JsResult
+            ): Boolean {
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("유민공부방 확인")
+                    .setMessage(message ?: "계속 진행할까요?")
+                    .setNegativeButton("취소") { _, _ -> result.cancel() }
+                    .setPositiveButton("확인") { _, _ -> result.confirm() }
+                    .setOnCancelListener { result.cancel() }
+                    .show()
+                return true
+            }
+        }
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
                 view: WebView,

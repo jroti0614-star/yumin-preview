@@ -44,7 +44,7 @@ begin
 end
 $$;
 
-do $
+do $test$
 begin
   begin
     insert into public.family_state (id, settings)
@@ -66,7 +66,7 @@ begin
     when invalid_parameter_value then null;
   end;
 end
-$;
+$test$;
 
 -- Valid tablet-reported acknowledgement is accepted.
 update public.family_state

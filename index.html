@@ -11797,9 +11797,29 @@ var ART_ORDER = [
      · hiddenApps    — 런처에서 숨긴 앱 (목록에서 감추고, 기기 소유자면 실제로도 숨김)
      · uninstallReq  — 앱 제거 요청 1회 ({id,pkg,at})
      같은 값을 되풀이해 보내지 않도록 마지막으로 적용한 값을 localStorage 에 남긴다. */
+  /* 네이티브 OTA 결과는 태블릿에서 보호자가 직접 확인한 뒤 설치를 진행한다. */
+  window.YuminUpdate = window.YuminUpdate || {};
+  window.YuminUpdate.onCheckResult = function (raw) {
+    var result = bridgeJson(raw);
+    if (!result || !result.ok) { toast((result && result.error) || '업데이트 확인에 실패했어요.'); return; }
+    if (!result.hasUpdate) { toast('유민이 태블릿은 최신 버전이에요.'); return; }
+    var message = '새 버전 ' + (result.latestVersionName || '') + '이 있어요.\\n현재 버전: ' +
+      (result.currentVersionName || '알 수 없음') + '\\n태블릿에서 설치를 진행할까요?';
+    if (!window.confirm(message)) return;
+    var bridge = window.YuminLauncherBridge;
+    if (!bridge || typeof bridge.installUpdate !== 'function') { toast('태블릿 네이티브 설치 기능을 찾을 수 없어요.'); return; }
+    try { bridge.installUpdate(String(result.apkUrl || ''), String(result.sha256 || '')); }
+    catch (e) { toast('업데이트 설치 준비를 시작하지 못했어요.'); }
+  };
+  window.YuminUpdate.onInstallState = function (raw) {
+    var result = bridgeJson(raw);
+    if (!result) { toast('업데이트 상태를 확인하지 못했어요.'); return; }
+    toast(result.message || result.phase || '업데이트 상태가 변경됐어요.');
+  };
+
   var PARENT_DEV_KEY = 'byeol-parent-device-v1';
   function parentDeviceState() {
-    var st = { maxVolumePct: -1, blockInstall: null, hiddenApps: [], uninstallId: '' };
+    var st = { maxVolumePct: -1, blockInstall: null, hiddenApps: [], uninstallId: '', otaId: '' };
     try {
       var o = JSON.parse(window.localStorage.getItem(PARENT_DEV_KEY) || 'null');
       if (o && typeof o === 'object') {
@@ -11807,6 +11827,7 @@ var ART_ORDER = [
         if (typeof o.blockInstall === 'boolean') st.blockInstall = o.blockInstall;
         if (Object.prototype.toString.call(o.hiddenApps) === '[object Array]') st.hiddenApps = o.hiddenApps.map(String);
         st.uninstallId = String(o.uninstallId || '');
+        st.otaId = String(o.otaId || '');
       }
     } catch (e) {}
     return st;
@@ -11827,6 +11848,19 @@ var ART_ORDER = [
   function applyParentDeviceSettings(s) {
     if (!s) return;
     var st = parentDeviceState();
+    /* 부모 앱에서 보낸 네이티브 OTA 확인 요청은 최신 5분 요청만 처리 */
+    var ota = s.otaRequest;
+    if (ota && ota.id) {
+      var otaId = String(ota.id).slice(0, 90);
+      if (otaId !== st.otaId) {
+        st.otaId = otaId;
+        saveParentDeviceState(st);
+        if (ota.at && Math.abs(Date.now() - Number(ota.at)) <= 5 * 60 * 1000) {
+          var requested = callBridge('checkForUpdate', []);
+          if (requested === null) toast('네이티브 앱에서만 업데이트를 확인할 수 있어요.');
+        }
+      }
+    }
     /* 최대 볼륨 상한 */
     if (typeof s.maxVolumePct === 'number') {
       var pct = Math.max(0, Math.min(100, Math.round(s.maxVolumePct)));

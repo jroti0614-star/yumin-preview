@@ -326,7 +326,7 @@ class MainActivity : Activity() {
         }
         AlertDialog.Builder(this)
             .setTitle("보호자 PIN 만들기")
-            .setMessage("처음 한 번만 설정하면 됩니다. PIN은 태블릿 안에 암호화된 형태로 저장됩니다.")
+            .setMessage("처음 한 번만 설정하면 됩니다. PIN 원문은 저장하지 않고, salt를 적용한 PBKDF2 해시로 저장합니다. 반복 입력은 자동으로 잠시 제한됩니다.")
             .setView(container)
             .setNegativeButton("취소", null)
             .setPositiveButton("저장", null)

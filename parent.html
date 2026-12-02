@@ -689,6 +689,10 @@ main{padding:18px 16px 0}
         <button class="btn primary" id="nativeUpdateRequestBtn" type="button">네이티브 업데이트 확인</button>
       </div>
       <p class="state" id="nativeUpdateRequestState">태블릿이 온라인일 때 업데이트 확인 요청을 전달해요.</p>
+      <div class="btns" style="margin-top:10px;">
+        <button class="btn" id="screenShareRequestBtn" type="button">실시간 화면 보기 요청</button>
+      </div>
+      <p class="state" id="screenShareRequestState">화면 공유는 태블릿에서 매번 허용해야 시작할 수 있어요.</p>
     </div>
 
     <div class="card">
@@ -2515,6 +2519,22 @@ main{padding:18px 16px 0}
       if (!settings) return;
       push({ blockInstall: !settings.blockInstall },
         settings.blockInstall ? '새 앱 설치 막기를 풀었어요' : '이제 태블릿에 새 앱이 설치되지 않아요');
+    });
+  }
+
+  if ($('screenShareRequestBtn')) {
+    $('screenShareRequestBtn').addEventListener('click', function () {
+      if (!settings) { toast('가족 설정을 먼저 불러와 주세요.'); return; }
+      if (!window.confirm('유민이 태블릿에 실시간 화면 공유 허용 요청을 보낼까요? 태블릿에서 보호자가 직접 허용해야 해요.')) return;
+      var request = { id: makeCommandId(), at: Date.now() };
+      $('screenShareRequestBtn').disabled = true;
+      $('screenShareRequestState').textContent = '태블릿에 화면 공유 허용 요청을 보내는 중…';
+      push({ screenShareRequest: request }, '태블릿에 화면 공유 허용 요청을 보냈어요').then(function (ok) {
+        $('screenShareRequestBtn').disabled = false;
+        $('screenShareRequestState').textContent = ok
+          ? '요청을 보냈어요. 태블릿이 온라인이면 화면 공유 허용 창이 나타나요.'
+          : '요청을 보내지 못했어요. 연결 상태를 확인해 주세요.';
+      });
     });
   }
 

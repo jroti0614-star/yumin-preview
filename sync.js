@@ -37,6 +37,7 @@
     bonusMinutes: 0,        /* 오늘만 연장한 시간(분) */
     remoteCommand: null,     /* 부모 폰에서 보낸 1회성 호출 */
     remoteCommandAck: null,   /* 태블릿이 보고한 호출 표시/확인 상태 */
+    remoteCommandHistory: [], /* 최근 20건의 호출 처리 이력 */
     voiceClip: null,          /* 부모가 방금 녹음한 짧은 음성(1회용) */
     voices: null,             /* 저장해 둔 엄마·아빠 목소리 {mom,dad} */
     promises: null,           /* 약속 쿠폰 목표 [{id,emoji,title,need,base,createdAt,doneAt}] */
@@ -520,6 +521,18 @@
         && ['shown', 'acknowledged', 'expired'].indexOf(ack.status) >= 0
         && num(ack.at, 0) > 0)
         ? { id: ack.id, status: ack.status, at: num(ack.at, 0) } : null;
+      var rawHistory = Array.isArray(s.remoteCommandHistory) ? s.remoteCommandHistory : [];
+      out.remoteCommandHistory = rawHistory.slice(-20).map(function (h) {
+        if (!h || typeof h !== 'object' || typeof h.id !== 'string'
+          || !/^[A-Za-z0-9_-]{1,90}$/.test(h.id)
+          || ['shown', 'acknowledged', 'expired'].indexOf(h.status) < 0) return null;
+        return {
+          id: h.id, status: h.status, at: Math.max(0, num(h.at, 0)),
+          createdAt: Math.max(0, num(h.createdAt, 0)),
+          kind: h.kind === 'praise' ? 'praise' : (h.kind === 'voice' ? 'voice' : 'preset'),
+          sender: String(h.sender || '').slice(0, 10), text: String(h.text || '').slice(0, 80)
+        };
+      }).filter(Boolean);
       var vc = s.voiceClip;
       var vd = vc && typeof vc.data === 'string' ? vc.data : '';
       out.voiceClip = (vd.length <= 140000 && /^data:audio\/(?:webm|mp4|ogg|mpeg)(?:;[^,]*)?;base64,/.test(vd))

@@ -1198,6 +1198,12 @@ main{padding:18px 16px 0}
           text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
           stars: Math.min(5, Math.max(0, Math.round(num(rc.stars, 0)))),
           createdAt: num(rc.createdAt, 0) } : null;
+    var ack = s.remoteCommandAck;
+    d.remoteCommandAck = (ack && typeof ack === 'object'
+      && typeof ack.id === 'string' && /^[A-Za-z0-9_-]{1,90}$/.test(ack.id)
+      && ['shown', 'acknowledged', 'expired'].indexOf(ack.status) >= 0
+      && num(ack.at, 0) > 0)
+      ? { id: ack.id, status: ack.status, at: num(ack.at, 0) } : null;
     d.voiceClip = cleanClip(s.voiceClip);
     d.voices = normalizeVoices(s.voices);
     d.promises = normalizePromises(s.promises);
@@ -1436,6 +1442,18 @@ main{padding:18px 16px 0}
 
   function render() {
     if (!settings) return;
+    var callAck = settings.remoteCommandAck;
+    var callAckEl = $('callState');
+    if (callAckEl && settings.remoteCommand && callAck
+      && callAck.id === settings.remoteCommand.id) {
+      var ackText = callAck.status === 'acknowledged' ? '태블릿에서 확인 버튼을 눌렀어요.'
+        : (callAck.status === 'shown' ? '태블릿 화면에 호출이 표시됐어요.'
+          : (callAck.status === 'expired' ? '호출 유효 시간이 지나 실행되지 않았어요.' : ''));
+      if (ackText) {
+        callAckEl.textContent = ackText;
+        callAckEl.className = 'state' + (callAck.status === 'acknowledged' ? ' ok' : '');
+      }
+    }
     setToggle($('lockToggle'), !!settings.lockOn);
     setToggle($('remoteToggle'), !!settings.remoteLock);
     $('ytMinutesVal').textContent = settings.ytMinutes + '분';

@@ -114,6 +114,13 @@ async function vapidHeader(endpoint: string, keys: { privateKey: CryptoKey; publ
   return "vapid t=" + jwt + ", k=" + bytesToB64u(keys.publicBytes);
 }
 
+/* Deno 2 typed-array generics: copy views into owned ArrayBuffers for WebCrypto/fetch. */
+function ownedBuffer(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer;
+}
+
 /* ── RFC 8291 + RFC 8188 (aes128gcm) 암호화 ─────────────── */
 async function encryptPayload(payload: Uint8Array, p256dh: Uint8Array, authSecret: Uint8Array) {
   const asKeys = await crypto.subtle.generateKey(
@@ -121,7 +128,7 @@ async function encryptPayload(payload: Uint8Array, p256dh: Uint8Array, authSecre
   ) as CryptoKeyPair;
   const asPublic = new Uint8Array(await crypto.subtle.exportKey("raw", asKeys.publicKey));
   const uaPublicKey = await crypto.subtle.importKey(
-    "raw", p256dh, { name: "ECDH", namedCurve: "P-256" }, false, [],
+    "raw", ownedBuffer(p256dh), { name: "ECDH", namedCurve: "P-256" }, false, [],
   );
   const ecdh = new Uint8Array(await crypto.subtle.deriveBits(
     { name: "ECDH", public: uaPublicKey }, asKeys.privateKey, 256,
@@ -129,9 +136,9 @@ async function encryptPayload(payload: Uint8Array, p256dh: Uint8Array, authSecre
 
   const authInfo = concat(utf8("WebPush: info"), new Uint8Array([0]), p256dh, asPublic);
   const hkdf = async (ikm: Uint8Array, salt: Uint8Array, info: Uint8Array, bits: number) => {
-    const base = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+    const base = await crypto.subtle.importKey("raw", ownedBuffer(ikm), "HKDF", false, ["deriveBits"]);
     return new Uint8Array(await crypto.subtle.deriveBits(
-      { name: "HKDF", hash: "SHA-256", salt, info }, base, bits,
+      { name: "HKDF", hash: "SHA-256", salt: ownedBuffer(salt), info: ownedBuffer(info) }, base, bits,
     ));
   };
   const ikm = await hkdf(ecdh, authSecret, authInfo, 256);
@@ -141,9 +148,9 @@ async function encryptPayload(payload: Uint8Array, p256dh: Uint8Array, authSecre
 
   /* 한 레코드: 본문 + 구분자 0x02 (추가 패딩 없음) */
   const plain = concat(payload, new Uint8Array([2]));
-  const aesKey = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const aesKey = await crypto.subtle.importKey("raw", ownedBuffer(cek), "AES-GCM", false, ["encrypt"]);
   const cipher = new Uint8Array(await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv: nonce, tagLength: 128 }, aesKey, plain,
+    { name: "AES-GCM", iv: ownedBuffer(nonce), tagLength: 128 }, aesKey, ownedBuffer(plain),
   ));
 
   const rs = new Uint8Array(4);
@@ -167,7 +174,7 @@ async function sendOne(sub: Sub, text: string, keys: { privateKey: CryptoKey; pu
       "TTL": "86400",
       "Urgency": "high",
     },
-    body,
+    body: ownedBuffer(body),
   });
   return { status: res.status, ok: res.ok, gone: res.status === 404 || res.status === 410 };
 }

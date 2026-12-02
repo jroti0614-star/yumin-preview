@@ -636,14 +636,33 @@
 
   /* 요청(약속·소원 쿠폰) 목록: id 기준 합집합.
      같은 요청이 양쪽에 있으면 완료 표시(doneAt·state)가 더 나중인 쪽을 살린다 —
-     부모 폰에서 '사용 완료 처리'한 기록이 태블릿의 오래된 사본으로 지워지지 않게. */
-  function mergeRequests(a, b) {
+     부모 폰에서 '사용 완료 처리'한 기록이 태블릿의 오래된 사본으로 지워지지 않게.
+     부모 폰에서 지운 기록(requestsDeleted 의 id)은 합집합에서 빼서 되살아나지 않게 한다. */
+  function mergeDeletedIds(a, b) {
+    var out = [], seen = {};
+    function take(list) {
+      if (!Array.isArray(list)) return;
+      for (var i = 0; i < list.length; i++) {
+        var id = (list[i] == null) ? '' : String(list[i]);
+        if (!id || seen[id]) continue;
+        seen[id] = 1;
+        out.push(id);
+      }
+    }
+    take(a); take(b);
+    return out.slice(-200);
+  }
+
+  function mergeRequests(a, b, dead) {
     var out = [], idx = {};
+    var gone = {};
+    if (Array.isArray(dead)) for (var d = 0; d < dead.length; d++) gone[String(dead[d])] = 1;
     function take(list) {
       if (!Array.isArray(list)) return;
       for (var i = 0; i < list.length; i++) {
         var it = list[i];
         if (!it || typeof it !== 'object') continue;
+        if (it.id != null && gone[String(it.id)]) continue;   /* 부모가 지운 기록 */
         var key = it.id != null ? ('id:' + it.id) : ('j:' + JSON.stringify(it));
         var prev = idx[key];
         if (!prev) { idx[key] = it; out.push(it); continue; }
@@ -1086,6 +1105,7 @@
     var lt = docT(local), rt = docT(remote);
     var newer = lt >= rt ? local : remote;
     var garage = mergeGarage(local.garage, remote.garage);
+    var dead = mergeDeletedIds(local.requestsDeleted, remote.requestsDeleted);
     var book = {
       t: Math.max(lt, rt),
       name: newer.name,
@@ -1109,13 +1129,14 @@
       daily: mergeDaily(local.daily, remote.daily),
       giftStars: num(newer.giftStars, 0),
       coupons: unionById(local.coupons, remote.coupons),
-      requests: mergeRequests(local.requests, remote.requests),
+      requests: mergeRequests(local.requests, remote.requests, dead),
       /* 선물은 '더 최신 문서'의 값을 그대로 따른다.
          이미 받아 null이 된 선물을 예전 서버 값으로 되살리지 않는다(선물이 계속 주던 버그). */
       gift: newer.gift !== undefined ? (newer.gift || null) : null,
       lastGiftAt: Math.max(num(local.lastGiftAt, 0), num(remote.lastGiftAt, 0)),
       reward: mergeReward(local.reward, remote.reward)
     };
+    if (dead.length) book.requestsDeleted = dead;   /* 부모가 지운 약속·쿠폰 기록(되살아나지 않게) */
     var collect = mergeCollect(local.book, remote.book);
     if (collect) book.book = collect;   /* 레벨·도감·캡슐뽑기·미션·보물상자 기록 */
     if (garage) book.garage = garage;   /* 차고를 한 번도 안 바꿨으면 키를 아예 넣지 않는다 */

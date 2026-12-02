@@ -2048,7 +2048,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   body[data-cd="1"][data-tab="home"] .wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 }
 </style>
-<script src="sync.js?v=20261202-3"></script>
+<script src="sync.js?v=20261202-16"></script>
 </head>
 <body>
 
@@ -4444,6 +4444,7 @@ var ART_ORDER = [
     daily: { date: '', count: 0 },      // 오늘 퀴즈로 모은 별 수
     coupons: null,
     requests: [],
+    requestsDeleted: [],   // 부모님이 지운 약속·쿠폰 요청 id — 동기화로 되살아나지 않게 함께 보관
     gift: null,        // 아직 받지 않은 별 선물 { count, msg, from, time }
     giftStars: 0,      // 부모님이 선물해서 받은 별(하루 한도와 따로 센다)
     lastGiftAt: 0,     // 마지막으로 받은 선물 시각 — 같은 선물이 동기화로 되살아나도 두 번 받지 않는다
@@ -4795,6 +4796,11 @@ var ART_ORDER = [
       if (typeof s.giftStars === 'number') state.giftStars = Math.max(0, Math.floor(s.giftStars));
       if (Array.isArray(s.coupons)) state.coupons = s.coupons;
       if (Array.isArray(s.requests)) state.requests = s.requests;
+      if (Array.isArray(s.requestsDeleted)) {
+        state.requestsDeleted = s.requestsDeleted
+          .filter(function (id) { return id != null && String(id).length <= 60; })
+          .map(function (id) { return String(id); }).slice(-200);
+      }
       if (s.gift && typeof s.gift === 'object') state.gift = s.gift;
       if (typeof s.lastGiftAt === 'number') state.lastGiftAt = Math.max(0, Number(s.lastGiftAt) || 0);
       if (Array.isArray(s.claimedGifts)) {
@@ -11478,6 +11484,7 @@ var ART_ORDER = [
       daily: state.daily,
       coupons: couponList(),
       requests: state.requests,
+      requestsDeleted: (state.requestsDeleted && state.requestsDeleted.length) ? state.requestsDeleted : undefined,
       gift: liveGift(),
       lastGiftAt: Number(state.lastGiftAt) || 0,
       giftStars: giftStarsLeft(),

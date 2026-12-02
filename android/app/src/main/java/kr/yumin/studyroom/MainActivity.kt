@@ -7,6 +7,7 @@ import android.app.AlertDialog
 import android.app.admin.DevicePolicyManager
 import android.content.pm.PackageManager
 import android.media.AudioManager
+import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import org.json.JSONObject
 import android.content.ActivityNotFoundException
@@ -30,6 +31,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 
 class MainActivity : Activity() {
+    companion object { private const val REQUEST_SCREEN_CAPTURE = 7104 }
     private lateinit var webView: WebView
     private val prefs by lazy { getSharedPreferences("guardian_settings", MODE_PRIVATE) }
 
@@ -106,6 +108,27 @@ class MainActivity : Activity() {
         } else {
             webView.restoreState(savedInstanceState)
         }
+    }
+
+    @Deprecated("Deprecated in Android API; retained for MediaProjection consent compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_SCREEN_CAPTURE) return
+        val payload = JSONObject()
+            .put("granted", resultCode == RESULT_OK && data != null)
+            .put("message", if (resultCode == RESULT_OK && data != null)
+                "화면 공유 권한을 허용했어요. 영상 연결은 아직 준비 중이에요."
+            else "화면 공유를 허용하지 않았어요.")
+        webView.evaluateJavascript(
+            "window.YuminScreenShare && window.YuminScreenShare.onConsentResult(" +
+                JSONObject.quote(payload.toString()) + ")",
+            null
+        )
+    }
+
+    private fun requestScreenCaptureConsent() {
+        val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        startActivityForResult(manager.createScreenCaptureIntent(), REQUEST_SCREEN_CAPTURE)
     }
 
     override fun onResume() {
@@ -386,6 +409,12 @@ class MainActivity : Activity() {
                     )
                 }
             }
+        }
+
+        @JavascriptInterface
+        fun requestScreenShareConsent(): Boolean {
+            runOnUiThread { requestScreenCaptureConsent() }
+            return true
         }
 
         @JavascriptInterface

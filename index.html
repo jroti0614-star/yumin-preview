@@ -12630,7 +12630,7 @@ var ART_ORDER = [
      - '다른 앱 위에 표시' 권한이 없어 앱이 창을 못 띄울 때만, 런처 화면 위에
        같은 안내를 직접 보여 준다(두 개가 겹치지 않게).
      ══════════════════════════════════════════════════════ */
-  var EYE = { last: '', nearTimer: null, near: false, perm: '', overlay: true, on: true, applied: null };
+  var EYE = { last: '', nearTimer: null, near: false, perm: '', overlay: true, on: true, applied: null, savedAt: 0 };
 
   /* 앱(EyeGuardService)이 상태를 알려 주는 다리 */
   window.YuminEye = {
@@ -12688,9 +12688,15 @@ var ART_ORDER = [
       message: String(s.message || '').slice(0, 90)
     };
     var changed = !prev || prev.on !== rec.on || prev.perm !== rec.perm ||
-      prev.near !== rec.near || prev.overlay !== rec.overlay || prev.cm !== rec.cm;
+      prev.near !== rec.near || prev.overlay !== rec.overlay;
+    /* 거리(cm)는 10초마다 조금씩 달라진다 — 그럴 땐 5분에 한 번만 올려
+       가족 동기화(서버)를 너무 자주 건드리지 않는다. */
+    var stale = !EYE.savedAt || Date.now() - EYE.savedAt > 5 * 60 * 1000;
     state.eye = rec;
-    if (changed) { try { saveState(); } catch (e) {} }
+    if (changed || stale) {
+      EYE.savedAt = Date.now();
+      try { saveState(); } catch (e) {}
+    }
     /* 앱이 다른 앱 위에 창을 띄울 수 없을 때만 런처 화면에 직접 보여 준다 */
     eyeNearApply(EYE.near && EYE.on && !EYE.overlay);
     try { eyeCardRender(); } catch (e) {}

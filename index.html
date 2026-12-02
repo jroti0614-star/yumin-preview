@@ -7,7 +7,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f6f6fb">
 <meta name="description" content="유민이를 위한 별별 탐험대 — 한글·수학·영어·그림 24강 커리큘럼 미리보기">
-<meta http-equiv="Content-Security-Policy" content="frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>별별 탐험대 · 유민이</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2050,60 +2049,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 }
 </style>
 <script src="sync.js?v=20261202-3"></script>
-<script>
-/* Origin-restricted Android message bridge client. Existing sync bridge remains during migration. */
-(function () {
-  var pending = Object.create(null);
-  var sequence = 0;
-  function receive(event) {
-    var response;
-    try { response = JSON.parse(event.data); } catch (_) { return; }
-    if (!response || !response.id || !pending[response.id]) return;
-    var task = pending[response.id];
-    clearTimeout(task.timer);
-    delete pending[response.id];
-    if (response.ok) task.resolve(response.result);
-    else task.reject(new Error(response.error || 'native_request_failed'));
-  }
-  window.yuminNativeRequest = function (method, args) {
-    return new Promise(function (resolve, reject) {
-      var channel = window.YuminNativeBridge;
-      if (!channel || typeof channel.postMessage !== 'function') {
-        reject(new Error('native_bridge_unavailable')); return;
-      }
-      var id = 'yn-' + Date.now().toString(36) + '-' + (++sequence).toString(36);
-      var timer = setTimeout(function () {
-        delete pending[id]; reject(new Error('native_request_timeout'));
-      }, 12000);
-      pending[id] = { resolve: resolve, reject: reject, timer: timer };
-      try { channel.postMessage(JSON.stringify({ id: id, method: method, args: Array.isArray(args) ? args : [] })); }
-      catch (error) { clearTimeout(timer); delete pending[id]; reject(error); }
-    });
-  };
-  if (window.YuminNativeBridge) {
-    // AndroidX WebMessageListener replies arrive as standard MessageEvents.
-    if (typeof window.YuminNativeBridge.addEventListener === 'function') {
-      window.YuminNativeBridge.addEventListener('message', receive);
-    } else {
-      window.YuminNativeBridge.onmessage = receive;
-    }
-  }
-  var secure = {};
-  [
-    'getBatteryInfo', 'getAppInfo', 'getUsageReport', 'getInstalledApps',
-    'getAppTimeLimits', 'setAppTimeLimits', 'launchApp', 'screenOff',
-    'setMaxVolumePct', 'checkForUpdate', 'requestScreenShareConsent',
-    'openUsageAccessSettings', 'openAccessibilitySettings', 'setInstallBlocked',
-    'setAppHidden', 'uninstallApp', 'installUpdate', 'setScreenPinning', 'getPlatform'
-  ].forEach(function (method) {
-    secure[method] = function () {
-      return window.yuminNativeRequest(method, Array.prototype.slice.call(arguments));
-    };
-  });
-  secure.available = function () { return !!window.YuminNativeBridge; };
-  window.YuminSecureBridge = secure;
-})();
-</script>
 </head>
 <body>
 
@@ -2428,7 +2373,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 <nav class="tabbar" aria-label="메인 탭">
   <div class="tabbar-inner">
     <button class="tab on" type="button" data-tab="home"><span aria-hidden="true">🏠</span><b>홈</b></button>
-    <button class="tab" type="button" data-tab="learn"><span aria-hidden="true">📚</span><b>학습</b></button>
     <button class="tab" type="button" data-tab="board"><span aria-hidden="true">🌟</span><b>별 지도</b></button>
     <button class="tab" type="button" data-tab="shop"><span aria-hidden="true">🎟️</span><b>소원 쿠폰</b></button>
   </div>
@@ -2602,7 +2546,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
     <h2 id="pinTitle">🔒 보호자 확인</h2>
     <p class="modal-sub" id="pinSub">어른만 풀 수 있는 문제예요. 답을 적어 주세요.</p>
     <div class="pin-quiz" id="pinQuiz">-- + -- = ?</div>
-    <input class="pin-input" id="pinInput" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="문제의 답">
+    <input class="pin-input" id="pinInput" type="text" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="문제의 답">
     <p class="pin-error" id="pinError" role="alert"></p>
     <div class="modal-actions">
       <button class="btn" id="pinCancel" type="button">취소</button>
@@ -2628,18 +2572,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
     <!-- 이 화면에는 기기에서만 할 수 있는 일만 남긴다. 시간·잠금·별·쿠폰·앱 관리는 부모님 폰(parent.html)에서. -->
     <div class="g-panel" id="gPanelCore" data-gpanel="core" role="tabpanel" aria-label="기기 설정">
-
-      <div class="card g-card" id="tabletStatusCard">
-        <h3>📟 이 태블릿 상태</h3>
-        <div class="upd-line"><span class="upd-ver">배터리<small id="guardianBatteryLabel">태블릿 앱에서 확인해요</small></span><span id="guardianBatteryIcon">🔋</span></div>
-        <div class="upd-line"><span class="upd-ver">앱 보호 권한<small id="guardianPermissionLabel">확인 중…</small></span></div>
-        <div class="g-actions">
-          <button class="btn" id="guardianRefreshStatus" type="button">상태 새로고침</button>
-          <button class="btn" id="guardianUsagePermission" type="button">사용 기록 권한</button>
-          <button class="btn" id="guardianAccessibilityPermission" type="button">앱 시간 제한 권한</button>
-        </div>
-        <p class="g-state" id="guardianStatusNote" role="status">배터리와 권한 상태는 태블릿 자체에서 확인해요. 웹 미리보기에서는 표시되지 않을 수 있어요.</p>
-      </div>
 
       <div class="card g-card" id="coreParentNote" style="border:1px solid #dcd6fb;background:linear-gradient(140deg,#f7f5ff,#ffffff);">
         <h3>📱 상세 관리는 부모님 폰에서 해요</h3>
@@ -4515,6 +4447,7 @@ var ART_ORDER = [
     gift: null,        // 아직 받지 않은 별 선물 { count, msg, from, time }
     giftStars: 0,      // 부모님이 선물해서 받은 별(하루 한도와 따로 센다)
     lastGiftAt: 0,     // 마지막으로 받은 선물 시각 — 같은 선물이 동기화로 되살아나도 두 번 받지 않는다
+    claimedGifts: [],  // 이미 받은 선물의 고유 키 — 동기화로 다시 내려와도 두 번 받지 않는다
     voices: [],
     reward: { date: '', lessons: 0, sessions: 0, endsAt: 0 },   // 보상: 오늘 학습 횟수·본 횟수·끝나는 시각
     lock: { on: false, start: '21:00', end: '07:00', days: [] },  // 사용 시간 제한(취침 잠금)
@@ -4803,6 +4736,7 @@ var ART_ORDER = [
         coupons: state.coupons,
         requests: state.requests, gift: liveGift(), giftStars: state.giftStars,
         lastGiftAt: Number(state.lastGiftAt) || 0,
+        claimedGifts: (state.claimedGifts || []).slice(-40),
         reward: state.reward,
         lock: state.lock,
         launcher: state.launcher,
@@ -4863,6 +4797,9 @@ var ART_ORDER = [
       if (Array.isArray(s.requests)) state.requests = s.requests;
       if (s.gift && typeof s.gift === 'object') state.gift = s.gift;
       if (typeof s.lastGiftAt === 'number') state.lastGiftAt = Math.max(0, Number(s.lastGiftAt) || 0);
+      if (Array.isArray(s.claimedGifts)) {
+        state.claimedGifts = s.claimedGifts.filter(function (k) { return typeof k === 'string' && k.length <= 80; }).slice(-40);
+      }
       if (s.reward && typeof s.reward === 'object') {
         state.reward = {
           date: typeof s.reward.date === 'string' ? s.reward.date : '',
@@ -5025,10 +4962,31 @@ var ART_ORDER = [
     var t = Number(g.at || g.time || 0);
     return isFinite(t) && t > 0 ? t : 0;
   }
+  /* 선물 하나를 가리키는 고유 열쇠 — 한 번 받은 선물은 다시 받지 않는다(멱등) */
+  function giftKey(g) {
+    if (!g || typeof g !== 'object') return '';
+    var id = String(g.id || g.giftId || '').trim();
+    if (id) return 'id:' + id.slice(0, 60);
+    var t = giftAt(g);
+    return 'at:' + t + ':' + (Math.max(0, Math.floor(Number(g.count) || 0))) + ':' + String(g.from || '').slice(0, 20);
+  }
+  function giftAlreadyClaimed(g) {
+    var k = giftKey(g);
+    if (!k) return false;
+    return (state.claimedGifts || []).indexOf(k) >= 0;
+  }
+  function markGiftClaimed(g) {
+    var k = giftKey(g);
+    if (!k) return;
+    var list = (state.claimedGifts || []).filter(function (x) { return x !== k; });
+    list.push(k);
+    state.claimedGifts = list.slice(-40);
+  }
   /* 아직 안 받은 선물만 돌려준다. 이미 받은 시각(lastGiftAt) 이전·같은 선물은 무시한다. */
   function liveGift() {
     var g = state.gift;
     if (!g || typeof g !== 'object') return null;
+    if (giftAlreadyClaimed(g)) return null;
     var t = giftAt(g);
     if (t && t <= (Number(state.lastGiftAt) || 0)) return null;
     return g;
@@ -5204,9 +5162,21 @@ var ART_ORDER = [
 
   /* 런처 앱(안드로이드)에서는 네이티브 TTS 다리가 가장 확실합니다.
      Android WebView는 speechSynthesis 객체가 있어도 읽을 목소리가 비어 있어 소리 없이
-     끝나는 경우가 많아, 그 언어를 읽을 목소리가 없으면 Web Speech 대신 준비된 음성 파일을 사용합니다. */
-  function appBridge() { return null; }
-  function bridgeSpeak() { return false; }
+     끝나는 경우가 많아, 그 언어를 읽을 목소리가 없으면 YuminLauncherBridge 로 넘깁니다. */
+  function appBridge() {
+    var b = window.YuminLauncherBridge;
+    return (b && typeof b.speak === 'function') ? b : null;
+  }
+  function bridgeSpeak(text, lang) {
+    var b = appBridge();
+    if (!b) return false;
+    var code = lang || 'ko-KR';
+    try {
+      if (typeof b.speakLang === 'function') { b.speakLang(text, code); return true; }
+      b.speak(text);
+      return true;
+    } catch (e) { return false; }
+  }
   function voicesFor(lang) {
     try {
       var list = (window.speechSynthesis.getVoices && window.speechSynthesis.getVoices()) || [];
@@ -5434,6 +5404,10 @@ var ART_ORDER = [
     /* 새로 말할 때는 앞의 파일 재생·TTS 를 모두 멈춘다 */
     stopVoiceAudio();
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    try {
+      var pb = window.YuminLauncherBridge;
+      if (pb && typeof pb.stopSpeak === 'function') pb.stopSpeak();
+    } catch (e) {}
     var speakNow = function () {
       if (seq !== speakSeq) return;
       /* 고정 멘트(예고 알림·부모님 호출·칭찬 등)는 문장 하나짜리 파일로 바로 재생 */
@@ -5476,6 +5450,7 @@ var ART_ORDER = [
     /* 앱: 이 언어를 읽을 목소리가 없으면 네이티브 TTS 로 말한다 (무음 방지) */
     if (appBridge() && !voicesFor(lang)) {
       try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      try { if (typeof window.YuminLauncherBridge.stopSpeak === 'function') window.YuminLauncherBridge.stopSpeak(); } catch (e) {}
       speakTimer = setTimeout(function () {
         if (seq !== speakSeq) return;
         bridgeSpeak(t, isEn ? 'en-US' : 'ko-KR');
@@ -5531,6 +5506,10 @@ var ART_ORDER = [
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     /* 앱에서는 브라우저 speechSynthesis 가 비어 있어도 네이티브 TTS 는 계속 읽고 있으므로
        다리를 항상 함께 멈춘다 (다음 문제 설명과 소리가 겹치지 않게). */
+    try {
+      var b = window.YuminLauncherBridge;
+      if (b && typeof b.stopSpeak === 'function') b.stopSpeak();
+    } catch (e) {}
     if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
     speakSeq++;
   }
@@ -5768,7 +5747,12 @@ var ART_ORDER = [
     var key = String(pkg || '').trim();
     if (!key) return '';
     if (Object.prototype.hasOwnProperty.call(APP_ICON_CACHE, key)) return APP_ICON_CACHE[key];
+    var b = window.YuminLauncherBridge;
     var url = '';
+    if (b && typeof b.getAppIcon === 'function') {
+      try { url = String(b.getAppIcon(key) || ''); } catch (e) { url = ''; }
+    }
+    if (url.indexOf('data:image') !== 0) url = '';
     APP_ICON_CACHE[key] = url;
     return url;
   }
@@ -5917,9 +5901,22 @@ var ART_ORDER = [
     $('launchTodayTitle').textContent = sub.title + ' ' + currentLesson(sub.id) + '강';
     $('launchTodaySub').textContent = sub.hero;
     renderHomeWidgets();
+    syncAllowedPackages();
   }
 
   /* 기기 소유자(키오스크) 모드에서 열 수 있는 앱 목록을 앱에 알려 준다 (일반 모드에서는 앱이 무시) */
+  function syncAllowedPackages() {
+    var b = window.YuminLauncherBridge;
+    if (!b || typeof b.updateAllowedPackages !== 'function') return;
+    var pkgs = [];
+    LAUNCH_SLOTS.forEach(function (slot) {
+      var cfg = slotConfig(slot.key);
+      if (cfg && cfg.pkg) pkgs.push(String(cfg.pkg));
+    });
+    if (!pkgs.length) return;
+    try { b.updateAllowedPackages(JSON.stringify(pkgs)); } catch (e) {}
+  }
+
   var externalStudyStatus = null;
   /** 외부 학습 보상 기준 시간(분). 앱이 알려 주는 requiredSeconds 를 따르고, 없으면 5분입니다. */
   function currentNeedMin() {
@@ -5927,7 +5924,7 @@ var ART_ORDER = [
     return Math.max(1, Math.round((Number(s.requiredSeconds) || 300) / 60));
   }
   function refreshExternalStudyReward() {
-    var bridge = null; // External learning reward API is not exposed by the secure native bridge yet.
+    var bridge = window.YuminLauncherBridge;
     var card = $('externalStudyCard');
     var btn = $('externalStudyBtn');
     if (!card || !btn) return;
@@ -5983,7 +5980,7 @@ var ART_ORDER = [
 
   function claimExternalStudyReward(isAuto) {
     var auto = isAuto === true;
-    var bridge = null; // External learning reward API is not exposed by the secure native bridge yet.
+    var bridge = window.YuminLauncherBridge;
     if (!bridge) return;
     var s = externalStudyStatus || {};
     if (!s.hasUsageAccess) {
@@ -6056,19 +6053,22 @@ var ART_ORDER = [
     $('launchModal').hidden = false;
   }
 
-  async function launchSlot(key) {
-    if (sleepGuard()) return;
-    if (famLocked()) { toast('지금은 쉬는 시간이에요'); return; }
+  function launchSlot(key) {
+    if (sleepGuard()) return;            /* 사용 시간 제한: 잠금 중에는 앱을 열지 않는다 */
+    if (famLocked()) { toast('지금은 쉬는 시간이에요'); return; }   /* 부모가 지금 잠금 */
     var slot = launchSlotByKey(key);
     var cfg = slotConfig(key);
     var app = (cfg.name || '').trim();
+    /* 미연결 칸을 누르면 안내 모달 대신 보호자 탭 > '앱 연결'로 바로 넘어간다 */
     if (!app) { jumpGuardian('launch', slot.key); return; }
-    var bridge = window.YuminSecureBridge;
-    if (bridge && bridge.available()) {
+    var bridge = window.YuminLauncherBridge;
+    if (bridge && typeof bridge.launchApp === 'function') {
+      /* 실행 전에 '앱 이용 중'을 먼저 알린다 — WebView 가 멈추기 전에 서버에 남는다 */
       presenceBeforeLaunch(app, 'learn');
       var launched = false;
-      try { launched = (await bridge.launchApp(cfg.pkg || app, app)) !== false; }
+      try { launched = bridge.launchApp(cfg.pkg || app, app) !== false; }
       catch (e) { launched = false; }
+      /* 앱이 설치되어 있지 않으면 브리지가 false 를 돌려준다(안드로이드 쪽에서 안내 토스트도 띄운다) */
       if (launched) { toast(app + ' 실행 중...'); return; }
       presenceLaunchFailed();
       showLaunchMissing(slot, app);
@@ -6292,11 +6292,12 @@ var ART_ORDER = [
   }
   function closeRewardModal() { $('rewardModal').hidden = true; }
 
-  async function startRewardSession() {
+  function startRewardSession() {
     if (sleepGuard()) return;
     var info = rewardInfo();
     if (info.running || !info.unlocked) return;
     var r = rewardState();
+    /* 부모 폰에서 오늘만 연장한 시간(+N분)을 한 번만 더한다 */
     var bonus = famBonusLeft();
     r.sessions += 1;
     r.endsAt = Date.now() + (rewardMinutes() + bonus) * 60 * 1000;
@@ -6305,13 +6306,17 @@ var ART_ORDER = [
     renderReward();
     renderRewardModal();
     var app = rewardAppInfo();
-    var bridge = window.YuminSecureBridge;
-    var hasBridge = !!(bridge && bridge.available());
+    var bridge = window.YuminLauncherBridge;
     var launched = false;
-    if (hasBridge) {
+    if (bridge && typeof bridge.launchApp === 'function') {
+      /* 실행 전에 '시청 중'을 먼저 알린다 — WebView 가 멈추기 전에 서버에 남는다 */
       presenceBeforeLaunch(app.name, 'watch');
-      try { launched = (await bridge.launchApp(app.pkg, app.name)) !== false; }
-      catch (e) { launched = false; }
+      /* 실행에 실패하면(false) 보상을 쓰지 않은 것으로 되돌린다 */
+      try {
+        launched = typeof bridge.launchTimedApp === 'function'
+          ? bridge.launchTimedApp(app.pkg, app.name, Number(r.endsAt)) !== false
+          : bridge.launchApp(app.pkg, app.name) !== false;
+      } catch (e) { launched = false; }
       if (!launched) presenceLaunchFailed();
       if (!launched) {
         r.sessions = Math.max(0, r.sessions - 1);
@@ -6326,8 +6331,10 @@ var ART_ORDER = [
     } else {
       closeRewardModal();
       $('launchEmoji').textContent = '🎬';
-      $('launchTitle').textContent = hasBridge ? (app.name + ' 앱을 열지 못했어요') : (app.name + ' · 20분 시작!');
-      $('launchMsg').textContent = hasBridge
+      $('launchTitle').textContent = bridge
+        ? (app.name + ' 앱을 열지 못했어요')
+        : (app.name + ' · 20분 시작!');
+      $('launchMsg').textContent = bridge
         ? '태블릿에 ' + app.name + ' 앱이 설치되어 있는지 확인해 주세요. 보호자 탭 > 앱 연결에서 이 칸에 연결할 수도 있어요. (보상은 그대로 남아 있어요)'
         : '안드로이드 태블릿 앱에서는 ' + app.name + '가 바로 열려요. 지금은 웹 미리보기라 화면만 보여 드려요.';
       var acts = $('launchActions');
@@ -6355,7 +6362,7 @@ var ART_ORDER = [
   if (rewardModalEl) rewardModalEl.addEventListener('click', function (e) { if (e.target === this) closeRewardModal(); });
 
   /* ── 보호자: 태블릿에 설치된 앱 목록 ─────────────────── */
-  /* 안드로이드 앱에서 열면 YuminSecureBridge.getInstalledApps() 로
+  /* 안드로이드 앱에서 열면 YuminLauncherBridge.getInstalledApps() 로
      태블릿에 설치된 실행 앱 목록을 받아 한 번 눌러 연결할 수 있게 한다.
      일반 브라우저에는 브리지가 없으니 프리셋·직접 입력만 보여 준다. */
   var installedApps = null;   // null = 아직 안 불러옴
@@ -6363,8 +6370,8 @@ var ART_ORDER = [
   var adminQuery = {};        // 칸별 검색어 (다시 그려도 유지)
 
   function bridgeInstalledApps() {
-    var bridge = window.YuminSecureBridge;
-    return (bridge && bridge.available() && typeof bridge.getInstalledApps === 'function') ? bridge : null;
+    var bridge = window.YuminLauncherBridge;
+    return (bridge && typeof bridge.getInstalledApps === 'function') ? bridge : null;
   }
 
   function koreanCompare(a, b) {
@@ -6416,18 +6423,19 @@ var ART_ORDER = [
     return list.filter(function (a) { return !hid[String(a && a.pkg)]; });
   }
 
-  async function loadInstalledApps(force) {
+  function loadInstalledApps(force) {
     var bridge = bridgeInstalledApps();
     if (!bridge) { installedApps = null; installedErr = ''; return []; }
     if (installedApps && !force) return installedApps;
     installedErr = '';
     try {
-      installedApps = normalizeApps(await bridge.getInstalledApps());
+      installedApps = normalizeApps(bridge.getInstalledApps());
     } catch (e) {
       installedApps = [];
       installedErr = '설치된 앱 목록을 불러오지 못했어요.';
     }
     if (!installedApps.length && !installedErr) installedErr = '태블릿에서 실행할 수 있는 앱을 찾지 못했어요.';
+    /* 부모님 폰 앱 연결 목록에 쓸 수 있게, 목록을 받으면 한 번 동기화한다 */
     if (installedApps.length) {
       try { if (window.ByeolFamily && typeof ByeolFamily.markDirty === 'function') ByeolFamily.markDirty(); } catch (e) {}
     }
@@ -6455,13 +6463,14 @@ var ART_ORDER = [
     return LAUNCH_SLOTS[0];
   }
 
-  async function pickerApps() {
-    var apps = withoutHiddenApps(await loadInstalledApps(false));
+  function pickerApps() {
+    var apps = withoutHiddenApps(loadInstalledApps(false));
     if (apps && apps.length) return apps;
+    /* 웹 미리보기(브리지 없음)에서는 예시 앱을 아이콘으로 보여 준다 */
     return DRAWER_SAMPLES.map(function (a) { return { pkg: a.pkg, label: a.label, emoji: a.emoji }; });
   }
 
-  async function renderAppPicker() {
+  function renderAppPicker() {
     var grid = $('pickGrid');
     if (!grid) return;
     var slot = slotByKey(pickSlotKey);
@@ -6473,13 +6482,11 @@ var ART_ORDER = [
         ? '태블릿에 설치된 앱이에요. 한 번 누르면 바로 연결돼요.'
         : '지금은 웹 미리보기라 예시 앱으로 보여요. 태블릿 앱에서는 설치된 앱 전체가 아이콘으로 나와요.';
     }
-    grid.innerHTML = bridge ? '<p class="pk-empty">태블릿 앱 목록을 불러오고 있어요…</p>' : '';
     var q = String($('pickSearch') ? $('pickSearch').value : '').trim().toLowerCase();
-    var apps = (await pickerApps()).filter(function (a) {
+    var apps = pickerApps().filter(function (a) {
       if (!q) return true;
       return String(a.label).toLowerCase().indexOf(q) >= 0 || String(a.pkg || '').toLowerCase().indexOf(q) >= 0;
     });
-    if (!grid.isConnected || $('appPickModal').hidden) return;
     grid.innerHTML = '';
     apps.forEach(function (app) {
       var on = cfg.pkg === app.pkg;
@@ -6506,12 +6513,12 @@ var ART_ORDER = [
     if (!apps.length) grid.appendChild(make('p', 'pk-empty', installedErr || '그 이름의 앱을 찾지 못했어요.'));
   }
 
-  async function openAppPicker(key) {
+  function openAppPicker(key) {
     pickSlotKey = key;
     if ($('pickSearch')) $('pickSearch').value = '';
+    renderAppPicker();
     $('appPickModal').hidden = false;
     document.body.style.overflow = 'hidden';
-    await renderAppPicker();
   }
 
   function closeAppPicker() {
@@ -7100,13 +7107,11 @@ var ART_ORDER = [
     return n;
   }
 
-  async function renderAppDrawer() {
+  function renderAppDrawer() {
     var grid = $('appDrawerGrid');
     if (!grid) return;
     var hasBridge = !!bridgeInstalledApps();
-    if (hasBridge) grid.innerHTML = '<p class="ad-empty">설치된 앱을 불러오고 있어요…</p>';
-    var all = withoutHiddenApps(hasBridge ? (await loadInstalledApps(false)) : DRAWER_SAMPLES);
-    if (!grid.isConnected) return;
+    var all = withoutHiddenApps(hasBridge ? (loadInstalledApps() || []) : DRAWER_SAMPLES);
     var q = (drawerQuery || '').trim().toLowerCase();
     var list = all.filter(function (a) {
       if (!q) return true;
@@ -7154,14 +7159,15 @@ var ART_ORDER = [
     }
   }
 
-  async function openDrawerApp(app) {
-    if (sleepGuard()) return;
-    var bridge = window.YuminSecureBridge;
-    var hasBridge = !!(bridge && bridge.available());
+  function openDrawerApp(app) {
+    if (sleepGuard()) return;            /* 잠금 중에는 어른 앱 서랍도 열리지 않는다 */
+    var bridge = window.YuminLauncherBridge;
+    var hasBridge = !!(bridge && typeof bridge.launchApp === 'function');
     if (hasBridge) {
+      /* 실행 전에 '앱 이용 중'을 먼저 알린다 */
       presenceBeforeLaunch(app.label, 'app');
       var launched = false;
-      try { launched = (await bridge.launchApp(app.pkg, app.label)) !== false; } catch (e) { launched = false; }
+      try { launched = bridge.launchApp(app.pkg, app.label) !== false; } catch (e) { launched = false; }
       if (launched) { toast(app.label + ' 실행 중...'); return; }
       presenceLaunchFailed();
     }
@@ -9144,7 +9150,7 @@ var ART_ORDER = [
       }, 1000);
     }).catch(function (err) {
       var name = (err && err.name) || '';
-      if (name === 'NotAllowedError' || name === 'SecurityError') setRecStatus(window.YuminSecureBridge && window.YuminSecureBridge.available()
+      if (name === 'NotAllowedError' || name === 'SecurityError') setRecStatus(window.YuminLauncherBridge
         ? '마이크 권한이 꺼져 있어요. 태블릿 설정 > 앱 > 별별 탐험대에서 마이크를 허용해 주세요.'
         : '마이크 권한이 꺼져 있어요. 주소창의 마이크 허용을 눌러 주세요.');
       else if (name === 'NotFoundError') setRecStatus('마이크를 찾지 못했어요. 소리 내어 따라 말해 보세요!');
@@ -9199,6 +9205,7 @@ var ART_ORDER = [
     /* 받은 시각을 남겨, 같은 선물이 동기화로 다시 내려와도 두 번 받지 않는다 */
     var at = giftAt(g) || Date.now();
     state.lastGiftAt = Math.max(Number(state.lastGiftAt) || 0, at);
+    markGiftClaimed(g);
     state.gift = null;
     saveState();
     renderAll();
@@ -9240,16 +9247,20 @@ var ART_ORDER = [
   if (/[?&]quiz=1(&|$)/.test(location.search)) TEMP_SKIP_GUARDIAN_QUIZ = false;
 
   /* ── 보호자 잠금: 안드로이드 지문·기기 잠금 ─────────────────────
-     태블릿 네이티브 생체 인증은 아직 연결하지 않아 산수 문제로 보호자 화면을 엽니다.
+     태블릿 앱(YuminLauncherBridge)에서는 산수 문제 대신 안드로이드 지문·기기 잠금 창
      (BiometricPrompt)으로 보호자 화면을 엽니다. 지문·화면 잠금이 등록돼 있지 않거나,
      컴퓨터 브라우저·구버전 앱처럼 앱 다리가 없으면 예전처럼 산수 문제로 조용히 넘어갑니다.
      (?quiz=0 시험 모드는 그대로 — 문제 없이 바로 열립니다) */
   var guardianReason = '';        // 문제로 넘어갈 때 보여 줄 안내
   var guardianBioWaiting = false; // 안드로이드 인증 창의 답을 기다리는 중
 
-  /** 생체 인증 브리지는 아직 제공하지 않으므로 PIN 인증으로 대체합니다. */
+  /** 앱 다리(YuminLauncherBridge) 중 보호자 인증에 쓸 수 있는 것만 돌려줍니다. */
   function guardianBridge() {
-    // BiometricPrompt is not exposed by the native message API yet; use the guardian PIN fallback.
+    try {
+      var b = window.YuminLauncherBridge;
+      if (!b) return null;
+      if (typeof b.biometricState === 'function' || typeof b.authenticateGuardian === 'function') return b;
+    } catch (e) {}
     return null;
   }
 
@@ -9375,8 +9386,19 @@ var ART_ORDER = [
   $('pinInput').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); $('pinConfirm').click(); }
   });
+  /* 숨은 학습 화면: 문제 답 대신 유민이 생일 네 자리(0607)를 넣으면 연다.
+     하단 탭에서 '학습'을 뺐으니 이 코드로만 들어갈 수 있다. */
+  var HIDDEN_LEARN_CODE = '0607';
+  function openHiddenLearn() {
+    guardianJump = null;
+    pinAction = null;
+    closePin();
+    switchTab('learn');
+  }
   $('pinConfirm').addEventListener('click', function () {
-    if (pinQuiz && $('pinInput').value.trim() === String(pinQuiz.answer)) {
+    var typed = $('pinInput').value.trim();
+    if (typed === HIDDEN_LEARN_CODE) { openHiddenLearn(); return; }
+    if (pinQuiz && typed === String(pinQuiz.answer)) {
       var jump = guardianJump; guardianJump = null;
       var act = pinAction; pinAction = null;
       closePin();
@@ -9521,74 +9543,8 @@ var ART_ORDER = [
         : '인터넷이 끊겨 있어요';
     }
     var st = $('netSettingsBtn');
-    var secureBridge = window.YuminSecureBridge;
-    if (st) st.hidden = !(secureBridge && secureBridge.available());
+    if (st) st.hidden = !(window.YuminLauncherBridge && typeof window.YuminLauncherBridge.launchApp === 'function');
   }
-
-  /* 태블릿 자체 상태: 휴대폰 배터리나 브라우저 정보로 대체하지 않는다. */
-  function guardianParse(raw) {
-    if (!raw) return null;
-    if (typeof raw === 'object') return raw;
-    try { return JSON.parse(String(raw)); } catch (e) { return null; }
-  }
-  async function renderTabletGuardianStatus() {
-    var b = window.YuminSecureBridge;
-    var battery = $('guardianBatteryLabel');
-    var permission = $('guardianPermissionLabel');
-    var note = $('guardianStatusNote');
-    if (!b || !b.available()) {
-      if (battery) battery.textContent = '태블릿 앱에서 열면 확인할 수 있어요';
-      if (permission) permission.textContent = '네이티브 앱에서 확인 가능';
-      if (note) note.textContent = '현재 웹 미리보기에서는 태블릿 하드웨어 상태를 읽지 않아요.';
-      return;
-    }
-    if (note) note.textContent = '태블릿 상태를 안전하게 확인하고 있어요…';
-    try {
-      var results = await Promise.all([b.getBatteryInfo(), refreshNativeInfo(true)]);
-      var raw = guardianParse(results[0]);
-      var info = guardianParse(results[1]);
-      if (raw && battery) {
-        var pct = Number(raw.level);
-        battery.textContent = isFinite(pct) ? Math.max(0, Math.min(100, Math.round(pct))) + '%' +
-          (raw.charging ? ' · 충전 중' : ' · 배터리 사용 중') : '정보를 읽지 못했어요';
-        var ico = $('guardianBatteryIcon');
-        if (ico) ico.textContent = raw.charging ? '⚡' : '🔋';
-      } else if (battery) battery.textContent = '배터리 정보를 읽지 못했어요';
-      if (info && permission) {
-        var labels = [];
-        labels.push(info.hasUsageAccess ? '사용 기록 허용' : '사용 기록 미허용');
-        labels.push(info.appLimitServiceEnabled ? '앱 시간 제한 켜짐' : '앱 시간 제한 미설정');
-        permission.textContent = labels.join(' · ');
-      } else if (permission) permission.textContent = '권한 상태를 읽지 못했어요';
-      if (note) note.textContent = '표시되는 배터리는 이 태블릿의 Android 배터리 정보예요.';
-    } catch (e) {
-      if (note) note.textContent = '상태를 불러오지 못했어요. 다시 확인해 주세요.';
-    }
-  }
-  (function wireTabletGuardianStatus() {
-    var refresh = $('guardianRefreshStatus');
-    if (refresh) refresh.addEventListener('click', renderTabletGuardianStatus);
-    var usage = $('guardianUsagePermission');
-    if (usage) usage.addEventListener('click', async function () {
-      var b = window.YuminSecureBridge;
-      if (!b || !b.available()) {
-        if ($('guardianStatusNote')) $('guardianStatusNote').textContent = '태블릿 앱에서만 권한 설정을 열 수 있어요.';
-        return;
-      }
-      try { await b.openUsageAccessSettings(); }
-      catch (e) { if ($('guardianStatusNote')) $('guardianStatusNote').textContent = '사용 기록 설정을 열지 못했어요.'; }
-    });
-    var access = $('guardianAccessibilityPermission');
-    if (access) access.addEventListener('click', async function () {
-      var b = window.YuminSecureBridge;
-      if (!b || !b.available()) {
-        if ($('guardianStatusNote')) $('guardianStatusNote').textContent = '태블릿 앱에서만 권한 설정을 열 수 있어요.';
-        return;
-      }
-      try { await b.openAccessibilitySettings(); }
-      catch (e) { if ($('guardianStatusNote')) $('guardianStatusNote').textContent = '접근성 설정을 열지 못했어요.'; }
-    });
-  })();
 
   (function wireCoreGuardian() {
     var link = $('coreParentLink');
@@ -9632,18 +9588,19 @@ var ART_ORDER = [
     });
 
     var settingsBtn = $('netSettingsBtn');
-    if (settingsBtn) settingsBtn.addEventListener('click', async function () {
-      var bridge = window.YuminSecureBridge;
-      if (!bridge || !bridge.available()) { netSay('태블릿 앱에서만 설정을 열 수 있어요.'); return; }
+    if (settingsBtn) settingsBtn.addEventListener('click', function () {
+      var bridge = window.YuminLauncherBridge;
+      if (!bridge || typeof bridge.launchApp !== 'function') { netSay('태블릿 앱에서만 설정을 열 수 있어요.'); return; }
+      /* 설치된 앱 목록에서 '설정'을 찾아 열고, 없으면 기본 설정 패키지로 연다 */
       var pkg = 'com.android.settings', name = '설정';
       try {
-        var apps = await loadInstalledApps(false);
+        var apps = loadInstalledApps(false) || [];
         for (var i = 0; i < apps.length; i++) {
           if (/설정|settings/i.test(apps[i].label)) { pkg = apps[i].pkg; name = apps[i].label; break; }
         }
       } catch (e) {}
       try {
-        await bridge.launchApp(pkg, name);
+        bridge.launchApp(pkg, name);
         netSay('태블릿 설정을 열었어요. 와이파이를 확인한 뒤 별별 탐험대로 돌아오세요.');
       } catch (e) { netSay('설정을 열지 못했어요. 태블릿 설정 > 네트워크에서 확인해 주세요.', 'err'); }
     });
@@ -9671,7 +9628,7 @@ var ART_ORDER = [
   var pickCloseBtn = $('pickClose');
   if (pickCloseBtn) pickCloseBtn.addEventListener('click', closeAppPicker);
   var pickSearchEl = $('pickSearch');
-  if (pickSearchEl) pickSearchEl.addEventListener('input', function () { renderAppPicker(); });
+  if (pickSearchEl) pickSearchEl.addEventListener('input', renderAppPicker);
 
   /* 보호자 앱 서랍 검색 */
   var drawerSearchEl = $('appDrawerSearch');
@@ -9858,8 +9815,8 @@ var ART_ORDER = [
   };
 
   function updBridge() {
-    var b = window.YuminSecureBridge;
-    return (b && b.available() && typeof b.checkForUpdate === 'function') ? b : null;
+    var b = window.YuminLauncherBridge;
+    return (b && typeof b.checkForUpdate === 'function') ? b : null;
   }
   function updSay(text) {
     var el = $('appUpdateState');
@@ -9873,8 +9830,8 @@ var ART_ORDER = [
   function updPinButton() {
     var btn = $('pinToggle');
     if (!btn) return;
-    var b = window.YuminSecureBridge;
-    var can = !!(b && b.available());
+    var b = window.YuminLauncherBridge;
+    var can = !!(b && typeof b.setScreenPinning === 'function');
     btn.disabled = !can;
     btn.textContent = UPD.pinOn ? '끄기' : '켜기';
     btn.className = UPD.pinOn ? 'btn primary' : 'btn';
@@ -9902,26 +9859,19 @@ var ART_ORDER = [
       el.textContent = '음성 안내: 이 태블릿에서 음성 엔진을 찾지 못했어요. Play 스토어에서 ‘Google 음성 서비스(Google TTS)’를 설치하고 한국어를 추가한 뒤 앱을 다시 열어 주세요.';
     }
   }
-  async function updVersionLabel() {
+  function updVersionLabel() {
     var el = $('appVersionLabel');
     if (!el) return;
-    var b = window.YuminSecureBridge;
-    if (b && b.available()) {
-      try {
-        var info = updParse(await b.getAppInfo());
-        if (info) {
-          UPD.info = info;
-          UPD.pinOn = !!info.screenPinned;
-          el.innerHTML = '설치된 버전 v' + String(info.versionName || '') +
-            '<small>버전 번호 ' + String(info.versionCode || '') + '</small>';
-          updPinButton();
-          renderSleepPinNote();
-          updVoiceNote();
-          return;
-        }
-      } catch (e) {
-        el.innerHTML = '태블릿 연결 응답이 없어요<small>앱을 완전히 종료한 뒤 다시 열어 주세요. 앱 데이터 삭제나 재설치는 하지 마세요.</small>';
+    var b = window.YuminLauncherBridge;
+    if (b && typeof b.getAppInfo === 'function') {
+      var info = updParse(b.getAppInfo());
+      if (info) {
+        UPD.info = info;
+        UPD.pinOn = !!info.screenPinned;
+        el.innerHTML = '설치된 버전 v' + String(info.versionName || '') +
+          '<small>버전 번호 ' + String(info.versionCode || '') + '</small>';
         updPinButton();
+        renderSleepPinNote();
         updVoiceNote();
         return;
       }
@@ -9980,7 +9930,7 @@ var ART_ORDER = [
   }
 
   var updCheckBtn = $('appUpdateCheck');
-  if (updCheckBtn) updCheckBtn.addEventListener('click', async function () {
+  if (updCheckBtn) updCheckBtn.addEventListener('click', function () {
     var b = updBridge();
     if (!b) { updSay('웹 미리보기에서는 업데이트를 확인할 수 없어요. 태블릿 앱에서 열어 주세요.'); return; }
     if (UPD.checking) return;
@@ -9990,15 +9940,7 @@ var ART_ORDER = [
     this.textContent = '확인 중…';
     $('appUpdateActions').hidden = true;
     updSay('');
-    try {
-      var accepted = await b.checkForUpdate();
-      if (accepted === false) throw new Error('update_check_rejected');
-    } catch (e) {
-      UPD.checking = false;
-      self.disabled = false;
-      self.textContent = '앱 업데이트 확인';
-      updSay('업데이트 확인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
-    }
+    /* 앱이 응답하지 않을 때(권한·네트워크 문제) 버튼이 '확인 중'에 갇히지 않게 합니다. */
     setTimeout(function () {
       if (!UPD.checking) return;
       UPD.checking = false;
@@ -10006,47 +9948,43 @@ var ART_ORDER = [
       self.textContent = '앱 업데이트 확인';
       updSay('확인이 늦어지고 있어요. 잠시 뒤 다시 눌러 주세요.');
     }, 15000);
+    try {
+      if (b.checkForUpdate() === false) {
+        UPD.checking = false;
+        this.disabled = false;
+        this.textContent = '앱 업데이트 확인';
+        updSay('지금은 확인할 수 없어요.');
+      }
+    } catch (e) {
+      UPD.checking = false;
+      this.disabled = false;
+      this.textContent = '앱 업데이트 확인';
+      updSay('업데이트 확인 중 문제가 생겼어요.');
+    }
   });
 
   var updInstallBtn = $('appUpdateInstall');
-  if (updInstallBtn) updInstallBtn.addEventListener('click', async function () {
-    var b = window.YuminSecureBridge;
+  if (updInstallBtn) updInstallBtn.addEventListener('click', function () {
+    var b = window.YuminLauncherBridge;
     var info = UPD.latest;
-    if (!b || !b.available() || !info || !info.apkUrl) {
+    if (!b || !info || !info.apkUrl || typeof b.installUpdate !== 'function') {
       updSay('지금은 설치할 수 없어요.');
       return;
     }
     this.disabled = true;
     updSay('설치 파일을 준비하고 있어요…');
-    try { await b.installUpdate(String(info.apkUrl), String(info.sha256 || '')); }
+    try { b.installUpdate(String(info.apkUrl), String(info.sha256 || '')); }
     catch (e) { updSay('설치 파일을 준비하지 못했어요.'); }
     var btn = this;
     setTimeout(function () { btn.disabled = false; }, 4000);
   });
 
   var pinBtn = $('pinToggle');
-  if (pinBtn) pinBtn.addEventListener('click', async function () {
-    var b = window.YuminSecureBridge;
-    if (!b || !b.available()) return;
-    var desired = !UPD.pinOn;
-    pinBtn.disabled = true;
-    try {
-      var accepted = await b.setScreenPinning(desired);
-      if (!accepted) throw new Error('screen_pinning_rejected');
-      updSay(desired ? '화면 고정 요청을 보냈어요. Android 확인 창이 나오면 시작을 눌러 주세요.' : '화면 고정을 해제했어요.');
-      await new Promise(function (resolve) { setTimeout(resolve, 900); });
-      var info = updParse(await b.getAppInfo());
-      if (info) {
-        UPD.info = info;
-        UPD.pinOn = !!info.screenPinned;
-        updPinButton();
-      }
-      if (UPD.pinOn !== desired && desired) updSay('화면 고정 확인 창에서 시작을 눌러야 적용돼요.');
-    } catch (e) {
-      updSay('화면 고정을 바꾸지 못했어요. 태블릿 권한과 기기 잠금 상태를 확인해 주세요.');
-    } finally {
-      pinBtn.disabled = false;
-    }
+  if (pinBtn) pinBtn.addEventListener('click', function () {
+    var b = window.YuminLauncherBridge;
+    if (!b || typeof b.setScreenPinning !== 'function') return;
+    try { b.setScreenPinning(!UPD.pinOn); }
+    catch (e) { updSay('화면 고정을 바꾸지 못했어요.'); }
   });
 
   /* ── 처음 시작: 아이 프로필 (딱 1회) ──────────────── */
@@ -10225,7 +10163,7 @@ var ART_ORDER = [
     if (!F || typeof F.signInWithOAuth !== 'function') { lgMsg('로그인 기능을 불러오지 못했어요. 새로고침해 주세요.', 'err'); return; }
     /* 구글은 앱에 내장된 화면(WebView)에서 로그인을 막습니다(disallowed_useragent) */
     var inApp = false;
-    try { inApp = !!(window.YuminSecureBridge && window.YuminSecureBridge.available()); } catch (e) {}
+    try { inApp = !!(window.YuminLauncherBridge); } catch (e) {}
     if (provider === 'google' && inApp) {
       lgMsg('구글 로그인은 태블릿 앱 화면에서는 열리지 않아요(구글 정책). 폰 브라우저에서 로그인하시거나 카카오·이메일로 시작해 주세요.', 'err');
       return;
@@ -11124,8 +11062,8 @@ var ART_ORDER = [
   function renderSleepPinNote() {
     var note = $('sleepPinNote'), btn = $('sleepPinBtn');
     if (!note) return;
-    var b = window.YuminSecureBridge;
-    var can = !!(b && b.available());
+    var b = window.YuminLauncherBridge;
+    var can = !!(b && typeof b.setScreenPinning === 'function');
     var pinned = !!UPD.pinOn;
     note.hidden = false;
     note.className = 'sleep-warn';
@@ -11189,8 +11127,8 @@ var ART_ORDER = [
       renderSleepCard();
       if (c.on) {
         var w = sleepWindow();
-        var b = window.YuminSecureBridge;
-        var can = !!(b && b.available());
+        var b = window.YuminLauncherBridge;
+        var can = !!(b && typeof b.setScreenPinning === 'function');
         if (w.none) toast('시작과 끝 시각을 다르게 정해 주세요.');
         else if (sleepBlocked()) toast('지금부터 ' + hmText(c.end) + '까지 잠겨요.');
         else toast('켰어요 · 다음 잠금은 ' + sleepNextText() + '부터예요.');
@@ -11217,29 +11155,12 @@ var ART_ORDER = [
     });
 
     var pinBtn2 = $('sleepPinBtn');
-    if (pinBtn2) pinBtn2.addEventListener('click', async function () {
-      var b = window.YuminSecureBridge;
-      if (!b || !b.available()) return;
+    if (pinBtn2) pinBtn2.addEventListener('click', function () {
+      var b = window.YuminLauncherBridge;
+      if (!b || typeof b.setScreenPinning !== 'function') return;
+      try { b.setScreenPinning(true); } catch (e) {}
       var st = $('sleepPinState');
-      pinBtn2.disabled = true;
-      if (st) st.textContent = '화면 고정을 요청하고 있어요…';
-      try {
-        var accepted = await b.setScreenPinning(true);
-        if (!accepted) throw new Error('screen_pinning_rejected');
-        if (st) st.textContent = 'Android 확인 창이 나오면 시작을 눌러 주세요.';
-        await new Promise(function (resolve) { setTimeout(resolve, 900); });
-        var info = updParse(await b.getAppInfo());
-        if (info) {
-          UPD.info = info;
-          UPD.pinOn = !!info.screenPinned;
-          updPinButton();
-          renderSleepPinNote();
-        }
-      } catch (e) {
-        if (st) st.textContent = '화면 고정을 켜지 못했어요. 태블릿 권한을 확인해 주세요.';
-      } finally {
-        pinBtn2.disabled = false;
-      }
+      if (st) st.textContent = '화면 고정을 켜는 중이에요…';
     });
 
     var parentBtn = $('sleepParent');
@@ -11270,6 +11191,14 @@ var ART_ORDER = [
      - 화면이 꺼지거나 앱을 나가면 state:'offline' 으로 남긴다.
      ══════════════════════════════════════════════════════ */
   var PRESENCE_LS = 'byeol-presence-v1';
+  /* 부모님 폰 배지(온라인·사용 중인 앱·배터리)는 태블릿 네이티브 앱에서만 올린다.
+     아이폰 사파리·PC 브라우저로 index.html 을 열어도 태블릿이 켜진 것으로 보이면 안 된다. */
+  function isTabletNative() {
+    try {
+      var b = window.YuminLauncherBridge;
+      return !!(b && typeof b.getAppInfo === 'function');
+    } catch (e) { return false; }
+  }
   var PRESENCE_BEAT = 25000;                 /* 켜져 있는 동안 25초마다 */
   var PRESENCE_AWAY_MAX = 25 * 60 * 1000;    /* 외부 앱을 연 뒤 이만큼은 '앱 이용 중' */
   var PRESENCE = {
@@ -11279,37 +11208,23 @@ var ART_ORDER = [
   };
 
   /* 태블릿 배터리 — 안드로이드 앱에서만 알 수 있다. 20초에 한 번만 새로 읽는다. */
-  var batteryRequestPending = false;
   function readBattery() {
-    var bridge = window.YuminSecureBridge;
-    /* 일반 웹브라우저에서는 태블릿 배터리를 읽거나 추정하지 않는다. */
-    if (!bridge || !bridge.available()) {
-      PRESENCE.battery = null;
-      PRESENCE.batteryAt = 0;
-      return null;
-    }
     if (PRESENCE.battery && Date.now() - PRESENCE.batteryAt < 20000) return PRESENCE.battery;
-    if (batteryRequestPending) return PRESENCE.battery;
-    batteryRequestPending = true;
-    bridge.getBatteryInfo().then(function (raw) {
+    try {
+      var bridge = window.YuminLauncherBridge;
+      if (!bridge || typeof bridge.getBatteryInfo !== 'function') return PRESENCE.battery;
+      var raw = bridge.getBatteryInfo();
       var info = typeof raw === 'string' ? JSON.parse(raw) : raw;
-      if (!info || info.ok === false) return;
+      if (!info || info.ok === false) return PRESENCE.battery;
       var level = Number(info.level);
-      if (!isFinite(level) || level < 0) return;
+      if (!isFinite(level) || level < 0) return PRESENCE.battery;
       PRESENCE.battery = {
         level: Math.max(0, Math.min(100, Math.round(level))),
-        charging: !!info.charging,
-        source: 'android-native',
-        device: 'tablet',
-        updatedAt: Date.now()
+        charging: !!info.charging
       };
       PRESENCE.batteryAt = Date.now();
-      presenceSave();
-      if (window.ByeolFamily && typeof window.ByeolFamily.markDirty === 'function') {
-        window.ByeolFamily.markDirty();
-      }
-    }).catch(function () {}).then(function () { batteryRequestPending = false; });
-    return PRESENCE.battery;
+      return PRESENCE.battery;
+    } catch (e) { return PRESENCE.battery; }
   }
 
   (function presenceLoad() {
@@ -11428,6 +11343,8 @@ var ART_ORDER = [
 
   function presenceStart() {
     if (PRESENCE.started) return;
+    /* 웹 브라우저(태블릿 앱 아님)에서는 presence 를 서버로 보내지 않는다 */
+    if (!isTabletNative()) return;
     PRESENCE.started = true;
     if (PRESENCE.ext) presenceSet('away', PRESENCE.ext.activity, PRESENCE.ext.name);
     else presenceSet(document.hidden ? 'offline' : 'online', presenceBaseActivity(), '');
@@ -11443,15 +11360,7 @@ var ART_ORDER = [
       updatedAt: new Date(PRESENCE.updatedAt || Date.now()).toISOString()
     };
     var battery = readBattery();
-    if (battery && battery.source === 'android-native' && battery.device === 'tablet') {
-      snap.battery = {
-        level: battery.level,
-        charging: battery.charging,
-        source: battery.source,
-        device: battery.device,
-        updatedAt: new Date(battery.updatedAt || Date.now()).toISOString()
-      };
-    }
+    if (battery) snap.battery = { level: battery.level, charging: battery.charging };
     return snap;
   }
 
@@ -11505,60 +11414,41 @@ var ART_ORDER = [
   /* ── 사용 기록 리포트 (v0.9.21) ──────────────────────────
      안드로이드 앱이 UsageStats 로 만든 최근 30일 기록(일별·앱별·교육/영상)을 받아 두고,
      syncSnapshot 의 usage 로 부모님 폰에 보낸다. 10분마다 새로 읽는다. */
-  var USAGE = { data: null, at: 0, pending: false };
-  async function readUsageReport(force) {
-    var bridge = window.YuminSecureBridge;
-    if (!bridge || !bridge.available()) return USAGE.data;
+  var USAGE = { data: null, at: 0 };
+  function readUsageReport(force) {
+    var bridge = window.YuminLauncherBridge;
+    if (!bridge || typeof bridge.getUsageReport !== 'function') return USAGE.data;
     if (!force && USAGE.data && Date.now() - USAGE.at < 10 * 60 * 1000) return USAGE.data;
-    if (USAGE.pending) return USAGE.data;
-    USAGE.pending = true;
     try {
-      var raw = await bridge.getUsageReport();
+      var raw = bridge.getUsageReport();
       var data = typeof raw === 'string' ? JSON.parse(raw) : raw;
       if (data && typeof data === 'object') {
         USAGE.data = data;
         USAGE.at = Date.now();
       }
-    } catch (e) {
-    } finally {
-      USAGE.pending = false;
-    }
+    } catch (e) {}
     return USAGE.data;
   }
 
-  /* 기기 상태는 새 보안 브리지에서 비동기로 읽어 캐시하고 snapshot은 캐시만 사용한다. */
-  var NATIVE_INFO = { data: null, at: 0, pending: false };
-  async function refreshNativeInfo(force) {
-    var bridge = window.YuminSecureBridge;
-    if (!bridge || !bridge.available()) return NATIVE_INFO.data;
-    if (!force && NATIVE_INFO.data && Date.now() - NATIVE_INFO.at < 60000) return NATIVE_INFO.data;
-    if (NATIVE_INFO.pending) return NATIVE_INFO.data;
-    NATIVE_INFO.pending = true;
-    try {
-      var raw = await bridge.getAppInfo();
-      var info = typeof raw === 'string' ? JSON.parse(raw) : raw;
-      if (info && typeof info === 'object') {
-        NATIVE_INFO.data = info;
-        NATIVE_INFO.at = Date.now();
-      }
-    } catch (e) {
-    } finally {
-      NATIVE_INFO.pending = false;
-    }
-    return NATIVE_INFO.data;
-  }
+  /* 기기 상태(기기 소유자·사용 정보 접근) — 부모님 폰 안내 배지 */
   var DEVICE_STATE = { at: 0, data: { isDeviceOwner: false, hasUsageAccess: false, maxVolumePct: 0, installBlocked: false } };
   function deviceState() {
     if (Date.now() - DEVICE_STATE.at < 60000) return DEVICE_STATE.data;
-    var info = NATIVE_INFO.data;
     var out = {
-      isDeviceOwner: !!(info && info.isDeviceOwner),
-      hasUsageAccess: !!(info && info.hasUsageAccess) || !!(USAGE.data && USAGE.data.hasUsageAccess),
-      maxVolumePct: Number(info && info.maxVolumePct) || 0,
-      installBlocked: !!(info && info.installBlocked)
+      isDeviceOwner: false,
+      hasUsageAccess: !!((USAGE.data && USAGE.data.hasUsageAccess)),
+      maxVolumePct: 0,
+      installBlocked: false
     };
-    DEVICE_STATE.data = out;
-    DEVICE_STATE.at = Date.now();
+    var info = bridgeJson(callBridge('getAppInfo', []));
+    if (info) {
+      out.isDeviceOwner = !!info.isDeviceOwner;
+      out.hasUsageAccess = !!info.hasUsageAccess;
+      out.maxVolumePct = Number(info.maxVolumePct) || 0;
+      out.installBlocked = !!info.installBlocked;
+      DEVICE_STATE.data = out;
+      DEVICE_STATE.at = Date.now();
+    }
     return out;
   }
 
@@ -11603,10 +11493,8 @@ var ART_ORDER = [
          (목록이 없으면 브리지가 없는 웹 미리보기 — 보내지 않는다) */
       apps: (function () {
         try {
-          /* 스냅샷 생성은 동기 경로이므로 네이티브 목록을 여기서 새로 요청하지 않는다.
-             시작 시 비동기 선조회가 끝나면 markDirty()로 다음 동기화에 포함된다. */
-          var list = installedApps;
-          if (!list || !list.length) return undefined;
+          var list = installedApps || loadInstalledApps(false) || [];
+          if (!list.length) return undefined;
           return list.slice(0, 120).map(function (a) { return { pkg: String(a.pkg).slice(0, 80), label: String(a.label).slice(0, 40) }; });
         } catch (e) { return undefined; }
       })()
@@ -11616,13 +11504,15 @@ var ART_ORDER = [
       var garage = window.ByeolGarage && window.ByeolGarage.snapshot ? window.ByeolGarage.snapshot() : null;
       if (garage) snap.garage = garage;
     } catch (e) {}
-    /* 부모님 폰 상단 배지: 지금 태블릿이 무엇을 하는지 */
-    try { snap.presence = presenceSnapshot(); } catch (e) {}
-    /* 부모님 폰 '리포트' 탭: 최근 30일 사용 기록 + 기기 상태 */
+    /* 부모님 폰 상단 배지: 지금 태블릿이 무엇을 하는지 — 태블릿 앱에서만 */
+    try { if (isTabletNative()) snap.presence = presenceSnapshot(); } catch (e) {}
+    /* 부모님 폰 '리포트' 탭: 최근 30일 사용 기록 + 기기 상태 — 태블릿 앱에서만 */
     try {
-      var usage = USAGE.data;
-      if (usage) snap.usage = usage;
-      snap.device = deviceState();
+      if (isTabletNative()) {
+        var usage = readUsageReport(false);
+        if (usage) snap.usage = usage;
+        snap.device = deviceState();
+      }
     } catch (e) {}
     return snap;
   }
@@ -11736,62 +11626,26 @@ var ART_ORDER = [
     } catch (e) {}
     return null;
   }
-  /* 태블릿에서 처리한 호출 상태를 가족 설정에 보고한다.
-     이 값은 기기 클라이언트 보고이며 서버가 화면 표시 자체를 증명하는 것은 아니다. */
-  function reportRemoteCommandAck(cmd, status) {
-    try {
-      var family = window.ByeolFamily;
-      if (!cmd || !cmd.id || !family || typeof family.setLocalSettings !== 'function') return;
-      var id = String(cmd.id).slice(0, 90), at = Date.now();
-      var current = family.status && family.status().settings;
-      var history = current && Array.isArray(current.remoteCommandHistory) ? current.remoteCommandHistory.slice() : [];
-      var entry = {
-        id: id, status: status, at: at, createdAt: Number(cmd.createdAt) || 0,
-        kind: cmd.kind === 'praise' ? 'praise' : (cmd.kind === 'voice' ? 'voice' : 'preset'),
-        sender: String(cmd.sender || '').slice(0, 10), text: String(cmd.text || '').slice(0, 80)
-      };
-      var found = false;
-      for (var i = 0; i < history.length; i++) {
-        if (history[i] && history[i].id === id) { history[i] = entry; found = true; break; }
-      }
-      if (!found) history.push(entry);
-      history.sort(function (a, b) { return (Number(a.at) || 0) - (Number(b.at) || 0); });
-      family.setLocalSettings({
-        remoteCommandAck: { id: id, status: status, at: at },
-        remoteCommandHistory: history.slice(-20)
-      });
-    } catch (e) {}
-  }
-
   /* 도래 호출 오버레이 — 부모님의 부름·칭찬을 아이 화면에 크게 보여 준다.
      한 번 본 명령(같은 id)은 다시 띄우지 않고, 칭찬 보너스 별도 한 번만 준다. */
   function showRemoteCall(cmd, voiceClip, voice) {
     if (!cmd || typeof cmd !== 'object' || !cmd.id) return;
-    var id = String(cmd.id).slice(0, 90);
-    var created = Number(cmd.createdAt) || 0;
-    var seenIds = [];
+    var id = String(cmd.id).slice(0, 90), seenList = [];
     try {
-      var rawSeen = localStorage.getItem('byeol-remote-call-seen-v2') || '[]';
-      var parsedSeen = JSON.parse(rawSeen);
-      if (Array.isArray(parsedSeen)) seenIds = parsedSeen.filter(function (v) {
-        return typeof v === 'string' && v.length <= 90;
-      }).slice(-99);
-      else if (typeof rawSeen === 'string' && rawSeen && rawSeen !== '[]') seenIds = [rawSeen.slice(0, 90)];
-      /* v1 단일 ID 기록을 마이그레이션한다. */
-      var legacySeen = localStorage.getItem('byeol-remote-call-seen-v1') || '';
-      if (legacySeen && seenIds.indexOf(legacySeen) < 0) seenIds.push(legacySeen.slice(0, 90));
+      var rawSeen = localStorage.getItem('byeol-remote-call-seen-v1') || '';
+      if (rawSeen.charAt(0) === '[') {
+        var parsed = JSON.parse(rawSeen);
+        if (Array.isArray(parsed)) seenList = parsed.filter(function (x) { return typeof x === 'string'; });
+      } else if (rawSeen) {
+        seenList = [rawSeen];   /* 예전 형식(한 개만 저장) */
+      }
     } catch (e) {}
-    if (seenIds.indexOf(id) >= 0) return;
-    if (created && (Date.now() - created > 12 * 60 * 60 * 1000 || created > Date.now() + 60000)) {
-      reportRemoteCommandAck(cmd, 'expired');
-      return;
-    }
-    /* 표시보다 먼저 영속 기록해 새로고침·재동기화로 칭찬 별이 중복 지급되지 않게 한다. */
-    seenIds.push(id);
-    seenIds = seenIds.slice(-100);
-    try { localStorage.setItem('byeol-remote-call-seen-v2', JSON.stringify(seenIds)); } catch (e) {}
-    try { localStorage.setItem('byeol-remote-call-seen-v1', id); } catch (e) {}
-
+    if (seenList.indexOf(id) >= 0) return;
+    var created = Number(cmd.createdAt) || 0;
+    if (created && Date.now() - created > 12 * 60 * 60 * 1000) return;
+    seenList.push(id);
+    seenList = seenList.slice(-50);
+    try { localStorage.setItem('byeol-remote-call-seen-v1', JSON.stringify(seenList)); } catch (e) {}
     var old = document.getElementById('byeolRemoteCall');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     stopRemoteCallAudio();
@@ -11905,7 +11759,6 @@ var ART_ORDER = [
     ok.className = 'brc-ok'; ok.type = 'button';
     ok.textContent = isPraise ? '좋아! 고마워 ❤️' : '알겠어요!';
     ok.addEventListener('click', function () {
-      reportRemoteCommandAck(cmd, 'acknowledged');
       stopRemoteCallAudio();
       if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
     });
@@ -11918,7 +11771,6 @@ var ART_ORDER = [
     card.appendChild(actions);
     wrap.appendChild(card);
     document.body.appendChild(wrap);
-    reportRemoteCommandAck(cmd, 'shown');
 
     if (isPraise) {
       var colors = ['#ff5b8a', '#ffd34f', '#61c9ff', '#9a83ff', '#69d99b', '#ff9c50'];
@@ -11967,14 +11819,24 @@ var ART_ORDER = [
   function saveLastScreenOffAt(at) {
     try { window.localStorage.setItem(SCREEN_OFF_KEY, String(at)); } catch (e) {}
   }
-  async function handleScreenOffAt(value) {
+  function handleScreenOffAt(value) {
     var at = typeof value === 'number' && isFinite(value) ? value : 0;
-    if (at <= 0 || at <= lastScreenOffAt()) return false;
-    saveLastScreenOffAt(at);
-    if (Math.abs(Date.now() - at) > 2 * 60 * 1000) return false;
-    var bridge = window.YuminSecureBridge;
-    if (!bridge || !bridge.available()) return false;
-    try { return !!(await bridge.screenOff()); } catch (e) { return false; }
+    if (at <= 0) return false;
+    if (at <= lastScreenOffAt()) return false;      /* 이미 처리한 요청 */
+    saveLastScreenOffAt(at);                         /* 결과와 상관없이 처리 표시(반복 방지) */
+    if (Math.abs(Date.now() - at) > 2 * 60 * 1000) return false;   /* 2분 넘은 값은 무시 */
+    var host = null;
+    try {
+      if (window.YuminLauncherBridge && typeof window.YuminLauncherBridge.screenOff === 'function') {
+        host = window.YuminLauncherBridge;
+      } else if (window.YuminHost && typeof window.YuminHost.screenOff === 'function') {
+        host = window.YuminHost;
+      }
+    } catch (e) { host = null; }
+    if (!host) return false;                         /* 웹 미리보기 — 앱에서만 꺼진다 */
+    var ok = false;
+    try { ok = !!host.screenOff(); } catch (e) { ok = false; }
+    return ok;
   }
 
   /* ── 부모님 폰에서 보낸 기기 설정 (v0.9.21) ──
@@ -11983,40 +11845,9 @@ var ART_ORDER = [
      · hiddenApps    — 런처에서 숨긴 앱 (목록에서 감추고, 기기 소유자면 실제로도 숨김)
      · uninstallReq  — 앱 제거 요청 1회 ({id,pkg,at})
      같은 값을 되풀이해 보내지 않도록 마지막으로 적용한 값을 localStorage 에 남긴다. */
-  /* 네이티브 OTA 결과는 태블릿에서 보호자가 직접 확인한 뒤 설치를 진행한다. */
-  window.YuminUpdate = window.YuminUpdate || {};
-  window.YuminUpdate.onCheckResult = function (raw) {
-    var result = bridgeJson(raw);
-    if (!result || !result.ok) { toast((result && result.error) || '업데이트 확인에 실패했어요.'); return; }
-    if (!result.hasUpdate) { toast('유민이 태블릿은 최신 버전이에요.'); return; }
-    var message = '새 버전 ' + (result.latestVersionName || '') + '이 있어요.\\n현재 버전: ' +
-      (result.currentVersionName || '알 수 없음') + '\\n태블릿에서 설치를 진행할까요?';
-    if (!window.confirm(message)) return;
-    var bridge = window.YuminSecureBridge;
-    if (!bridge || !bridge.available()) { toast('태블릿 네이티브 설치 기능을 찾을 수 없어요.'); return; }
-    bridge.installUpdate(String(result.apkUrl || ''), String(result.sha256 || ''))
-      .catch(function () { toast('업데이트 설치 준비를 시작하지 못했어요.'); });
-  };
-  window.YuminUpdate.onInstallState = function (raw) {
-    var result = bridgeJson(raw);
-    if (!result) { toast('업데이트 상태를 확인하지 못했어요.'); return; }
-    toast(result.message || result.phase || '업데이트 상태가 변경됐어요.');
-  };
-
-  window.YuminScreenShare = window.YuminScreenShare || {};
-  window.YuminScreenShare.onConsentResult = function (raw) {
-    var result = bridgeJson(raw);
-    if (!result) return;
-    if (result.granted) {
-      toast('화면 공유 권한을 허용했어요. 영상 연결 기능은 아직 준비 중이에요.');
-    } else {
-      toast('화면 공유를 시작하지 않았어요.');
-    }
-  };
-
   var PARENT_DEV_KEY = 'byeol-parent-device-v1';
   function parentDeviceState() {
-    var st = { maxVolumePct: -1, blockInstall: null, hiddenApps: [], uninstallId: '', otaId: '', screenShareId: '' };
+    var st = { maxVolumePct: -1, blockInstall: null, hiddenApps: [], uninstallId: '' };
     try {
       var o = JSON.parse(window.localStorage.getItem(PARENT_DEV_KEY) || 'null');
       if (o && typeof o === 'object') {
@@ -12024,8 +11855,6 @@ var ART_ORDER = [
         if (typeof o.blockInstall === 'boolean') st.blockInstall = o.blockInstall;
         if (Object.prototype.toString.call(o.hiddenApps) === '[object Array]') st.hiddenApps = o.hiddenApps.map(String);
         st.uninstallId = String(o.uninstallId || '');
-        st.otaId = String(o.otaId || '');
-        st.screenShareId = String(o.screenShareId || '');
       }
     } catch (e) {}
     return st;
@@ -12033,101 +11862,66 @@ var ART_ORDER = [
   function saveParentDeviceState(st) {
     try { window.localStorage.setItem(PARENT_DEV_KEY, JSON.stringify(st)); } catch (e) {}
   }
+  function callBridge(name, args) {
+    var bridge = window.YuminLauncherBridge;
+    if (!bridge || typeof bridge[name] !== 'function') return null;
+    try { return bridge[name].apply(bridge, args || []); } catch (e) { return null; }
+  }
   function bridgeJson(raw) {
     if (raw == null) return null;
     if (typeof raw === 'object') return raw;
     try { return JSON.parse(String(raw)); } catch (e) { return null; }
   }
   function applyParentDeviceSettings(s) {
-    if (!s) return Promise.resolve();
-    var bridge = window.YuminSecureBridge;
-    if (!bridge || !bridge.available()) return Promise.resolve();
+    if (!s) return;
     var st = parentDeviceState();
-    return (async function () {
-      var ota = s.otaRequest;
-      if (ota && ota.id) {
-        var otaId = String(ota.id).slice(0, 90);
-        if (otaId !== st.otaId) {
-          st.otaId = otaId;
-          saveParentDeviceState(st);
-          if (ota.at && Math.abs(Date.now() - Number(ota.at)) <= 5 * 60 * 1000) {
-            try { await bridge.checkForUpdate(); }
-            catch (e) { toast('네이티브 앱에서만 업데이트를 확인할 수 있어요.'); }
-          }
-        }
-      }
-      var ss = s.screenShareRequest;
-      if (ss && ss.id) {
-        var screenShareId = String(ss.id).slice(0, 90);
-        if (screenShareId !== st.screenShareId) {
-          st.screenShareId = screenShareId;
-          saveParentDeviceState(st);
-          if (ss.at && Math.abs(Date.now() - Number(ss.at)) <= 5 * 60 * 1000) {
-            try { await bridge.requestScreenShareConsent(); }
-            catch (e) { toast('태블릿 네이티브 앱에서만 화면 공유를 요청할 수 있어요.'); }
-          }
-        }
-      }
-      if (typeof s.maxVolumePct === 'number') {
-        var pct = Math.max(0, Math.min(100, Math.round(s.maxVolumePct)));
-        if (pct !== st.maxVolumePct) {
-          try {
-            if (await bridge.setMaxVolumePct(pct)) {
-              st.maxVolumePct = pct;
-              saveParentDeviceState(st);
-            }
-          } catch (e) {}
-        }
-      }
-      if (typeof s.blockInstall === 'boolean' && s.blockInstall !== st.blockInstall) {
-        try {
-          var result = bridgeJson(await bridge.setInstallBlocked(!!s.blockInstall));
-          if (result && result.ok) {
-            st.blockInstall = !!s.blockInstall;
-            saveParentDeviceState(st);
-          }
-        } catch (e) {}
-      }
-      var want = Object.prototype.toString.call(s.hiddenApps) === '[object Array]' ? s.hiddenApps.map(String).slice(0, 80) : [];
-      if (want.join(',') !== st.hiddenApps.join(',')) {
-        for (var i = 0; i < want.length; i++) {
-          if (st.hiddenApps.indexOf(want[i]) < 0) {
-            try { await bridge.setAppHidden(want[i], true); } catch (e) {}
-          }
-        }
-        for (var j = 0; j < st.hiddenApps.length; j++) {
-          if (want.indexOf(st.hiddenApps[j]) < 0) {
-            try { await bridge.setAppHidden(st.hiddenApps[j], false); } catch (e) {}
-          }
-        }
-        st.hiddenApps = want;
+    /* 최대 볼륨 상한 */
+    if (typeof s.maxVolumePct === 'number') {
+      var pct = Math.max(0, Math.min(100, Math.round(s.maxVolumePct)));
+      if (pct !== st.maxVolumePct && callBridge('setMaxVolumePct', [pct]) !== null) {
+        st.maxVolumePct = pct;
         saveParentDeviceState(st);
       }
-      var req = s.uninstallReq;
-      if (req && req.pkg) {
-        var reqId = String(req.id || (req.pkg + ':' + req.at));
-        if (reqId !== st.uninstallId) {
-          st.uninstallId = reqId;
-          saveParentDeviceState(st);
-          if (!req.at || Math.abs(Date.now() - req.at) <= 5 * 60 * 1000) {
-            try { await bridge.uninstallApp(String(req.pkg)); } catch (e) {}
-          }
+    }
+    /* 새 앱 설치 막기 */
+    if (typeof s.blockInstall === 'boolean' && s.blockInstall !== st.blockInstall) {
+      var r = bridgeJson(callBridge('setInstallBlocked', [!!s.blockInstall]));
+      if (r && r.ok) {
+        st.blockInstall = !!s.blockInstall;
+        saveParentDeviceState(st);
+      }
+    }
+    /* 숨긴 앱 — 새로 넣은 앱은 숨기고, 목록에서 빠진 앱은 다시 보이게 */
+    var want = Object.prototype.toString.call(s.hiddenApps) === '[object Array]' ? s.hiddenApps.map(String) : [];
+    if (want.join(',') !== st.hiddenApps.join(',')) {
+      var i;
+      for (i = 0; i < want.length; i++) {
+        if (st.hiddenApps.indexOf(want[i]) < 0) callBridge('setAppHidden', [want[i], true]);
+      }
+      for (i = 0; i < st.hiddenApps.length; i++) {
+        if (want.indexOf(st.hiddenApps[i]) < 0) callBridge('setAppHidden', [st.hiddenApps[i], false]);
+      }
+      st.hiddenApps = want.slice(0, 80);
+      saveParentDeviceState(st);
+    }
+    /* 앱 제거 요청 — 마지막으로 처리한 요청과 다를 때 한 번만 (5분 지난 요청은 버린다) */
+    var req = s.uninstallReq;
+    if (req && req.pkg) {
+      var reqId = String(req.id || (req.pkg + ':' + req.at));
+      if (reqId !== st.uninstallId) {
+        st.uninstallId = reqId;
+        saveParentDeviceState(st);
+        if (!req.at || Math.abs(Date.now() - req.at) <= 5 * 60 * 1000) {
+          callBridge('uninstallApp', [String(req.pkg)]);
         }
       }
-    })();
+    }
   }
 
   function applySyncSettings(s, extra) {
     if (!s) return;
-    try { handleScreenOffAt(s.screenOffAt).catch(function () {}); } catch (e) {}
-    try { applyParentDeviceSettings(s).catch(function () {}); } catch (e) {}
-    /* 앱별 하루 사용 제한 설정은 새 보안 브리지로 전달한다. */
-    try {
-      var nativeBridge = window.YuminSecureBridge;
-      if (nativeBridge && nativeBridge.available()) {
-        nativeBridge.setAppTimeLimits(JSON.stringify(s.appTimeLimits || {})).catch(function () {});
-      }
-    } catch (e) {}
+    try { handleScreenOffAt(s.screenOffAt); } catch (e) {}
+    try { applyParentDeviceSettings(s); } catch (e) {}
     try { if (typeof renderAppDrawer === 'function') renderAppDrawer(); } catch (e) {}
     try {
       if (s.remoteCommand) showRemoteCall(s.remoteCommand, s.voiceClip, voiceClipFor(s, s.remoteCommand));
@@ -12247,14 +12041,6 @@ var ART_ORDER = [
     saveState();
   }
   renderAll();
-  /* 태블릿 앱 목록·사용량·기기 상태는 새 보안 브리지에서 미리 읽어 부모 앱 동기화에 사용한다. */
-  if (bridgeInstalledApps()) {
-    loadInstalledApps(false).then(function () {
-      if (typeof renderAppDrawer === 'function') renderAppDrawer();
-    }).catch(function () {});
-  }
-  readUsageReport(false).catch(function () {});
-  refreshNativeInfo(false).catch(function () {});
   claimStoryStars();
   /* 이야기 페이지에서 돌아오면(뒤로가기·앱 전환) 바로 받는다 */
   document.addEventListener('visibilitychange', function () { if (!document.hidden) claimStoryStars(); });

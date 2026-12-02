@@ -36,8 +36,6 @@
     bonusDate: '',          /* 오늘만 연장한 날짜 */
     bonusMinutes: 0,        /* 오늘만 연장한 시간(분) */
     remoteCommand: null,     /* 부모 폰에서 보낸 1회성 호출 */
-    remoteCommandAck: null,   /* 태블릿이 보고한 호출 표시/확인 상태 */
-    remoteCommandHistory: [], /* 최근 20건의 호출 처리 이력 */
     voiceClip: null,          /* 부모가 방금 녹음한 짧은 음성(1회용) */
     voices: null,             /* 저장해 둔 엄마·아빠 목소리 {mom,dad} */
     promises: null,           /* 약속 쿠폰 목표 [{id,emoji,title,need,base,createdAt,doneAt}] */
@@ -46,10 +44,7 @@
     maxVolumePct: 0,          /* 부모님이 정한 최대 볼륨 상한(%) — 0 이면 해제 */
     blockInstall: false,      /* 새 앱 설치·구매 차단 (기기 소유자일 때만 실제로 걸린다) */
     hiddenApps: null,         /* 런처에서 숨긴 앱 패키지 목록 */
-    appTimeLimits: {},       /* 앱별 하루 허용 시간(분), 0/누락은 제한 없음 */
     uninstallReq: null,       /* 부모님이 보낸 앱 제거 요청 {id,pkg,at} — 1회만 처리 */
-    otaRequest: null,         /* 보호자가 보낸 네이티브 OTA 확인 요청 {id,at} */
-    screenShareRequest: null, /* 보호자가 보낸 화면 공유 승인 요청 {id,at} */
     pushSubs: null            /* 부모님 폰 잠금화면 웹 푸시 구독 [{endpoint,keys:{p256dh,auth},at,ua}] */
   };
 
@@ -515,24 +510,6 @@
             text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
             stars: Math.min(5, Math.max(0, Math.round(num(rc.stars, 0)))),
             createdAt: num(rc.createdAt, 0) } : null;
-      var ack = s.remoteCommandAck;
-      out.remoteCommandAck = (ack && typeof ack === 'object'
-        && typeof ack.id === 'string' && /^[A-Za-z0-9_-]{1,90}$/.test(ack.id)
-        && ['shown', 'acknowledged', 'expired'].indexOf(ack.status) >= 0
-        && num(ack.at, 0) > 0)
-        ? { id: ack.id, status: ack.status, at: num(ack.at, 0) } : null;
-      var rawHistory = Array.isArray(s.remoteCommandHistory) ? s.remoteCommandHistory : [];
-      out.remoteCommandHistory = rawHistory.slice(-20).map(function (h) {
-        if (!h || typeof h !== 'object' || typeof h.id !== 'string'
-          || !/^[A-Za-z0-9_-]{1,90}$/.test(h.id)
-          || ['shown', 'acknowledged', 'expired'].indexOf(h.status) < 0) return null;
-        return {
-          id: h.id, status: h.status, at: Math.max(0, num(h.at, 0)),
-          createdAt: Math.max(0, num(h.createdAt, 0)),
-          kind: h.kind === 'praise' ? 'praise' : (h.kind === 'voice' ? 'voice' : 'preset'),
-          sender: String(h.sender || '').slice(0, 10), text: String(h.text || '').slice(0, 80)
-        };
-      }).filter(Boolean);
       var vc = s.voiceClip;
       var vd = vc && typeof vc.data === 'string' ? vc.data : '';
       out.voiceClip = (vd.length <= 140000 && /^data:audio\/(?:webm|mp4|ogg|mpeg)(?:;[^,]*)?;base64,/.test(vd))
@@ -541,20 +518,6 @@
       /* v0.9.21: 최대 볼륨 상한 · 설치 차단 · 숨긴 앱 · 앱 제거 요청 */
       out.maxVolumePct = Math.min(100, Math.max(0, Math.round(num(s.maxVolumePct, 0))));
       out.blockInstall = !!s.blockInstall;
-      var ota = s.otaRequest;
-      if (ota && typeof ota === 'object' && ota.id) {
-        out.otaRequest = {
-          id: String(ota.id).slice(0, 90),
-          at: Math.max(0, Math.round(num(ota.at, 0)))
-        };
-      }
-      var ss = s.screenShareRequest;
-      if (ss && typeof ss === 'object' && ss.id) {
-        out.screenShareRequest = {
-          id: String(ss.id).slice(0, 90),
-          at: Math.max(0, Math.round(num(ss.at, 0)))
-        };
-      }
       var ur = s.uninstallReq;
       if (ur && typeof ur === 'object') {
         var urPkg = String(ur.pkg || '').trim().slice(0, 80);
@@ -570,16 +533,6 @@
     out.pushSubs = normalizePushSubs(s && s.pushSubs);
     out.voices = normalizeVoices(s && s.voices);
     out.hiddenApps = normalizeHiddenApps(s && s.hiddenApps);
-    out.appTimeLimits = (function () {
-      var out = {}, src = s && s.appTimeLimits;
-      if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
-      Object.keys(src).slice(0, 80).forEach(function (pkg) {
-        if (!/^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$/.test(pkg)) return;
-        var mins = Math.max(0, Math.min(360, Math.round(num(src[pkg], 0))));
-        if (mins > 0) out[pkg] = mins;
-      });
-      return out;
-    })();
     out.promises = normalizePromises(s && s.promises);
     out.slots = normalizeSlots(s && s.slots);
     return out;
@@ -1178,7 +1131,7 @@
   }
 
   /* ── 서버 통신 ─────────────────────────────────────────── */
-  var state = { busy: false, error: '', lastSync: cfg.lastSync || 0, pending: false };
+  var state = { busy: false, error: '', lastSync: cfg.lastSync || 0, pending: false, manual: false, nextTryAt: 0 };
   var listeners = [];
   function emit() {
     for (var i = 0; i < listeners.length; i++) {
@@ -1195,6 +1148,7 @@
       email: (cfg.session && cfg.session.user && cfg.session.user.email) || cfg.email || '',
       lastSync: state.lastSync,
       busy: state.busy,
+      manual: state.manual,
       pending: state.pending,
       error: state.error,
       expired: !signedIn() && !!cfg.expired,
@@ -1327,6 +1281,10 @@
     }
     /* 동기화 중에 바뀐 기록을 놓치지 않게, 끝나는 대로 한 번 더 돈다 */
     if (state.busy) { state.rerun = true; return Promise.resolve(false); }
+    /* 실패한 뒤에는 60초 쉬었다가 다시 시도한다(짧은 간격 재시도로 서버를 두드리지 않게).
+       부모님이 '지금 동기화'를 누른 경우(force)에는 바로 시도한다. */
+    if (!force && state.nextTryAt && nowMs() < state.nextTryAt) return Promise.resolve(false);
+    state.manual = !!force;
     state.busy = true; state.error = ''; emit();
     var prevSettings = settings();
 
@@ -1400,13 +1358,17 @@
       .then(function (ok) {
         var again = state.rerun;
         state.rerun = false;
-        state.busy = false; state.pending = !!again; state.error = ''; emit();
+        state.busy = false; state.pending = !!again; state.error = ''; state.manual = false;
+        state.nextTryAt = 0;
+        emit();
         if (again) setTimeout(function () { syncNow(false); }, 0);
         return ok;
       })
       .catch(function (e) {
         state.busy = false;
-        state.rerun = false;   /* 실패하면 다음 60초 주기에 다시 시도한다 */
+        state.manual = false;
+        state.rerun = false;   /* 실패하면 60초 뒤에 다시 시도한다 */
+        state.nextTryAt = nowMs() + 60000;
         if (e && (e.expired || (e.code === 'signed_out' && signedIn()))) {
           /* 서버가 토큰을 거절했다 — 세션 삭제 + 만료 표시 */
           dropExpiredSession();
@@ -1526,16 +1488,9 @@
   var ROLE_LABEL = { mom: '👩 엄마', dad: '👨 아빠' };
 
   function newSixDigit() {
-    if (!global.crypto || typeof global.crypto.getRandomValues !== 'function') {
-      throw new Error('secure_random_unavailable');
-    }
-    var limit = Math.floor(4294967296 / 900000) * 900000;
-    var values = new Uint32Array(1);
-    for (var i = 0; i < 8; i++) {
-      global.crypto.getRandomValues(values);
-      if (values[0] < limit) return String(100000 + (values[0] % 900000));
-    }
-    throw new Error('secure_random_unavailable');
+    var n = 0;
+    try { n = crypto.getRandomValues(new Uint32Array(1))[0]; } catch (e) { n = Math.floor(Math.random() * 900000); }
+    return String(100000 + (n % 900000));
   }
   function famRows(path) { return request('GET', path); }
 
@@ -1544,8 +1499,7 @@
     if (!uid) return Promise.resolve('');
     var code = newSixDigit();
     return request('POST', '/rest/v1/family_invites',
-      { code: code, family_id: getFamilyId(), created_by: uid,
-        expires_at: new Date(nowMs() + 15 * 60 * 1000).toISOString() },
+      { code: code, family_id: getFamilyId(), created_by: uid },
       { 'Prefer': 'return=minimal' })
       .then(function () { return code; })
       .catch(function (e) {
@@ -1565,7 +1519,7 @@
     famCode.loading = true;
     renderFamCode();
     var fid = encodeURIComponent(getFamilyId());
-    return request('GET', '/rest/v1/family_invites?family_id=eq.' + fid + '&expires_at=gt.' + encodeURIComponent(new Date(nowMs()).toISOString()) + '&select=code,created_at,expires_at&order=created_at.desc&limit=1')
+    return request('GET', '/rest/v1/family_invites?family_id=eq.' + fid + '&select=code,created_at&order=created_at.desc&limit=1')
       .then(function (rows) {
         var row = rows && rows[0];
         var code = row && /^[0-9]{6}$/.test(String(row.code)) ? String(row.code) : '';
@@ -1834,7 +1788,7 @@
     if (onBox) onBox.hidden = !on;
     if (stateEl) {
       stateEl.textContent = on
-        ? (st.busy ? '동기화하는 중…' : (st.error || '연결됨 · 부모 폰과 같은 기록을 써요'))
+        ? ((st.busy && st.manual) ? '동기화하는 중…' : (st.error || '연결됨 · 부모 폰과 같은 기록을 써요'))
         : (st.expired ? '로그인이 만료됐어요 (다시 로그인해 주세요)'
           : (endpoint() ? '아직 연결하지 않았어요 (이 태블릿에만 저장 중)' : '서버 주소가 설정되지 않았어요'));
       stateEl.setAttribute('data-on', on ? '1' : '0');

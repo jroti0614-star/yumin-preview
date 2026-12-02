@@ -182,6 +182,19 @@ main{padding:14px 16px 0;}
 .claim-row:first-child{border-top:none;}
 .claim-row .grow{flex:1 1 auto;min-width:0;}
 .claim-row small{display:block;color:var(--sub);font-size:11px;margin-top:2px;}
+.claim-row .grow div{word-break:keep-all;line-height:1.35;}
+/* 아이가 연 약속 — 미완료는 바로, 완료는 접어서 + 행마다 삭제 */
+.claims-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;flex-wrap:wrap;}
+.claims-head h3{margin:0;}
+.mini.danger{border-color:#f7cdd4;background:#fff5f6;color:#c0324a;}
+.claim-del{padding:6px 9px;font-size:11px;}
+.claim-row .claim-tag{display:inline-block;font-size:10.5px;font-weight:800;color:#2f8a5b;background:#f2fbf5;border:1px solid #bfe6c8;border-radius:999px;padding:4px 9px;}
+.claims-done{margin-top:10px;border-top:1px solid #f1eefb;padding-top:8px;}
+.claims-done>summary{cursor:pointer;list-style:none;font-size:12px;font-weight:800;color:#8b86a6;padding:6px 0;display:flex;align-items:center;gap:5px;}
+.claims-done>summary::-webkit-details-marker{display:none;}
+.claims-done>summary::after{content:'▼';margin-left:auto;font-size:10px;color:#a49fc0;}
+.claims-done[open]>summary::after{content:'▲';}
+.claims-done .claim-row{opacity:.9;}
 
 /* ── 앱 연결 ──────────────────────────────────────── */
 .slot-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1eefb;}
@@ -229,9 +242,10 @@ main{padding:14px 16px 0;}
   box-shadow:0 12px 30px rgba(20,14,50,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;max-width:88vw;text-align:center;}
 #pToast.on{opacity:1;transform:translate(-50%,0);}
 /* ── v0.9.21 · 탭 5개 (리포트 추가) ─────────────────── */
-.tabs{grid-template-columns:repeat(5,1fr);}
-.tab{font-size:10px;padding:9px 1px 10px;}
+.tabs{grid-template-columns:repeat(6,1fr);}
+.tab{font-size:9.5px;padding:9px 1px 10px;}
 .tab span{font-size:15px;}
+@media (max-width:380px){.tab{font-size:9px;}.tab span{font-size:14px;}}
 /* ── v0.9.21 · 배터리 배지 ───────────────────────────── */
 .presence-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .battery-pill{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;
@@ -289,6 +303,13 @@ main{padding:14px 16px 0;}
 .device-card .dsc-now{margin:10px 0 0;font-size:17px;font-weight:900;color:#2f2b52;letter-spacing:-.02em;}
 .device-card .dsc-meta{margin:4px 0 0;font-size:12.5px;color:#7b7699;}
 .device-card .dsc-off{margin:8px 0 0;font-size:12px;color:#9a7a2f;background:#fff8e3;border:1px solid #f3e3ae;border-radius:12px;padding:8px 10px;}
+/* 탭 바 바로 위(머리말 안)에 들어갈 때 — 머리말이 화면을 너무 많이 잡지 않게 한 단계 작게 */
+.app-head .device-card{margin:8px 0 2px;padding:9px 12px 10px;border-radius:16px;box-shadow:0 4px 14px rgba(80,60,160,.07);}
+.app-head .device-card .dsc-head{gap:6px;}
+.app-head .device-card .presence-pill,.app-head .device-card .battery-pill{padding:4px 10px;font-size:11.5px;gap:5px;}
+.app-head .device-card .dsc-now{margin:7px 0 0;font-size:14px;line-height:1.35;}
+.app-head .device-card .dsc-meta{margin:2px 0 0;font-size:11.5px;line-height:1.4;}
+.app-head .device-card .dsc-off{margin:6px 0 0;font-size:11px;padding:6px 9px;}
 /* ── 태블릿 앱 관리 접기/펼치기 ──────────────────────── */
 .app-mgmt{margin-top:12px;border-top:1px solid #ece9f7;padding-top:10px;}
 .app-mgmt>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:10px 12px;border-radius:14px;background:#f6f4ff;border:1px solid #e6e1f8;font-size:14px;color:#3b3570;}
@@ -318,17 +339,7 @@ main{padding:14px 16px 0;}
     <div class="sum"><b id="sumCoupon">–</b><span>소원 쿠폰</span></div>
   </div>
   <p class="sync-line" id="syncLine">부모님 계정으로 로그인하면 유민이 기록이 여기로 이어져요.</p>
-  <nav class="tabs" role="tablist" aria-label="부모님 메뉴">
-    <button class="tab on" type="button" role="tab" data-ptab="call" aria-selected="true"><span>📣</span>호출·칭찬</button>
-    <button class="tab" type="button" role="tab" data-ptab="time" aria-selected="false"><span>🕒</span>시간·취침</button>
-    <button class="tab" type="button" role="tab" data-ptab="wish" aria-selected="false"><span>🎙️</span>쿠폰·목소리</button>
-    <button class="tab" type="button" role="tab" data-ptab="acct" aria-selected="false"><span>⚙️</span>앱·계정</button>
-    <button class="tab" type="button" role="tab" data-ptab="report" aria-selected="false"><span>📊</span>리포트</button>
-  </nav>
-</header>
-
-<main>
-  <!-- 태블릿 상태(부모앱에서만 보는 기기 상태) -->
+  <!-- 태블릿 상태(부모앱에서만 보는 기기 상태) — 모든 탭 공통이라 탭 바 바로 위에 둔다 -->
   <section class="card device-card" id="deviceStatusCard" aria-label="태블릿 상태" hidden>
     <div class="dsc-head">
       <span class="presence-pill" id="presenceBadge" data-kind="off" role="status" hidden><span id="presenceText">태블릿 상태 확인 중</span></span>
@@ -338,6 +349,17 @@ main{padding:14px 16px 0;}
     <p class="dsc-meta" id="deviceMeta">오늘 사용 – · 마지막 확인 –</p>
     <p class="dsc-off" id="deviceOff" hidden>태블릿이 꺼져 있거나 인터넷이 없어요. 마지막으로 본 상태를 보여 드려요.</p>
   </section>
+  <nav class="tabs" role="tablist" aria-label="부모님 메뉴">
+    <button class="tab on" type="button" role="tab" data-ptab="call" aria-selected="true"><span>📣</span>호출·칭찬</button>
+    <button class="tab" type="button" role="tab" data-ptab="time" aria-selected="false"><span>🕒</span>시간·취침</button>
+    <button class="tab" type="button" role="tab" data-ptab="wish" aria-selected="false"><span>🎙️</span>쿠폰·목소리</button>
+    <button class="tab" type="button" role="tab" data-ptab="acct" aria-selected="false"><span>⚙️</span>앱·계정</button>
+    <button class="tab" type="button" role="tab" data-ptab="report" aria-selected="false"><span>📊</span>리포트</button>
+    <button class="tab" type="button" role="tab" data-ptab="premium" aria-selected="false"><span>✦</span>프리미엄</button>
+  </nav>
+</header>
+
+<main>
   <!-- 로그인 -->
   <section class="panel on" id="loginPanel">
     <div class="card" id="loginCard">
@@ -610,7 +632,10 @@ main{padding:14px 16px 0;}
 
       <div id="pList"></div>
 
-      <h3 style="margin-top:16px;">아이가 연 약속</h3>
+      <div class="claims-head">
+        <h3>아이가 연 약속</h3>
+        <button class="mini danger claim-clear" id="claimsClearDone" type="button" hidden>완료 기록 비우기</button>
+      </div>
       <div id="pClaims"><p class="hint" style="margin:2px 0;">아직 연 약속이 없어요.</p></div>
     </div>
   </section>
@@ -749,6 +774,33 @@ main{padding:14px 16px 0;}
     <p class="foot">태블릿 설정에서 <b>사용 정보 접근</b>을 허용해야 시간이 쌓여요.<br>허용하지 않으면 리포트가 비어 있어요.</p>
   </section>
 
+  <!-- ══════════ 6. 프리미엄 ══════════ -->
+  <section class="panel" id="panelPremium" hidden>
+    <div class="card" id="premiumAccessCard" style="border-color:#ded5ff;background:linear-gradient(145deg,#fff,#f7f4ff);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <h2>✦ 별별 탐험대 프리미엄</h2>
+        <span id="premiumStatusBadge" style="font-size:11px;font-weight:800;border-radius:99px;padding:5px 10px;background:#f0edf8;color:#77718e;">무료 이용 중</span>
+      </div>
+      <p class="hint" id="premiumStatusText">보호자 통합 관리 기능을 준비하고 있어요.</p>
+      <div class="summary-strip" style="grid-template-columns:repeat(2,1fr);margin:10px 0;">
+        <div class="sum"><b id="premiumPlanName">FREE</b><span>이용 등급</span></div>
+        <div class="sum"><b id="premiumExpiry">—</b><span>이용 기간</span></div>
+      </div>
+      <h3 style="margin-top:14px;">프리미엄 기능 로드맵</h3>
+      <div class="row"><span class="label">자녀 보호 고급 설정<small>요일별 시간표 · 앱별 제한 · 원격 잠금</small></span><b>준비 중</b></div>
+      <div class="row"><span class="label">기기 상태 모니터링<small>배터리 · 저장공간 · 네트워크</small></span><b>준비 중</b></div>
+      <div class="row"><span class="label">원격 관리<small>화면 공유 · 권한 기반 원격 지원</small></span><b>개발 예정</b></div>
+      <div class="row"><span class="label">업데이트 관리<small>OTA 확인 · 버전 관리</small></span><b>기반 구축 중</b></div>
+      <p class="hint" style="margin-top:10px;">현재 프리미엄 활성화는 이 부모 기기에서만 적용되는 개발·테스트용입니다. 실제 결제나 서버 인증은 연결되어 있지 않아요.</p>
+      <div class="btns">
+        <button class="btn primary" id="premiumTestActivate" type="button">테스트용 프리미엄 활성화</button>
+        <button class="btn" id="premiumTestDeactivate" type="button">테스트 해제</button>
+      </div>
+      <p class="state" id="premiumTestState" role="status"></p>
+    </div>
+    <p class="foot">프리미엄 기능은 앞으로 붙일 보호자 기능의 준비 단계예요.<br>지금은 태블릿·부모앱 모두 무료로 모든 기능을 쓸 수 있어요.</p>
+  </section>
+
 </main>
 
 <!-- 화면 잠금 -->
@@ -826,6 +878,66 @@ main{padding:14px 16px 0;}
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   function clamp(n, a, b) { return Math.min(b, Math.max(a, Math.round(n))); }
   function num(v, d) { return typeof v === 'number' && isFinite(v) ? v : d; }
+
+  /* ── 프리미엄 권한 v1: 개발 단계의 계정별 로컬 테스트 권한 ── */
+  var PREMIUM_TEST_PREFIX = 'byeol-premium-test-v1:';
+  function premiumAccountKey() {
+    var u = (cfg.session && cfg.session.user) || {};
+    var key = String(u.id || u.email || cfg.email || '').trim().toLowerCase();
+    return key ? PREMIUM_TEST_PREFIX + key : '';
+  }
+  function premiumEntitlement() {
+    var key = premiumAccountKey();
+    if (!key) return { active: false, mode: 'free', source: 'none', expiresAt: 0 };
+    try {
+      var value = JSON.parse(localStorage.getItem(key) || 'null');
+      if (value && value.active === true && value.mode === 'test' && num(value.expiresAt, 0) > Date.now()) {
+        return { active: true, mode: 'test', source: 'local-test', expiresAt: num(value.expiresAt, 0) };
+      }
+    } catch (e) {}
+    return { active: false, mode: 'free', source: 'none', expiresAt: 0 };
+  }
+  function isPremium(feature) {
+    var entitlement = premiumEntitlement();
+    if (!entitlement.active) return false;
+    var testFeatures = ['advanced_protection', 'device_monitoring', 'remote_management', 'ota_management', 'usage_reports'];
+    return !feature || testFeatures.indexOf(String(feature)) >= 0;
+  }
+  function setPremiumTest(active) {
+    var key = premiumAccountKey();
+    if (!key) { toast('먼저 부모님 계정으로 로그인해 주세요.'); return; }
+    if (active) {
+      var expiresAt = Date.now() + (7 * 24 * 60 * 60 * 1000);
+      localStorage.setItem(key, JSON.stringify({ version: 1, active: true, mode: 'test', issuedAt: Date.now(), expiresAt: expiresAt }));
+      toast('테스트용 프리미엄을 7일간 활성화했어요.');
+    } else {
+      localStorage.removeItem(key);
+      toast('테스트용 프리미엄을 해제했어요.');
+    }
+    renderPremium();
+  }
+  function renderPremium() {
+    var ent = premiumEntitlement();
+    var badge = $('premiumStatusBadge'), status = $('premiumStatusText');
+    var plan = $('premiumPlanName'), expiry = $('premiumExpiry');
+    var activate = $('premiumTestActivate'), deactivate = $('premiumTestDeactivate');
+    if (badge) {
+      badge.textContent = ent.active ? 'TEST PREMIUM' : '무료 이용 중';
+      badge.style.background = ent.active ? '#e9f8ef' : '#f0edf8';
+      badge.style.color = ent.active ? '#247a4b' : '#77718e';
+    }
+    if (status) status.textContent = ent.active
+      ? '개발자 테스트 권한이 활성화됐어요. 실제 구독이나 결제 상태는 아닙니다.'
+      : '현재 무료 등급이에요. 테스트 활성화로 프리미엄 권한 구조를 확인할 수 있어요.';
+    if (plan) plan.textContent = ent.active ? 'TEST' : 'FREE';
+    if (expiry) expiry.textContent = ent.active && ent.expiresAt ? new Date(ent.expiresAt).toLocaleDateString('ko-KR') + '까지' : '무기한';
+    if (activate) activate.disabled = ent.active;
+    if (deactivate) deactivate.disabled = !ent.active;
+    var state = $('premiumTestState');
+    if (state) state.textContent = ent.active
+      ? '테스트 권한 적용됨 · 이 브라우저/기기에서만 유효 · 7일 후 자동 만료'
+      : '테스트 권한은 로그인 계정별로 이 기기에만 저장됩니다.';
+  }
 
   var toastTimer = null;
   function toast(msg) {
@@ -1098,7 +1210,7 @@ main{padding:14px 16px 0;}
   }
 
   /* ── 화면 ─────────────────────────────────────────────── */
-  var PTABS = ['call', 'time', 'wish', 'acct', 'report'];
+  var PTABS = ['call', 'time', 'wish', 'acct', 'report', 'premium'];
   var curTab = 'call';
   try { var savedTab = localStorage.getItem(TAB_KEY) || ''; if (PTABS.indexOf(savedTab) >= 0) curTab = savedTab; } catch (e) {}
 
@@ -1120,11 +1232,12 @@ main{padding:14px 16px 0;}
     if (panels.length) {
       for (var j = 0; j < panels.length; j++) panels[j].hidden = panels[j].getAttribute('data-ptab-panel') !== name;
     }
-    var map = { call: 'panelCall', time: 'panelTime', wish: 'panelWish', acct: 'panelAcct', report: 'panelReport' };
+    var map = { call: 'panelCall', time: 'panelTime', wish: 'panelWish', acct: 'panelAcct', report: 'panelReport', premium: 'panelPremium' };
     PTABS.forEach(function (k) {
       var el = $(map[k]);
       if (el) el.hidden = !loggedIn || (k !== name);
     });
+    if (name === 'premium') renderPremium();
     if ($('loginPanel')) $('loginPanel').hidden = signed;
     if ($('joinPanel')) $('joinPanel').hidden = !signed || !!member || !memberLoaded;
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
@@ -1158,6 +1271,7 @@ main{padding:14px 16px 0;}
       }
     }
     renderPresence();
+    try { renderPremium(); } catch (e) {}
   }
 
   function setToggle(btn, on) {
@@ -1480,51 +1594,153 @@ main{padding:14px 16px 0;}
     var box = $('pClaims');
     if (!box) return;
     box.innerHTML = '';
+    var promises = settings ? settings.promises : [];
+    var dead = claimDeletedSet();
     var reqs = (book && Array.isArray(book.requests)) ? book.requests.filter(function (r) {
-      return r && (r.kind === 'promise' || r.kind === 'coupon');
+      return r && (r.kind === 'promise' || r.kind === 'coupon') && !dead[String(r.id)];
     }) : [];
+    var pending = [], done = [];
+    reqs.forEach(function (r) { (claimDone(r, promises) ? done : pending).push(r); });
+
+    var clearBtn = $('claimsClearDone');
+    if (clearBtn) clearBtn.hidden = !done.length;
+
     if (!reqs.length) {
       box.innerHTML = '<p class="hint" style="margin:2px 0;">아직 연 약속이 없어요.</p>';
       return;
     }
-    var promises = settings ? settings.promises : [];
-    reqs.slice(0, 12).forEach(function (r) {
-      var row = document.createElement('div');
-      row.className = 'claim-row';
-      var em = document.createElement('span');
-      em.textContent = r.emoji || '🎁';
-      var grow = document.createElement('div');
-      grow.className = 'grow';
-      var name = document.createElement('div');
-      name.textContent = r.name + (r.kind === 'promise' ? ' · 약속 쿠폰' : ' · 소원 쿠폰');
-      var small = document.createElement('small');
-      small.textContent = timeLabel(r.time) + (r.kind === 'promise' ? '' : ' · 쿠폰 ' + (r.tickets || 1) + '장');
-      grow.appendChild(name); grow.appendChild(small);
-      row.appendChild(em); row.appendChild(grow);
-      if (r.kind === 'promise') {
-        var p = null;
-        for (var i = 0; i < promises.length; i++) if (promises[i].id === r.promiseId) { p = promises[i]; break; }
-        var done = p && Number(p.doneAt) >= Number(r.time || 0);
-        var tag = document.createElement('button');
-        tag.type = 'button';
-        tag.className = 'mini' + (done ? '' : ' ok');
-        tag.textContent = done ? '사용 완료' : '사용 완료 처리';
-        tag.disabled = !!done;
-        if (!done && p) tag.addEventListener('click', function () { finishPromise(p.id); });
-        row.appendChild(tag);
-      } else {
-        /* 소원 쿠폰도 부모가 확인하고 완료 처리할 수 있다 (태블릿의 아이 목록에도 표시) */
-        var cdone = Number(r.doneAt) > 0 || r.state === 'ok';
-        var ctag = document.createElement('button');
-        ctag.type = 'button';
-        ctag.className = 'mini' + (cdone ? '' : ' ok');
-        ctag.textContent = cdone ? '사용 완료' : '사용 완료 처리';
-        ctag.disabled = !!cdone;
-        if (!cdone) ctag.addEventListener('click', function () { finishClaim(r); });
-        row.appendChild(ctag);
+    if (!pending.length) {
+      var empty = document.createElement('p');
+      empty.className = 'hint';
+      empty.style.margin = '2px 0';
+      empty.textContent = '아직 처리할 약속이 없어요.';
+      box.appendChild(empty);
+    }
+    pending.slice(0, 12).forEach(function (r) { box.appendChild(claimRow(r, false, promises)); });
+
+    if (done.length) {
+      /* 완료된 기록은 접어서 목록이 길게 쌓이지 않게 — 펼침 상태는 새로고침에도 유지 */
+      var det = document.createElement('details');
+      det.className = 'claims-done';
+      det.open = !!claimsDoneOpen;
+      var sum = document.createElement('summary');
+      sum.textContent = '완료된 약속·쿠폰 ' + done.length + '건';
+      det.appendChild(sum);
+      det.addEventListener('toggle', function () { claimsDoneOpen = det.open; });
+      done.slice(0, 30).forEach(function (r) { det.appendChild(claimRow(r, true, promises)); });
+      box.appendChild(det);
+    }
+  }
+
+  /* 요청 하나가 '사용 완료'인지 — 약속 쿠폰은 settings.promises 의 doneAt,
+     소원 쿠폰은 요청에 찍힌 doneAt/state 로 본다. */
+  function claimDone(r, promises) {
+    if (!r) return false;
+    if (r.kind === 'promise') {
+      var p = null;
+      for (var i = 0; i < (promises || []).length; i++) {
+        if (promises[i].id === r.promiseId) { p = promises[i]; break; }
       }
-      box.appendChild(row);
+      if (p) return Number(p.doneAt) >= Number(r.time || 0);
+    }
+    return Number(r.doneAt) > 0 || r.state === 'ok';
+  }
+
+  /* 지운 요청 id 목록 — 지워도 태블릿 병합에서 되살아나지 않게 book 에 함께 남긴다 */
+  function claimDeletedSet() {
+    var set = {};
+    var list = (book && Array.isArray(book.requestsDeleted)) ? book.requestsDeleted : [];
+    for (var i = 0; i < list.length; i++) set[String(list[i])] = 1;
+    return set;
+  }
+
+  function claimRow(r, done, promises) {
+    var row = document.createElement('div');
+    row.className = 'claim-row';
+    var em = document.createElement('span');
+    em.textContent = r.emoji || '🎁';
+    var grow = document.createElement('div');
+    grow.className = 'grow';
+    var name = document.createElement('div');
+    var rawName = String(r.name || '쿠폰');
+    name.textContent = rawName + ((rawName.indexOf('쿠폰') >= 0) ? '' : (r.kind === 'promise' ? ' · 약속 쿠폰' : ' · 소원 쿠폰'));
+    var small = document.createElement('small');
+    small.textContent = timeLabel(r.time) + (r.kind === 'promise' ? '' : ' · 쿠폰 ' + (r.tickets || 1) + '장');
+    grow.appendChild(name); grow.appendChild(small);
+    row.appendChild(em); row.appendChild(grow);
+    if (done) {
+      var tag = document.createElement('span');
+      tag.className = 'claim-tag';
+      tag.textContent = '사용 완료';
+      row.appendChild(tag);
+    } else if (r.kind === 'promise') {
+      var p = null;
+      for (var i = 0; i < (promises || []).length; i++) {
+        if (promises[i].id === r.promiseId) { p = promises[i]; break; }
+      }
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mini ok';
+      btn.textContent = '완료 처리';
+      if (p) btn.addEventListener('click', function () { finishPromise(p.id); });
+      row.appendChild(btn);
+    } else {
+      var ctag = document.createElement('button');
+      ctag.type = 'button';
+      ctag.className = 'mini ok';
+      ctag.textContent = '완료 처리';
+      ctag.addEventListener('click', function () { finishClaim(r); });
+      row.appendChild(ctag);
+    }
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'mini danger claim-del';
+    del.textContent = '삭제';
+    del.setAttribute('aria-label', (r.name || '기록') + ' 삭제');
+    del.addEventListener('click', function () { deleteClaim(r); });
+    row.appendChild(del);
+    return row;
+  }
+
+  /* 한 건 지우기 — book.requests 에서 빼고 id 를 requestsDeleted 에 남겨 둔다.
+     (합집합 병합으로 태블릿이 되살리지 않게) book.t 는 건드리지 않는다. */
+  function deleteClaim(r) {
+    if (!r || r.id == null || !book || !Array.isArray(book.requests)) return;
+    var id = String(r.id), kept = [];
+    for (var i = 0; i < book.requests.length; i++) {
+      if (book.requests[i] && String(book.requests[i].id) === id) continue;
+      kept.push(book.requests[i]);
+    }
+    book.requests = kept;
+    var dead = Array.isArray(book.requestsDeleted) ? book.requestsDeleted.slice() : [];
+    if (dead.indexOf(id) < 0) dead.push(id);
+    book.requestsDeleted = dead.slice(-200);
+    renderClaims();
+    pushBook('약속 기록을 지웠어요');
+  }
+
+  /* 완료된 약속·소원 쿠폰을 한번에 지운다 */
+  function clearDoneClaims() {
+    if (!book || !Array.isArray(book.requests)) return;
+    var promises = settings ? settings.promises : [];
+    var dead = claimDeletedSet(), kill = {}, n = 0;
+    book.requests.forEach(function (r) {
+      if (!r || (r.kind !== 'promise' && r.kind !== 'coupon') || dead[String(r.id)]) return;
+      if (!claimDone(r, promises)) return;
+      kill[String(r.id)] = 1; n++;
     });
+    if (!n) return;
+    if (!window.confirm('완료된 약속·쿠폰 ' + n + '건을 지울까요? 지운 기록은 되돌릴 수 없어요.')) return;
+    var kept = [], dead2 = Array.isArray(book.requestsDeleted) ? book.requestsDeleted.slice() : [];
+    book.requests.forEach(function (r) {
+      var id = r && r.id != null ? String(r.id) : '';
+      if (id && kill[id]) { if (dead2.indexOf(id) < 0) dead2.push(id); return; }
+      kept.push(r);
+    });
+    book.requests = kept;
+    book.requestsDeleted = dead2.slice(-200);
+    renderClaims();
+    pushBook('완료된 기록 ' + n + '건을 지웠어요');
   }
 
   /* 소원 쿠폰 사용 완료: 아이 기록(book.requests)의 그 요청에 doneAt 을 찍어 서버에 올린다.
@@ -2847,6 +3063,12 @@ main{padding:14px 16px 0;}
       }
     });
   });
+  /* '아이가 연 약속' 완료 기록 비우기 버튼 */
+  var claimsDoneOpen = false;
+  if ($('claimsClearDone')) $('claimsClearDone').addEventListener('click', clearDoneClaims);
+  if ($('premiumTestActivate')) $('premiumTestActivate').addEventListener('click', function () { setPremiumTest(true); });
+  if ($('premiumTestDeactivate')) $('premiumTestDeactivate').addEventListener('click', function () { setPremiumTest(false); });
+
   function finishPromise(id) {
     if (!settings) return;
     var stars = num(book && book.stars, 0);

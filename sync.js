@@ -32,6 +32,8 @@
     lockStart: '21:00',
     lockEnd: '07:00',
     remoteLock: false,      /* 부모가 지금 잠금 */
+    /* v0.9.24: 👀 눈 보호(화면 거리 경고) — 기본 켜짐 */
+    eyeProtection: true,
     screenOffAt: 0,         /* 부모가 보낸 '화면 끄기' 시각(epoch ms) — 2분 안의 새 값만 1회 처리 */
     bonusDate: '',          /* 오늘만 연장한 날짜 */
     bonusMinutes: 0,        /* 오늘만 연장한 시간(분) */
@@ -499,6 +501,7 @@
       out.lockStart = /^\d\d:\d\d$/.test(s.lockStart) ? s.lockStart : out.lockStart;
       out.lockEnd = /^\d\d:\d\d$/.test(s.lockEnd) ? s.lockEnd : out.lockEnd;
       out.remoteLock = !!s.remoteLock;
+      out.eyeProtection = s.eyeProtection !== false;   /* v0.9.24 기본 켜짐 */
       out.screenOffAt = Math.max(0, Math.round(num(s.screenOffAt, 0)));
       out.bonusDate = typeof s.bonusDate === 'string' ? s.bonusDate : '';
       out.bonusMinutes = Math.min(240, Math.max(0, Math.round(num(s.bonusMinutes, 0))));
@@ -889,6 +892,31 @@
     return ua.checkedAt >= ub.checkedAt ? ua : ub;
   }
 
+  /* ── 👀 눈 보호 상태 (v0.9.24) ─────────────────────────
+     태블릿이 마지막으로 확인한 거리 검사 상태를 book.eye 에 남겨
+     부모님 폰 '시간·취침' 탭에서 '잘 되고 있는지' 볼 수 있게 한다. */
+  function cleanEye(e) {
+    if (!e || typeof e !== 'object') return null;
+    var t = num(e.at, 0);
+    if (!t) return null;
+    return {
+      at: t,
+      on: e.on !== false,
+      perm: String(e.perm || '').slice(0, 16),
+      overlay: !!e.overlay,
+      near: !!e.near,
+      ratio: Math.min(1, Math.max(0, num(e.ratio, 0))),
+      cm: Math.max(0, Math.round(num(e.cm, 0))),
+      message: String(e.message || '').slice(0, 90)
+    };
+  }
+  function mergeEye(a, b) {
+    var ea = cleanEye(a), eb = cleanEye(b);
+    if (!ea) return eb;
+    if (!eb) return ea;
+    return ea.at >= eb.at ? ea : eb;
+  }
+
   /* ── 사용 기록(usage report) ─────────────────────────────
      태블릿이 만든 최근 30일 사용 기록(일별·앱별·교육/영상 분류).
      합쳐서 더하는 값이 아니라 '한 기기가 만든 스냅샷'이라,
@@ -1217,6 +1245,8 @@
     if (usage) book.usage = usage;            /* 부모님 폰 '리포트' 탭의 사용 기록 */
     var upd = mergeUpdate(local.update, remote.update);
     if (upd) book.update = upd;               /* 부모님 폰 '앱·계정' 탭의 업데이트 상태 */
+    var eye = mergeEye(local.eye, remote.eye);
+    if (eye) book.eye = eye;                  /* 부모님 폰 '시간·취침' 탭의 눈 보호 상태 */
     var device = cleanDevice(newer.device);
     if (device) book.device = device;         /* 태블릿 기기 상태(기기 소유자·사용 정보 접근) */
     return book;

@@ -139,8 +139,17 @@
      배경과 대원, 차량은 모두 생성한 3D 그림(assets/garage/*.webp)을 쓴다.
      좌표는 paint-blue.webp 와 police-special.webp 를 스테이지(1377×790)에
      object-fit:contain 으로 올렸을 때의 픽셀을 재어 백분율로 적었다. */
-  var SCENE_IDS = ['base', 'police', 'road', 'night', 'forest', 'ocean'];
-  var CREW_IDS = ['dorae', 'robot', 'block', 'fairy'];
+  var SCENE_IDS = ['base', 'police', 'road', 'night', 'forest', 'ocean', 'hq', 'nightcity', 'space'];
+  var CREW_IDS = ['dorae', 'robot', 'block', 'fairy', 'cop', 'lulu', 'bbobbo'];
+  /* 바퀴가 그림에 이미 들어 있는 차종(장갑차·헬기) — 바퀴 층을 숨긴다 */
+  var NO_WHEEL_PAINTS = ['heli', 'armor'];
+  function bodyHasWheels(paint) {
+    return NO_WHEEL_PAINTS.indexOf(paint) < 0;
+  }
+  /* 운전석 창문 모양이 따로 없는 차(장갑차·헬기)는 대원을 차 옆에 세워 보여 준다 */
+  function bodyHasCabin(paint) {
+    return paint !== 'armor' && paint !== 'heli';
+  }
   /* 모델별 운전석 창문 상자(무대 %) — 대원은 이 상자 안에서만 보이게 잘린다 */
   var CABIN = {
     patrol:  { left: 46.4, top: 26.8, width: 12.4, height: 16.6, zoom: 102, shift: -3 },
@@ -182,8 +191,8 @@
   function placeStyle(cat, value, slot) {
     var P = PLACE[cat], w, cx, cy = null, bottom = null, rot = 0;
     if (cat === 'wheels') { w = P.w; cx = (slot === 'front' ? P.front.cx : P.cx); cy = (slot === 'front' && P.front.cy) ? P.front.cy : P.cy; }
-    else if (cat === 'decal') { w = P.w[value]; cx = P.cx; cy = P.cy; }
-    else if (cat === 'light') { w = P.w[value]; cx = P.cx; bottom = P.bottom; rot = P.rot || 0; }
+    else if (cat === 'decal') { w = P.w[value] || 120; cx = P.cx; cy = P.cy; }
+    else if (cat === 'light') { w = P.w[value] || 180; cx = P.cx; bottom = P.bottom; rot = P.rot || 0; }
     else if (cat === 'accessory') { var a = P[value]; w = a.w; cx = a.cx; bottom = a.bottom; rot = a.rot || 0; }
     else return '';
     var out = 'left:' + pct(cx - w / 2, STAGE_W) + ';width:' + pct(w, STAGE_W) + ';';
@@ -365,6 +374,7 @@
       .v2-companion{display:none;position:absolute;left:4.5%;bottom:7%;height:33%;z-index:5;pointer-events:none;filter:drop-shadow(0 8px 7px #17233a44);animation:v2RideBob 2.6s ease-in-out infinite}
       .v2-companion img{display:block;height:100%;width:auto;max-width:none}
       .v2-stage[data-police="robot"] .v2-companion{display:block}
+      .v2-stage[data-paint="armor"] .v2-companion,.v2-stage[data-paint="heli"] .v2-companion{display:block}
       .v2-stage[data-police="special"] .v2-cabin::after{display:none}
       .v2-stage-badge{display:none;position:absolute;right:2.4%;top:3.4%;z-index:7;font-size:clamp(10px,1.1vw,13px);font-weight:900;color:#fff;padding:6px 12px;border-radius:999px;letter-spacing:-.2px;background:linear-gradient(135deg,#2f5bd4,#6f8ff0);box-shadow:0 4px 12px #22408f4d;pointer-events:none}
       .v2-stage[data-police="special"] .v2-stage-badge,.v2-stage[data-police="robot"] .v2-stage-badge{display:block}
@@ -463,6 +473,20 @@
       if(key.slice(-5)!==':none' && c.owned.indexOf(key)<0){ c.owned.push(key); grown = true; }
     });
     if (grown) { carQuiet++; try { saveExtra(); } finally { carQuiet--; } }
+    /* 2026-12-02 유민이 요청: "쿠폰 사용 없이 다 열어줘" — 모든 차고 파츠를 처음부터 갖고 있게 한다.
+       파츠를 더 추가하면 UNLOCK_ALL_VERSION 을 올리면() 새 파츠도 자동으로 들어온다. */
+    var UNLOCK_ALL_VERSION = 2;
+    if (Number(c.unlockAll) !== UNLOCK_ALL_VERSION) {
+      carQuiet++;
+      try {
+        catalog().forEach(function (it) {
+          var key = it.type + ':' + it.id;
+          if (c.owned.indexOf(key) < 0) c.owned.push(key);
+        });
+        c.unlockAll = UNLOCK_ALL_VERSION;
+        saveExtra();
+      } finally { carQuiet--; }
+    }
   }
   /* ── 레벨(unlockLevel) ───────────────────────────────
      일부 희귀 파츠·경찰차 진화·대원은 별을 모아 오른 레벨에서만 살 수 있다.
@@ -490,50 +514,67 @@
       ],
       paint:[
         {id:'blue',label:'파란 순찰차',price:0,icon:'🔵',unlockLevel:1},
-        {id:'red',label:'빨간 구조차',price:2,icon:'🔴',unlockLevel:1},
-        {id:'yellow',label:'노란 안전차',price:2,icon:'🟡',unlockLevel:1},
-        {id:'pink',label:'분홍 드림카',price:3,icon:'🩷',unlockLevel:2},
-        {id:'black',label:'검정 야간차',price:3,icon:'⚫',unlockLevel:4}
+        {id:'red',label:'빨간 구조차',price:0,icon:'🔴',unlockLevel:1},
+        {id:'yellow',label:'노란 안전차',price:0,icon:'🟡',unlockLevel:1},
+        {id:'pink',label:'분홍 드림카',price:0,icon:'🩷',unlockLevel:1},
+        {id:'black',label:'검정 야간차',price:0,icon:'⚫',unlockLevel:1},
+        /* 경찰차 테마 차종 — 2026-12-02 추가 (유민이는 경찰차가 최고) */
+        {id:'swat',label:'특공 경찰차',price:0,icon:'🛡️',unlockLevel:1},
+        {id:'highway',label:'고속도로 순찰차',price:0,icon:'🛣️',unlockLevel:1},
+        {id:'armor',label:'경찰 장갑차',price:0,icon:'🚐',unlockLevel:1},
+        {id:'heli',label:'경찰 헬기',price:0,icon:'🚁',unlockLevel:1}
       ],
       wheels:[
         {id:'none',label:'바퀴 빼기',price:0,icon:'⭕',unlockLevel:1},
         {id:'standard',label:'기본 바퀴',price:0,icon:'⚙️',unlockLevel:1},
-        {id:'sport',label:'스포츠 바퀴',price:2,icon:'🏎️',unlockLevel:1},
-        {id:'offroad',label:'험로 바퀴',price:3,icon:'🛞',unlockLevel:3}
+        {id:'sport',label:'스포츠 바퀴',price:0,icon:'🏎️',unlockLevel:1},
+        {id:'offroad',label:'험로 바퀴',price:0,icon:'🛞',unlockLevel:1},
+        {id:'swat',label:'특공 험로 바퀴',price:0,icon:'🛞',unlockLevel:1},
+        {id:'thunder',label:'번개 휠',price:0,icon:'⚡',unlockLevel:1},
+        {id:'turbo',label:'경찰 본부 터보 바퀴',price:0,icon:'🌀',unlockLevel:1}
       ],
       decal:[
         {id:'none',label:'스티커 빼기',price:0,icon:'⭕',unlockLevel:1},
         {id:'star',label:'별 스티커',price:0,icon:'⭐',unlockLevel:1},
-        {id:'lightning',label:'번개 스티커',price:1,icon:'⚡',unlockLevel:1},
-        {id:'rainbow',label:'무지개 스티커',price:2,icon:'🌈',unlockLevel:3},
-        {id:'paw',label:'발바닥 스티커',price:2,icon:'🐾',unlockLevel:2}
+        {id:'lightning',label:'번개 스티커',price:0,icon:'⚡',unlockLevel:1},
+        {id:'rainbow',label:'무지개 스티커',price:0,icon:'🌈',unlockLevel:1},
+        {id:'paw',label:'발바닥 스티커',price:0,icon:'🐾',unlockLevel:1}
       ],
       light:[
         {id:'none',label:'경광등 빼기',price:0,icon:'⭕',unlockLevel:1},
         {id:'redblue',label:'빨강·파랑 경광등',price:0,icon:'🚨',unlockLevel:1},
-        {id:'gold',label:'황금 경광등',price:2,icon:'✨',unlockLevel:3},
-        {id:'rainbow',label:'무지개 경광등',price:3,icon:'🌈',unlockLevel:4}
+        {id:'gold',label:'황금 경광등',price:0,icon:'✨',unlockLevel:1},
+        {id:'rainbow',label:'무지개 경광등',price:0,icon:'🌈',unlockLevel:1},
+        {id:'flash',label:'빨강·파랑 고속 플래시',price:0,icon:'🚨',unlockLevel:1},
+        {id:'star',label:'황금 별빛 사이렌',price:0,icon:'🌟',unlockLevel:1},
+        {id:'laser',label:'경찰 특공 레이저 경광등',price:0,icon:'🔆',unlockLevel:1}
       ],
       accessory:[
         {id:'none',label:'기본 지붕',price:0,icon:'🚓',unlockLevel:1},
-        {id:'spoiler',label:'레이싱 스포일러',price:2,icon:'🏁',unlockLevel:1},
-        {id:'antenna',label:'통신 안테나',price:2,icon:'📡',unlockLevel:2},
-        {id:'cargo',label:'구조 장비',price:3,icon:'🧰',unlockLevel:3}
+        {id:'spoiler',label:'레이싱 스포일러',price:0,icon:'🏁',unlockLevel:1},
+        {id:'antenna',label:'통신 안테나',price:0,icon:'📡',unlockLevel:1},
+        {id:'cargo',label:'구조 장비',price:0,icon:'🧰',unlockLevel:1}
       ],
       crew:[
         {id:'none',label:'대원 쉬기',price:0,icon:'➖',unlockLevel:1},
         {id:'dorae',label:'도래',price:0,icon:'🐾',unlockLevel:1},
-        {id:'robot',label:'꼬마 변신 로봇',price:4,icon:'🤖',unlockLevel:4},
-        {id:'block',label:'네모 블록 친구',price:3,icon:'🧱',unlockLevel:2},
-        {id:'fairy',label:'반짝 별 요정',price:4,icon:'🧚',unlockLevel:4}
+        {id:'robot',label:'꼬마 변신 로봇',price:0,icon:'🤖',unlockLevel:1},
+        {id:'block',label:'네모 블록 친구',price:0,icon:'🧱',unlockLevel:1},
+        {id:'fairy',label:'반짝 별 요정',price:0,icon:'🧚',unlockLevel:1},
+        {id:'cop',label:'경찰관 도래',price:0,icon:'👮',unlockLevel:1},
+        {id:'lulu',label:'순찰 고양이 루루',price:0,icon:'🐱',unlockLevel:1},
+        {id:'bbobbo',label:'경찰 로봇 삐뽀',price:0,icon:'🤖',unlockLevel:1}
       ],
       scene:[
         {id:'base',label:'별빛 차고',price:0,icon:'🌟',unlockLevel:1},
-        {id:'police',label:'경찰 본부 기지',price:2,icon:'🚨',unlockLevel:2},
-        {id:'road',label:'동네 도로',price:2,icon:'🏡',unlockLevel:1},
-        {id:'forest',label:'초록 숲',price:2,icon:'🌳',unlockLevel:2},
-        {id:'ocean',label:'푸른 바다',price:2,icon:'🌊',unlockLevel:2},
-        {id:'night',label:'밤하늘 별길',price:3,icon:'🌌',unlockLevel:3}
+        {id:'police',label:'경찰 본부 기지',price:0,icon:'🚨',unlockLevel:1},
+        {id:'road',label:'동네 도로',price:0,icon:'🏡',unlockLevel:1},
+        {id:'forest',label:'초록 숲',price:0,icon:'🌳',unlockLevel:1},
+        {id:'ocean',label:'푸른 바다',price:0,icon:'🌊',unlockLevel:1},
+        {id:'night',label:'밤하늘 별길',price:0,icon:'🌌',unlockLevel:1},
+        {id:'hq',label:'별별 경찰 본부',price:0,icon:'🚨',unlockLevel:1},
+        {id:'nightcity',label:'심야 순찰 도시',price:0,icon:'🌃',unlockLevel:1},
+        {id:'space',label:'우주 경찰 기지',price:0,icon:'🌌',unlockLevel:1}
       ]
     };
   }
@@ -640,6 +681,7 @@
     if (stage) {
       stage.setAttribute('data-scene', s.scene || 'base');
       stage.setAttribute('data-police', model);
+      stage.setAttribute('data-paint', s.paint || 'blue');
     }
     var sceneImg = stage && stage.querySelector ? stage.querySelector('.v2-scene-img') : null;
     if (sceneImg) {
@@ -654,6 +696,11 @@
     ['rear', 'front'].forEach(function(slot){
       var el = layerEl('wheels', slot);
       if (!el) return;
+      if (!bodyHasWheels(s.paint)) {
+        el.hidden = true;
+        el.style.display = 'none';
+        return;
+      }
       paintLayer(el, 'wheels', s.wheels, slot);
     });
     ['decal', 'accessory', 'light'].forEach(function(cat){
@@ -668,8 +715,9 @@
     }
     var rider = document.getElementById('v2CrewRider');
     if (rider) {
-      var crewHtml = model === 'robot' ? crewStandMarkup(s.crew) : crewCabinMarkup(s.crew, model);
-      var crewKey = model + '|' + s.crew;
+      var standCrew = model === 'robot' || !bodyHasCabin(s.paint);
+      var crewHtml = standCrew ? crewStandMarkup(s.crew) : crewCabinMarkup(s.crew, model);
+      var crewKey = model + '|' + s.paint + '|' + s.crew;
       if (rider.dataset.key !== crewKey) {
         rider.dataset.key = crewKey;
         rider.innerHTML = crewHtml;
@@ -848,6 +896,16 @@
       return;
     }
     list.classList.remove('is-note');
+    /* 장갑차·헬기는 바퀴가 그림에 이미 들어 있어 바퀴를 바꿀 수 없다 — 알려 주기만 한다 */
+    if (tab === 'wheels' && !bodyHasWheels(s.paint)) {
+      list.classList.add('is-note');
+      list.innerHTML = '<button type="button" class="v2-hero-note" data-jump="paint">'
+        + '<b>' + esc((carItem('paint', s.paint) || {}).label || '이 차') + '는 바퀴가 달린 그림이에요</b>'
+        + '<span>바퀴를 바꾸려면 색상에서 다른 차를 골라요.</span>'
+        + '<em>색상에서 차 고르기 ›</em>'
+        + '</button>';
+      return;
+    }
     list.innerHTML = list_.map(function(item){
       var owned = isCarItemOwned(tab, item);
       var on = shown[tab] === item.id;
@@ -1080,13 +1138,13 @@
         + '</div>';
     }
     var out = '';
-    if (s.wheels !== 'none') {
+    if (s.wheels !== 'none' && bodyHasWheels(s.paint)) {
       out += '<div class="v2-lay v2-z-wheels" style="' + placeStyle('wheels', s.wheels, 'rear') + '"><img src="' + ASSET + assetOf('wheels', s.wheels) + '" alt=""></div>';
       out += '<div class="v2-lay v2-z-wheels" style="' + placeStyle('wheels', s.wheels, 'front') + '"><img src="' + ASSET + assetOf('wheels', s.wheels) + '" alt=""></div>';
     }
     out += sceneMarkup(s.scene);
     out += '<img class="v2-body" src="' + ASSET + assetOf('paint', s.paint) + '" alt="">';
-    out += crewCabinMarkup(s.crew, 'patrol');
+    out += bodyHasCabin(s.paint) ? crewCabinMarkup(s.crew, 'patrol') : crewStandMarkup(s.crew);
     if (s.decal !== 'none') out += '<div class="v2-lay v2-z-decal" style="' + placeStyle('decal', s.decal) + '"><img src="' + ASSET + assetOf('decal', s.decal) + '" alt=""></div>';
     if (s.accessory !== 'none') out += '<div class="v2-lay v2-z-accessory" style="' + placeStyle('accessory', s.accessory) + '"><img src="' + ASSET + assetOf('accessory', s.accessory) + '" alt=""></div>';
     if (s.light !== 'none') out += '<div class="v2-lay v2-z-light" style="' + placeStyle('light', s.light) + '"><img src="' + ASSET + assetOf('light', s.light) + '" alt=""></div>';

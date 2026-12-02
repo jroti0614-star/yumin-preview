@@ -539,6 +539,21 @@ h1,h2,h3,p{margin:0}
 .pin-quiz small{display:block;margin-top:4px;font-family:var(--body);font-size:11.5px;letter-spacing:0;color:#8b90a3}
 .pin-input:focus{outline:none;border-color:var(--purple);background:#fff}
 .pin-error{min-height:18px;margin-top:8px;font-size:12.5px;color:#c0392b;text-align:center}
+/* 터치 숫자 키패드 — WebView·키오스크에서 가상 키보드가 안 올라와도 답을 넣을 수 있게 */
+.pin-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pin-key{
+  min-height:54px;border-radius:15px;border:1.5px solid var(--line);background:#fff;
+  font-family:var(--display);font-size:23px;line-height:1;color:#2a2f45;
+  box-shadow:0 2px 0 #e9e6f4;cursor:pointer;touch-action:manipulation;
+}
+.pin-key:active{transform:translateY(2px);box-shadow:none;background:#f5f2ff}
+.pin-key.is-del{font-size:19px;color:#7a6f9b}
+.pin-key.is-ok{
+  background:linear-gradient(135deg,#6f5be7,#8d74f2);color:#fff;border-color:transparent;
+  font-family:var(--body);font-size:16px;font-weight:800;box-shadow:0 3px 0 #5744c9;
+}
+.pin-key.is-ok:active{background:linear-gradient(135deg,#5f4bd9,#7d64e6);box-shadow:none}
+@media(max-width:420px){.pin-key{min-height:48px;font-size:20px}}
 .celeb{text-align:center}
 .celeb-emoji{font-size:54px;line-height:1;margin-bottom:10px}
 .celeb-sub{font-size:13.5px;color:var(--muted);margin-top:8px}
@@ -1268,6 +1283,24 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 .top-adult b{font-weight:700}
 .top-adult:hover{border-color:#cfe0d9;color:#2f6b57}
 .top-adult:active{transform:scale(.98)}
+/* 앱 서랍은 어른이 자주 찾는 문이라 상단에서도 눈에 띄게 */
+#homeDrawerBtn{border-color:#cfc7f7;background:linear-gradient(135deg,#f2efff,#fbf9ff);color:#4f3fbe}
+#homeDrawerBtn b{font-weight:800}
+#homeDrawerBtn:hover{border-color:#a99cf7;color:#3a2ca8}
+
+/* ── 홈 상단 바로가기 (앱 서랍 · 보호자) ─────────────── */
+.home-quick{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 12px}
+.hq-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:46px;padding:0 18px;border-radius:15px;border:1.5px solid var(--line);
+  background:#fff;color:#5b5478;font-family:var(--body);font-size:13.5px;font-weight:800;
+  box-shadow:0 2px 0 #eae7f5;cursor:pointer;touch-action:manipulation;
+}
+.hq-btn span[aria-hidden]{font-size:16px;line-height:1}
+.hq-btn:active{transform:translateY(2px);box-shadow:none;background:#f8f6ff}
+.hq-drawer{background:linear-gradient(135deg,#efeaff,#fbf9ff);border-color:#c9c1f5;color:#4a3ab5}
+.hq-drawer.on{border-color:#7d6cf0}
+@media(max-width:520px){.hq-btn{flex:1 1 46%;min-height:44px;padding:0 10px;font-size:12.5px}}
 
 /* ── 홈 아래: 학습 줄 · 보상 ────────────────────────── */
 .home-foot{display:flex;flex-direction:column;gap:10px}
@@ -2169,6 +2202,16 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
         <div class="launch-grid" id="launchGrid"></div>
 
+        <!-- 어른용 바로가기: 홈 화면 위쪽에서 바로 보이게 둔다 (앱 서랍 · 보호자) -->
+        <div class="home-quick" id="homeQuick" role="group" aria-label="어른용 바로가기">
+          <button class="hq-btn hq-drawer" id="homeDrawerBtn2" type="button" aria-label="앱 서랍 열기">
+            <span aria-hidden="true">▦</span> 앱 서랍
+          </button>
+          <button class="hq-btn" id="homeParentBtn" type="button" aria-label="보호자 메뉴 열기">
+            <span aria-hidden="true">🔒</span> 보호자
+          </button>
+        </div>
+
         <section class="external-study-card" id="externalStudyCard" aria-live="polite">
           <div class="external-study-copy">
             <strong>📚 외부 앱 학습 보상</strong>
@@ -2547,10 +2590,25 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
     <p class="modal-sub" id="pinSub">어른만 풀 수 있는 문제예요. 답을 적어 주세요.</p>
     <div class="pin-quiz" id="pinQuiz">-- + -- = ?</div>
     <input class="pin-input" id="pinInput" type="text" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="문제의 답">
+    <div class="pin-pad" id="pinPad" role="group" aria-label="숫자 키패드">
+      <button class="pin-key" type="button" data-pin-key="1">1</button>
+      <button class="pin-key" type="button" data-pin-key="2">2</button>
+      <button class="pin-key" type="button" data-pin-key="3">3</button>
+      <button class="pin-key" type="button" data-pin-key="4">4</button>
+      <button class="pin-key" type="button" data-pin-key="5">5</button>
+      <button class="pin-key" type="button" data-pin-key="6">6</button>
+      <button class="pin-key" type="button" data-pin-key="7">7</button>
+      <button class="pin-key" type="button" data-pin-key="8">8</button>
+      <button class="pin-key" type="button" data-pin-key="9">9</button>
+      <button class="pin-key is-del" type="button" data-pin-key="del" aria-label="한 글자 지우기">⌫</button>
+      <button class="pin-key" type="button" data-pin-key="0">0</button>
+      <button class="pin-key is-ok" type="button" data-pin-key="ok" aria-label="확인">확인</button>
+    </div>
     <p class="pin-error" id="pinError" role="alert"></p>
     <div class="modal-actions">
       <button class="btn" id="pinCancel" type="button">취소</button>
-      <button class="btn primary" id="pinConfirm" type="button">확인</button>
+      <!-- 확인은 키패드의 '확인' 키가 한다. 키보드 Enter 도 이 버튼을 눌러 준다(화면에는 숨김) -->
+      <button class="btn primary" id="pinConfirm" type="button" style="display:none" aria-hidden="true" tabindex="-1">확인</button>
     </div>
   </div>
 </div>
@@ -9529,6 +9587,28 @@ var ART_ORDER = [
   $('pinInput').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); $('pinConfirm').click(); }
   });
+  /* 화면 터치 숫자 키패드 — 안드로이드 WebView·키오스크에서 입력창을 눌러도 가상 키보드가
+     올라오지 않는 경우가 있어, 숫자를 직접 눌러 넣을 수 있게 둔다.
+     입력창에 키보드로 써도 똑같이 동작하고, 확인은 기존 검사(pinConfirm)를 그대로 부른다. */
+  var pinPad = $('pinPad');
+  if (pinPad) {
+    pinPad.addEventListener('click', function (e) {
+      var el = e.target;
+      while (el && el !== pinPad && !(el.getAttribute && el.getAttribute('data-pin-key'))) el = el.parentNode;
+      if (!el || el === pinPad) return;
+      var key = el.getAttribute('data-pin-key');
+      var input = $('pinInput');
+      if (key === 'ok') { $('pinConfirm').click(); return; }
+      if (key === 'del') {
+        input.value = input.value.slice(0, Math.max(0, input.value.length - 1));
+        $('pinError').textContent = '';
+        return;
+      }
+      if (input.value.length >= 4) return;
+      input.value = input.value + key;
+      $('pinError').textContent = '';
+    });
+  }
   /* 숨은 학습 화면: 문제 답 대신 유민이 생일 네 자리(0607)를 넣으면 연다.
      하단 탭에서 '학습'을 뺐으니 이 코드로만 들어갈 수 있다. */
   var HIDDEN_LEARN_CODE = '0607';
@@ -9626,9 +9706,13 @@ var ART_ORDER = [
     });
   }
 
-  /* 홈의 '앱 서랍'(어른용) 바로가기 */
+  /* 홈의 '앱 서랍'(어른용) 바로가기 — 상단바·홈 위쪽 두 곳을 같은 동작에 묶는다 */
   var homeDrawerBtn = $('homeDrawerBtn');
   if (homeDrawerBtn) homeDrawerBtn.addEventListener('click', function () { jumpGuardian('drawer'); });
+  var homeDrawerBtn2 = $('homeDrawerBtn2');
+  if (homeDrawerBtn2) homeDrawerBtn2.addEventListener('click', function () { jumpGuardian('drawer'); });
+  var homeParentBtn = $('homeParentBtn');
+  if (homeParentBtn) homeParentBtn.addEventListener('click', function () { enterGuardian(null, null); });
 
   function openGuardian(jump) {
     resetGuardianDraft();
@@ -12254,7 +12338,18 @@ var ART_ORDER = [
       publishUpdate({ ok: false, current: tabletVersionName(), error: '태블릿 앱에서만 확인할 수 있어요' });
       return;
     }
+    /* 부모님 폰에 '확인 중'이 바로 보이도록 기다리지 않고 먼저 알린 뒤,
+       15초 안에 결과가 없으면 실패로 정리한다(영원히 '확인 중'으로 남지 않게). */
     publishUpdate({ ok: true, pending: true, current: tabletVersionName() });
+    var reqId = id;
+    setTimeout(function () {
+      var u = state.update;
+      var started = Number(u && u.checkedAt) || 0;
+      if (lastUpdateReqId() !== reqId) return;
+      if (u && (u.pending === false || !u.pending)) return;   /* 이미 결과가 왔다 */
+      if (Date.now() - started < 14000) return;
+      publishUpdate({ ok: false, current: tabletVersionName(), error: '확인 결과를 받지 못했어요. 태블릿 인터넷을 확인하고 다시 눌러 주세요' });
+    }, 15000);
     try { bridge.checkForUpdate(); } catch (e) {
       publishUpdate({ ok: false, current: tabletVersionName(), error: '업데이트를 확인하지 못했어요' });
     }
@@ -12279,6 +12374,10 @@ var ART_ORDER = [
     if (window.ByeolFamily && typeof window.ByeolFamily.markDirty === 'function') {
       try { window.ByeolFamily.markDirty(); } catch (e) {}
     }
+    /* 부모님이 '업데이트 확인'을 보낸 직후라면 결과를 바로 올려서 기다리지 않게 한다 */
+    try {
+      if (window.ByeolFamily && typeof window.ByeolFamily.syncNow === 'function') window.ByeolFamily.syncNow(true);
+    } catch (e) {}
     try { if (typeof renderCoreGuardian === 'function') renderCoreGuardian(); } catch (e) {}
   }
 

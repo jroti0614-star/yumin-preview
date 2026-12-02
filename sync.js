@@ -866,6 +866,8 @@
     return {
       checkedAt: t,
       ok: u.ok !== false,
+      /* 부모님 폰에 '확인 중'을 보여 주려면 이 값이 함께 넘어가야 한다 */
+      pending: !!u.pending,
       current: String(u.current || '').slice(0, 20),
       latest: String(u.latest || '').slice(0, 20),
       hasUpdate: !!u.hasUpdate,

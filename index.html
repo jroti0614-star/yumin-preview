@@ -6085,22 +6085,19 @@ var ART_ORDER = [
     $('launchModal').hidden = false;
   }
 
-  function launchSlot(key) {
-    if (sleepGuard()) return;            /* 사용 시간 제한: 잠금 중에는 앱을 열지 않는다 */
-    if (famLocked()) { toast('지금은 쉬는 시간이에요'); return; }   /* 부모가 지금 잠금 */
+  async function launchSlot(key) {
+    if (sleepGuard()) return;
+    if (famLocked()) { toast('지금은 쉬는 시간이에요'); return; }
     var slot = launchSlotByKey(key);
     var cfg = slotConfig(key);
     var app = (cfg.name || '').trim();
-    /* 미연결 칸을 누르면 안내 모달 대신 보호자 탭 > '앱 연결'로 바로 넘어간다 */
     if (!app) { jumpGuardian('launch', slot.key); return; }
-    var bridge = window.YuminLauncherBridge;
-    if (bridge && typeof bridge.launchApp === 'function') {
-      /* 실행 전에 '앱 이용 중'을 먼저 알린다 — WebView 가 멈추기 전에 서버에 남는다 */
+    var bridge = window.YuminSecureBridge;
+    if (bridge && bridge.available()) {
       presenceBeforeLaunch(app, 'learn');
       var launched = false;
-      try { launched = bridge.launchApp(cfg.pkg || app, app) !== false; }
+      try { launched = (await bridge.launchApp(cfg.pkg || app, app)) !== false; }
       catch (e) { launched = false; }
-      /* 앱이 설치되어 있지 않으면 브리지가 false 를 돌려준다(안드로이드 쪽에서 안내 토스트도 띄운다) */
       if (launched) { toast(app + ' 실행 중...'); return; }
       presenceLaunchFailed();
       showLaunchMissing(slot, app);
@@ -7190,15 +7187,14 @@ var ART_ORDER = [
     }
   }
 
-  function openDrawerApp(app) {
-    if (sleepGuard()) return;            /* 잠금 중에는 어른 앱 서랍도 열리지 않는다 */
-    var bridge = window.YuminLauncherBridge;
-    var hasBridge = !!(bridge && typeof bridge.launchApp === 'function');
+  async function openDrawerApp(app) {
+    if (sleepGuard()) return;
+    var bridge = window.YuminSecureBridge;
+    var hasBridge = !!(bridge && bridge.available());
     if (hasBridge) {
-      /* 실행 전에 '앱 이용 중'을 먼저 알린다 */
       presenceBeforeLaunch(app.label, 'app');
       var launched = false;
-      try { launched = bridge.launchApp(app.pkg, app.label) !== false; } catch (e) { launched = false; }
+      try { launched = (await bridge.launchApp(app.pkg, app.label)) !== false; } catch (e) { launched = false; }
       if (launched) { toast(app.label + ' 실행 중...'); return; }
       presenceLaunchFailed();
     }

@@ -219,9 +219,26 @@ Deno.serve(async (req: Request) => {
 
   const declaredLength = Number(req.headers.get("Content-Length") || "0");
   if (declaredLength > 8192) return json({ ok: false, reason: "body-too-large" }, 413, origin);
-  let raw = "";
-  try { raw = await req.text(); } catch { return json({ ok: false, reason: "bad-body" }, 400, origin); }
-  if (!raw || raw.length > 8192) return json({ ok: false, reason: "body-too-large" }, 413, origin);
+  const reader = req.body?.getReader();
+  if (!reader) return json({ ok: false, reason: "bad-body" }, 400, origin);
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      totalBytes += part.value.byteLength;
+      if (totalBytes > 8192) {
+        await reader.cancel();
+        return json({ ok: false, reason: "body-too-large" }, 413, origin);
+      }
+      chunks.push(part.value);
+    }
+  } catch {
+    return json({ ok: false, reason: "bad-body" }, 400, origin);
+  }
+  if (!totalBytes) return json({ ok: false, reason: "bad-body" }, 400, origin);
+  const raw = new TextDecoder().decode(concat(...chunks));
   let input: Record<string, unknown>;
   try {
     const parsed = JSON.parse(raw);

@@ -179,7 +179,15 @@ begin
      and new.settings->'remoteCommandAck' <> 'null'::jsonb
      and new.settings->'remoteCommandAck' is distinct from v_old_settings->'remoteCommandAck'
      and (jsonb_typeof(new.settings->'remoteCommandAck') <> 'object'
-       or coalesce(new.settings->'remoteCommandAck'->>'id', '') !~ '^[A-Za-z0-9_-]{1,90}
+       or coalesce(new.settings->'remoteCommandAck'->>'id', '') !~ '^[A-Za-z0-9_-]{1,90}$'
+       or coalesce(new.settings->'remoteCommandAck'->>'status', '') not in ('shown', 'acknowledged', 'expired')
+       or coalesce(jsonb_typeof(new.settings->'remoteCommandAck'->'at') <> 'number', true)
+       or (new.settings->'remoteCommandAck'->>'at')::numeric < extract(epoch from now()) * 1000 - 86400000
+       or (new.settings->'remoteCommandAck'->>'at')::numeric > extract(epoch from now()) * 1000 + 60000) then
+    raise exception 'invalid remote command acknowledgement' using errcode = '22023';
+  end if;
+
+  if new.settings->'otaRequest' is not null
      and new.settings->'otaRequest' <> 'null'::jsonb
      and new.settings->'otaRequest' is distinct from v_old_settings->'otaRequest'
      and (coalesce(new.settings->'otaRequest'->>'id', '') !~ '^[A-Za-z0-9_-]{1,90}$'

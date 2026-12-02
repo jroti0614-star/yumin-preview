@@ -6402,8 +6402,8 @@ var ART_ORDER = [
   var adminQuery = {};        // 칸별 검색어 (다시 그려도 유지)
 
   function bridgeInstalledApps() {
-    var bridge = window.YuminLauncherBridge;
-    return (bridge && typeof bridge.getInstalledApps === 'function') ? bridge : null;
+    var bridge = window.YuminSecureBridge;
+    return (bridge && bridge.available() && typeof bridge.getInstalledApps === 'function') ? bridge : null;
   }
 
   function koreanCompare(a, b) {
@@ -6455,19 +6455,18 @@ var ART_ORDER = [
     return list.filter(function (a) { return !hid[String(a && a.pkg)]; });
   }
 
-  function loadInstalledApps(force) {
+  async function loadInstalledApps(force) {
     var bridge = bridgeInstalledApps();
     if (!bridge) { installedApps = null; installedErr = ''; return []; }
     if (installedApps && !force) return installedApps;
     installedErr = '';
     try {
-      installedApps = normalizeApps(bridge.getInstalledApps());
+      installedApps = normalizeApps(await bridge.getInstalledApps());
     } catch (e) {
       installedApps = [];
       installedErr = '설치된 앱 목록을 불러오지 못했어요.';
     }
     if (!installedApps.length && !installedErr) installedErr = '태블릿에서 실행할 수 있는 앱을 찾지 못했어요.';
-    /* 부모님 폰 앱 연결 목록에 쓸 수 있게, 목록을 받으면 한 번 동기화한다 */
     if (installedApps.length) {
       try { if (window.ByeolFamily && typeof ByeolFamily.markDirty === 'function') ByeolFamily.markDirty(); } catch (e) {}
     }

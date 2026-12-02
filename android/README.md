@@ -11,7 +11,23 @@
 - 자녀 앱 실행은 Kotlin의 `approvedChildPackages` 목록에 포함된 패키지만 허용
 
 ## 빌드
-GitHub Actions의 `Android APK Build` 워크플로를 실행하고 Artifacts에서 `yumin-studyroom-debug-apk`를 내려받습니다.
+GitHub Actions의 `Android APK Build` 워크플로는 개발 확인용 debug APK를 만듭니다. 이 APK는 OTA 배포용이 아닙니다.
+
+### OTA 배포 서명 키 설정
+OTA 업데이트는 설치된 앱과 새 APK의 서명이 같아야 합니다. GitHub 저장소의 Settings → Secrets and variables → Actions에 아래 4개 Repository secret을 등록해야 합니다.
+
+- `ANDROID_KEYSTORE_BASE64`: 보호자가 보관하는 release keystore 파일의 Base64 문자열
+- `ANDROID_KEY_ALIAS`: keystore의 alias
+- `ANDROID_KEY_PASSWORD`: alias 비밀번호
+- `ANDROID_STORE_PASSWORD`: keystore 비밀번호
+
+keystore는 한 번 만들면 계속 같은 파일을 사용해야 합니다. 분실하면 기존 설치 앱 위에 업데이트할 수 없으므로 별도 안전한 장소에 백업합니다. 비밀번호와 keystore 파일을 Git 저장소에 커밋하지 마세요.
+
+macOS/Linux에서 Base64 값은 `base64 -w 0 yumin-release.jks`로 만들 수 있습니다. macOS에서 `-w 0` 옵션이 지원되지 않으면 `base64 yumin-release.jks | tr -d '\\n'`를 사용합니다.
+
+위 secrets가 등록된 뒤 `v2.1.0` 같은 태그를 push하면 `Android OTA Release` 워크플로가 동일 키로 서명한 release APK와 SHA-256 manifest를 GitHub Release에 게시합니다. secrets가 없으면 배포를 안전하게 중단합니다.
+
+기존에 설치된 debug APK는 release 키와 서명이 다르므로 첫 정식 서명 전환 시 기존 앱 위에 바로 업데이트되지 않을 수 있습니다. 데이터 백업과 재설치 전환 계획을 먼저 세우세요.
 
 ## 중요: 설치만으로 완전 잠금이 되지 않습니다
 Lock Task 키오스크 잠금은 앱을 설치하거나 기본 홈 앱으로 선택하는 것만으로 활성화되지 않습니다. 이 앱을 Android **Device Owner(기기 소유자)** 로 프로비저닝해야 합니다.
@@ -36,6 +52,15 @@ adb shell dpm set-device-owner kr.yumin.studyroom/.YuminDeviceAdminReceiver
 ## 허용 앱 추가
 `MainActivity.kt`의 `approvedChildPackages`에 태블릿에 설치된 아동용 앱의 정확한 패키지명을 추가해야 합니다. 허용 목록에 없는 앱은 키오스크 모드에서 실행되지 않습니다. YouTube Kids 패키지는 기본 예시로 포함되어 있으며, 기기에 설치되어 있을 때만 Android 잠금 허용 목록에 추가됩니다.
 
+## OTA 업데이트 동작
+- 앱은 GitHub 최신 Release의 `yumin-update.json`을 확인합니다.
+- versionCode가 더 높은 경우 APK URL과 SHA-256을 반환합니다.
+- APK를 내려받은 뒤 SHA-256을 검증하고 Android 패키지 설치 확인 화면을 엽니다.
+- 일반 Android 앱은 사용자 승인 없이 자기 자신을 조용히 업데이트할 수 없습니다. Device Owner/관리형 배포 조건을 별도로 충족하지 않는 한 설치 확인이 필요합니다.
+
+## 실시간 화면 공유 설계 상태
+실시간 화면 공유는 Android MediaProjection 사용자 동의, foreground service, WebRTC 영상 전송, 보호자 인증 기반 signaling이 모두 필요합니다. 현재 브리지/OTA 작업만으로는 화면 영상이 부모 앱으로 전송되지 않습니다. 이를 활성화하기 전에 가족별 비공개 signaling 채널과 RLS 정책, 세션 만료 및 화면 공유 종료 처리를 구현해야 합니다.
+
 ## 아직 구현하지 않은 항목
 - 하루 총 사용 2시간 및 영상 30분 제한
 - 밤 10시 자동 잠금/해제 스케줄
@@ -43,5 +68,7 @@ adb shell dpm set-device-owner kr.yumin.studyroom/.YuminDeviceAdminReceiver
 - 기기 재부팅 후 잠금 자동 복구 검증
 - 샤오신패드 실기기 호환성 테스트
 - 부모앱에서 태블릿 배터리 실시간 수신·표시 확인
+- WebRTC 실시간 화면 공유 및 부모 앱 수신 UI
+- 부모 앱에서 실시간 터치 조작
 
 이 항목들은 키오스크 기본 동작을 실기기에서 확인한 뒤 추가합니다.

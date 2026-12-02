@@ -599,6 +599,7 @@ class MainActivity : Activity() {
             val start = now - 30L * 24L * 60L * 60L * 1000L
             val result = JSONObject()
                 .put("hasUsageAccess", hasUsageAccess())
+                .put("appLimitServiceEnabled", isAppLimitServiceEnabled())
                 .put("generatedAt", now)
                 .put("days", org.json.JSONArray())
                 .put("months", org.json.JSONArray())
@@ -705,6 +706,18 @@ class MainActivity : Activity() {
             val result = org.json.JSONArray()
             apps.forEach { result.put(it) }
             return result.toString()
+        }
+
+        @JavascriptInterface
+        fun openAccessibilitySettings(): Boolean {
+            return try {
+                val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+                true
+            } catch (_: Exception) {
+                false
+            }
         }
 
         @JavascriptInterface

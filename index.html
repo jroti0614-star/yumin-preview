@@ -6510,7 +6510,6 @@ var ART_ORDER = [
     });
     if (!grid.isConnected || $('appPickModal').hidden) return;
     grid.innerHTML = '';
-    grid.innerHTML = '';
     apps.forEach(function (app) {
       var on = cfg.pkg === app.pkg;
       var tile = make('button', 'pk-app' + (on ? ' on' : ''));
@@ -11593,8 +11592,10 @@ var ART_ORDER = [
          (목록이 없으면 브리지가 없는 웹 미리보기 — 보내지 않는다) */
       apps: (function () {
         try {
-          var list = installedApps || loadInstalledApps(false) || [];
-          if (!list.length) return undefined;
+          /* 스냅샷 생성은 동기 경로이므로 네이티브 목록을 여기서 새로 요청하지 않는다.
+             시작 시 비동기 선조회가 끝나면 markDirty()로 다음 동기화에 포함된다. */
+          var list = installedApps;
+          if (!list || !list.length) return undefined;
           return list.slice(0, 120).map(function (a) { return { pkg: String(a.pkg).slice(0, 80), label: String(a.label).slice(0, 40) }; });
         } catch (e) { return undefined; }
       })()

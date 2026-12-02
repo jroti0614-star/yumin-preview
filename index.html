@@ -9657,19 +9657,18 @@ var ART_ORDER = [
     });
 
     var settingsBtn = $('netSettingsBtn');
-    if (settingsBtn) settingsBtn.addEventListener('click', function () {
-      var bridge = window.YuminLauncherBridge;
-      if (!bridge || typeof bridge.launchApp !== 'function') { netSay('태블릿 앱에서만 설정을 열 수 있어요.'); return; }
-      /* 설치된 앱 목록에서 '설정'을 찾아 열고, 없으면 기본 설정 패키지로 연다 */
+    if (settingsBtn) settingsBtn.addEventListener('click', async function () {
+      var bridge = window.YuminSecureBridge;
+      if (!bridge || !bridge.available()) { netSay('태블릿 앱에서만 설정을 열 수 있어요.'); return; }
       var pkg = 'com.android.settings', name = '설정';
       try {
-        var apps = loadInstalledApps(false) || [];
+        var apps = await loadInstalledApps(false);
         for (var i = 0; i < apps.length; i++) {
           if (/설정|settings/i.test(apps[i].label)) { pkg = apps[i].pkg; name = apps[i].label; break; }
         }
       } catch (e) {}
       try {
-        bridge.launchApp(pkg, name);
+        await bridge.launchApp(pkg, name);
         netSay('태블릿 설정을 열었어요. 와이파이를 확인한 뒤 별별 탐험대로 돌아오세요.');
       } catch (e) { netSay('설정을 열지 못했어요. 태블릿 설정 > 네트워크에서 확인해 주세요.', 'err'); }
     });

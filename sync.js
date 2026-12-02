@@ -36,6 +36,7 @@
     bonusDate: '',          /* 오늘만 연장한 날짜 */
     bonusMinutes: 0,        /* 오늘만 연장한 시간(분) */
     remoteCommand: null,     /* 부모 폰에서 보낸 1회성 호출 */
+    remoteCommandAck: null,   /* 태블릿이 보고한 호출 표시/확인 상태 */
     voiceClip: null,          /* 부모가 방금 녹음한 짧은 음성(1회용) */
     voices: null,             /* 저장해 둔 엄마·아빠 목소리 {mom,dad} */
     promises: null,           /* 약속 쿠폰 목표 [{id,emoji,title,need,base,createdAt,doneAt}] */
@@ -513,6 +514,12 @@
             text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
             stars: Math.min(5, Math.max(0, Math.round(num(rc.stars, 0)))),
             createdAt: num(rc.createdAt, 0) } : null;
+      var ack = s.remoteCommandAck;
+      out.remoteCommandAck = (ack && typeof ack === 'object'
+        && typeof ack.id === 'string' && /^[A-Za-z0-9_-]{1,90}$/.test(ack.id)
+        && ['shown', 'acknowledged', 'expired'].indexOf(ack.status) >= 0
+        && num(ack.at, 0) > 0)
+        ? { id: ack.id, status: ack.status, at: num(ack.at, 0) } : null;
       var vc = s.voiceClip;
       var vd = vc && typeof vc.data === 'string' ? vc.data : '';
       out.voiceClip = (vd.length <= 140000 && /^data:audio\/(?:webm|mp4|ogg|mpeg)(?:;[^,]*)?;base64,/.test(vd))

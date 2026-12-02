@@ -3146,7 +3146,7 @@ main{padding:18px 16px 0}
     try {
       var o = JSON.parse(localStorage.getItem(k) || 'null');
       if (o && typeof o === 'object' && o.hash && o.salt) {
-        lock = { salt: String(o.salt), hash: String(o.hash), credId: typeof o.credId === 'string' ? o.credId : '', bio: !!o.bio, addedAt: num(o.addedAt, 0) };
+        lock = { salt:String(o.salt), hash:String(o.hash), scheme:String(o.scheme || (String(o.hash).indexOf('sha256:') === 0 ? 'legacy-sha256' : 'legacy-fnv')), iterations:num(o.iterations,0), credId:typeof o.credId === 'string' ? o.credId : '', bio:!!o.bio, addedAt:num(o.addedAt,0), failedAttempts:Math.max(0,num(o.failedAttempts,0)), lockoutUntil:Math.max(0,num(o.lockoutUntil,0)), lockoutLevel:Math.max(0,num(o.lockoutLevel,0)) };
       }
     } catch (e) { lock = null; }
   }
@@ -3161,34 +3161,42 @@ main{padding:18px 16px 0}
     lock = null;
   }
   function lockEnabled() { return !!(lock && lock.hash && lock.salt); }
-
   function b64u(bytes) {
-    var b = new Uint8Array(bytes), s = '';
-    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
-    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    var b = new Uint8Array(bytes), out = '';
+    for (var i = 0; i < b.length; i++) out += String.fromCharCode(b[i]);
+    return btoa(out).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
   function fromB64u(str) {
-    var s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
-    while (s.length % 4) s += '=';
-    var bin = atob(s), b = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
-    return b;
+    var value = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (value.length % 4) value += '=';
+    var bin = atob(value), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
   }
   function randomBytes(n) {
-    var a = new Uint8Array(n);
-    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
-    else for (var i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
-    return a;
+    if (!(window.crypto && window.crypto.getRandomValues)) throw new Error('secure random unavailable');
+    var out = new Uint8Array(n);
+    window.crypto.getRandomValues(out);
+    return out;
   }
+  var PIN_KDF_ITERATIONS = 210000;
   function hashPin(pin, salt) {
-    var text = String(salt) + ':' + String(pin);
-    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
-        .then(function (d) { return 'sha256:' + b64u(d); });
+    if (!(window.crypto && window.crypto.subtle && window.TextEncoder)) return Promise.reject(new Error('secure crypto unavailable'));
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveBits'])
+      .then(function (key) {
+        return crypto.subtle.deriveBits({ name:'PBKDF2', salt:fromB64u(salt), iterations:PIN_KDF_ITERATIONS, hash:'SHA-256' }, key, 256);
+      })
+      .then(function (bits) { return 'pbkdf2-sha256:' + PIN_KDF_ITERATIONS + ':' + b64u(bits); });
+  }
+  function hashLegacyPin(pin, salt, scheme) {
+    var value = String(salt) + ':' + String(pin);
+    if (scheme === 'legacy-fnv') {
+      var h = 2166136261;
+      for (var i = 0; i < value.length; i++) { h ^= value.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      return Promise.resolve('fnv:' + h.toString(16));
     }
-    var h = 2166136261;
-    for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-    return Promise.resolve('fnv:' + h.toString(16));
+    if (!(window.crypto && window.crypto.subtle && window.TextEncoder)) return Promise.reject(new Error('secure crypto unavailable'));
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)).then(function (d) { return 'sha256:' + b64u(d); });
   }
   function sameHash(a, b) {
     a = String(a || ''); b = String(b || '');
@@ -3284,17 +3292,44 @@ main{padding:18px 16px 0}
   }
   function verifyPin() {
     if (!lockEnabled()) { unlockDone(); return; }
+    var now = Date.now();
+    if (lock.lockoutUntil > now) {
+      lockMsg('lockState', '보안을 위해 잠시 잠겼어요. ' + Math.ceil((lock.lockoutUntil - now) / 1000) + '초 후 다시 시도해 주세요.', 'err');
+      pinBuf = ''; renderDots(); return;
+    }
     var pin = pinBuf;
-    lockMsg('lockState', '확인 중…');
-    hashPin(pin, lock.salt).then(function (h) {
-      if (sameHash(h, lock.hash)) { unlockDone(); return; }
-      pinBuf = '';
-      renderDots();
-      lockMsg('lockState', 'PIN이 맞지 않아요. 다시 입력해 주세요.', 'err');
+    lockMsg('lockState', '안전하게 확인 중…');
+    var task = lock.scheme === 'pbkdf2-sha256' ? hashPin(pin, lock.salt) : hashLegacyPin(pin, lock.salt, lock.scheme);
+    task.then(function (candidate) {
+      if (!sameHash(candidate, lock.hash)) {
+        var attempts = (lock.failedAttempts || 0) + 1;
+        var level = lock.lockoutLevel || 0;
+        var delay = 0;
+        if (attempts >= 5) {
+          level += 1;
+          delay = level === 1 ? 30000 : level === 2 ? 60000 : level === 3 ? 300000 : 900000;
+          attempts = 0;
+        }
+        lock.failedAttempts = attempts; lock.lockoutLevel = level; lock.lockoutUntil = delay ? Date.now() + delay : 0;
+        saveLock({ v:2, salt:lock.salt, hash:lock.hash, scheme:lock.scheme, iterations:lock.iterations, credId:lock.credId, bio:lock.bio, addedAt:lock.addedAt, failedAttempts:attempts, lockoutUntil:lock.lockoutUntil, lockoutLevel:level });
+        pinBuf = ''; renderDots();
+        lockMsg('lockState', delay ? 'PIN을 여러 번 틀려 ' + Math.ceil(delay / 1000) + '초 동안 입력이 제한돼요.' : 'PIN이 맞지 않아요. 다시 입력해 주세요. (' + attempts + '/5)', 'err');
+        return;
+      }
+      function finishUnlock() {
+        lock.failedAttempts = 0; lock.lockoutUntil = 0; lock.lockoutLevel = 0;
+        saveLock({ v:2, salt:lock.salt, hash:lock.hash, scheme:lock.scheme, iterations:lock.iterations, credId:lock.credId, bio:lock.bio, addedAt:lock.addedAt, failedAttempts:0, lockoutUntil:0, lockoutLevel:0 });
+        unlockDone();
+      }
+      if (lock.scheme !== 'pbkdf2-sha256') {
+        hashPin(pin, lock.salt).then(function (upgraded) {
+          lock.hash = upgraded; lock.scheme = 'pbkdf2-sha256'; lock.iterations = PIN_KDF_ITERATIONS;
+          finishUnlock();
+        }).catch(function () { lockMsg('lockState', '보안 업데이트를 적용하지 못했어요. 다시 시도해 주세요.', 'err'); });
+      } else finishUnlock();
     }).catch(function () {
-      pinBuf = '';
-      renderDots();
-      lockMsg('lockState', 'PIN을 확인하지 못했어요. 다시 시도해 주세요.', 'err');
+      pinBuf = ''; renderDots();
+      lockMsg('lockState', '보안 PIN 확인을 지원하지 않는 환경이에요. 최신 브라우저에서 다시 시도해 주세요.', 'err');
     });
   }
   function pinInputCheck() {
@@ -3308,7 +3343,7 @@ main{padding:18px 16px 0}
     var salt = b64u(randomBytes(16));
     lockMsg('lockSetupState', '잠그는 중…');
     return hashPin(pin, salt).then(function (h) {
-      var rec2 = { v: 1, salt: salt, hash: h, credId: credId || '', bio: !!credId, addedAt: Date.now() };
+      var rec2 = { v:2, salt:salt, hash:h, scheme:'pbkdf2-sha256', iterations:PIN_KDF_ITERATIONS, credId:credId || '', bio:!!credId, addedAt:Date.now(), failedAttempts:0, lockoutUntil:0, lockoutLevel:0 };
       if (!saveLock(rec2)) throw new Error('저장하지 못했어요');
       lock = { salt: salt, hash: h, credId: credId || '', bio: !!credId, addedAt: rec2.addedAt };
       setupOpen = false;

@@ -11977,11 +11977,6 @@ var ART_ORDER = [
   function saveParentDeviceState(st) {
     try { window.localStorage.setItem(PARENT_DEV_KEY, JSON.stringify(st)); } catch (e) {}
   }
-  function callBridge(name, args) {
-    var bridge = window.YuminLauncherBridge;
-    if (!bridge || typeof bridge[name] !== 'function') return null;
-    try { return bridge[name].apply(bridge, args || []); } catch (e) { return null; }
-  }
   function bridgeJson(raw) {
     if (raw == null) return null;
     if (typeof raw === 'object') return raw;

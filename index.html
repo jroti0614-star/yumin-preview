@@ -2080,7 +2080,14 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       catch (error) { clearTimeout(timer); delete pending[id]; reject(error); }
     });
   };
-  if (window.YuminNativeBridge) window.YuminNativeBridge.onmessage = receive;
+  if (window.YuminNativeBridge) {
+    // AndroidX WebMessageListener replies arrive as standard MessageEvents.
+    if (typeof window.YuminNativeBridge.addEventListener === 'function') {
+      window.YuminNativeBridge.addEventListener('message', receive);
+    } else {
+      window.YuminNativeBridge.onmessage = receive;
+    }
+  }
   var secure = {};
   [
     'getBatteryInfo', 'getAppInfo', 'getUsageReport', 'getInstalledApps',
@@ -9912,7 +9919,12 @@ var ART_ORDER = [
           updVoiceNote();
           return;
         }
-      } catch (e) {}
+      } catch (e) {
+        el.innerHTML = '태블릿 연결 응답이 없어요<small>앱을 완전히 종료한 뒤 다시 열어 주세요. 앱 데이터 삭제나 재설치는 하지 마세요.</small>';
+        updPinButton();
+        updVoiceNote();
+        return;
+      }
     }
     el.innerHTML = '지금은 웹 미리보기예요<small>태블릿 앱에서 열면 버전을 확인해요</small>';
     updPinButton();

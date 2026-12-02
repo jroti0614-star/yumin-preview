@@ -383,7 +383,8 @@
     var box = document.getElementById('bkLife');
     if (!box) return;
     var b = book(); rollPeriods();
-    var sig = [run ? 'run:' + run.id + ':' + (run.finished ? 1 : 0) + ':' + (runReady() ? 1 : 0) : 'idle', JSON.stringify(b.life.counts), b.life.stars].join('|');
+    var sig = [run ? 'run:' + run.id + ':' + (run.finished ? 1 : 0) + ':' + (runReady() ? 1 : 0) : 'idle', JSON.stringify(b.life.counts), b.life.stars,
+      (Array.isArray(b.habitReqs) ? b.habitReqs.map(function (r) { return r && (r.id + ':' + r.state); }).join(',') : '')].join('|');
     if (!force && box.dataset.sig === sig) return;
     box.dataset.sig = sig;
     var starsToday = Math.min(LIFE_STAR_CAP, Math.max(0, num(b.life.stars, 0)));
@@ -573,6 +574,9 @@
     }
     if (changed) {
       b.t = Date.now();
+      /* 반려(redo)·승인 결과가 생활 미션 카드에 바로 보이게 다시 그린다
+         — '확인 대기'로 남아 있으면 아이가 다시 시작할 수 없는 줄 안다 */
+      try { renderLife(true); } catch (e) {}
       try { br().save(); } catch (e) {}
     }
     return changed;

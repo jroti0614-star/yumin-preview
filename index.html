@@ -9538,9 +9538,9 @@ var ART_ORDER = [
       if (raw && battery) {
         var pct = Number(raw.level);
         battery.textContent = isFinite(pct) ? Math.max(0, Math.min(100, Math.round(pct))) + '%' +
-          (raw.isCharging ? ' · 충전 중' : ' · 배터리 사용 중') : '정보를 읽지 못했어요';
+          (raw.charging ? ' · 충전 중' : ' · 배터리 사용 중') : '정보를 읽지 못했어요';
         var ico = $('guardianBatteryIcon');
-        if (ico) ico.textContent = raw.isCharging ? '⚡' : '🔋';
+        if (ico) ico.textContent = raw.charging ? '⚡' : '🔋';
       } else if (battery) battery.textContent = '배터리 정보 API를 사용할 수 없어요';
       var info = typeof b.getAppInfo === 'function' ? guardianParse(b.getAppInfo()) : null;
       if (info && permission) {

@@ -3,9 +3,12 @@ package kr.yumin.studyroom
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
+import android.app.AppOpsManager
 import android.app.AlertDialog
 import android.app.admin.DevicePolicyManager
 import android.content.pm.PackageManager
+import android.os.Process
+import android.provider.Settings
 import android.media.AudioManager
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
@@ -380,6 +383,20 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun hasUsageAccess(): Boolean {
+        return try {
+            val appOps = getSystemService(APP_OPS_SERVICE) as AppOpsManager
+            @Suppress("DEPRECATION")
+            appOps.checkOpNoThrow(
+                AppOpsManager.OPSTR_GET_USAGE_STATS,
+                Process.myUid(),
+                packageName
+            ) == AppOpsManager.MODE_ALLOWED
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     inner class YuminLauncherBridge {
         @JavascriptInterface
         fun launchApp(packageName: String, appName: String) {
@@ -435,6 +452,36 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun getInstalledApps(): String {
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val apps = packageManager.queryIntentActivities(intent, 0)
+                .mapNotNull { info ->
+                    val pkg = info.activityInfo?.packageName ?: return@mapNotNull null
+                    if (pkg == packageName) return@mapNotNull null
+                    val label = info.loadLabel(packageManager)?.toString()?.trim().orEmpty()
+                    if (label.isBlank()) return@mapNotNull null
+                    JSONObject().put("pkg", pkg).put("label", label)
+                }
+                .distinctBy { it.optString("pkg") }
+                .sortedBy { it.optString("label") }
+            val result = org.json.JSONArray()
+            apps.forEach { result.put(it) }
+            return result.toString()
+        }
+
+        @JavascriptInterface
+        fun openUsageAccessSettings(): Boolean {
+            return try {
+                val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
         fun getBatteryInfo(): String {
             return BatteryInfoProvider(this@MainActivity).getBatteryInfo()
         }
@@ -457,6 +504,7 @@ class MainActivity : Activity() {
                 .put("versionName", packageInfo.versionName ?: "")
                 .put("versionCode", versionCode)
                 .put("isDeviceOwner", devicePolicyManager.isDeviceOwnerApp(packageName))
+                .put("hasUsageAccess", hasUsageAccess())
                 .put("screenPinned", (getSystemService(ACTIVITY_SERVICE) as ActivityManager).lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE)
                 .toString()
         }

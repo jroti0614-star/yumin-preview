@@ -5,6 +5,10 @@ import android.app.Activity
 import android.app.ActivityManager
 import android.app.AlertDialog
 import android.app.admin.DevicePolicyManager
+import android.content.pm.PackageManager
+import android.media.AudioManager
+import android.net.Uri
+import org.json.JSONObject
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
@@ -316,6 +320,115 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun getBatteryInfo(): String {
             return BatteryInfoProvider(this@MainActivity).getBatteryInfo()
+        }
+
+        @JavascriptInterface
+        fun getAppInfo(): String {
+            val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getPackageInfo(packageName, 0)
+            }
+            val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                packageInfo.longVersionCode
+            } else {
+                @Suppress("DEPRECATION")
+                packageInfo.versionCode.toLong()
+            }
+            return JSONObject()
+                .put("versionName", packageInfo.versionName ?: "")
+                .put("versionCode", versionCode)
+                .put("isDeviceOwner", devicePolicyManager.isDeviceOwnerApp(packageName))
+                .put("screenPinned", (getSystemService(ACTIVITY_SERVICE) as ActivityManager).lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE)
+                .toString()
+        }
+
+        @JavascriptInterface
+        fun checkForUpdate(): Boolean {
+            NativeUpdateManager(this@MainActivity).check { result ->
+                runOnUiThread {
+                    webView.evaluateJavascript(
+                        "window.YuminUpdate && window.YuminUpdate.onCheckResult(" +
+                            JSONObject.quote(result) + ")",
+                        null
+                    )
+                }
+            }
+            return true
+        }
+
+        @JavascriptInterface
+        fun installUpdate(url: String, sha256: String) {
+            NativeUpdateManager(this@MainActivity).install(url, sha256) { result ->
+                runOnUiThread {
+                    webView.evaluateJavascript(
+                        "window.YuminUpdate && window.YuminUpdate.onInstallState(" +
+                            JSONObject.quote(result) + ")",
+                        null
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun screenOff(): Boolean {
+            if (!devicePolicyManager.isAdminActive(adminComponent)) return false
+            return try {
+                devicePolicyManager.lockNow()
+                true
+            } catch (_: SecurityException) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun setMaxVolumePct(percent: Int): Boolean {
+            val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+            val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            val target = (max * percent.coerceIn(0, 100)) / 100
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+            return true
+        }
+
+        @JavascriptInterface
+        fun setInstallBlocked(blocked: Boolean): String {
+            if (!devicePolicyManager.isDeviceOwnerApp(packageName)) {
+                return JSONObject().put("ok", false).put("error", "device_owner_required").toString()
+            }
+            return try {
+                if (blocked) {
+                    devicePolicyManager.addUserRestriction(adminComponent, android.os.UserManager.DISALLOW_INSTALL_APPS)
+                } else {
+                    devicePolicyManager.clearUserRestriction(adminComponent, android.os.UserManager.DISALLOW_INSTALL_APPS)
+                }
+                JSONObject().put("ok", true).toString()
+            } catch (e: Exception) {
+                JSONObject().put("ok", false).put("error", e.javaClass.simpleName).toString()
+            }
+        }
+
+        @JavascriptInterface
+        fun setAppHidden(packageToHide: String, hidden: Boolean): Boolean {
+            if (!devicePolicyManager.isDeviceOwnerApp(packageName) || packageToHide == packageName) return false
+            return try {
+                devicePolicyManager.setApplicationHidden(adminComponent, packageToHide, hidden)
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun uninstallApp(packageToRemove: String): Boolean {
+            if (packageToRemove.isBlank() || packageToRemove == packageName) return false
+            return try {
+                val intent = Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageToRemove"))
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+                true
+            } catch (_: Exception) {
+                false
+            }
         }
 
         @JavascriptInterface

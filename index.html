@@ -11817,9 +11817,20 @@ var ART_ORDER = [
     toast(result.message || result.phase || '업데이트 상태가 변경됐어요.');
   };
 
+  window.YuminScreenShare = window.YuminScreenShare || {};
+  window.YuminScreenShare.onConsentResult = function (raw) {
+    var result = bridgeJson(raw);
+    if (!result) return;
+    if (result.granted) {
+      toast('화면 공유 권한을 허용했어요. 영상 연결 기능은 아직 준비 중이에요.');
+    } else {
+      toast('화면 공유를 시작하지 않았어요.');
+    }
+  };
+
   var PARENT_DEV_KEY = 'byeol-parent-device-v1';
   function parentDeviceState() {
-    var st = { maxVolumePct: -1, blockInstall: null, hiddenApps: [], uninstallId: '', otaId: '' };
+    var st = { maxVolumePct: -1, blockInstall: null, hiddenApps: [], uninstallId: '', otaId: '', screenShareId: '' };
     try {
       var o = JSON.parse(window.localStorage.getItem(PARENT_DEV_KEY) || 'null');
       if (o && typeof o === 'object') {
@@ -11828,6 +11839,7 @@ var ART_ORDER = [
         if (Object.prototype.toString.call(o.hiddenApps) === '[object Array]') st.hiddenApps = o.hiddenApps.map(String);
         st.uninstallId = String(o.uninstallId || '');
         st.otaId = String(o.otaId || '');
+        st.screenShareId = String(o.screenShareId || '');
       }
     } catch (e) {}
     return st;
@@ -11858,6 +11870,19 @@ var ART_ORDER = [
         if (ota.at && Math.abs(Date.now() - Number(ota.at)) <= 5 * 60 * 1000) {
           var requested = callBridge('checkForUpdate', []);
           if (requested === null) toast('네이티브 앱에서만 업데이트를 확인할 수 있어요.');
+        }
+      }
+    }
+    /* 화면 공유는 새 요청마다 태블릿에서 Android 시스템 동의를 받는다 */
+    var ss = s.screenShareRequest;
+    if (ss && ss.id) {
+      var screenShareId = String(ss.id).slice(0, 90);
+      if (screenShareId !== st.screenShareId) {
+        st.screenShareId = screenShareId;
+        saveParentDeviceState(st);
+        if (ss.at && Math.abs(Date.now() - Number(ss.at)) <= 5 * 60 * 1000) {
+          var screenRequested = callBridge('requestScreenShareConsent', []);
+          if (screenRequested === null) toast('태블릿 네이티브 앱에서만 화면 공유를 요청할 수 있어요.');
         }
       }
     }

@@ -170,6 +170,9 @@ begin
        where i.code = btrim(p_code)
          and i.expires_at > now()
        for update;
+      if v_family is not null and v_role is null then
+        return jsonb_build_object('ok', false, 'reason', 'need-role');
+      end if;
       if v_family is null then
         v_attempts := v_attempts + 1;
         insert into public.family_invite_attempts (user_id, window_started_at, attempts, blocked_until)

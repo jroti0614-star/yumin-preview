@@ -44,6 +44,7 @@
     maxVolumePct: 0,          /* 부모님이 정한 최대 볼륨 상한(%) — 0 이면 해제 */
     blockInstall: false,      /* 새 앱 설치·구매 차단 (기기 소유자일 때만 실제로 걸린다) */
     hiddenApps: null,         /* 런처에서 숨긴 앱 패키지 목록 */
+    appTimeLimits: {},       /* 앱별 하루 허용 시간(분), 0/누락은 제한 없음 */
     uninstallReq: null,       /* 부모님이 보낸 앱 제거 요청 {id,pkg,at} — 1회만 처리 */
     otaRequest: null,         /* 보호자가 보낸 네이티브 OTA 확인 요청 {id,at} */
     screenShareRequest: null, /* 보호자가 보낸 화면 공유 승인 요청 {id,at} */
@@ -549,6 +550,16 @@
     out.pushSubs = normalizePushSubs(s && s.pushSubs);
     out.voices = normalizeVoices(s && s.voices);
     out.hiddenApps = normalizeHiddenApps(s && s.hiddenApps);
+    out.appTimeLimits = (function () {
+      var out = {}, src = s && s.appTimeLimits;
+      if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+      Object.keys(src).slice(0, 80).forEach(function (pkg) {
+        if (!/^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+$/.test(pkg)) return;
+        var mins = Math.max(0, Math.min(360, Math.round(num(src[pkg], 0))));
+        if (mins > 0) out[pkg] = mins;
+      });
+      return out;
+    })();
     out.promises = normalizePromises(s && s.promises);
     out.slots = normalizeSlots(s && s.slots);
     return out;

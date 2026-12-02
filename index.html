@@ -7451,6 +7451,51 @@ var ART_ORDER = [
     tabBtns[tb].addEventListener('click', function () { switchTab(this.getAttribute('data-tab')); });
   }
 
+  /* ── 재접속은 항상 '홈'에서 ──────────────────────────────
+     새로고침·앱 다시 열기·화면 복원(뒤로가기·WebView 상태 복원) 어느 쪽으로 돌아와도
+     첫 화면은 홈 탭 하나다. 마지막에 보던 탭(차고·별 지도·소원 쿠폰)은 기억하지 않는다.
+     · 앱(WebView)이 화면 상태를 되살리면 스크립트가 먼저 돌고 화면이 나중에 덮일 수 있어,
+       아이가 손대기 전까지 잠깐(약 2초)은 홈으로 되돌린다.
+     · 이야기 페이지의 '📚 학습으로 이어가기'(index.html#learnSection)만 한 번 받아 주고,
+       그 해시는 바로 지워 새로고침 때 학습 화면으로 시작하지 않게 한다. */
+  var startTabLock = { armed: true, touched: false };
+  function startTabHome() {
+    switchTab('home');
+    try { window.scrollTo(0, 0); } catch (e) {}
+    [0, 300, 900, 1800, 3000].forEach(function (ms) { window.setTimeout(recallHomeTab, ms); });
+    window.setTimeout(function () { startTabLock.armed = false; }, 3200);
+  }
+  function recallHomeTab() {
+    if (!startTabLock.armed || startTabLock.touched) return;
+    if (document.body.getAttribute('data-tab') === 'home') return;
+    switchTab('home');
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function startScreenAtHome() {
+    var h = '';
+    try { h = String(window.location.hash || '').replace(/^#/, ''); } catch (e) {}
+    startTabHome();
+    if (h === 'learnSection') {
+      startTabLock.touched = true;
+      switchTab('learn');
+      var el = document.getElementById('learnSection');
+      if (el && el.scrollIntoView) {
+        try { el.scrollIntoView({ block: 'start' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+      }
+    }
+    /* 해시는 남기지 않는다 — 새로고침하면 다시 홈에서 시작 */
+    if (h) { try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {} }
+  }
+  /* 화면을 만지면 잠금 해제: 아이가 직접 고른 화면은 그대로 둔다 */
+  document.addEventListener('pointerdown', function () { startTabLock.touched = true; }, true);
+  document.addEventListener('keydown', function () { startTabLock.touched = true; }, true);
+  window.addEventListener('pageshow', function (e) {
+    if (!e || !e.persisted) return;      /* 뒤로가기·화면 복원으로 되살아난 화면 */
+    startTabLock.armed = true;
+    startTabLock.touched = false;
+    startTabHome();
+  });
+
   $('launchTodayGo').addEventListener('click', function () { switchTab('learn'); });
 
   /* ── 축하 모달 ──────────────────────────────────────── */
@@ -12300,8 +12345,7 @@ var ART_ORDER = [
     if (!document.hidden) refreshExternalStudyReward();
   });
   window.addEventListener('focus', refreshExternalStudyReward);
-  switchTab('home');
-  window.scrollTo(0, 0);
+  startScreenAtHome();
   if (!state.profileSet) {
     /* 카카오 로그인에서 돌아왔으면 그 결과를 먼저 본다 */
     var lgResult = null;

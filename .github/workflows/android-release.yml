@@ -32,7 +32,20 @@ jobs:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
           accept-android-sdk-licenses: true
 
+      - name: Calculate release version
+        id: meta
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          CODE="$((21 + GITHUB_RUN_NUMBER))"
+          echo "version_name=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$CODE" >> "$GITHUB_OUTPUT"
+
       - name: Build APK
+        env:
+          YUMIN_VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          YUMIN_VERSION_CODE: ${{ steps.meta.outputs.version_code }}
         run: gradle --no-daemon -p android assembleDebug
 
       - name: Prepare OTA manifest
@@ -42,8 +55,8 @@ jobs:
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
           TAG="${GITHUB_REF_NAME}"
-          VERSION="${TAG#v}"
-          CODE="$((21 + GITHUB_RUN_NUMBER))"
+          VERSION="${{ steps.meta.outputs.version_name }}"
+          CODE="${{ steps.meta.outputs.version_code }}"
           mkdir -p release
           cp "$APK" release/yumin-studyroom.apk
           cat > release/yumin-update.json <<EOF

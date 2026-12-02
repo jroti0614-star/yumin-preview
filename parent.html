@@ -1662,7 +1662,9 @@ main{padding:18px 16px 0}
     var updatedEl = $('deviceBatteryUpdated');
     var p = book && book.presence;
     var b = p && p.battery;
-    var valid = !!(cfg.session && b && typeof b.level === 'number' && b.level >= 0);
+    /* 출처가 Android 네이티브 태블릿으로 확인된 값만 표시한다. 예전/브라우저 값은 거부한다. */
+    var valid = !!(cfg.session && b && b.source === 'android-native' && b.device === 'tablet'
+      && typeof b.level === 'number' && b.level >= 0 && b.level <= 100);
     if (pill && txt) {
       pill.hidden = !valid;
       if (valid) {
@@ -1674,10 +1676,10 @@ main{padding:18px 16px 0}
     if (levelEl) levelEl.textContent = valid ? Math.round(b.level) + '%' : '수신 대기';
     if (chargingEl) chargingEl.textContent = valid ? (b.charging ? '⚡ 충전 중' : '충전 중 아님') : '정보 없음';
     if (updatedEl) {
-      var stamp = p && Date.parse(String(p.updatedAt || ''));
+      var stamp = b && Date.parse(String(b.updatedAt || ''));
       updatedEl.textContent = valid
-        ? (isFinite(stamp) && stamp > 0 ? '마지막 수신: ' + new Date(stamp).toLocaleString('ko-KR') : '마지막 수신 시각 정보 없음')
-        : '태블릿이 온라인 상태에서 배터리 정보를 전송하면 여기에 표시돼요.';
+        ? (isFinite(stamp) && stamp > 0 ? '태블릿 네이티브에서 수집 · 마지막 수신: ' + new Date(stamp).toLocaleString('ko-KR') : '태블릿 네이티브 배터리 정보 수신')
+        : '태블릿 네이티브 배터리 정보 수신 대기 중 · 보호자 휴대폰 배터리는 표시하지 않아요.';
     }
   }
 

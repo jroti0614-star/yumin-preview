@@ -11995,83 +11995,95 @@ var ART_ORDER = [
     try { return JSON.parse(String(raw)); } catch (e) { return null; }
   }
   function applyParentDeviceSettings(s) {
-    if (!s) return;
+    if (!s) return Promise.resolve();
+    var bridge = window.YuminSecureBridge;
+    if (!bridge || !bridge.available()) return Promise.resolve();
     var st = parentDeviceState();
-    /* 부모 앱에서 보낸 네이티브 OTA 확인 요청은 최신 5분 요청만 처리 */
-    var ota = s.otaRequest;
-    if (ota && ota.id) {
-      var otaId = String(ota.id).slice(0, 90);
-      if (otaId !== st.otaId) {
-        st.otaId = otaId;
-        saveParentDeviceState(st);
-        if (ota.at && Math.abs(Date.now() - Number(ota.at)) <= 5 * 60 * 1000) {
-          var requested = callBridge('checkForUpdate', []);
-          if (requested === null) toast('네이티브 앱에서만 업데이트를 확인할 수 있어요.');
+    return (async function () {
+      var ota = s.otaRequest;
+      if (ota && ota.id) {
+        var otaId = String(ota.id).slice(0, 90);
+        if (otaId !== st.otaId) {
+          st.otaId = otaId;
+          saveParentDeviceState(st);
+          if (ota.at && Math.abs(Date.now() - Number(ota.at)) <= 5 * 60 * 1000) {
+            try { await bridge.checkForUpdate(); }
+            catch (e) { toast('네이티브 앱에서만 업데이트를 확인할 수 있어요.'); }
+          }
         }
       }
-    }
-    /* 화면 공유는 새 요청마다 태블릿에서 Android 시스템 동의를 받는다 */
-    var ss = s.screenShareRequest;
-    if (ss && ss.id) {
-      var screenShareId = String(ss.id).slice(0, 90);
-      if (screenShareId !== st.screenShareId) {
-        st.screenShareId = screenShareId;
-        saveParentDeviceState(st);
-        if (ss.at && Math.abs(Date.now() - Number(ss.at)) <= 5 * 60 * 1000) {
-          var screenRequested = callBridge('requestScreenShareConsent', []);
-          if (screenRequested === null) toast('태블릿 네이티브 앱에서만 화면 공유를 요청할 수 있어요.');
+      var ss = s.screenShareRequest;
+      if (ss && ss.id) {
+        var screenShareId = String(ss.id).slice(0, 90);
+        if (screenShareId !== st.screenShareId) {
+          st.screenShareId = screenShareId;
+          saveParentDeviceState(st);
+          if (ss.at && Math.abs(Date.now() - Number(ss.at)) <= 5 * 60 * 1000) {
+            try { await bridge.requestScreenShareConsent(); }
+            catch (e) { toast('태블릿 네이티브 앱에서만 화면 공유를 요청할 수 있어요.'); }
+          }
         }
       }
-    }
-    /* 최대 볼륨 상한 */
-    if (typeof s.maxVolumePct === 'number') {
-      var pct = Math.max(0, Math.min(100, Math.round(s.maxVolumePct)));
-      if (pct !== st.maxVolumePct && callBridge('setMaxVolumePct', [pct]) !== null) {
-        st.maxVolumePct = pct;
-        saveParentDeviceState(st);
-      }
-    }
-    /* 새 앱 설치 막기 */
-    if (typeof s.blockInstall === 'boolean' && s.blockInstall !== st.blockInstall) {
-      var r = bridgeJson(callBridge('setInstallBlocked', [!!s.blockInstall]));
-      if (r && r.ok) {
-        st.blockInstall = !!s.blockInstall;
-        saveParentDeviceState(st);
-      }
-    }
-    /* 숨긴 앱 — 새로 넣은 앱은 숨기고, 목록에서 빠진 앱은 다시 보이게 */
-    var want = Object.prototype.toString.call(s.hiddenApps) === '[object Array]' ? s.hiddenApps.map(String) : [];
-    if (want.join(',') !== st.hiddenApps.join(',')) {
-      var i;
-      for (i = 0; i < want.length; i++) {
-        if (st.hiddenApps.indexOf(want[i]) < 0) callBridge('setAppHidden', [want[i], true]);
-      }
-      for (i = 0; i < st.hiddenApps.length; i++) {
-        if (want.indexOf(st.hiddenApps[i]) < 0) callBridge('setAppHidden', [st.hiddenApps[i], false]);
-      }
-      st.hiddenApps = want.slice(0, 80);
-      saveParentDeviceState(st);
-    }
-    /* 앱 제거 요청 — 마지막으로 처리한 요청과 다를 때 한 번만 (5분 지난 요청은 버린다) */
-    var req = s.uninstallReq;
-    if (req && req.pkg) {
-      var reqId = String(req.id || (req.pkg + ':' + req.at));
-      if (reqId !== st.uninstallId) {
-        st.uninstallId = reqId;
-        saveParentDeviceState(st);
-        if (!req.at || Math.abs(Date.now() - req.at) <= 5 * 60 * 1000) {
-          callBridge('uninstallApp', [String(req.pkg)]);
+      if (typeof s.maxVolumePct === 'number') {
+        var pct = Math.max(0, Math.min(100, Math.round(s.maxVolumePct)));
+        if (pct !== st.maxVolumePct) {
+          try {
+            if (await bridge.setMaxVolumePct(pct)) {
+              st.maxVolumePct = pct;
+              saveParentDeviceState(st);
+            }
+          } catch (e) {}
         }
       }
-    }
+      if (typeof s.blockInstall === 'boolean' && s.blockInstall !== st.blockInstall) {
+        try {
+          var result = bridgeJson(await bridge.setInstallBlocked(!!s.blockInstall));
+          if (result && result.ok) {
+            st.blockInstall = !!s.blockInstall;
+            saveParentDeviceState(st);
+          }
+        } catch (e) {}
+      }
+      var want = Object.prototype.toString.call(s.hiddenApps) === '[object Array]' ? s.hiddenApps.map(String).slice(0, 80) : [];
+      if (want.join(',') !== st.hiddenApps.join(',')) {
+        for (var i = 0; i < want.length; i++) {
+          if (st.hiddenApps.indexOf(want[i]) < 0) {
+            try { await bridge.setAppHidden(want[i], true); } catch (e) {}
+          }
+        }
+        for (var j = 0; j < st.hiddenApps.length; j++) {
+          if (want.indexOf(st.hiddenApps[j]) < 0) {
+            try { await bridge.setAppHidden(st.hiddenApps[j], false); } catch (e) {}
+          }
+        }
+        st.hiddenApps = want;
+        saveParentDeviceState(st);
+      }
+      var req = s.uninstallReq;
+      if (req && req.pkg) {
+        var reqId = String(req.id || (req.pkg + ':' + req.at));
+        if (reqId !== st.uninstallId) {
+          st.uninstallId = reqId;
+          saveParentDeviceState(st);
+          if (!req.at || Math.abs(Date.now() - req.at) <= 5 * 60 * 1000) {
+            try { await bridge.uninstallApp(String(req.pkg)); } catch (e) {}
+          }
+        }
+      }
+    })();
   }
 
   function applySyncSettings(s, extra) {
     if (!s) return;
     try { handleScreenOffAt(s.screenOffAt); } catch (e) {}
-    try { applyParentDeviceSettings(s); } catch (e) {}
-    /* 앱별 하루 사용 제한 설정을 태블릿 네이티브 저장소에도 보관한다 */
-    try { callBridge('setAppTimeLimits', [JSON.stringify(s.appTimeLimits || {})]); } catch (e) {}
+    try { applyParentDeviceSettings(s).catch(function () {}); } catch (e) {}
+    /* 앱별 하루 사용 제한 설정은 새 보안 브리지로 전달한다. */
+    try {
+      var nativeBridge = window.YuminSecureBridge;
+      if (nativeBridge && nativeBridge.available()) {
+        nativeBridge.setAppTimeLimits(JSON.stringify(s.appTimeLimits || {})).catch(function () {});
+      }
+    } catch (e) {}
     try { if (typeof renderAppDrawer === 'function') renderAppDrawer(); } catch (e) {}
     try {
       if (s.remoteCommand) showRemoteCall(s.remoteCommand, s.voiceClip, voiceClipFor(s, s.remoteCommand));

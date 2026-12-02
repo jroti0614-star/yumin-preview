@@ -172,7 +172,8 @@ APK SHA-256 검사는 다운로드 파일 손상을 탐지하지만, manifest와
 
 - [ ] Supabase 운영 DB에 가족 연결 SQL 변경 적용
 - [ ] 실제 DB에서 RLS 정책, 함수 권한, 초대 코드 만료/1회 소비/5회 잠금 테스트
-- [ ] Edge Function 배포 및 Deno 타입/런타임 검증
+- [ ] Edge Function 운영 배포 및 실제 런타임 검증
+- [x] GitHub Actions에서 deno check supabase/functions/send-parent-push/index.ts 타입 검사 통과 (run 46832538298)
 - [ ] 실제 브라우저에서 부모 푸시 수신 및 iOS/Android 푸시 endpoint 호환 확인
 
 **접속 상태:** Supabase 연결 목록 조회 결과 현재 이 세션에서 접근 가능한 프로젝트가 0개였습니다. 따라서 운영 DB를 조회하거나 SQL을 적용할 수 없었고, Edge Function도 배포하지 않았습니다. 변경은 GitHub 소스에만 반영된 상태입니다. 실제 운영 적용 전에는 Supabase 프로젝트 연결이 필요합니다.
@@ -199,3 +200,17 @@ APK SHA-256 검사는 다운로드 파일 손상을 탐지하지만, manifest와
 - [ ] 빌드 완료 후 실기기에서 Device Owner 모드와 일반 화면 고정 확인 창을 각각 테스트
 
 일반 모드에서는 Android 시스템의 화면 고정 확인 창이 표시될 수 있습니다. Device Owner 모드에서는 등록된 키오스크 정책을 사용합니다. 코드 빌드 성공만으로 기기 정책 권한이나 실제 화면 고정 성공을 보증하지 않습니다.
+
+
+## SQL 소스 정합성 수정 및 CI 타입 검사 (2026-12-02)
+
+- [x] 가족 연결 SQL 파일에서 중간에 잘린 family_invites 테이블 선언과 뒤섞인 중복 SQL을 전체 정의로 재작성
+- [x] 초대 코드 6자리 제약, 15분 만료, 계정별 실패 기록 테이블과 RLS/권한을 한 파일에서 일관되게 정의
+- [x] 다섯 번째 실패 요청에서 즉시 rate-limited 응답을 반환하도록 수정
+- [x] Supabase Edge Function용 Deno 2 타입 검사 워크플로 추가
+- [x] 첫 타입 검사에서 발견된 WebCrypto/fetch Uint8Array 타입 오류를 소유 ArrayBuffer 복사 헬퍼로 수정
+- [x] 최신 Deno 타입 검사 성공 (run 46832538298)
+- [ ] SQL을 실제 PostgreSQL/Supabase DB에 적용해 문법 및 정책 테스트
+- [ ] Pages 배포 성공 확인 (최신 run 46832535244 실행 중 확인 시점)
+
+중요: SQL 수정과 Deno 타입 검사는 GitHub 소스/CI에만 반영되었습니다. Supabase 프로젝트 연결이 확인되지 않아 실제 DB 마이그레이션과 Edge Function 배포는 하지 않았습니다. 타입 검사는 컴파일 정합성만 확인하며, 푸시 발송 암호화의 실제 브라우저 호환성까지 검증하지 않습니다.

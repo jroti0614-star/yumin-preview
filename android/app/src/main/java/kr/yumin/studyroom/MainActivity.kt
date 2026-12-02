@@ -14,6 +14,7 @@ import android.media.AudioManager
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import org.json.JSONObject
+import org.json.JSONArray
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
@@ -50,6 +51,58 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     @Volatile private var bridgePageTrusted = false
     private val prefs by lazy { getSharedPreferences("guardian_settings", MODE_PRIVATE) }
+    private val nativeBridge by lazy { YuminLauncherBridge() }
+
+    private fun dispatchNativeMessage(raw: String): String {
+        if (raw.length > 16_384) return JSONObject().put("ok", false).put("error", "request_too_large").toString()
+        return try {
+            val request = JSONObject(raw)
+            val id = request.optString("id").take(80)
+            val method = request.optString("method")
+            val args = request.optJSONArray("args") ?: JSONArray()
+            fun stringArg(index: Int): String {
+                val value = args.opt(index)
+                require(value is String && value.length <= 4096) { "invalid_argument" }
+                return value
+            }
+            fun boolArg(index: Int): Boolean {
+                val value = args.opt(index)
+                require(value is Boolean) { "invalid_argument" }
+                return value
+            }
+            fun intArg(index: Int): Int {
+                val value = args.opt(index)
+                require(value is Number) { "invalid_argument" }
+                return value.toInt().coerceIn(0, 100)
+            }
+            val result: Any? = when (method) {
+                "launchApp" -> { nativeBridge.launchApp(stringArg(0), stringArg(1)); true }
+                "setAppTimeLimits" -> nativeBridge.setAppTimeLimits(stringArg(0))
+                "getAppTimeLimits" -> nativeBridge.getAppTimeLimits()
+                "getUsageReport" -> nativeBridge.getUsageReport()
+                "getInstalledApps" -> nativeBridge.getInstalledApps()
+                "openAccessibilitySettings" -> nativeBridge.openAccessibilitySettings()
+                "openUsageAccessSettings" -> nativeBridge.openUsageAccessSettings()
+                "getBatteryInfo" -> nativeBridge.getBatteryInfo()
+                "getAppInfo" -> nativeBridge.getAppInfo()
+                "checkForUpdate" -> nativeBridge.checkForUpdate()
+                "installUpdate" -> { nativeBridge.installUpdate(stringArg(0), stringArg(1)); true }
+                "requestScreenShareConsent" -> nativeBridge.requestScreenShareConsent()
+                "screenOff" -> nativeBridge.screenOff()
+                "setMaxVolumePct" -> nativeBridge.setMaxVolumePct(intArg(0))
+                "setInstallBlocked" -> nativeBridge.setInstallBlocked(boolArg(0))
+                "setAppHidden" -> nativeBridge.setAppHidden(stringArg(0), boolArg(1))
+                "uninstallApp" -> nativeBridge.uninstallApp(stringArg(0))
+                "getPlatform" -> nativeBridge.getPlatform()
+                else -> throw IllegalArgumentException("unknown_method")
+            }
+            JSONObject().put("id", id).put("ok", true).put("result", result)
+        } catch (e: IllegalArgumentException) {
+            JSONObject().put("ok", false).put("error", e.message ?: "invalid_request")
+        } catch (_: Exception) {
+            JSONObject().put("ok", false).put("error", "native_error")
+        }.toString()
+    }
 
     private fun isTrustedLauncherUrl(uri: Uri): Boolean {
         val path = uri.path.orEmpty()
@@ -116,15 +169,7 @@ class MainActivity : Activity() {
                     return@addWebMessageListener
                 }
                 try {
-                    val request = JSONObject(message.data)
-                    val id = request.optString("id").take(80)
-                    val response = when (request.optString("method")) {
-                        "ping" -> JSONObject().put("id", id).put("ok", true)
-                            .put("result", JSONObject().put("platform", "android"))
-                        else -> JSONObject().put("id", id).put("ok", false)
-                            .put("error", "method_not_migrated")
-                    }
-                    replyProxy.postMessage(response.toString())
+                    replyProxy.postMessage(dispatchNativeMessage(message.data))
                 } catch (_: Exception) {
                     replyProxy.postMessage(JSONObject().put("ok", false).put("error", "invalid_request").toString())
                 }

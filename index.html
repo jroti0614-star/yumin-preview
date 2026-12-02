@@ -7130,11 +7130,13 @@ var ART_ORDER = [
     return n;
   }
 
-  function renderAppDrawer() {
+  async function renderAppDrawer() {
     var grid = $('appDrawerGrid');
     if (!grid) return;
     var hasBridge = !!bridgeInstalledApps();
-    var all = withoutHiddenApps(hasBridge ? (loadInstalledApps() || []) : DRAWER_SAMPLES);
+    if (hasBridge) grid.innerHTML = '<p class="ad-empty">설치된 앱을 불러오고 있어요…</p>';
+    var all = withoutHiddenApps(hasBridge ? (await loadInstalledApps(false)) : DRAWER_SAMPLES);
+    if (!grid.isConnected) return;
     var q = (drawerQuery || '').trim().toLowerCase();
     var list = all.filter(function (a) {
       if (!q) return true;
@@ -9695,7 +9697,7 @@ var ART_ORDER = [
   var pickCloseBtn = $('pickClose');
   if (pickCloseBtn) pickCloseBtn.addEventListener('click', closeAppPicker);
   var pickSearchEl = $('pickSearch');
-  if (pickSearchEl) pickSearchEl.addEventListener('input', renderAppPicker);
+  if (pickSearchEl) pickSearchEl.addEventListener('input', function () { renderAppPicker(); });
 
   /* 보호자 앱 서랍 검색 */
   var drawerSearchEl = $('appDrawerSearch');

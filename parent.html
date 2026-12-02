@@ -236,8 +236,28 @@ main{padding:14px 16px 0;}
 .lock-card .state{margin-top:10px;}
 .lock-card .btn{width:100%;padding:13px;font-size:14.5px;}
 
-/* ── 토스트 ───────────────────────────────────────── */
-#pToast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+/* ── v0.9.22 · 지금 화면 보기 · 앱 업데이트 ─────────────── */
+.dsc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.dsc-actions .btn{flex:1 1 auto;padding:9px 12px;font-size:12.5px;border-radius:13px;}
+.app-head .device-card .dsc-actions{margin-top:7px;gap:6px;}
+.app-head .device-card .dsc-actions .btn{padding:7px 10px;font-size:11.5px;}
+.shot-open{position:fixed;inset:0;z-index:70;background:rgba(24,18,48,.55);display:flex;align-items:center;justify-content:center;padding:18px 14px;}
+.shot-open[hidden]{display:none;}
+.shot-card{width:100%;max-width:430px;max-height:88vh;overflow-y:auto;background:#fff;border-radius:22px;padding:16px 15px 15px;box-shadow:0 18px 44px rgba(20,14,50,.32);}
+.shot-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.shot-head h2{font-size:16px;margin:0;}
+.shot-close{border:none;background:#f2effb;border-radius:12px;width:32px;height:32px;font-size:15px;color:#5f5885;}
+.shot-frame{margin-top:12px;border:1px solid #e6e2f5;border-radius:16px;background:#f7f5ff;min-height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.shot-frame img{display:block;width:100%;height:auto;}
+.shot-empty{font-size:12.5px;color:#8a84ad;text-align:center;padding:26px 14px;line-height:1.55;}
+.shot-meta{margin:9px 0 0;font-size:12px;color:#7b7699;}
+.shot-note{margin:8px 0 0;font-size:11.5px;color:#9a95b5;line-height:1.45;}
+.upd-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+.upd-box .ver{font-size:15px;font-weight:900;color:#2f2b52;}
+.upd-box .ver small{display:block;font-size:11px;color:#8a84ad;font-weight:700;margin-top:2px;}
+.upd-box .btn{margin-left:auto;}
+
+/* ── 토스트 ───────────────────────────────────────── */#pToast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
   background:#2b2748;color:#fff;padding:11px 17px;border-radius:14px;font-size:13px;font-weight:700;
   box-shadow:0 12px 30px rgba(20,14,50,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;max-width:88vw;text-align:center;}
 #pToast.on{opacity:1;transform:translate(-50%,0);}
@@ -348,6 +368,9 @@ main{padding:14px 16px 0;}
     <p class="dsc-now" id="deviceNow">–</p>
     <p class="dsc-meta" id="deviceMeta">오늘 사용 – · 마지막 확인 –</p>
     <p class="dsc-off" id="deviceOff" hidden>태블릿이 꺼져 있거나 인터넷이 없어요. 마지막으로 본 상태를 보여 드려요.</p>
+    <div class="dsc-actions">
+      <button class="btn primary" id="screenPeekBtn" type="button">📷 지금 화면 보기</button>
+    </div>
   </section>
   <nav class="tabs" role="tablist" aria-label="부모님 메뉴">
     <button class="tab on" type="button" role="tab" data-ptab="call" aria-selected="true"><span>📣</span>호출·칭찬</button>
@@ -660,6 +683,17 @@ main{padding:14px 16px 0;}
       <p class="state" id="appState"></p>
     </div>
 
+    <div class="card" id="updCard">
+      <h2>⬆️ 태블릿 앱 업데이트</h2>
+      <p class="hint">태블릿에 깔린 별별 탐험대 앱 버전을 확인하고, 새 버전이 있으면 태블릿에 업데이트 확인을 시켜요. 실제 설치는 태블릿 <b>보호자 → 기기 설정 → 앱 업데이트</b>에서 해요.</p>
+      <div class="upd-box">
+        <span class="ver" id="updVer">–</span>
+        <button class="btn" id="updCheckBtn" type="button">🔄 업데이트 확인</button>
+      </div>
+      <p class="badge-line" id="updLine"></p>
+      <p class="state" id="updState"></p>
+    </div>
+
     <div class="card">
       <h2>📱 태블릿 앱 관리</h2>
       <div class="row" style="margin-top:2px;">
@@ -829,6 +863,27 @@ main{padding:14px 16px 0;}
 </div>
 
 <div id="pToast" role="status" aria-live="polite"></div>
+
+<!-- v0.9.22 · 지금 화면 보기 -->
+<div class="shot-open" id="shotOpen" hidden role="dialog" aria-modal="true" aria-labelledby="shotTitle">
+  <div class="shot-card">
+    <div class="shot-head">
+      <h2 id="shotTitle">📷 태블릿 지금 화면</h2>
+      <button class="shot-close" id="shotClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="shot-frame" id="shotFrame">
+      <img id="shotImg" alt="태블릿 화면 캡처" hidden>
+      <p class="shot-empty" id="shotEmpty">태블릿에 화면을 부탁하는 중이에요…<br>보통 3~10초 걸려요.</p>
+    </div>
+    <p class="shot-meta" id="shotMeta"></p>
+    <div class="btns" style="margin-top:10px;">
+      <button class="btn primary" id="shotAgain" type="button" style="flex:1;">새로고침</button>
+      <button class="btn" id="shotClose2" type="button">닫기</button>
+    </div>
+    <p class="state" id="shotState"></p>
+    <p class="shot-note">사진은 부모님 폰에서만 보여요. 새로 찍으면 이전 사진은 지워지고, 태블릿에는 아무 흔적도 남지 않아요.</p>
+  </div>
+</div>
 
 <script>
 /* ══════════════════════════════════════════════════════════════
@@ -1150,7 +1205,8 @@ main{padding:14px 16px 0;}
     d.bonusMinutes = clamp(num(s.bonusMinutes, 0), 0, 240);
     var rc = s.remoteCommand;
     d.remoteCommand = (rc && typeof rc === 'object' && typeof rc.id === 'string' && rc.id.length <= 90)
-      ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : (rc.kind === 'praise' ? 'praise' : 'preset'),
+      ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : (rc.kind === 'praise' ? 'praise'
+            : (rc.kind === 'checkUpdate' ? 'checkUpdate' : 'preset')),
           preset: String(rc.preset || '').slice(0, 16), sender: String(rc.sender || '').slice(0, 10),
           useVoice: (rc.useVoice === 'mom' || rc.useVoice === 'dad') ? rc.useVoice : '',
           text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
@@ -1399,8 +1455,130 @@ main{padding:14px 16px 0;}
     parts.push(total == null ? '오늘 사용 기록 없음' : ('오늘 화면 사용 ' + fmtDur(total)));
     if (p && t) parts.push('마지막 확인 ' + presenceAgo(ago));
     if (u && u.hasUsageAccess === false) parts.push('사용 정보 접근 꺼짐');
+    if (p && p.app && p.app.versionName) parts.push('앱 v' + String(p.app.versionName));
     meta.textContent = parts.join(' · ');
     if (off) off.hidden = !!(v && v.kind !== 'off');
+  }
+
+  /* ── v0.9.22 · ⬆️ 태블릿 앱 업데이트 상태 ─────────────── */
+  function renderUpdate() {
+    var pres = (book && book.presence && typeof book.presence === 'object') ? book.presence : null;
+    var appv = (pres && pres.app && pres.app.versionName) ? String(pres.app.versionName) : '';
+    var u = (book && book.update && typeof book.update === 'object') ? book.update : null;
+    var cur = appv || (u && u.current ? String(u.current) : '');
+    var verEl = $('updVer'), line = $('updLine'), btn = $('updCheckBtn');
+    if (verEl) verEl.textContent = cur ? ('태블릿 앱 v' + cur) : '버전 확인 전';
+    if (line) {
+      if (!u) line.textContent = '아직 업데이트를 확인하지 않았어요.';
+      else if (u.pending && Date.now() - (Number(u.checkedAt) || 0) < 60000) line.textContent = '태블릿이 업데이트를 확인하는 중이에요…';
+      else if (u.ok === false) line.textContent = u.error || '업데이트를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+      else if (u.hasUpdate) line.textContent = '새 버전 v' + (u.latest || '?') + '이 있어요 · 태블릿 보호자 → 기기 설정 → 앱 업데이트에서 설치해 주세요.';
+      else line.textContent = '지금이 최신이에요 · ' + (u.checkedAt ? timeLabel(u.checkedAt) + ' 확인' : '');
+    }
+    if (btn) {
+      var waiting = !!(u && u.pending && Date.now() - (Number(u.checkedAt) || 0) < 30000);
+      btn.disabled = waiting;
+      btn.textContent = waiting ? '확인 중…' : '🔄 업데이트 확인';
+    }
+  }
+
+  /* ── v0.9.22 · 📷 지금 화면 보기 ───────────────────── */
+  var PEEK = { id: '', busy: false, timer: null, giveTimer: null };
+  function peekEls() {
+    return { open: $('shotOpen'), img: $('shotImg'), empty: $('shotEmpty'), meta: $('shotMeta'), state: $('shotState') };
+  }
+  function peekSay(msg, kind) {
+    var e = peekEls();
+    if (!e.state) return;
+    e.state.textContent = msg || '';
+    e.state.className = 'state' + (kind ? ' ' + kind : '');
+  }
+  function peekHide() {
+    if (PEEK.timer) { clearInterval(PEEK.timer); PEEK.timer = null; }
+    if (PEEK.giveTimer) { clearTimeout(PEEK.giveTimer); PEEK.giveTimer = null; }
+    PEEK.busy = false;
+    PEEK.id = '';
+    var e = peekEls();
+    if (e.open) e.open.hidden = true;
+  }
+  function peekReset() {
+    var e = peekEls();
+    if (e.img) { e.img.hidden = true; try { e.img.removeAttribute('src'); } catch (err) {} }
+    if (e.empty) {
+      e.empty.hidden = false;
+      e.empty.innerHTML = '태블릿에 화면을 부탁하는 중이에요…<br>보통 3~10초 걸려요.';
+    }
+    if (e.meta) e.meta.textContent = '';
+    peekSay('');
+  }
+  function peekFailText(reason) {
+    var r = String(reason || '');
+    if (r === 'permission') return '태블릿에서 화면 보기 권한이 꺼져 있어요.<br>태블릿 보호자 → 기기 설정 → 📷 화면 보기에서 <b>화면 보기 권한 켜기</b>를 눌러 주세요.';
+    if (r === 'no_app') return '태블릿 앱에서만 화면을 볼 수 있어요.<br>(지금은 브라우저로 열린 화면이에요)';
+    if (r === 'unsupported') return '이 태블릿(안드로이드 버전)에서는 화면을 찍을 수 없어요.';
+    return '태블릿이 화면을 보내지 못했어요.<br>태블릿이 켜져 있고 인터넷이 연결돼 있는지 확인해 주세요.';
+  }
+  function peekFinish(sc) {
+    PEEK.busy = false;
+    if (PEEK.timer) { clearInterval(PEEK.timer); PEEK.timer = null; }
+    if (PEEK.giveTimer) { clearTimeout(PEEK.giveTimer); PEEK.giveTimer = null; }
+    var e = peekEls();
+    var ok = !!(sc && sc.ok && sc.image);
+    if (ok) {
+      if (e.img) { e.img.src = String(sc.image); e.img.hidden = false; }
+      if (e.empty) e.empty.hidden = true;
+      var at = Number(sc.at) || Date.now();
+      var bits = ['찍은 시각 ' + timeLabel(at)];
+      if (sc.source === 'app') bits.push('런처 화면만');
+      if (sc.w && sc.h) bits.push(sc.w + '×' + sc.h);
+      if (sc.bytes) bits.push(Math.round(Number(sc.bytes) / 1024) + 'KB');
+      if (e.meta) e.meta.textContent = bits.join(' · ');
+      peekSay('');
+    } else {
+      if (e.img) { e.img.hidden = true; try { e.img.removeAttribute('src'); } catch (err) {} }
+      if (e.empty) { e.empty.hidden = false; e.empty.innerHTML = peekFailText(sc && sc.reason); }
+      peekSay('지금은 화면을 볼 수 없어요.', 'err');
+    }
+  }
+  function peekPoll() {
+    if (!PEEK.busy || !PEEK.id) return;
+    var wantId = PEEK.id;
+    ensureToken().then(ensureIdentity).then(function () {
+      return req('GET', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()) + '&select=screen,screen_updated_at');
+    }).then(function (rows) {
+      if (!PEEK.busy || PEEK.id !== wantId) return;
+      var sc = rows && rows[0] && rows[0].screen;
+      if (!sc || String(sc.id || '') !== wantId) return;
+      peekFinish(sc);
+    }).catch(function () {});
+  }
+  function requestPeek() {
+    if (!cfg.session) { toast('먼저 로그인해 주세요'); return; }
+    if (PEEK.busy) return;
+    PEEK.id = 'sc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    PEEK.busy = true;
+    var e = peekEls();
+    if (e.open) e.open.hidden = false;
+    peekReset();
+    ensureToken().then(ensureIdentity).then(function () {
+      return req('PATCH', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()),
+        { screen_req: { id: PEEK.id, at: Date.now() } }, { 'Prefer': 'return=minimal' });
+    }).catch(function () {
+      if (PEEK.busy) { PEEK.busy = false; peekSay('요청을 보내지 못했어요. 인터넷을 확인해 주세요.', 'err'); }
+    });
+    if (PEEK.timer) clearInterval(PEEK.timer);
+    PEEK.timer = setInterval(peekPoll, 1500);
+    if (PEEK.giveTimer) clearTimeout(PEEK.giveTimer);
+    PEEK.giveTimer = setTimeout(function () {
+      if (!PEEK.busy) return;
+      if (PEEK.timer) { clearInterval(PEEK.timer); PEEK.timer = null; }
+      var el = peekEls();
+      if (el.empty) {
+        el.empty.hidden = false;
+        el.empty.innerHTML = '태블릿이 아직 대답하지 않아요.<br>태블릿이 켜져 있는지 확인하고 <b>새로고침</b>을 눌러 주세요.';
+      }
+      peekSay('10초 안에 오지 않았어요. 태블릿이 꺼져 있거나 인터넷이 없을 수 있어요.', 'err');
+    }, 11000);
   }
 
   function render() {
@@ -1427,7 +1605,7 @@ main{padding:14px 16px 0;}
     renderAppMgmt();
     renderReport();
     renderHabits();
-    renderRole();
+    renderRole();    renderUpdate();
     setToggle($('blockInstallToggle'), !!(settings && settings.blockInstall));
     renderPush();
     var hasClip = !!(settings.voiceClip && settings.voiceClip.data);
@@ -2221,6 +2399,7 @@ main{padding:14px 16px 0;}
         renderPresence();
         try { renderReport(); renderDeviceLines(); renderAppMgmt(); } catch (e) {}
         try { renderHabits(); } catch (e) {}
+        try { renderUpdate(); } catch (e) {}
         $('syncLine').textContent = '마지막 확인 ' + timeLabel(cfg.lastSync) + ' · 태블릿과 같은 계정으로 보고 있어요';
         if ($('saveState')) state('');
         busy = false;
@@ -2887,8 +3066,7 @@ main{padding:14px 16px 0;}
     });
   }
 
-  $('lockToggle').addEventListener('click', function () {
-    if (!settings) return;
+  $('lockToggle').addEventListener('click', function () {    if (!settings) return;
     push({ lockOn: !settings.lockOn }, settings.lockOn ? '시간 제한을 껐어요' : '시간 제한을 켰어요');
   });
   $('remoteToggle').addEventListener('click', function () {
@@ -2903,6 +3081,32 @@ main{padding:14px 16px 0;}
     btn.disabled = true;
     setTimeout(function () { btn.disabled = false; }, 4000);
     push({ screenOffAt: Date.now() }, '태블릿 화면을 껐어요');
+  });
+  /* ── v0.9.22 · 📷 지금 화면 보기 · 🔄 업데이트 확인 ──── */
+  var peekBtn = $('screenPeekBtn');
+  if (peekBtn) peekBtn.addEventListener('click', function () { requestPeek(); });
+  var peekAgain = $('shotAgain');
+  if (peekAgain) peekAgain.addEventListener('click', function () {
+    if (PEEK.busy) return;
+    requestPeek();
+  });
+  var peekClose = $('shotClose');
+  if (peekClose) peekClose.addEventListener('click', peekHide);
+  var peekClose2 = $('shotClose2');
+  if (peekClose2) peekClose2.addEventListener('click', peekHide);
+  var updBtn = $('updCheckBtn');
+  if (updBtn) updBtn.addEventListener('click', function () {
+    if (!settings) { toast('먼저 로그인해 주세요'); return; }
+    updBtn.disabled = true;
+    updBtn.textContent = '확인 중…';
+    var done = function () { setTimeout(function () { pull(true); renderUpdate(); }, 300); };
+    sendCommand({ kind: 'checkUpdate' }, '태블릿에 업데이트 확인을 보냈어요');
+    setTimeout(done, 2500);
+    setTimeout(done, 7000);
+    setTimeout(function () { if (updBtn) { updBtn.disabled = false; renderUpdate(); } }, 12000);
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && PEEK.id) peekHide();
   });
   $('lockStart').addEventListener('change', function () {
     if (!settings) return;

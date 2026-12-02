@@ -504,7 +504,8 @@
       out.bonusMinutes = Math.min(240, Math.max(0, Math.round(num(s.bonusMinutes, 0))));
       var rc = s.remoteCommand;
       out.remoteCommand = (rc && typeof rc === 'object' && typeof rc.id === 'string' && rc.id.length <= 90)
-        ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : (rc.kind === 'praise' ? 'praise' : 'preset'),
+        ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : (rc.kind === 'praise' ? 'praise'
+              : (rc.kind === 'checkUpdate' ? 'checkUpdate' : 'preset')),
             preset: String(rc.preset || '').slice(0, 16), sender: String(rc.sender || '').slice(0, 10),
             useVoice: (rc.useVoice === 'mom' || rc.useVoice === 'dad') ? rc.useVoice : '',
             text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
@@ -814,6 +815,11 @@
       updatedAt: new Date(t).toISOString()
     };
     if (battery) out.battery = battery;
+    /* v0.9.22: 태블릿에 깔린 앱 버전 — 부모님 폰 상태 카드에 'v0.9.22'로 보인다 */
+    if (p.app && typeof p.app === 'object') {
+      var vn = String(p.app.versionName || '').slice(0, 20);
+      if (vn) out.app = { versionName: vn, versionCode: Math.max(0, Math.round(num(p.app.versionCode, 0))) };
+    }
     return out;
   }
   function mergePresence(a, b) {
@@ -821,6 +827,30 @@
     if (!pa) return pb;
     if (!pb) return pa;
     return presenceTime(pa.updatedAt) >= presenceTime(pb.updatedAt) ? pa : pb;
+  }
+
+  /* ── 앱 업데이트 확인 결과 ──────────────────
+     태블릿이 확인한 '지금 버전 / 새 버전이 있는지'를 book.update 에 남겨
+     부모님 폰 '앱·계정' 탭에서 볼 수 있게 한다. 마지막으로 확인한 값을 그대로 쓴다. */
+  function cleanUpdate(u) {
+    if (!u || typeof u !== 'object') return null;
+    var t = num(u.checkedAt, 0);
+    if (!t) return null;
+    return {
+      checkedAt: t,
+      ok: u.ok !== false,
+      current: String(u.current || '').slice(0, 20),
+      latest: String(u.latest || '').slice(0, 20),
+      hasUpdate: !!u.hasUpdate,
+      error: String(u.error || '').slice(0, 90),
+      notes: String(u.notes || '').slice(0, 160)
+    };
+  }
+  function mergeUpdate(a, b) {
+    var ua = cleanUpdate(a), ub = cleanUpdate(b);
+    if (!ua) return ub;
+    if (!ub) return ua;
+    return ua.checkedAt >= ub.checkedAt ? ua : ub;
   }
 
   /* ── 사용 기록(usage report) ─────────────────────────────
@@ -1146,6 +1176,8 @@
     if (presence) book.presence = presence;   /* 부모님 폰 상단의 태블릿 상태 배지 */
     var usage = mergeUsage(local.usage, remote.usage);
     if (usage) book.usage = usage;            /* 부모님 폰 '리포트' 탭의 사용 기록 */
+    var upd = mergeUpdate(local.update, remote.update);
+    if (upd) book.update = upd;               /* 부모님 폰 '앱·계정' 탭의 업데이트 상태 */
     var device = cleanDevice(newer.device);
     if (device) book.device = device;         /* 태블릿 기기 상태(기기 소유자·사용 정보 접근) */
     return book;
@@ -1185,7 +1217,7 @@
   var lastRemoteBook = null;
 
   function pullOnce() {
-    return request('GET', rowIdPath('&select=book,settings,book_updated_at,settings_updated_at'))
+    return request('GET', rowIdPath('&select=book,settings,book_updated_at,settings_updated_at,screen_req'))
       .then(function (rows) {
         var row = (rows && rows[0]) || null;
         lastRemoteBook = (row && row.book && typeof row.book === 'object') ? row.book : null;
@@ -1255,6 +1287,49 @@
         { settings: s, settings_updated_at: cfg.settingsT || nowMs(), updated_at: new Date().toISOString() },
         { 'Prefer': 'return=minimal' });
     });
+  }
+
+  /* ── 부모님 폰 '📷 지금 화면 보기' 결과 올리기 (v0.9.22) ─────
+     부모님 폰이 family_state.screen_req = {id, at} 를 올리면, 태블릿이 화면을 찍어
+     family_state.screen = {id, ok, image, at, ...} 로 돌려준다.
+     사진은 한 장만 남기고 덮어쓴다(보관함이 아니다). */
+  function pushScreenCapture(res) {
+    if (!signedIn() || !res || !res.id) return Promise.resolve(false);
+    var payload = {
+      id: String(res.id).slice(0, 60),
+      ok: res.ok !== false,
+      at: num(res.at, nowMs())
+    };
+    if (payload.ok) {
+      payload.image = String(res.image || '').slice(0, 400000);
+      payload.source = String(res.source || 'screen').slice(0, 16);
+      payload.w = num(res.w, 0);
+      payload.h = num(res.h, 0);
+      payload.bytes = num(res.bytes, 0);
+    } else {
+      payload.reason = String(res.reason || 'failed').slice(0, 30);
+    }
+    return ensureToken().then(function () {
+      return request('PATCH', rowIdPath(),
+        { screen: payload, screen_updated_at: payload.at, updated_at: new Date().toISOString() },
+        { 'Prefer': 'return=minimal' });
+    }).then(function () { return true; })
+      .catch(function (e) {
+        if (tokenRejected(e)) {
+          try { dropExpiredSession(); } catch (err) {}
+        }
+        return false;
+      });
+  }
+
+  /* 앱(네이티브) 감시기에 넘길 로그인 정보 — 런처가 뒤에 있을 때 화면 보기 요청을 받아 준다 */
+  function nativeSession() {
+    return {
+      url: endpoint(),
+      key: anonKey(),
+      token: (cfg.session && cfg.session.access_token) || '',
+      family: getFamilyId()
+    };
   }
 
   /* ── 부모님 폰 잠금화면 푸시 (send-parent-push Edge Function) ────
@@ -1352,6 +1427,11 @@
           try { app.applyBook(merged); } catch (e) {}
         }
         if (changedSettings) applySettingsToApp(prevSettings, settings());
+
+        /* v0.9.22: 부모님 폰의 '지금 화면 보기' 요청 — 런처가 앞에 있을 때 웹이 처리한다 */
+        if (row.screen_req && app && typeof app.applyScreenRequest === 'function') {
+          try { app.applyScreenRequest(row.screen_req); } catch (e) {}
+        }
 
         state.lastSync = nowMs();
         cfg.lastSync = state.lastSync;
@@ -1909,6 +1989,9 @@
     refreshFamilyCard: function () { return loadFamCode(); },
     /* 부모관리 v0.9.21: 외부 앱을 열기 직전 presence 즉시 올리기 */
     pushPresenceNow: pushPresenceNow,
+    /* v0.9.22: 부모님 폰 '지금 화면 보기' 결과 올리기 / 네이티브 감시기 로그인 정보 */
+    pushScreenCapture: pushScreenCapture,
+    nativeSession: nativeSession,
     login: signIn,
     changePassword: changePassword,
     logout: logout,

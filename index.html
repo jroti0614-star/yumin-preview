@@ -2176,6 +2176,9 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       </span>
     </div>
     <div class="top-actions">
+      <button class="top-adult" id="homeDrawerBtn" type="button" aria-label="앱 서랍 열기">
+        <span aria-hidden="true">▦</span><b>앱 서랍</b>
+      </button>
       <button class="top-adult" id="parentBtn" type="button" aria-label="보호자 메뉴 열기">
         <span aria-hidden="true">🔒</span><b>보호자</b>
       </button>
@@ -9393,7 +9396,7 @@ var ART_ORDER = [
 
   function setGuardianTab(name, keepScroll) {
     if (name === 'launch' || name === 'apps') name = 'core';   /* 앱 연결 → 부모님 폰 안내 */
-    if (name === 'study' || name === 'drawer' || name === 'device') name = 'core';
+    if (name === 'study' || name === 'device') name = 'core';
     if (GUARDIAN_TABS.indexOf(name) < 0) name = 'core';
     guardianTab = name;
     var tabs = document.querySelectorAll('.g-tab');
@@ -9427,18 +9430,20 @@ var ART_ORDER = [
 
   function applyGuardianJump(jump) {
     if (!jump) return;
-    setGuardianTab('core', true);
+    var target = jump.tab === 'drawer' ? 'drawer' : 'core';
+    setGuardianTab(target, true);
     var sheet = $('guardianSheet');
     if (sheet) sheet.scrollTop = 0;
+    if (target === 'drawer') renderAppDrawer();
     if (jump.tab === 'launch' || jump.tab === 'apps') {
       toast('앱 연결은 부모님 폰(parent.html) > 앱·계정에서 바꿔요');
     }
   }
 
   function jumpGuardian(tab, key) {
-    var jump = { tab: 'core' };
+    var jump = { tab: tab === 'drawer' ? 'drawer' : 'core' };
     if (!$('guardianSheet').hidden) { applyGuardianJump(jump); return; }
-    enterGuardian('앱 연결은 부모님 폰에서 해요. 보호자 확인이 필요해요.', jump);
+    enterGuardian('보호자 확인이 필요해요.', jump);
   }
 
   /* 보호자 시트 상단 하위 탭 */

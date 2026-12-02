@@ -1518,16 +1518,18 @@ main{padding:16px 16px 0;}
     var u = (book && book.update && typeof book.update === 'object') ? book.update : null;
     var cur = appv || (u && u.current ? String(u.current) : '');
     var verEl = $('updVer'), line = $('updLine'), btn = $('updCheckBtn');
+    var age = u ? (Date.now() - (Number(u.checkedAt) || 0)) : 0;
     if (verEl) verEl.textContent = cur ? ('태블릿 앱 v' + cur) : '버전 확인 전';
     if (line) {
       if (!u) line.textContent = '아직 업데이트를 확인하지 않았어요.';
-      else if (u.pending && Date.now() - (Number(u.checkedAt) || 0) < 60000) line.textContent = '태블릿이 업데이트를 확인하는 중이에요…';
+      else if (u.pending && age < 60000) line.textContent = '태블릿이 업데이트를 확인하는 중이에요…';
+      else if (u.pending) line.textContent = '태블릿이 아직 답하지 않았어요 · 태블릿이 켜져 있고 인터넷이 되는지 확인해 주세요.';
       else if (u.ok === false) line.textContent = u.error || '업데이트를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
       else if (u.hasUpdate) line.textContent = '새 버전 v' + (u.latest || '?') + '이 있어요 · 태블릿 보호자 → 기기 설정 → 앱 업데이트에서 설치해 주세요.';
       else line.textContent = '지금이 최신이에요 · ' + (u.checkedAt ? timeLabel(u.checkedAt) + ' 확인' : '');
     }
     if (btn) {
-      var waiting = !!(u && u.pending && Date.now() - (Number(u.checkedAt) || 0) < 30000);
+      var waiting = !!(u && u.pending && age < 45000);
       btn.disabled = waiting;
       btn.textContent = waiting ? '확인 중…' : '🔄 업데이트 확인';
     }
@@ -3207,11 +3209,13 @@ main{padding:16px 16px 0;}
     if (!settings) { toast('먼저 로그인해 주세요'); return; }
     updBtn.disabled = true;
     updBtn.textContent = '확인 중…';
-    var done = function () { setTimeout(function () { pull(true); renderUpdate(); }, 300); };
+    var line = $('updLine');
+    if (line) line.textContent = '태블릿에 확인을 보냈어요 · 잠시 기다려 주세요…';
+    /* 태블릿은 60초마다 서버를 확인한다 — 넉넉히 90초까지 몇 번 더 받아 온다 */
+    var done = function () { pull(true).then(function () { renderUpdate(); }); };
     sendCommand({ kind: 'checkUpdate' }, '태블릿에 업데이트 확인을 보냈어요');
-    setTimeout(done, 2500);
-    setTimeout(done, 7000);
-    setTimeout(function () { if (updBtn) { updBtn.disabled = false; renderUpdate(); } }, 12000);
+    [2500, 7000, 15000, 30000, 50000, 70000].forEach(function (ms) { setTimeout(done, ms); });
+    setTimeout(function () { if (updBtn) { updBtn.disabled = false; renderUpdate(); } }, 90000);
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && PEEK.id) peekHide();

@@ -28,6 +28,10 @@ import android.webkit.JsResult
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebSettings
+import android.webkit.SslErrorHandler
+import android.webkit.CookieManager
+import android.net.http.SslError
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Toast
@@ -73,10 +77,16 @@ class MainActivity : Activity() {
             domStorageEnabled = true
             allowFileAccess = false
             allowContentAccess = false
+            allowFileAccessFromFileURLs = false
+            allowUniversalAccessFromFileURLs = false
             javaScriptCanOpenWindowsAutomatically = false
             setSupportMultipleWindows(false)
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            mediaPlaybackRequiresUserGesture = true
             safeBrowsingEnabled = true
         }
+        // Third-party cookies are unnecessary for the first-party launcher and parent flows.
+        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false)
         webView.addJavascriptInterface(YuminLauncherBridge(), "YuminLauncherBridge")
         webView.webChromeClient = object : WebChromeClient() {
             override fun onJsConfirm(
@@ -96,6 +106,16 @@ class MainActivity : Activity() {
             }
         }
         webView.webViewClient = object : WebViewClient() {
+            override fun onReceivedSslError(
+                view: WebView?,
+                handler: SslErrorHandler?,
+                error: SslError?
+            ) {
+                // Never let a user bypass certificate errors inside the child launcher.
+                handler?.cancel()
+                Toast.makeText(this@MainActivity, "보안 인증서를 확인할 수 없어 연결을 차단했어요.", Toast.LENGTH_LONG).show()
+            }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView,
                 request: WebResourceRequest

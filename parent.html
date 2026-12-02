@@ -685,6 +685,7 @@ main{padding:18px 16px 0}
         <b id="deviceBatteryCharging">—</b>
       </div>
       <p class="badge-line" id="deviceBatteryUpdated">태블릿에서 배터리 정보를 받으면 표시돼요.</p>
+      <p class="badge-line" id="deviceLastSeen">태블릿 마지막 접속: 확인 중</p>
       <div class="btns" style="margin-top:10px;">
         <button class="btn primary" id="nativeUpdateRequestBtn" type="button">네이티브 업데이트 확인</button>
       </div>
@@ -1760,8 +1761,16 @@ main{padding:18px 16px 0}
     var levelEl = $('deviceBatteryLevel');
     var chargingEl = $('deviceBatteryCharging');
     var updatedEl = $('deviceBatteryUpdated');
+    var lastSeenEl = $('deviceLastSeen');
     var p = book && book.presence;
     var b = p && p.battery;
+    if (lastSeenEl) {
+      var seenAt = p && Date.parse(String(p.updatedAt || ''));
+      var presence = presenceView();
+      lastSeenEl.textContent = isFinite(seenAt) && seenAt > 0
+        ? '태블릿 마지막 접속: ' + new Date(seenAt).toLocaleString('ko-KR') + (presence && presence.kind !== 'off' ? ' · 연결 중' : ' · 현재 오프라인')
+        : '태블릿 마지막 접속 기록이 아직 없어요.';
+    }
     /* 출처가 Android 네이티브 태블릿으로 확인된 값만 표시한다. 예전/브라우저 값은 거부한다. */
     var valid = !!(cfg.session && b && b.source === 'android-native' && b.device === 'tablet'
       && typeof b.level === 'number' && b.level >= 0 && b.level <= 100);

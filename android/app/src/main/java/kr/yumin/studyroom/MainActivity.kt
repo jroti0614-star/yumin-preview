@@ -60,6 +60,16 @@ class MainActivity : Activity() {
             val id = request.optString("id").take(80)
             val method = request.optString("method")
             val args = request.optJSONArray("args") ?: JSONArray()
+            val expectedArgs = when (method) {
+                "launchApp", "installUpdate", "setAppHidden" -> 2
+                "setAppTimeLimits", "setMaxVolumePct", "setInstallBlocked", "uninstallApp" -> 1
+                "getAppTimeLimits", "getUsageReport", "getInstalledApps",
+                "openAccessibilitySettings", "openUsageAccessSettings", "getBatteryInfo",
+                "getAppInfo", "checkForUpdate", "requestScreenShareConsent",
+                "screenOff", "getPlatform" -> 0
+                else -> throw IllegalArgumentException("unknown_method")
+            }
+            require(args.length() == expectedArgs) { "invalid_argument_count" }
             fun stringArg(index: Int): String {
                 val value = args.opt(index)
                 require(value is String && value.length <= 4096) { "invalid_argument" }
@@ -76,7 +86,7 @@ class MainActivity : Activity() {
                 return value.toInt().coerceIn(0, 100)
             }
             val result: Any? = when (method) {
-                "launchApp" -> { nativeBridge.launchApp(stringArg(0), stringArg(1)); true }
+                "launchApp" -> nativeBridge.launchApp(stringArg(0), stringArg(1))
                 "setAppTimeLimits" -> nativeBridge.setAppTimeLimits(stringArg(0))
                 "getAppTimeLimits" -> nativeBridge.getAppTimeLimits()
                 "getUsageReport" -> nativeBridge.getUsageReport()
@@ -656,28 +666,25 @@ class MainActivity : Activity() {
 
     inner class YuminLauncherBridge {
         @JavascriptInterface
-        fun launchApp(packageName: String, appName: String) {
-            if (!bridgePageTrusted) return
+        fun launchApp(packageName: String, appName: String): Boolean {
+            if (!bridgePageTrusted || packageName !in approvedChildPackages) return false
+            val launchIntent = try {
+                packageManager.getLaunchIntentForPackage(packageName)
+            } catch (_: Exception) {
+                null
+            } ?: return false
 
             runOnUiThread {
-                if (packageName !in approvedChildPackages) {
-                    Toast.makeText(this@MainActivity, "$appName 앱은 보호자 허용 목록에 없어요.", Toast.LENGTH_SHORT).show()
-                    return@runOnUiThread
-                }
                 try {
-                    val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
-                    if (launchIntent == null) {
-                        Toast.makeText(this@MainActivity, "$appName 앱을 찾을 수 없어요.", Toast.LENGTH_SHORT).show()
-                    } else {
-                        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        startActivity(launchIntent)
-                    }
+                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(launchIntent)
                 } catch (_: ActivityNotFoundException) {
                     Toast.makeText(this@MainActivity, "$appName 앱을 실행하지 못했어요.", Toast.LENGTH_SHORT).show()
                 } catch (_: SecurityException) {
                     Toast.makeText(this@MainActivity, "$appName 앱 실행이 차단됐어요.", Toast.LENGTH_SHORT).show()
                 }
             }
+            return true
         }
 
         /**
@@ -686,7 +693,7 @@ class MainActivity : Activity() {
          */
         @JavascriptInterface
         fun setAppTimeLimits(json: String): Boolean {
-            if (!bridgePageTrusted) return false
+            if (!bridgePageTrusted || json.length > 8192) return false
 
             return try {
                 val incoming = JSONObject(json)
@@ -979,7 +986,9 @@ class MainActivity : Activity() {
         fun setAppHidden(packageToHide: String, hidden: Boolean): Boolean {
             if (!bridgePageTrusted) return false
 
-            if (!devicePolicyManager.isDeviceOwnerApp(packageName) || packageToHide == packageName) return false
+            if (!devicePolicyManager.isDeviceOwnerApp(packageName) ||
+                packageToHide == packageName ||
+                !packageToHide.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+"))) return false
             return try {
                 devicePolicyManager.setApplicationHidden(adminComponent, packageToHide, hidden)
             } catch (_: Exception) {
@@ -991,7 +1000,8 @@ class MainActivity : Activity() {
         fun uninstallApp(packageToRemove: String): Boolean {
             if (!bridgePageTrusted) return false
 
-            if (packageToRemove.isBlank() || packageToRemove == packageName) return false
+            if (packageToRemove == packageName ||
+                !packageToRemove.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+"))) return false
             return try {
                 val intent = Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageToRemove"))
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

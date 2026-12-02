@@ -41,6 +41,10 @@ revoke all on table public.family_invite_attempts from anon, authenticated;
 alter table public.family_members enable row level security;
 alter table public.family_invites enable row level security;
 
+-- RLS와 별개로 Data API에 필요한 테이블 권한을 명시한다.
+grant select, insert, update, delete on table public.family_members to authenticated;
+grant select, insert, delete on table public.family_invites to authenticated;
+
 -- 2) 로그인 사용자가 접근 가능한 family_state 행 ID
 create or replace function public.byeol_my_family_ids()
 returns setof text

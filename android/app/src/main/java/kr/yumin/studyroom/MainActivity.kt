@@ -101,11 +101,12 @@ class MainActivity : Activity() {
                 request: WebResourceRequest
             ): Boolean {
                 val uri = request.url
+                val path = uri.path.orEmpty()
                 val trustedOrigin = uri.scheme == "https" &&
                     uri.host == "jroti0614-star.github.io" &&
                     uri.port == -1 &&
                     uri.userInfo == null &&
-                    (uri.path == "/yumin-preview" || uri.path.startsWith("/yumin-preview/"))
+                    (path == "/yumin-preview" || path.startsWith("/yumin-preview/"))
                 if (!trustedOrigin) {
                     Toast.makeText(this@MainActivity, "허용되지 않은 연결이에요.", Toast.LENGTH_SHORT).show()
                 }
@@ -164,7 +165,7 @@ class MainActivity : Activity() {
         val minutes = intent.getIntExtra("app_limit_minutes", 0)
         AlertDialog.Builder(this)
             .setTitle("오늘 사용 시간이 끝났어요")
-            .setMessage(if (minutes > 0) "$label 하루 사용 시간 $minutes분을 모두 사용했어요. 다른 활동을 해볼까요?"
+            .setMessage(if (minutes > 0) "$label 하루 사용 시간 ${minutes}분을 모두 사용했어요. 다른 활동을 해볼까요?"
                 else "$label 사용 시간이 끝났어요.")
             .setPositiveButton("확인", null)
             .show()

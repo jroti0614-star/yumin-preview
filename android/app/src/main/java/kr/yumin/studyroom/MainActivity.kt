@@ -53,12 +53,18 @@ class MainActivity : Activity() {
     private val nativeBridge by lazy { YuminLauncherBridge() }
 
     private fun dispatchNativeMessage(raw: String): String {
-        if (raw.length > 16_384) return JSONObject().put("ok", false).put("error", "request_too_large").toString()
+        var requestId = ""
+        fun errorResponse(code: String): String =
+            JSONObject().put("id", requestId).put("ok", false).put("error", code).toString()
+
+        if (raw.length > 16_384) return errorResponse("request_too_large")
         return try {
             val request = JSONObject(raw)
-            val id = request.optString("id").take(80)
+            requestId = request.optString("id")
+            require(requestId.matches(Regex("^[A-Za-z0-9_-]{1,80}$"))) { "invalid_request_id" }
             val method = request.optString("method")
-            val args = request.optJSONArray("args") ?: JSONArray()
+            require(method.matches(Regex("^[A-Za-z][A-Za-z0-9]{0,63}$"))) { "invalid_method" }
+            val args = request.optJSONArray("args") ?: throw IllegalArgumentException("invalid_arguments")
             val expectedArgs = when (method) {
                 "launchApp", "installUpdate", "setAppHidden" -> 2
                 "setAppTimeLimits", "setMaxVolumePct", "setInstallBlocked", "uninstallApp", "setScreenPinning" -> 1
@@ -106,12 +112,12 @@ class MainActivity : Activity() {
                 "getPlatform" -> nativeBridge.getPlatform()
                 else -> throw IllegalArgumentException("unknown_method")
             }
-            JSONObject().put("id", id).put("ok", true).put("result", result)
+            JSONObject().put("id", requestId).put("ok", true).put("result", result).toString()
         } catch (e: IllegalArgumentException) {
-            JSONObject().put("ok", false).put("error", e.message ?: "invalid_request")
+            errorResponse(e.message ?: "invalid_request")
         } catch (_: Exception) {
-            JSONObject().put("ok", false).put("error", "native_error")
-        }.toString()
+            errorResponse("native_error")
+        }
     }
 
     private fun isTrustedLauncherUrl(uri: Uri): Boolean {
@@ -173,7 +179,7 @@ class MainActivity : Activity() {
                 val currentUrl = view.url?.let { Uri.parse(it) }
                 val originTrusted = sourceOrigin.scheme == "https" &&
                     sourceOrigin.host == "jroti0614-star.github.io" && sourceOrigin.port == -1
-                val pageTrusted = currentUrl?.let { isTrustedLauncherUrl(it) } == true
+                val pageTrusted = bridgePageTrusted && currentUrl?.let { isTrustedLauncherUrl(it) } == true
                 if (!isMainFrame || !originTrusted || !pageTrusted) {
                     replyProxy.postMessage(JSONObject().put("ok", false).put("error", "untrusted_context").toString())
                     return@addWebMessageListener

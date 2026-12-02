@@ -1143,7 +1143,7 @@ main{padding:18px 16px 0}
   } catch (e) {}
 
   function setTab(name) {
-    if (PTABS.indexOf(name) < 0) name = 'call';
+    if (PTABS.indexOf(name) < 0) name = 'home';
     curTab = name;
     try { localStorage.setItem(TAB_KEY, name); } catch (e) {}
     var signed = !!cfg.session && !lockShown;
@@ -2249,7 +2249,7 @@ main{padding:18px 16px 0}
     state('');
     lgState('');
     lgBusy(false);
-    setTab('call');
+    setTab('home');
     toast('로그아웃했어요');
   });
   $('refreshBtn').addEventListener('click', function () { pull(false); });

@@ -9576,7 +9576,7 @@ var ART_ORDER = [
     }
     if (note) note.textContent = '태블릿 상태를 안전하게 확인하고 있어요…';
     try {
-      var results = await Promise.all([b.getBatteryInfo(), b.getAppInfo()]);
+      var results = await Promise.all([b.getBatteryInfo(), refreshNativeInfo(true)]);
       var raw = guardianParse(results[0]);
       var info = guardianParse(results[1]);
       if (raw && battery) {
@@ -11495,41 +11495,60 @@ var ART_ORDER = [
   /* ── 사용 기록 리포트 (v0.9.21) ──────────────────────────
      안드로이드 앱이 UsageStats 로 만든 최근 30일 기록(일별·앱별·교육/영상)을 받아 두고,
      syncSnapshot 의 usage 로 부모님 폰에 보낸다. 10분마다 새로 읽는다. */
-  var USAGE = { data: null, at: 0 };
-  function readUsageReport(force) {
-    var bridge = window.YuminLauncherBridge;
-    if (!bridge || typeof bridge.getUsageReport !== 'function') return USAGE.data;
+  var USAGE = { data: null, at: 0, pending: false };
+  async function readUsageReport(force) {
+    var bridge = window.YuminSecureBridge;
+    if (!bridge || !bridge.available()) return USAGE.data;
     if (!force && USAGE.data && Date.now() - USAGE.at < 10 * 60 * 1000) return USAGE.data;
+    if (USAGE.pending) return USAGE.data;
+    USAGE.pending = true;
     try {
-      var raw = bridge.getUsageReport();
+      var raw = await bridge.getUsageReport();
       var data = typeof raw === 'string' ? JSON.parse(raw) : raw;
       if (data && typeof data === 'object') {
         USAGE.data = data;
         USAGE.at = Date.now();
       }
-    } catch (e) {}
+    } catch (e) {
+    } finally {
+      USAGE.pending = false;
+    }
     return USAGE.data;
   }
 
-  /* 기기 상태(기기 소유자·사용 정보 접근) — 부모님 폰 안내 배지 */
+  /* 기기 상태는 새 보안 브리지에서 비동기로 읽어 캐시하고 snapshot은 캐시만 사용한다. */
+  var NATIVE_INFO = { data: null, at: 0, pending: false };
+  async function refreshNativeInfo(force) {
+    var bridge = window.YuminSecureBridge;
+    if (!bridge || !bridge.available()) return NATIVE_INFO.data;
+    if (!force && NATIVE_INFO.data && Date.now() - NATIVE_INFO.at < 60000) return NATIVE_INFO.data;
+    if (NATIVE_INFO.pending) return NATIVE_INFO.data;
+    NATIVE_INFO.pending = true;
+    try {
+      var raw = await bridge.getAppInfo();
+      var info = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (info && typeof info === 'object') {
+        NATIVE_INFO.data = info;
+        NATIVE_INFO.at = Date.now();
+      }
+    } catch (e) {
+    } finally {
+      NATIVE_INFO.pending = false;
+    }
+    return NATIVE_INFO.data;
+  }
   var DEVICE_STATE = { at: 0, data: { isDeviceOwner: false, hasUsageAccess: false, maxVolumePct: 0, installBlocked: false } };
   function deviceState() {
     if (Date.now() - DEVICE_STATE.at < 60000) return DEVICE_STATE.data;
+    var info = NATIVE_INFO.data;
     var out = {
-      isDeviceOwner: false,
-      hasUsageAccess: !!((USAGE.data && USAGE.data.hasUsageAccess)),
-      maxVolumePct: 0,
-      installBlocked: false
+      isDeviceOwner: !!(info && info.isDeviceOwner),
+      hasUsageAccess: !!(info && info.hasUsageAccess) || !!(USAGE.data && USAGE.data.hasUsageAccess),
+      maxVolumePct: Number(info && info.maxVolumePct) || 0,
+      installBlocked: !!(info && info.installBlocked)
     };
-    var info = bridgeJson(callBridge('getAppInfo', []));
-    if (info) {
-      out.isDeviceOwner = !!info.isDeviceOwner;
-      out.hasUsageAccess = !!info.hasUsageAccess;
-      out.maxVolumePct = Number(info.maxVolumePct) || 0;
-      out.installBlocked = !!info.installBlocked;
-      DEVICE_STATE.data = out;
-      DEVICE_STATE.at = Date.now();
-    }
+    DEVICE_STATE.data = out;
+    DEVICE_STATE.at = Date.now();
     return out;
   }
 
@@ -12171,12 +12190,14 @@ var ART_ORDER = [
     saveState();
   }
   renderAll();
-  /* 태블릿 앱 목록은 새 보안 브리지로 한 번 미리 읽어 부모 앱 동기화에 사용한다. */
+  /* 태블릿 앱 목록·사용량·기기 상태는 새 보안 브리지에서 미리 읽어 부모 앱 동기화에 사용한다. */
   if (bridgeInstalledApps()) {
     loadInstalledApps(false).then(function () {
       if (typeof renderAppDrawer === 'function') renderAppDrawer();
     }).catch(function () {});
   }
+  readUsageReport(false).catch(function () {});
+  refreshNativeInfo(false).catch(function () {});
   claimStoryStars();
   /* 이야기 페이지에서 돌아오면(뒤로가기·앱 전환) 바로 받는다 */
   document.addEventListener('visibilitychange', function () { if (!document.hidden) claimStoryStars(); });

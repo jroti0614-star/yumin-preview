@@ -673,6 +673,20 @@ main{padding:18px 16px 0}
       <p class="state" id="appState"></p>
     </div>
 
+    <div class="card" id="batteryDeviceCard">
+      <h2>🔋 태블릿 배터리</h2>
+      <p class="hint">태블릿이 마지막으로 전송한 배터리 잔량과 충전 상태예요.</p>
+      <div class="row">
+        <div class="label">현재 배터리</div>
+        <div class="stepper"><b id="deviceBatteryLevel">확인 중</b></div>
+      </div>
+      <div class="row">
+        <div class="label">충전 상태</div>
+        <b id="deviceBatteryCharging">—</b>
+      </div>
+      <p class="badge-line" id="deviceBatteryUpdated">태블릿에서 배터리 정보를 받으면 표시돼요.</p>
+    </div>
+
     <div class="card">
       <h2>📱 태블릿 앱 관리</h2>
       <p class="hint"><b>숨기기</b>는 아이 화면(홈·앱 서랍)에서만 감추고, <b>제거</b>는 태블릿에서 앱을 지워요. 새 앱 설치는 막아 둘 수 있어요.</p>
@@ -1643,14 +1657,28 @@ main{padding:18px 16px 0}
   /* ── 배터리 배지 (온라인 배지 옆) ─────────────────────── */
   function renderBattery() {
     var pill = $('batteryBadge'), txt = $('batteryText');
-    if (!pill || !txt) return;
+    var levelEl = $('deviceBatteryLevel');
+    var chargingEl = $('deviceBatteryCharging');
+    var updatedEl = $('deviceBatteryUpdated');
     var p = book && book.presence;
     var b = p && p.battery;
-    if (!cfg.session || !b || typeof b.level !== 'number' || b.level < 0) { pill.hidden = true; return; }
-    pill.hidden = false;
-    var low = b.level <= 20 && !b.charging;
-    pill.setAttribute('data-low', low ? '1' : '0');
-    txt.textContent = '🔋 ' + Math.round(b.level) + '%' + (b.charging ? ' ⚡충전 중' : (low ? ' 충전 필요' : ''));
+    var valid = !!(cfg.session && b && typeof b.level === 'number' && b.level >= 0);
+    if (pill && txt) {
+      pill.hidden = !valid;
+      if (valid) {
+        var low = b.level <= 20 && !b.charging;
+        pill.setAttribute('data-low', low ? '1' : '0');
+        txt.textContent = '🔋 ' + Math.round(b.level) + '%' + (b.charging ? ' ⚡충전 중' : (low ? ' 충전 필요' : ''));
+      }
+    }
+    if (levelEl) levelEl.textContent = valid ? Math.round(b.level) + '%' : '수신 대기';
+    if (chargingEl) chargingEl.textContent = valid ? (b.charging ? '⚡ 충전 중' : '충전 중 아님') : '정보 없음';
+    if (updatedEl) {
+      var stamp = p && Date.parse(String(p.updatedAt || ''));
+      updatedEl.textContent = valid
+        ? (isFinite(stamp) && stamp > 0 ? '마지막 수신: ' + new Date(stamp).toLocaleString('ko-KR') : '마지막 수신 시각 정보 없음')
+        : '태블릿이 온라인 상태에서 배터리 정보를 전송하면 여기에 표시돼요.';
+    }
   }
 
   /* ── 최대 볼륨 상한 ───────────────────────────────────── */

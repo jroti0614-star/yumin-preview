@@ -9553,7 +9553,8 @@ var ART_ORDER = [
         : '인터넷이 끊겨 있어요';
     }
     var st = $('netSettingsBtn');
-    if (st) st.hidden = !(window.YuminLauncherBridge && typeof window.YuminLauncherBridge.launchApp === 'function');
+    var secureBridge = window.YuminSecureBridge;
+    if (st) st.hidden = !(secureBridge && secureBridge.available());
   }
 
   /* 태블릿 자체 상태: 휴대폰 배터리나 브라우저 정보로 대체하지 않는다. */

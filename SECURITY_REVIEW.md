@@ -19,6 +19,22 @@
 - [x] 최상위 페이지 이동 시작 시 브리지 권한을 우선 해제하고, 허용된 페이지 로딩 완료 후에만 재허용
 - [x] 네이티브 브리지의 18개 메서드 각각에서 신뢰 페이지 상태를 확인하는 방어 로직 추가
 
+## WebMessageListener 전환 진행 상황 (2026-12-02)
+
+- [x] AndroidX WebKit 1.18.0 의존성 추가 및 Android 빌드 성공 확인
+- [x] `YuminNativeBridge`를 `https://jroti0614-star.github.io` 출처 규칙으로 등록
+- [x] 수신 메시지에서 `isMainFrame`, `sourceOrigin`의 HTTPS/host/port, 현재 페이지의 허용 경로 재검증
+- [x] 메시지 크기 제한(16 KiB), 요청 ID 길이 제한, 메서드 allowlist, 인자 타입/길이 검사 및 오류 응답 추가
+- [x] 네이티브 dispatcher에 기존 기능 메서드 연결
+- [x] 웹에 Promise 기반 `yuminNativeRequest` 클라이언트 및 `YuminSecureBridge` facade 추가
+- [x] 보호자 태블릿 상태 화면의 배터리/기기 정보 조회를 새 비동기 브리지로 이전
+- [ ] 설치 앱 목록·앱 실행·배터리 presence·사용량·보호자 원격 설정의 나머지 호출부 이전
+- [ ] 기존 `addJavascriptInterface` 및 `@JavascriptInterface` 제거
+- [ ] Android WebMessageListener 미지원 WebView에서 네이티브 기능을 fail-closed로 차단하는 최종 전환
+- [ ] 실기기에서 태블릿 배터리, 앱 실행, 사용량, 보호자 설정, iframe/외부 출처 차단 검증
+
+Android 빌드 run `46821487125`는 성공했습니다. 웹 배포 run `46821683717`은 확인 시점에 진행 중이었습니다. 새 메시지 브리지의 기능 연결은 코드 단계이며, 아직 실제 태블릿에서 동작 검증한 상태가 아닙니다. 기존 동기 브리지는 호환성 때문에 남아 있으므로 보안 전환 완료로 표시하지 않습니다.
+
 ## 추가 확인 및 조치 필요
 
 ### 높음 — Supabase 권한 정책 미검증

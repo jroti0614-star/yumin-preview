@@ -409,6 +409,32 @@ class MainActivity : Activity() {
          * The WebView parent page must never substitute the guardian phone's battery.
          */
         @JavascriptInterface
+        fun setAppTimeLimits(json: String): Boolean {
+            return try {
+                val incoming = JSONObject(json)
+                val clean = JSONObject()
+                val keys = incoming.keys()
+                var count = 0
+                while (keys.hasNext() && count < 80) {
+                    val pkg = keys.next()
+                    if (!pkg.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+"))) continue
+                    val minutes = incoming.optInt(pkg, 0).coerceIn(0, 360)
+                    if (minutes > 0) clean.put(pkg, minutes)
+                    count++
+                }
+                prefs.edit().putString("app_time_limits", clean.toString()).apply()
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun getAppTimeLimits(): String {
+            return prefs.getString("app_time_limits", "{}") ?: "{}"
+        }
+
+        @JavascriptInterface
         fun getBatteryInfo(): String {
             return BatteryInfoProvider(this@MainActivity).getBatteryInfo()
         }

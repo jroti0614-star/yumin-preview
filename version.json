@@ -1,11 +1,11 @@
 {
-  "versionCode": 33,
-  "versionName": "0.9.24",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.24-debug.apk",
-  "sha256": "9ee3f32f235d93aff2c6c98505aff2ca9b2fdc2456b2a496abb38928410330e9",
-  "sizeBytes": 18242162,
-  "publishedAt": "2026-12-02T22:41:06+09:00",
-  "notes": "👀 눈 보호(화면 거리 경고) — 태블릿이 10초에 한 번 전면 카메라로 얼굴이 얼마나 크게 보이는지만 확인하고, 30cm 안쪽으로 가까워지면 도래가 나와 \"너무 가까워요! 한 걸음 뒤로 물러나 볼까요?\" 하고 부드럽게 알려 줘요. 사진은 저장·전송하지 않고 메모리에서 바로 지워요 · 화면이 꺼져 있거나 취침 시간에는 쉬어요 · 부모님 폰 '시간·취침' 탭에서 👀 눈 보호를 켜고 끌 수 있어요(기본 켜짐) · versionCode 33 / versionName 0.9.24",
+  "versionCode": 34,
+  "versionName": "0.9.25",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.25-debug.apk",
+  "sha256": "45bd8893b646df42e076cee598d40505c9ef71d49c4d6587ef82f3a82df6e556",
+  "sizeBytes": 18244198,
+  "publishedAt": "2026-12-03T10:35:24+09:00",
+  "notes": "👀 눈 보호가 훨씬 가벼워졌어요 — 가까이 있으면 1.2초마다 다시 확인하고, 뒤로 물러나면 0.35초 만에 안내가 닫혀요(최대 12초 → 약 1.5초). 사진은 작은 크기(480px)로 한 번만 찍고 바로 지워 카메라·CPU 부담을 줄였어요. 태블릿 가로 화면에서는 학습 앱 타일과 시계가 더 크게 보이고, 홈에 있던 중복 앱 서랍·보호자 버튼은 정리했어요. 보호자 확인 키패드는 누르는 즉시 입력되고, 홈의 '오늘의 학습' 카드는 뺐어요. · versionCode 34 / versionName 0.9.25",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.24-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.25-debug.apk"
 }

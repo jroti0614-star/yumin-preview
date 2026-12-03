@@ -13725,6 +13725,13 @@ var ART_ORDER = [
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !modal.hidden) closeSheet();
   });
+  /* 보호자 화면이 닫히면 팝업도 같이 닫아, 본문이 숨은 채로 남지 않게 한다 */
+  if (window.MutationObserver) {
+    var gs = document.getElementById('guardianSheet');
+    if (gs) new MutationObserver(function () {
+      if (gs.hidden && !modal.hidden) closeSheet();
+    }).observe(gs, { attributes: true, attributeFilter: ['hidden'] });
+  }
 
   var cards = [];
   for (var i = 0; i < scope.children.length; i++) {

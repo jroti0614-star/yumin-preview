@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f4f1ff">
 <title>별별 탐험대 · 부모님</title>
+<link rel="icon" type="image/png" href="assets/parent-icon.png?v=20261203-26">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/parent-icon.png?v=20261203-26">
 <style>
 :root{
   --bg:#f4f2ff; --card:#ffffff; --ink:#2b2748; --sub:#6f6b8a; --line:#e7e2f6;
@@ -62,6 +64,9 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
 .app-head{position:relative;z-index:20;background:transparent;
   padding:calc(14px + env(safe-area-inset-top)) 16px 0;border-bottom:none;}
 .head-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.head-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto;}
+.brand-mark{width:40px;height:40px;flex:0 0 40px;border-radius:13px;display:block;object-fit:cover;
+  background:#141a3d;box-shadow:0 8px 18px -8px rgba(20,26,64,.6);}
 .head-title{min-width:0;flex:1 1 auto;}
 .head-title h1{font-size:18.5px;line-height:1.3;}
 .head-top .who{display:block;font-size:11.5px;font-weight:700;color:#7c7796;text-align:left;
@@ -287,6 +292,7 @@ main{padding:16px 16px 0;}
 #pToast.on{opacity:1;transform:translate(-50%,0);}
 /* ── v0.9.21 · 탭 5개 (리포트 추가) → v0.9.23에서 5탭 + 프리미엄 배지로 재정리 ── */
 @media (max-width:380px){
+  .brand-mark{width:34px;height:34px;flex-basis:34px;border-radius:11px;}
   .tabs{gap:3px;padding-left:8px;padding-right:8px;}
   .tab{font-size:12px;letter-spacing:-.03em;padding:7px 1px 6px;}
   .tab>span{font-size:19px;}
@@ -398,9 +404,12 @@ main{padding:16px 16px 0;}
 
 <header class="app-head">
   <div class="head-top">
-    <div class="head-title">
-      <h1>별별 탐험대 · 부모님</h1>
-      <span class="who" id="headWho"></span>
+    <div class="head-brand">
+      <img class="brand-mark" src="assets/parent-icon.png?v=20261203-26" alt="" aria-hidden="true" decoding="async">
+      <div class="head-title">
+        <h1>별별 탐험대 · 부모님</h1>
+        <span class="who" id="headWho"></span>
+      </div>
     </div>
     <!-- v0.9.23 · 6번째 탭(프리미엄)은 머리말 우측 배지로 — 나머지 5탭을 큼직하게 -->
     <button class="tab premium-chip" type="button" data-ptab="premium" aria-label="프리미엄"><span>✦</span>프리미엄</button>

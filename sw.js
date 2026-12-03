@@ -11,7 +11,7 @@
    ══════════════════════════════════════════════════════════════ */
 
 var SCOPE = self.registration ? self.registration.scope : './';
-var ICON = new URL('assets/dorae-walker.png', SCOPE).href;
+var ICON = new URL('assets/parent-icon.png', SCOPE).href;
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();

@@ -2039,6 +2039,58 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   #guardianSheet .sa-badge{font-size:10.5px;padding:3px 8px;max-width:40%}
   #guardianSheet .sa-body{padding:4px 16px 16px}
 }
+/* ══ 2026-12-04 · 보호자 화면 퀵 타일 · 한 줄 목록 · 팝업 (web-build 20261204-33) ═════════════
+   모바일 2열 / 태블릿 가로 4열 퀵 타일로 급한 기기 제어를 빼고,
+   나머지는 부모앱과 같은 한 줄 목록 → 바텀시트 팝업으로 연다. */
+#guardianSheet .g-sec-title{font-size:12px;font-weight:800;color:#8b90a3;letter-spacing:.01em;margin:2px 0 -4px}
+#guardianSheet .g-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+@media (min-width:820px){#guardianSheet .g-quick{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#guardianSheet .gq{display:flex;flex-direction:column;gap:8px;min-height:98px;padding:12px 13px;
+  border:1px solid #e7e2f6;border-radius:16px;background:#fff;box-shadow:0 3px 12px rgba(80,60,160,.05)}
+#guardianSheet .gq-top{display:flex;align-items:center;gap:7px;min-width:0}
+#guardianSheet .gq-ico{width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;
+  background:#f4f1ff;font-size:14px;line-height:1}
+#guardianSheet .gq-name{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;letter-spacing:-.015em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+#guardianSheet .gq .sa-badge{font-size:10px;padding:3px 7px;max-width:52%}
+#guardianSheet .gq-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;flex-wrap:wrap}
+#guardianSheet .gq-foot .btn{padding:8px 11px;min-height:34px;font-size:12px;border-radius:11px}
+#guardianSheet .gq-state{min-width:0}
+#guardianSheet .gq-state small{display:block;font-size:11px;color:#6f6b8a;line-height:1.4;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#guardianSheet .gq .g-state{font-size:11px;line-height:1.4;margin:0;color:#0e7a4b}
+#guardianSheet .g-ios{background:#fff;border:1px solid #eceaf6;border-radius:18px;overflow:hidden;
+  box-shadow:0 4px 16px rgba(80,60,160,.05)}
+#guardianSheet .g-row{display:flex;align-items:center;gap:11px;width:100%;min-height:60px;padding:13px 16px;
+  border:0;border-top:1px solid #ECEEF5;background:#fff;text-align:left;color:var(--ink)}
+#guardianSheet .g-row:first-child{border-top:0}
+#guardianSheet .g-row:active{background:#f7f5ff}
+#guardianSheet .g-row .ir-chev{flex:0 0 auto;font-size:18px;color:#c6c2d8;font-weight:700;line-height:1}
+#guardianSheet .g-src{display:none!important}
+/* 팝업(바텀시트) */
+#guardianSheet .g-ios-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+#guardianSheet .g-ios-modal[hidden]{display:none}
+#guardianSheet .g-ios-bg{position:absolute;inset:0;background:rgba(22,18,46,.45);opacity:0;transition:opacity .22s ease}
+#guardianSheet .g-ios-modal.on .g-ios-bg{opacity:1}
+#guardianSheet .g-ios-card{position:relative;display:flex;flex-direction:column;width:100%;max-width:640px;
+  max-height:90vh;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(30,20,80,.28);
+  transform:translateY(102%);transition:transform .28s cubic-bezier(.22,.9,.32,1);
+  padding-bottom:env(safe-area-inset-bottom)}
+#guardianSheet .g-ios-modal.on .g-ios-card{transform:none}
+#guardianSheet .g-ios-handle{width:40px;height:5px;flex:0 0 auto;border-radius:99px;background:#e2ddee;margin:8px auto 0}
+#guardianSheet .g-ios-head{display:flex;align-items:flex-start;gap:10px;padding:10px 16px 12px}
+#guardianSheet .g-ios-head-text{flex:1 1 auto;min-width:0}
+#guardianSheet .g-ios-head h2{margin:0;font-family:var(--body);font-size:17px;font-weight:800;
+  letter-spacing:-.025em;line-height:1.3;color:var(--ink)}
+#guardianSheet .g-ios-head p{margin:3px 0 0;font-size:11.5px;color:#8b90a3;line-height:1.45}
+#guardianSheet .g-ios-x{width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1px solid #ece9f7;
+  background:#f7f5ff;color:#6f6b8a;font-size:13px;line-height:1;display:grid;place-items:center}
+#guardianSheet .g-ios-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;padding:0 18px 14px}
+#guardianSheet .g-ios-body .sa-body{padding:0}
+#guardianSheet .g-ios-body .sa-body>.g-hint:first-child{margin-top:0}
+#guardianSheet .g-ios-foot{padding:10px 16px 12px;border-top:1px solid #f2effa;background:#fff}
+#guardianSheet .g-ios-foot .btn{width:100%;min-height:48px;font-size:15px}
 /* ══ 2026-12-01 홈 화면 정리: 출동 차량·학습 앱이 주인공, 한 화면에 담기 ══ */
 @media (min-width:900px){
   #panelHome{display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 154px);min-height:520px}
@@ -2706,56 +2758,58 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <p class="g-state" id="coreParentState" role="status"></p>
       </div>
 
-      <details class="card g-card sec-acc" id="corePinCard" open>
-        <summary>
-          <span class="sa-ico" aria-hidden="true">📌</span>
-          <span class="sa-title">화면 고정</span>
-          <span class="sa-badge" id="pinBadge"></span>
-        </summary>
-        <div class="sa-body">
-          <p class="g-hint"><span class="kid-name">유민이</span>가 별별 탐험대 밖으로 나가지 못하게 묶어 두는 기기 설정이에요. 켜 두면 홈·최근 앱 버튼이 막혀요.</p>
-          <div class="upd-line">
-            <span class="upd-ver">지금 상태<small id="pinStateLabel">태블릿 앱에서만 켤 수 있어요</small></span>
+      <!-- 2026-12-04 · 급한 기기 제어는 위쪽 퀵 타일에서 바로 (web-build 20261204-33) -->
+      <p class="g-sec-title">지금 바로 제어</p>
+      <div class="g-quick" id="gQuickBar" role="group" aria-label="지금 바로 제어">
+        <div class="gq" id="gqPin">
+          <div class="gq-top">
+            <span class="gq-ico" aria-hidden="true">📌</span>
+            <span class="gq-name">화면 고정</span>
+            <span class="sa-badge" id="pinBadge"></span>
+          </div>
+          <div class="gq-foot">
+            <span class="gq-state"><small id="pinStateLabel">태블릿 앱에서만 켤 수 있어요</small></span>
             <button class="btn" id="pinToggle" type="button" disabled>켜기</button>
           </div>
         </div>
-      </details>
-
-      <details class="card g-card sec-acc" id="coreNetCard" open>
-        <summary>
-          <span class="sa-ico" aria-hidden="true">📶</span>
-          <span class="sa-title">와이파이 · 인터넷</span>
-          <span class="sa-badge" id="netBadge"></span>
-        </summary>
-        <div class="sa-body">
-          <p class="g-hint">부모님 폰과 기록을 주고받으려면 인터넷이 필요해요. 끊기면 아이 화면은 그대로 쓸 수 있어요.</p>
-          <div class="upd-line">
-            <span class="upd-ver">지금 연결<small id="netStateLabel">확인 중…</small></span>
+        <div class="gq" id="gqNet">
+          <div class="gq-top">
+            <span class="gq-ico" aria-hidden="true">📶</span>
+            <span class="gq-name">와이파이 · 인터넷</span>
+            <span class="sa-badge" id="netBadge"></span>
+          </div>
+          <div class="gq-foot">
+            <span class="gq-state"><small id="netStateLabel">확인 중…</small></span>
             <button class="btn" id="netCheckBtn" type="button">다시 확인</button>
           </div>
-          <div class="g-actions">
-            <button class="btn" id="netSettingsBtn" type="button" hidden>태블릿 설정 열기</button>
-          </div>
           <p class="g-state" id="netDetail" role="status"></p>
+          <button class="btn" id="netSettingsBtn" type="button" hidden>태블릿 설정 열기</button>
         </div>
-      </details>
-
-      <!-- v0.9.22 · 부모님 폰 '지금 화면 보기' + TV 화면 연결 -->
-      <details class="card g-card sec-acc" id="coreScreenCard">
-        <summary>
-          <span class="sa-ico" aria-hidden="true">📷</span>
-          <span class="sa-title">부모님 폰에서 화면 보기</span>
-          <span class="sa-badge" id="peekBadge"></span>
-        </summary>
-        <div class="sa-body">
-          <p class="g-hint">부모님이 부모님 폰에서 <b>📷 지금 화면 보기</b>를 누르면, 이 태블릿에 보이는 화면을 조용히 한 장 찍어 보내요. 셔터음·깜빡임·팝업이 없어 아이가 방해받지 않고, 유튜브 키즈 같은 다른 앱 화면도 찍혀요.</p>
-          <div class="upd-line">
-            <span class="upd-ver">지금 상태<small id="gScreenPermState">확인 중…</small></span>
+        <div class="gq" id="gqPeek">
+          <div class="gq-top">
+            <span class="gq-ico" aria-hidden="true">📷</span>
+            <span class="gq-name">부모님 폰 화면 보기</span>
+            <span class="sa-badge" id="peekBadge"></span>
+          </div>
+          <div class="gq-foot">
+            <span class="gq-state"><small id="gScreenPermState">확인 중…</small></span>
             <button class="btn" id="gScreenPermBtn" type="button">화면 보기 권한 켜기</button>
           </div>
           <p class="g-state" id="gScreenState" role="status"></p>
         </div>
-      </details>
+        <div class="gq" id="gqCast">
+          <div class="gq-top">
+            <span class="gq-ico" aria-hidden="true">📺</span>
+            <span class="gq-name">TV 화면 연결</span>
+            <span class="sa-badge" id="castBadge"></span>
+          </div>
+          <div class="gq-foot">
+            <span class="gq-state"><small>거실 TV로 크게 보기</small></span>
+            <button class="btn" id="gCastBtn" type="button">TV 연결 열기</button>
+          </div>
+          <p class="g-state" id="gCastState" role="status"></p>
+        </div>
+      </div>
 
       <!-- v0.9.24 · 👀 눈 보호 (화면 거리 경고) -->
       <details class="card g-card sec-acc" id="coreEyeCard">
@@ -2771,21 +2825,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
             <button class="btn" id="eyePermBtn" type="button">카메라 허용</button>
           </div>
           <p class="g-state" id="eyeDetail" role="status"></p>
-        </div>
-      </details>
-
-      <details class="card g-card sec-acc" id="coreCastCard">
-        <summary>
-          <span class="sa-ico" aria-hidden="true">📺</span>
-          <span class="sa-title">TV 화면 연결 (무선 미러링)</span>
-          <span class="sa-badge" id="castBadge"></span>
-        </summary>
-        <div class="sa-body">
-          <p class="g-hint">거실 TV에 수업 화면을 크게 띄울 때 눌러요. 태블릿의 <b>화면 전송(캐스트)</b> 화면이 바로 열려요. TV가 미라캐스트나 크롬캐스트를 지원해야 해요.</p>
-          <div class="g-actions">
-            <button class="btn primary" id="gCastBtn" type="button">TV 연결 열기</button>
-          </div>
-          <p class="g-state" id="gCastState" role="status"></p>
         </div>
       </details>
 
@@ -3155,6 +3194,23 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
     </details>
     </div>
 
+  </div>
+
+  <!-- 2026-12-04 · 세부 기기 설정 팝업(바텀시트) — 목록에서 고른 카드 본문이 이리로 옴 -->
+  <div class="g-ios-modal" id="gIosModal" role="dialog" aria-modal="true" aria-labelledby="gIosTitle" hidden>
+    <div class="g-ios-bg" data-gios-close aria-hidden="true"></div>
+    <div class="g-ios-card">
+      <div class="g-ios-handle" aria-hidden="true"></div>
+      <div class="g-ios-head">
+        <div class="g-ios-head-text">
+          <h2 id="gIosTitle">설정</h2>
+          <p id="gIosSub"></p>
+        </div>
+        <button class="g-ios-x" type="button" data-gios-close aria-label="닫기">✕</button>
+      </div>
+      <div class="g-ios-body" id="gIosBody"></div>
+      <div class="g-ios-foot"><button class="btn primary" type="button" data-gios-close>저장하고 닫기</button></div>
+    </div>
   </div>
 </div>
 
@@ -13589,6 +13645,120 @@ var ART_ORDER = [
       }
     };
   }
+})();
+</script>
+<script>
+/* ══ 2026-12-04 · 보호자 기기 설정 — 한 줄 목록 + 바텀시트 팝업 (web-build 20261204-33) ══
+   기존 카드(details.sec-acc)는 DOM 그대로 두고 화면에서만 감춘 뒤,
+   한 줄 목록을 만들어 누르면 카드 본문(.sa-body)을 팝업으로 옮겨 띄운다. */
+(function () {
+  'use strict';
+  var scope = document.getElementById('gPanelCore');
+  var modal = document.getElementById('gIosModal');
+  if (!scope || !modal) return;
+  var bodyEl = document.getElementById('gIosBody');
+  var titleEl = document.getElementById('gIosTitle');
+  var subEl = document.getElementById('gIosSub');
+  var open = null;
+  var pending = null;
+  var pendingTimer = null;
+
+  function directBody(src) {
+    for (var i = 0; i < src.children.length; i++) {
+      var el = src.children[i];
+      if (el.classList && el.classList.contains('sa-body')) return el;
+    }
+    return null;
+  }
+  function plainText(el) {
+    return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  }
+  function restore(o) {
+    if (o && o.body && o.home) { try { o.home.appendChild(o.body); } catch (e) {} }
+  }
+
+  function openSheet(src) {
+    var b = directBody(src);
+    if (!b) return;
+    if (pending) { clearTimeout(pendingTimer); restore(pending); pending = null; }
+    if (open) { restore(open); open = null; }
+    var hint = b.querySelector('p.g-hint');
+    open = { src: src, body: b, home: b.parentNode };
+    bodyEl.appendChild(b);
+    titleEl.textContent = plainText(src.querySelector('.sa-title')) || '기기 설정';
+    if (subEl) subEl.textContent = hint ? plainText(hint).slice(0, 64) : '';
+    bodyEl.scrollTop = 0;
+    modal.hidden = false;
+    requestAnimationFrame(function () { modal.classList.add('on'); });
+  }
+
+  function closeSheet() {
+    modal.classList.remove('on');
+    var o = open;
+    open = null;
+    if (!o) { modal.hidden = true; return; }
+    pending = o;
+    pendingTimer = setTimeout(function () {
+      restore(pending);
+      pending = null;
+      modal.hidden = true;
+    }, 240);
+  }
+
+  modal.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== modal) {
+      if (t.getAttribute && t.getAttribute('data-gios-close') !== null) { closeSheet(); return; }
+      t = t.parentNode;
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) closeSheet();
+  });
+
+  var cards = [];
+  for (var i = 0; i < scope.children.length; i++) {
+    var el = scope.children[i];
+    if (el.classList && el.classList.contains('card') && el.classList.contains('sec-acc')) cards.push(el);
+  }
+  if (!cards.length) return;
+
+  var group = document.createElement('div');
+  group.className = 'g-ios';
+  group.setAttribute('role', 'list');
+  for (var k = 0; k < cards.length; k++) {
+    var src = cards[k];
+    var sum = src.querySelector('summary');
+    if (!sum) continue;
+    var row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'g-row';
+    row.setAttribute('role', 'listitem');
+    var ico = sum.querySelector('.sa-ico');
+    var title = sum.querySelector('.sa-title');
+    var badge = sum.querySelector('.sa-badge');
+    if (ico) row.appendChild(ico);
+    if (title) row.appendChild(title);
+    if (badge) row.appendChild(badge);
+    var chev = document.createElement('span');
+    chev.className = 'ir-chev';
+    chev.setAttribute('aria-hidden', 'true');
+    chev.textContent = '›';
+    row.appendChild(chev);
+    (function (card) {
+      row.addEventListener('click', function () { openSheet(card); });
+    })(src);
+    group.appendChild(row);
+    src.classList.add('g-src');
+    src.removeAttribute('open');
+    src.hidden = true;
+  }
+  if (!group.children.length) return;
+  var head = document.createElement('p');
+  head.className = 'g-sec-title';
+  head.textContent = '세부 기기 설정 · 누르면 팝업으로 열려요';
+  cards[0].parentNode.insertBefore(group, cards[0]);
+  cards[0].parentNode.insertBefore(head, group);
 })();
 </script>
 </body>

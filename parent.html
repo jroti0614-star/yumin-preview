@@ -421,6 +421,41 @@ main{padding:16px 16px 0;}
 .call-btn small{font-size:11px;}
 .praise-stamp-btn{min-height:70px;border-radius:17px;}
 .foot{margin:18px 4px 0;font-size:11.5px;}
+
+/* ── 2026-12-03 · 부모앱 전체 아코디언 목록 (web-build 20261203-31) ──
+   긴급하거나 매번 쓰는 카드만 펼쳐 두고, 나머지 설정·보조 카드는 한 줄 목록으로 접는다.
+   summary 오른쪽 배지(.sa-badge)로 펼치지 않아도 현재 상태를 보여 준다. */
+.card.sec-acc{padding:0;overflow:hidden;}
+.card.sec-acc[hidden]{display:none;}
+.sec-acc>summary{display:flex;align-items:center;gap:10px;min-height:58px;padding:13px 15px;
+  list-style:none;cursor:pointer;border-radius:20px;-webkit-tap-highlight-color:transparent;}
+.sec-acc>summary::-webkit-details-marker{display:none;}
+.sec-acc>summary::after{content:'▾';flex:0 0 auto;font-size:12px;color:#a8a2c4;line-height:1;}
+.sec-acc[open]>summary::after{content:'▴';}
+.sec-acc>summary:active{background:#faf8ff;}
+.sec-acc[open]>summary{border-bottom:1px solid #f1eefb;border-radius:20px 20px 0 0;}
+.sec-acc .sa-ico{width:32px;height:32px;flex:0 0 32px;border-radius:11px;display:grid;place-items:center;
+  background:#f4f1ff;font-size:17px;line-height:1;}
+.sec-acc .sa-title{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:800;color:var(--ink);
+  letter-spacing:-.015em;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sec-acc .sa-badge{flex:0 0 auto;max-width:42%;font-size:11px;font-weight:800;letter-spacing:-.01em;
+  color:#5b4bd6;background:#f2efff;border:1px solid #e2dbfb;border-radius:999px;padding:4px 9px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sec-acc .sa-badge:empty{display:none;}
+.sec-acc .sa-badge[data-tone="on"]{background:#eefaf2;border-color:#c8ebd6;color:#1e7a4d;}
+.sec-acc .sa-badge[data-tone="off"]{background:#f5f4f9;border-color:#e6e3f0;color:#7c7796;}
+.sec-acc .sa-badge[data-tone="warn"]{background:#fff6e6;border-color:#f0dfae;color:#a5761b;}
+.sec-acc .sa-body{padding:2px 16px 16px;}
+.sec-acc .sa-body>p.hint:first-child{margin-top:8px;}
+/* 카드 안 작은 접힘 목록 — 새 약속 만들기 */
+.inner-acc{margin:12px 0 2px;border:1px solid var(--line);border-radius:15px;background:#fffdf8;overflow:hidden;}
+.inner-acc>summary{display:flex;align-items:center;gap:7px;padding:12px 14px;list-style:none;cursor:pointer;
+  font-size:13px;font-weight:800;color:#4b3fc0;-webkit-tap-highlight-color:transparent;}
+.inner-acc>summary::-webkit-details-marker{display:none;}
+.inner-acc>summary::after{content:'▾';margin-left:auto;font-size:11px;color:#a8a2c4;}
+.inner-acc[open]>summary::after{content:'▴';}
+.inner-acc .ia-body{padding:0 12px 12px;}
+.inner-acc .promise-form{border:none;background:transparent;padding:0;margin:0;}
 </style>
 </head>
 <body class="guest">
@@ -529,8 +564,13 @@ main{padding:16px 16px 0;}
       <p class="state" id="habitState"></p>
     </div>
 
-    <div class="card">
-      <h2>📣 유민이 부르기</h2>
+    <details class="card sec-acc" id="callCard" open>
+      <summary>
+        <span class="sa-ico" aria-hidden="true">📣</span>
+        <span class="sa-title">유민이 부르기</span>
+        <span class="sa-badge" id="callBadge"></span>
+      </summary>
+      <div class="sa-body">
       <p class="hint">누르면 태블릿에 도래가 나타나고, <b>녹음해 둔 엄마·아빠 목소리</b>로 알려 줘요. 목소리가 없으면 다정한 목소리로 읽어 줘요.</p>
       <div class="call-grid" id="callGrid">
         <button class="call-btn" type="button" data-call="meal" data-phrase="식탁으로 출동할 시간이야!"><span>🍚</span><b>밥 먹자</b><small>식탁으로 출동!</small></button>
@@ -549,10 +589,16 @@ main{padding:16px 16px 0;}
       </div>
       <p class="hint" id="senderWho" style="margin:2px 0 0;">한 번 연결하면 내 역할(아빠/엄마)이 자동으로 선택돼요.</p>
       <p class="state" id="callState"></p>
-    </div>
+      </div>
+    </details>
 
-    <div class="card praise-card">
-      <h2>🏅 칭찬 도장</h2>
+    <details class="card sec-acc praise-card">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🏅</span>
+        <span class="sa-title">칭찬 도장</span>
+        <span class="sa-badge" id="praiseBadge">⭐ 1</span>
+      </summary>
+      <div class="sa-body">
       <p class="hint">태블릿에 칭찬 도장이 쾅 찍히고 폭죽이 터져요. 보너스 별은 바로 유민이 별이 돼요.</p>
       <div class="sender-row" style="border-top:none;margin-top:0;padding-top:0;">
         <span class="label">보너스 별</span>
@@ -565,10 +611,16 @@ main{padding:16px 16px 0;}
       </div>
       <button class="praise-stamp-btn" type="button" id="praiseStampBtn" style="margin-top:12px;"><span>🏅</span>칭찬 도장 쾅!</button>
       <p class="state" id="praiseState"></p>
-    </div>
+      </div>
+    </details>
 
-    <div class="card">
-      <h2>💌 목소리 한마디 보내기</h2>
+    <details class="card sec-acc">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">💌</span>
+        <span class="sa-title">목소리 한마디 보내기</span>
+        <span class="sa-badge" id="msgBadge"></span>
+      </summary>
+      <div class="sa-body">
       <p class="hint">짧게 녹음해 바로 보내요. 저장하지 않고 한 번만 들려줘요. (최대 5초)</p>
       <div class="rec-actions">
         <button class="btn primary" id="recBtn" type="button">🎙️ 녹음</button>
@@ -577,13 +629,55 @@ main{padding:16px 16px 0;}
         <button class="btn" id="recSend" type="button" disabled>보내기</button>
       </div>
       <p class="rec-state" id="recState" role="status">아직 녹음하지 않았어요.</p>
-    </div>
+      </div>
+    </details>
   </section>
 
   <!-- ══════════ 2. 시간 · 취침 ══════════ -->
   <section class="panel" id="panelTime" hidden>
-    <div class="card">
-      <h2>🔊 소리 크기 제한</h2>
+    <details class="card sec-acc" id="sleepCard" open>
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🌙</span>
+        <span class="sa-title">사용 시간 제한 · 취침</span>
+        <span class="sa-badge" id="sleepBadge">21:00~07:00</span>
+      </summary>
+      <div class="sa-body">
+      <p class="hint">정한 시간에는 태블릿에 잠금 화면이 떠서 학습·앱 실행이 막혀요. 끝나기 5분·1분 전에 도래가 미리 알려 줘요.</p>
+      <div class="row">
+        <div class="label">시간 제한 켜기</div>
+        <button class="toggle" id="lockToggle" type="button" aria-pressed="false" aria-label="사용 시간 제한"><i></i></button>
+      </div>
+      <div class="row">
+        <div class="label">잠금 시작</div>
+        <input id="lockStart" type="time" style="width:132px;" value="21:00">
+      </div>
+      <div class="row">
+        <div class="label">잠금 끝</div>
+        <input id="lockEnd" type="time" style="width:132px;" value="07:00">
+      </div>
+      <div class="row">
+        <div class="label">지금 잠금<small>지금 바로 태블릿을 잠가요</small></div>
+        <button class="toggle" id="remoteToggle" type="button" aria-pressed="false" aria-label="지금 잠금"><i></i></button>
+      </div>
+      <button class="screen-off-btn" id="screenOffBtn" type="button">
+        <span class="so-ico" aria-hidden="true">🌙</span>
+        <span>
+          <b>태블릿 화면 끄기</b>
+          <small>누르면 태블릿 화면이 바로 꺼져요</small>
+        </span>
+      </button>
+      <p class="hint" style="margin:6px 0 0;">잠금과 달라요 — 학습을 막지 않고 화면만 꺼요. 태블릿을 다시 켜면 하던 화면 그대로예요.</p>
+      <p class="state" id="timeState"></p>
+      </div>
+    </details>
+
+    <details class="card sec-acc" id="volCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🔊</span>
+        <span class="sa-title">소리 크기 제한</span>
+        <span class="sa-badge" id="volBadge">30%</span>
+      </summary>
+      <div class="sa-body">
       <p class="hint">태블릿에서 볼륨을 올려도 <b>이 크기를 넘지 않아요.</b> 아이가 유튜브 키즈에서 볼륨 키를 눌러도 1~2초 안에 다시 줄어요.</p>
       <div class="vol-head">
         <b id="volVal">30%</b>
@@ -592,10 +686,16 @@ main{padding:16px 16px 0;}
       <input class="vol-range" id="volRange" type="range" min="10" max="100" step="5" value="30" aria-label="태블릿 최대 볼륨">
       <div class="vol-marks"><span>10%</span><span>50%</span><span>100% (제한 없음)</span></div>
       <p class="state" id="volState"></p>
-    </div>
+      </div>
+    </details>
 
-    <div class="card">
-      <h2>🎬 유튜브 키즈</h2>
+    <details class="card sec-acc" id="ytCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🎬</span>
+        <span class="sa-title">유튜브 키즈</span>
+        <span class="sa-badge" id="ytBadge">20분</span>
+      </summary>
+      <div class="sa-body">
       <p class="hint">학습을 마치면 열리는 보상이에요. 바꾼 값은 태블릿이 1분 안에 받아 가요.</p>
       <div class="row">
         <div class="label">한 번에 보는 시간<small>5분 단위로 조절</small></div>
@@ -630,10 +730,16 @@ main{padding:16px 16px 0;}
         </div>
       </div>
       <p class="hint" id="todayBonus" style="margin-top:8px;"></p>
-    </div>
+      </div>
+    </details>
 
-    <div class="card">
-      <h2>🌟 별 지도</h2>
+    <details class="card sec-acc" id="mapCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🌟</span>
+        <span class="sa-title">별 지도</span>
+        <span class="sa-badge" id="mapBadge">0/14</span>
+      </summary>
+      <div class="sa-body">
       <div class="row">
         <div class="label">하루에 모을 수 있는 별<small>0이면 제한 없음 · 별 지도에 붙이는 것은 제한 없음</small></div>
         <div class="stepper">
@@ -642,40 +748,16 @@ main{padding:16px 16px 0;}
           <button class="rnd" type="button" data-step="dailyCap" data-delta="1">+</button>
         </div>
       </div>
-    </div>
+      </div>
+    </details>
 
-    <div class="card">
-      <h2>🌙 사용 시간 제한 · 취침</h2>
-      <p class="hint">정한 시간에는 태블릿에 잠금 화면이 떠서 학습·앱 실행이 막혀요. 끝나기 5분·1분 전에 도래가 미리 알려 줘요.</p>
-      <div class="row">
-        <div class="label">시간 제한 켜기</div>
-        <button class="toggle" id="lockToggle" type="button" aria-pressed="false" aria-label="사용 시간 제한"><i></i></button>
-      </div>
-      <div class="row">
-        <div class="label">잠금 시작</div>
-        <input id="lockStart" type="time" style="width:132px;" value="21:00">
-      </div>
-      <div class="row">
-        <div class="label">잠금 끝</div>
-        <input id="lockEnd" type="time" style="width:132px;" value="07:00">
-      </div>
-      <div class="row">
-        <div class="label">지금 잠금<small>지금 바로 태블릿을 잠가요</small></div>
-        <button class="toggle" id="remoteToggle" type="button" aria-pressed="false" aria-label="지금 잠금"><i></i></button>
-      </div>
-      <button class="screen-off-btn" id="screenOffBtn" type="button">
-        <span class="so-ico" aria-hidden="true">🌙</span>
-        <span>
-          <b>태블릿 화면 끄기</b>
-          <small>누르면 태블릿 화면이 바로 꺼져요</small>
-        </span>
-      </button>
-      <p class="hint" style="margin:6px 0 0;">잠금과 달라요 — 학습을 막지 않고 화면만 꺼요. 태블릿을 다시 켜면 하던 화면 그대로예요.</p>
-      <p class="state" id="timeState"></p>
-    </div>
-
-    <div class="card" id="eyeCard">
-      <h2>👀 눈 보호 (화면 거리 경고)</h2>
+    <details class="card sec-acc" id="eyeCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">👀</span>
+        <span class="sa-title">눈 보호 <small>화면 거리 경고</small></span>
+        <span class="sa-badge" id="eyeBadge">켜짐</span>
+      </summary>
+      <div class="sa-body">
       <p class="hint">태블릿 전면 카메라로 <b>10초에 한 번</b> 얼굴이 얼마나 크게 보이는지만 살펴보고, <b>30cm 안쪽</b>으로 너무 가까워지면 도래가 나와 <b>“너무 가까워요! 한 걸음 뒤로 물러나 볼까요?”</b> 하고 알려 줘요. 사진은 <b>저장하거나 보내지 않고</b> 바로 지워요.</p>
       <div class="row">
         <div class="label">눈 보호 켜기<small>기본 켜짐 · 화면이 꺼져 있거나 취침 시간에는 쉬어요</small></div>
@@ -683,13 +765,73 @@ main{padding:16px 16px 0;}
       </div>
       <p class="badge-line" id="eyeLine">태블릿 상태 확인 중…</p>
       <p class="hint" style="margin:6px 0 0;">처음 한 번은 태블릿에서 <b>카메라 권한</b>을 허용해야 해요. 태블릿 > 보호자 > 기기 설정 > 👀 눈 보호에서 허용할 수 있어요.</p>
-    </div>
+      </div>
+    </details>
   </section>
 
   <!-- ══════════ 3. 쿠폰 · 목소리 ══════════ -->
   <section class="panel" id="panelWish" hidden>
-    <div class="card">
-      <h2 id="voiceTitle">🎙️ 엄마 · 아빠 목소리</h2>
+    <details class="card sec-acc" id="promiseCard" open>
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🤝</span>
+        <span class="sa-title">약속 쿠폰</span>
+        <span class="sa-badge" id="promiseBadge"></span>
+      </summary>
+      <div class="sa-body">
+      <p class="hint">“별 10개 모으면 아이스크림”처럼 현실 약속을 정해 두면, 유민이 <b>소원 쿠폰</b> 탭에서 진행률을 보며 모아요. 다 모으면 부모님께 알려요.</p>
+
+      <div id="pList"></div>
+
+      <details class="inner-acc" id="promiseFormBox">
+        <summary><span aria-hidden="true">➕</span>새 약속 만들기</summary>
+        <div class="ia-body">
+      <div class="promise-form">
+        <div class="emoji-pick" id="pEmojiChips" role="group" aria-label="약속 그림">
+          <button class="on" type="button" data-pemoji="🍦">🍦</button>
+          <button type="button" data-pemoji="🎠">🎠</button>
+          <button type="button" data-pemoji="🍿">🍿</button>
+          <button type="button" data-pemoji="🎡">🎡</button>
+          <button type="button" data-pemoji="🎲">🎲</button>
+          <button type="button" data-pemoji="📚">📚</button>
+          <button type="button" data-pemoji="🧸">🧸</button>
+          <button type="button" data-pemoji="🎁">🎁</button>
+        </div>
+        <label class="field" style="margin-top:4px;"><span>약속 이름</span><input id="pTitle" type="text" maxlength="24" placeholder="예) 아이스크림 먹기"></label>
+        <div class="row" style="border-top:none;padding-top:4px;">
+          <div class="label">필요한 별<small>지금부터 이만큼 더 모으면 돼요</small></div>
+          <div class="stepper">
+            <button class="rnd" type="button" data-pstep="-1">−</button>
+            <b id="pNeedVal">10개</b>
+            <button class="rnd" type="button" data-pstep="1">+</button>
+          </div>
+        </div>
+        <div class="btns" style="margin-top:8px;">
+          <button class="btn primary" id="pAdd" type="button" style="flex:1;">＋ 약속 추가</button>
+        </div>
+        <p class="state" id="promiseState"></p>
+      </div>
+        </div>
+      </details>
+
+      <details class="claims-acc" id="claimsBox">
+        <summary><b>아이가 연 약속</b><span class="claims-count" id="claimsCount"></span></summary>
+        <div class="claims-body">
+          <div class="claims-tools">
+            <button class="mini danger claim-clear" id="claimsClearDone" type="button" hidden>완료 기록 비우기</button>
+          </div>
+          <div id="pClaims"><p class="hint" style="margin:2px 0;">아직 연 약속이 없어요.</p></div>
+        </div>
+      </details>
+      </div>
+    </details>
+
+    <details class="card sec-acc" id="voiceCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🎙️</span>
+        <span class="sa-title" id="voiceTitle">엄마 · 아빠 목소리</span>
+        <span class="sa-badge" id="voiceBadge"></span>
+      </summary>
+      <div class="sa-body">
       <p class="hint">한 번 저장해 두면 <b>호출·칭찬·취침</b> 때 태블릿이 이 목소리로 말해요. 저장하지 않으면 다정한 목소리(TTS)로 읽어 줘요.</p>
 
       <div class="voice-row" data-voice="mom">
@@ -718,56 +860,19 @@ main{padding:16px 16px 0;}
         </div>
       </div>
       <p class="rec-state" id="voiceRecState" role="status"></p>
-    </div>
-
-    <div class="card">
-      <h2>🤝 약속 쿠폰</h2>
-      <p class="hint">“별 10개 모으면 아이스크림”처럼 현실 약속을 정해 두면, 유민이 <b>소원 쿠폰</b> 탭에서 진행률을 보며 모아요. 다 모으면 부모님께 알려요.</p>
-
-      <div class="promise-form">
-        <div class="emoji-pick" id="pEmojiChips" role="group" aria-label="약속 그림">
-          <button class="on" type="button" data-pemoji="🍦">🍦</button>
-          <button type="button" data-pemoji="🎠">🎠</button>
-          <button type="button" data-pemoji="🍿">🍿</button>
-          <button type="button" data-pemoji="🎡">🎡</button>
-          <button type="button" data-pemoji="🎲">🎲</button>
-          <button type="button" data-pemoji="📚">📚</button>
-          <button type="button" data-pemoji="🧸">🧸</button>
-          <button type="button" data-pemoji="🎁">🎁</button>
-        </div>
-        <label class="field" style="margin-top:4px;"><span>약속 이름</span><input id="pTitle" type="text" maxlength="24" placeholder="예) 아이스크림 먹기"></label>
-        <div class="row" style="border-top:none;padding-top:4px;">
-          <div class="label">필요한 별<small>지금부터 이만큼 더 모으면 돼요</small></div>
-          <div class="stepper">
-            <button class="rnd" type="button" data-pstep="-1">−</button>
-            <b id="pNeedVal">10개</b>
-            <button class="rnd" type="button" data-pstep="1">+</button>
-          </div>
-        </div>
-        <div class="btns" style="margin-top:8px;">
-          <button class="btn primary" id="pAdd" type="button" style="flex:1;">＋ 약속 추가</button>
-        </div>
-        <p class="state" id="promiseState"></p>
       </div>
-
-      <div id="pList"></div>
-
-      <details class="claims-acc" id="claimsBox">
-        <summary><b>아이가 연 약속</b><span class="claims-count" id="claimsCount"></span></summary>
-        <div class="claims-body">
-          <div class="claims-tools">
-            <button class="mini danger claim-clear" id="claimsClearDone" type="button" hidden>완료 기록 비우기</button>
-          </div>
-          <div id="pClaims"><p class="hint" style="margin:2px 0;">아직 연 약속이 없어요.</p></div>
-        </div>
-      </details>
-    </div>
+    </details>
   </section>
 
   <!-- ══════════ 4. 앱 · 계정 ══════════ -->
   <section class="panel" id="panelAcct" hidden>
-    <div class="card" id="pushCard">
-      <h2>🔔 잠금화면 알림</h2>
+    <details class="card sec-acc" id="pushCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🔔</span>
+        <span class="sa-title">잠금화면 알림</span>
+        <span class="sa-badge" id="pushBadge"></span>
+      </summary>
+      <div class="sa-body">
       <p class="hint">유민이가 <b>생활 미션</b>을 끝냈다고 하거나 <b>소원·약속 쿠폰</b>을 열면 이 폰의 잠금화면에 알림이 와요. 아이폰은 <b>홈 화면에 추가한 이 앱</b>에서만 알림이 와요(iOS 16.4 이상).</p>
       <p class="badge-line" id="pushLine">확인 중…</p>
       <div class="btns">
@@ -775,17 +880,29 @@ main{padding:16px 16px 0;}
         <button class="btn" id="pushTest" type="button">테스트 알림</button>
       </div>
       <p class="state" id="pushState"></p>
-    </div>
+      </div>
+    </details>
 
-    <div class="card">
-      <h2>🧩 홈 화면 앱 연결</h2>
+    <details class="card sec-acc" id="slotCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🧩</span>
+        <span class="sa-title">홈 화면 앱 연결</span>
+        <span class="sa-badge" id="slotBadge"></span>
+      </summary>
+      <div class="sa-body">
       <p class="hint">태블릿 홈의 <b>한글 · 수학 · 언어 · 도서관</b> 칸과 <b>유튜브 키즈</b> 보상에 열 앱을 골라요. 태블릿이 보낸 설치 앱 목록에서 고르면 1분 안에 적용돼요.</p>
       <div id="appSlots"></div>
       <p class="state" id="appState"></p>
-    </div>
+      </div>
+    </details>
 
-    <div class="card" id="updCard">
-      <h2>⬆️ 태블릿 앱 업데이트</h2>
+    <details class="card sec-acc" id="updCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">⬆️</span>
+        <span class="sa-title">태블릿 앱 업데이트</span>
+        <span class="sa-badge" id="updBadge"></span>
+      </summary>
+      <div class="sa-body">
       <p class="hint">태블릿에 깔린 별별 탐험대 앱 버전을 확인하고, 새 버전이 있으면 태블릿이 직접 내려받아 설치해요. <b>🚀 태블릿 자동 업데이트 실행</b>을 누르면 기기 소유자(키오스크) 태블릿은 확인 창 없이 바로 설치하고 앱이 다시 켜져요. (이번 버전은 태블릿에서 한 번만 직접 설치하면 돼요.)</p>
       <div class="upd-box">
         <span class="ver" id="updVer">–</span>
@@ -796,10 +913,16 @@ main{padding:16px 16px 0;}
       </div>
       <p class="badge-line" id="updLine"></p>
       <p class="state" id="updState"></p>
-    </div>
+      </div>
+    </details>
 
-    <div class="card">
-      <h2>📱 태블릿 앱 관리</h2>
+    <details class="card sec-acc" id="mgmtCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">📱</span>
+        <span class="sa-title">태블릿 앱 관리</span>
+        <span class="sa-badge" id="mgmtBadge"></span>
+      </summary>
+      <div class="sa-body">
       <div class="row" style="margin-top:2px;">
         <div class="label">새 앱 설치 막기<small>마켓·APK 설치를 막아요</small></div>
         <button class="toggle" id="blockInstallToggle" type="button" aria-pressed="false" aria-label="새 앱 설치 막기"><i></i></button>
@@ -812,11 +935,17 @@ main{padding:16px 16px 0;}
         <div id="appMgmtList"></div>
         <p class="state" id="appMgmtState"></p>
       </details>
-    </div>
+      </div>
+    </details>
 
 
-    <div class="card" id="lockCard">
-      <h2>🔒 부모님 화면 잠금</h2>
+    <details class="card sec-acc" id="lockCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🔒</span>
+        <span class="sa-title">부모님 화면 잠금</span>
+        <span class="sa-badge" id="plockBadge"></span>
+      </summary>
+      <div class="sa-body">
       <p class="hint">유민이가 이 폰을 열어 부모님 화면을 건드리지 못하게 <b>Face ID·지문</b> 또는 <b>4자리 PIN</b>으로 잠가요. 잠금은 지금 이 기기(브라우저)에만 걸려요.</p>
       <div class="row">
         <div class="label">화면 잠금<small id="lockSub">꺼져 있어요</small></div>
@@ -837,10 +966,16 @@ main{padding:16px 16px 0;}
         <button class="btn soft" id="lockNowBtn" type="button">지금 잠그기</button>
         <button class="btn danger" id="lockRemoveBtn" type="button">잠금 끄기</button>
       </div>
-    </div>
+      </div>
+    </details>
 
-    <div class="card" id="roleCard">
-      <h2>🏠 가족 연결 · 내 역할</h2>
+    <details class="card sec-acc" id="roleCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🏠</span>
+        <span class="sa-title">가족 연결 · 내 역할</span>
+        <span class="sa-badge" id="roleBadge"></span>
+      </summary>
+      <div class="sa-body">
       <p class="hint">우리 집 태블릿과 같은 기록을 쓰고, 호출·목소리·알림에 <b>내 이름(아빠/엄마)</b>이 자동으로 붙어요.</p>
       <p class="acct-who" id="roleWho">아직 연결하지 않았어요</p>
       <div class="sender-row" style="border-top:none;margin-top:0;padding-top:0;">
@@ -851,10 +986,16 @@ main{padding:16px 16px 0;}
         </div>
       </div>
       <p class="state" id="roleState" role="status"></p>
-    </div>
+      </div>
+    </details>
 
-    <div class="card">
-      <h2>🔑 계정</h2>
+    <details class="card sec-acc" id="acctCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🔑</span>
+        <span class="sa-title">계정</span>
+        <span class="sa-badge" id="acctBadge"></span>
+      </summary>
+      <div class="sa-body">
       <p class="acct-who" id="acctWho">로그인하지 않았어요</p>
       <div class="btns">
         <button class="btn soft" id="refreshBtn" type="button">새로고침</button>
@@ -868,15 +1009,21 @@ main{padding:16px 16px 0;}
         <p class="state" id="passwordChangeState"></p>
       </div>
       <p class="state" id="saveState"></p>
-    </div>
+      </div>
+    </details>
 
     <p class="foot">바꾼 값은 태블릿이 화면에 떠 있는 동안 약 10초마다, 또는 앱을 다시 열 때 적용돼요.<br>태블릿이 꺼져 있어도 다음에 켜질 때 이 값으로 시작해요.</p>
   </section>
 
   <!-- ══════════ 5. 사용 리포트 ══════════ -->
   <section class="panel" id="panelReport" hidden>
-    <div class="card">
-      <h2>📊 이번 달 사용</h2>
+    <details class="card sec-acc" id="repCard" open>
+      <summary>
+        <span class="sa-ico" aria-hidden="true">📊</span>
+        <span class="sa-title">이번 달 사용</span>
+        <span class="sa-badge" id="repMonthBadge"></span>
+      </summary>
+      <div class="sa-body">
       <p class="hint">태블릿이 보낸 최근 30일 기록이에요. 10분마다 새로 받아요.</p>
       <div class="summary-strip" style="grid-template-columns:repeat(3,1fr);margin-top:8px;">
         <div class="sum"><b id="repMonthTotal">–</b><span>총 사용</span></div>
@@ -892,22 +1039,35 @@ main{padding:16px 16px 0;}
         <span><i style="background:#cfc9e8"></i>기타</span>
       </p>
       <p class="badge-line" id="repRatioLine"></p>
-    </div>
+      </div>
+    </details>
 
-    <div class="card">
-      <h2>📅 날짜별 자세히</h2>
+    <details class="card sec-acc" id="repDaysCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">📅</span>
+        <span class="sa-title">날짜별 자세히</span>
+        <span class="sa-badge" id="repDaysBadge"></span>
+      </summary>
+      <div class="sa-body">
       <p class="hint" id="repDaysHint">최근 14일 · 어떤 앱을 몇 분 썼는지</p>
       <div id="repDays"></div>
       <div class="btns" style="margin-top:10px;">
         <button class="btn soft" id="repMoreBtn" type="button">지난 30일 모두 보기</button>
       </div>
       <p class="state" id="repState"></p>
-    </div>
+      </div>
+    </details>
 
-    <div class="card">
-      <h2>🗓️ 월별</h2>
+    <details class="card sec-acc" id="repMonthsCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🗓️</span>
+        <span class="sa-title">월별</span>
+        <span class="sa-badge" id="repMonthsBadge"></span>
+      </summary>
+      <div class="sa-body">
       <div id="repMonths"></div>
-    </div>
+      </div>
+    </details>
 
     <p class="foot">태블릿 설정에서 <b>사용 정보 접근</b>을 허용해야 시간이 쌓여요.<br>허용하지 않으면 리포트가 비어 있어요.</p>
   </section>
@@ -1036,6 +1196,13 @@ main{padding:16px 16px 0;}
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   function clamp(n, a, b) { return Math.min(b, Math.max(a, Math.round(n))); }
   function num(v, d) { return typeof v === 'number' && isFinite(v) ? v : d; }
+  /* 아코디언 헤더 오른쪽 상태 배지 — 펼치지 않아도 지금 상태가 보이게 */
+  function setAccBadge(id, text, tone) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = text || '';
+    if (tone) el.setAttribute('data-tone', tone); else el.removeAttribute('data-tone');
+  }
 
   /* ── 프리미엄 권한 v1: 개발 단계의 계정별 로컬 테스트 권한 ── */
   var PREMIUM_TEST_PREFIX = 'byeol-premium-test-v1:';
@@ -1171,6 +1338,10 @@ main{padding:16px 16px 0;}
   }
   function roleLabel(role) {
     return role === 'mom' ? '👩 엄마' : (role === 'dad' ? '👨 아빠' : '');
+  }
+  /* 배지에는 이모지 없이 (헤더 아이콘과 겹치지 않게) */
+  function roleWord(role) {
+    return role === 'mom' ? '엄마' : (role === 'dad' ? '아빠' : '');
   }
 
   /* 로그인한 계정이 어느 가족에 연결되어 있는지 읽는다 (byeol_my_family) */
@@ -1426,12 +1597,14 @@ main{padding:16px 16px 0;}
       var how = a.provider === 'kakao' ? '카카오' : (a.provider === 'google' ? '구글' : '이메일');
       var who = a.name ? a.name : (a.email || cfg.email || '로그인 계정');
       $('headWho').textContent = who + ' · ' + how;
+      setAccBadge('acctBadge', how + ' 로그인', 'on');
       if ($('acctWho')) {
         $('acctWho').textContent = (a.email || cfg.email || '') + ' · ' + how + ' 로그인';
         $('acctWho').setAttribute('data-on', '1');
       }
     } else {
       $('headWho').textContent = '로그인 전';
+      setAccBadge('acctBadge', '로그인 전', 'off');
       if ($('acctWho')) {
         $('acctWho').textContent = '로그인하지 않았어요 (기록을 보려면 로그인해 주세요)';
         $('acctWho').setAttribute('data-on', '0');
@@ -1602,6 +1775,7 @@ main{padding:16px 16px 0;}
     var busyPhase = !!(u && (u.phase === 'checking' || u.phase === 'downloading' || u.phase === 'installing'));
     var pct = u ? Math.max(0, Math.min(100, Math.round(Number(u.percent) || 0))) : 0;
     if (verEl) verEl.textContent = cur ? ('태블릿 앱 v' + cur) : '버전 확인 전';
+    setAccBadge('updBadge', cur ? 'v' + cur : '확인 전');
     if (line) {
       if (!u) line.textContent = '아직 업데이트를 확인하지 않았어요.';
       else if (phText) line.textContent = phText + (!u.pending && u.checkedAt ? ' · ' + timeLabel(u.checkedAt) : '');
@@ -1809,6 +1983,19 @@ main{padding:16px 16px 0;}
     renderPush();
     var hasClip = !!(settings.voiceClip && settings.voiceClip.data);
     if ($('recSend')) $('recSend').disabled = !hasClip || !!rec.active;
+
+    /* ── 아코디언 헤더 상태 배지 (접힌 목록에서도 현재 설정이 보이게) ── */
+    setAccBadge('sleepBadge', settings.remoteLock ? '지금 잠금'
+      : (settings.lockOn ? (settings.lockStart + '~' + settings.lockEnd) : '꺼짐'),
+      settings.remoteLock ? 'warn' : (settings.lockOn ? 'on' : 'off'));
+    setAccBadge('ytBadge', settings.ytMinutes + '분' +
+      (settings.ytDailySessions ? ' · 하루 ' + settings.ytDailySessions + '회' : ' · 무제한'));
+    setAccBadge('mapBadge', '별 ' + num(book && book.placed, 0) + '/14' +
+      (settings.dailyCap ? ' · 하루 ' + settings.dailyCap + '개' : ''));
+    setAccBadge('eyeBadge', settings.eyeProtection !== false ? '켜짐' : '꺼짐',
+      settings.eyeProtection !== false ? 'on' : 'off');
+    setAccBadge('mgmtBadge', settings.blockInstall ? '설치 차단' : '설치 허용',
+      settings.blockInstall ? 'on' : 'off');
   }
 
   /* ── 목소리 ───────────────────────────────────────────── */
@@ -1836,6 +2023,12 @@ main{padding:16px 16px 0;}
     });
     if ($('recPlay')) $('recPlay').disabled = !rec.draft.msg;
     if ($('recSend')) $('recSend').disabled = !rec.draft.msg && !(settings && settings.voiceClip && settings.voiceClip.data);
+    var vs = (settings && settings.voices) ? settings.voices : {};
+    var myRole = (member && (member.role === 'mom' || member.role === 'dad')) ? member.role : '';
+    var keys = myRole ? [myRole] : ['mom', 'dad'];
+    var savedV = 0;
+    keys.forEach(function (k) { if (vs[k] && vs[k].data) savedV++; });
+    setAccBadge('voiceBadge', savedV ? '저장됨' : '녹음 전', savedV ? 'on' : 'off');
   }
   function recStateMsg(msg, kind) {
     var el = $('voiceRecState');
@@ -1921,8 +2114,9 @@ main{padding:16px 16px 0;}
     if (!box) return;
     box.innerHTML = '';
     var list = settings ? settings.promises : [];
+    setAccBadge('promiseBadge', list.length ? '진행 ' + list.length + '개' : '없음', list.length ? 'on' : 'off');
     if (!list.length) {
-      box.innerHTML = '<p class="hint" style="margin:8px 0 0;">아직 정한 약속이 없어요. 위에서 첫 약속을 만들어 주세요.</p>';
+      box.innerHTML = '<p class="hint" style="margin:8px 0 0;">아직 정한 약속이 없어요. 아래 ➕ 새 약속 만들기에서 첫 약속을 만들어 주세요.</p>';
       return;
     }
     var stars = num(book && book.stars, 0);
@@ -2277,6 +2471,12 @@ main{padding:16px 16px 0;}
         ? '태블릿이 보낸 앱 ' + apps.length + '개에서 고를 수 있어요.'
         : '태블릿에서 앱 목록을 아직 받지 못했어요. 태블릿을 켜 두면 잠시 뒤 채워져요.';
     }
+    var filled = 0;
+    SLOTS.forEach(function (slot) {
+      var cur = slots[slot.key];
+      if (cur && cur.pkg) filled++;
+    });
+    setAccBadge('slotBadge', filled ? filled + '/' + SLOTS.length + ' 연결' : '연결 전', filled ? 'on' : 'off');
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -2525,6 +2725,8 @@ main{padding:16px 16px 0;}
     var months = (u && Object.prototype.toString.call(u.months) === '[object Array]') ? u.months.slice() : [];
     days.sort(function (a, b) { return String(b.d).localeCompare(String(a.d)); });
     months.sort(function (a, b) { return String(b.m).localeCompare(String(a.m)); });
+    setAccBadge('repDaysBadge', repShowAll ? '30일' : '14일');
+    setAccBadge('repMonthsBadge', months.length ? months.length + '개월' : '');
 
     var usageOk = !!(u && u.hasUsageAccess);
     if (!u) {
@@ -2540,6 +2742,7 @@ main{padding:16px 16px 0;}
     }
     var m = months[0] || { total: 0, edu: 0, video: 0, other: 0, days: 0, m: '' };
     $('repMonthTotal').textContent = fmtDur(m.total);
+    setAccBadge('repMonthBadge', m.total ? fmtDur(m.total) : '');
     $('repMonthDays').textContent = (m.days || 0) + '일';
     $('repMonthVideo').textContent = fmtDur(m.video);
     setRatio(m.edu, m.video, m.other);
@@ -2954,6 +3157,8 @@ main{padding:16px 16px 0;}
           : '로그인하지 않았어요');
       who.setAttribute('data-on', on ? '1' : '0');
     }
+    setAccBadge('roleBadge', on ? roleWord(member.role) : '미연결', on ? 'on' : 'off');
+    setAccBadge('callBadge', on ? roleWord(member.role) + '로 보냄' : '');
     document.querySelectorAll('#acctRoleChips [data-arole]').forEach(function (b) {
       b.classList.toggle('on', !!member && member.role === b.getAttribute('data-arole'));
     });
@@ -2972,7 +3177,7 @@ main{padding:16px 16px 0;}
       rows[i].hidden = !!role && rows[i].getAttribute('data-voice') !== role;
     }
     var vt = $('voiceTitle');
-    if (vt) vt.textContent = role ? '🎙️ ' + mineWho + ' 목소리' : '🎙️ 엄마 · 아빠 목소리';
+    if (vt) vt.textContent = role ? mineWho + ' 목소리' : '엄마 · 아빠 목소리';
 
     var chips = document.querySelectorAll('#senderChips [data-sender]');
     for (var j = 0; j < chips.length; j++) {
@@ -3094,6 +3299,7 @@ main{padding:16px 16px 0;}
       $('volVal').style.color = cur > 0 ? '' : 'var(--good)';
     }
     if ($('volOffBtn')) $('volOffBtn').disabled = cur <= 0;
+    setAccBadge('volBadge', cur > 0 ? cur + '%' : '제한 없음', cur > 0 ? '' : 'off');
     if ($('volState')) {
       $('volState').textContent = cur > 0
         ? '태블릿 소리는 ' + cur + '% 를 넘지 않아요.'
@@ -3257,6 +3463,8 @@ main{padding:16px 16px 0;}
     var supported = pushSupported();
     var perm = supported ? Notification.permission : 'unsupported';
     var on = !!pushInfo.sub;
+    setAccBadge('pushBadge', !supported ? '지원 안 함' : (on ? '켜짐' : (perm === 'denied' ? '차단됨' : '꺼짐')),
+      !supported ? 'off' : (on ? 'on' : (perm === 'denied' ? 'warn' : 'off')));
     if (!supported) {
       line.textContent = '🔕 이 브라우저는 잠금화면 알림을 지원하지 않아요.';
       btn.hidden = true; test.hidden = true;
@@ -3421,6 +3629,7 @@ main{padding:16px 16px 0;}
     praiseChips[ps].addEventListener('click', function () {
       draft.praiseStars = Number(this.getAttribute('data-bonus-star')) || 0;
       for (var k = 0; k < praiseChips.length; k++) praiseChips[k].classList.toggle('on', praiseChips[k] === this);
+      setAccBadge('praiseBadge', draft.praiseStars ? '⭐ ' + draft.praiseStars : '없음', draft.praiseStars ? '' : 'off');
     });
   }
 
@@ -3713,6 +3922,7 @@ main{padding:16px 16px 0;}
         ? (lock.bio ? 'Face ID / 지문 + 4자리 PIN' : '4자리 PIN') + '으로 잠겨 있어요'
         : '꺼져 있어요 · 켜면 이 기기에서만 잠겨요';
     }
+    setAccBadge('plockBadge', on ? (lock.bio ? 'Face ID' : 'PIN') : '꺼짐', on ? 'on' : 'off');
     if ($('lockSetup')) $('lockSetup').classList.toggle('hide', on || !setupOpen);
     if ($('lockOnBox')) $('lockOnBox').classList.toggle('hide', !on);
     if ($('lockBioLine')) {

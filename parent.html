@@ -108,6 +108,14 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
   box-shadow:0 2px 8px rgba(90,70,180,.08);}
 .premium-chip>span{display:inline;font-size:13px;margin:0;}
 .premium-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(108,92,231,.3);}
+/* ── 로그인 전(body.guest) — 머리말 로고·제목만 남기고 요약·탭·프리미엄 배지를 숨긴다 ──
+   빈 카드(– 표시)와 누를 수 없는 탭이 로그인 화면을 어수선하게 만들지 않도록,
+   로그인·가족 연결이 끝난 뒤에만 요약·탭을 보여 준다. */
+body.guest .premium-chip,
+body.guest .app-head .summary-strip,
+body.guest .app-head .sync-line,
+body.guest .head-title .who,
+body.guest nav.tabs{display:none;}
 main{padding:16px 16px 0;}
 .panel{display:none;}
 .panel:not([hidden]){display:block;animation:pfade .18s ease;}
@@ -400,7 +408,7 @@ main{padding:16px 16px 0;}
 .foot{margin:18px 4px 0;font-size:11.5px;}
 </style>
 </head>
-<body>
+<body class="guest">
 
 <header class="app-head">
   <div class="head-top">
@@ -470,7 +478,7 @@ main{padding:16px 16px 0;}
       </form>
       <p class="state" id="loginState"></p>
     </div>
-    <p class="foot">부모님 폰에서만 쓰는 화면이에요. 아래 탭에서 호출·칭찬, 시간·취침, 쿠폰·목소리, 앱·계정을 한 번에 바꿀 수 있어요.</p>
+    <p class="foot">부모님 폰에서만 쓰는 화면이에요.</p>
   </section>
 
   <!-- 가족 연결 (아직 우리 집 태블릿에 연결되지 않은 계정) -->
@@ -1385,6 +1393,8 @@ main{padding:16px 16px 0;}
     var on = !!cfg.session;
     if (!on) clearLockScreen();
     var signed = on && !lockShown;
+    /* 로그인 전에는 요약 카드·탭 바·프리미엄 배지를 감춘다(CSS body.guest) */
+    if (document.body) document.body.classList.toggle('guest', !signed);
     if ($('loginCard')) $('loginCard').classList.toggle('hide', signed);
     if ($('loginPanel')) $('loginPanel').hidden = signed;
     if ($('joinPanel')) $('joinPanel').hidden = !signed || !!member || !memberLoaded;

@@ -1999,6 +1999,46 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   .pk-icon{width:46px;height:46px;font-size:23px}
   .g-sec>summary{font-size:15px;padding:13px 14px}
 }
+/* ══ 2026-12-03 · 보호자 시트 아코디언 목록 (web-build 20261203-32) ═════════════
+   부모앱(parent.html)과 같은 모양: 58px 한 줄 헤더 + 아이콘 + 제목 + 상태 배지 + 화살표.
+   카드 안의 상태 문구는 그대로 두고 syncAccBadges()가 오른쪽 배지 글자만 따라 바꾼다. */
+#guardianSheet .g-note{border:1px solid #dcd6fb;background:linear-gradient(140deg,#f7f5ff,#ffffff)}
+#guardianSheet .g-note-green{border:1px solid #cfe9d9;background:linear-gradient(135deg,#f2fbf5,#ffffff)}
+#guardianSheet .card.sec-acc{padding:0;overflow:hidden}
+#guardianSheet .card.sec-acc[hidden]{display:none}
+#guardianSheet .sec-acc>summary{display:flex;align-items:center;gap:10px;min-height:58px;padding:13px 18px;
+  list-style:none;cursor:pointer;border-radius:20px;-webkit-tap-highlight-color:transparent;}
+#guardianSheet .sec-acc>summary::-webkit-details-marker{display:none}
+#guardianSheet .sec-acc>summary::after{content:'▾';flex:0 0 auto;font-size:12px;color:#a8a2c4;
+  line-height:1;transition:transform .15s ease}
+#guardianSheet .sec-acc[open]>summary::after{transform:rotate(180deg)}
+#guardianSheet .sec-acc>summary:hover{background:#faf8ff}
+#guardianSheet .sec-acc>summary:active{background:#f7f4ff}
+#guardianSheet .sec-acc[open]>summary{border-bottom:1px solid #f1eefb;border-radius:20px 20px 0 0}
+#guardianSheet .sa-ico{width:32px;height:32px;flex:0 0 32px;border-radius:11px;display:grid;place-items:center;
+  background:#f4f1ff;font-size:17px;line-height:1}
+#guardianSheet .sa-title{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:800;color:var(--ink);
+  letter-spacing:-.015em;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#guardianSheet .sa-badge{flex:0 0 auto;max-width:44%;font-size:11px;font-weight:800;letter-spacing:-.01em;
+  color:#5b4bd6;background:#f2efff;border:1px solid #e2dbfb;border-radius:999px;padding:4px 9px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#guardianSheet .sa-badge:empty{display:none}
+#guardianSheet .sa-badge[data-tone="on"]{background:#eefaf2;border-color:#c8ebd6;color:#1e7a4d}
+#guardianSheet .sa-badge[data-tone="off"]{background:#f5f4f9;border-color:#e6e3f0;color:#7c7796}
+#guardianSheet .sa-badge[data-tone="warn"]{background:#fff6e6;border-color:#f0dfae;color:#a5761b}
+#guardianSheet .sa-body{padding:6px 20px 18px}
+#guardianSheet .sa-body>h3:first-child{display:none}
+#guardianSheet .sa-body>.g-hint:first-child{margin-top:0}
+#guardianSheet .sa-body>.g-state:last-child{margin-bottom:0}
+#guardianSheet #famSyncCard{padding:0}
+#guardianSheet .sec-acc.danger{border-color:#f6ded9;background:#fffdfc}
+@media (max-width:640px){
+  #guardianSheet .sec-acc>summary{padding:12px 15px;min-height:54px;gap:9px}
+  #guardianSheet .sa-title{font-size:13.5px}
+  #guardianSheet .sa-ico{width:29px;height:29px;flex:0 0 29px;border-radius:10px;font-size:15px}
+  #guardianSheet .sa-badge{font-size:10.5px;padding:3px 8px;max-width:40%}
+  #guardianSheet .sa-body{padding:4px 16px 16px}
+}
 /* ══ 2026-12-01 홈 화면 정리: 출동 차량·학습 앱이 주인공, 한 화면에 담기 ══ */
 @media (min-width:900px){
   #panelHome{display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 154px);min-height:520px}
@@ -2656,7 +2696,8 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
     <!-- 이 화면에는 기기에서만 할 수 있는 일만 남긴다. 시간·잠금·별·쿠폰·앱 관리는 부모님 폰(parent.html)에서. -->
     <div class="g-panel" id="gPanelCore" data-gpanel="core" role="tabpanel" aria-label="기기 설정">
 
-      <div class="card g-card" id="coreParentNote" style="border:1px solid #dcd6fb;background:linear-gradient(140deg,#f7f5ff,#ffffff);">
+      <!-- 2026-12-03 · 카드는 한 줄 아코디언 목록(sec-acc). 태블릿에서 자주 만지는 화면 고정·와이파이만 펼쳐 둔다. -->
+      <div class="card g-card g-note" id="coreParentNote">
         <h3>📱 상세 관리는 부모님 폰에서 해요</h3>
         <p class="g-hint">시간 제한·취침 잠금·유튜브 키즈 시간·별 선물·약속 쿠폰·앱 연결은 부모님 폰 화면(<b>parent.html</b>)에서 한 번에 바꿔요. 이 태블릿에는 아이가 만져서는 안 되는 <b>기기 설정만</b> 남겼어요.</p>
         <div class="g-actions">
@@ -2665,329 +2706,450 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <p class="g-state" id="coreParentState" role="status"></p>
       </div>
 
-      <div class="card g-card" id="corePinCard">
-        <h3>📌 화면 고정</h3>
-        <p class="g-hint"><span class="kid-name">유민이</span>가 별별 탐험대 밖으로 나가지 못하게 묶어 두는 기기 설정이에요. 켜 두면 홈·최근 앱 버튼이 막혀요.</p>
-        <div class="upd-line">
-          <span class="upd-ver">지금 상태<small id="pinStateLabel">태블릿 앱에서만 켤 수 있어요</small></span>
-          <button class="btn" id="pinToggle" type="button" disabled>켜기</button>
-        </div>
-      </div>
-
-      <div class="card g-card" id="coreNetCard">
-        <h3>📶 와이파이 · 인터넷</h3>
-        <p class="g-hint">부모님 폰과 기록을 주고받으려면 인터넷이 필요해요. 끊기면 아이 화면은 그대로 쓸 수 있어요.</p>
-        <div class="upd-line">
-          <span class="upd-ver">지금 연결<small id="netStateLabel">확인 중…</small></span>
-          <button class="btn" id="netCheckBtn" type="button">다시 확인</button>
-        </div>
-        <div class="g-actions">
-          <button class="btn" id="netSettingsBtn" type="button" hidden>태블릿 설정 열기</button>
-        </div>
-        <p class="g-state" id="netDetail" role="status"></p>
-      </div>
-
-      <!-- v0.9.22 · 부모님 폰 '지금 화면 보기' + TV 화면 연결 -->
-      <div class="card g-card" id="coreScreenCard">
-        <h3>📷 부모님 폰에서 화면 보기</h3>
-        <p class="g-hint">부모님이 부모님 폰에서 <b>📷 지금 화면 보기</b>를 누르면, 이 태블릿에 보이는 화면을 조용히 한 장 찍어 보내요. 셔터음·깜빡임·팝업이 없어 아이가 방해받지 않고, 유튜브 키즈 같은 다른 앱 화면도 찍혀요.</p>
-        <div class="upd-line">
-          <span class="upd-ver">지금 상태<small id="gScreenPermState">확인 중…</small></span>
-          <button class="btn" id="gScreenPermBtn" type="button">화면 보기 권한 켜기</button>
-        </div>
-        <p class="g-state" id="gScreenState" role="status"></p>
-      </div>
-
-      <!-- v0.9.24 · 👀 눈 보호 (화면 거리 경고) -->
-      <div class="card g-card" id="coreEyeCard">
-        <h3>👀 눈 보호 (화면 거리 경고)</h3>
-        <p class="g-hint"><span class="kid-name">유민이</span>가 화면에 얼굴을 너무 가까이 대면 도래가 나와서 <b>한 걸음 뒤로 물러나 볼까요?</b> 하고 알려 줘요. 10초에 한 번 얼굴이 얼마나 크게 보이는지만 확인하고, 사진은 <b>저장하거나 보내지 않아요</b>. 켜고 끄는 것은 부모님 폰 <b>시간·취침</b> 탭에서 해요.</p>
-        <div class="upd-line">
-          <span class="upd-ver">지금 상태<small id="eyeStateLabel">확인 중…</small></span>
-          <button class="btn" id="eyePermBtn" type="button">카메라 허용</button>
-        </div>
-        <p class="g-state" id="eyeDetail" role="status"></p>
-      </div>
-
-      <div class="card g-card" id="coreCastCard">
-        <h3>📺 TV 화면 연결 (무선 미러링)</h3>
-        <p class="g-hint">거실 TV에 수업 화면을 크게 띄울 때 눌러요. 태블릿의 <b>화면 전송(캐스트)</b> 화면이 바로 열려요. TV가 미라캐스트나 크롬캐스트를 지원해야 해요.</p>
-        <div class="g-actions">
-          <button class="btn primary" id="gCastBtn" type="button">TV 연결 열기</button>
-        </div>
-        <p class="g-state" id="gCastState" role="status"></p>
-      </div>
-
-      <div class="card g-card" id="accountCard">
-        <h3>🔑 계정</h3>
-        <p class="g-hint">부모님 폰과 <b>같은 계정</b>으로 로그인하면 별·진도·쿠폰이 하나로 이어져요. 로그인하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>
-        <p class="acct-who" id="acctWho">로그인하지 않았어요 (이 기기에만 저장 중)</p>
-        <div class="acct-btns">
-          <button class="btn primary" id="acctLogin" type="button">로그인</button>
-          <button class="btn" id="acctLogout" type="button" hidden>로그아웃</button>
-        </div>
-      </div>
-
-      <details class="g-sec" id="gSecFam" open>
-        <summary><span class="gs-title">🏠 가족 연결 · 동기화</span><span class="gs-sub" id="gsFamSub">부모님 폰과 기록 맞추기</span></summary>
-        <div class="gs-body">
-          <div class="card g-card" id="famSyncCard"></div>
+      <details class="card g-card sec-acc" id="corePinCard" open>
+        <summary>
+          <span class="sa-ico" aria-hidden="true">📌</span>
+          <span class="sa-title">화면 고정</span>
+          <span class="sa-badge" id="pinBadge"></span>
+        </summary>
+        <div class="sa-body">
+          <p class="g-hint"><span class="kid-name">유민이</span>가 별별 탐험대 밖으로 나가지 못하게 묶어 두는 기기 설정이에요. 켜 두면 홈·최근 앱 버튼이 막혀요.</p>
+          <div class="upd-line">
+            <span class="upd-ver">지금 상태<small id="pinStateLabel">태블릿 앱에서만 켤 수 있어요</small></span>
+            <button class="btn" id="pinToggle" type="button" disabled>켜기</button>
+          </div>
         </div>
       </details>
 
-      <div class="card g-card" id="appUpdateCard">
-        <h3>⬆️ 앱 업데이트</h3>
-        <p class="g-hint">태블릿에 깔린 앱 버전을 확인하고, 새 버전이 있으면 여기서 바로 내려받아 설치해요. 화면은 웹에서 자동으로 새로 받아요. <b>🚀 원격 자동 업데이트</b>는 부모님 폰에서도 실행할 수 있어요.</p>
-        <div class="upd-line">
-          <span class="upd-ver" id="appVersionLabel">앱 버전 확인 중…</span>
-          <button class="btn" id="appUpdateCheck" type="button">앱 업데이트 확인</button>
+      <details class="card g-card sec-acc" id="coreNetCard" open>
+        <summary>
+          <span class="sa-ico" aria-hidden="true">📶</span>
+          <span class="sa-title">와이파이 · 인터넷</span>
+          <span class="sa-badge" id="netBadge"></span>
+        </summary>
+        <div class="sa-body">
+          <p class="g-hint">부모님 폰과 기록을 주고받으려면 인터넷이 필요해요. 끊기면 아이 화면은 그대로 쓸 수 있어요.</p>
+          <div class="upd-line">
+            <span class="upd-ver">지금 연결<small id="netStateLabel">확인 중…</small></span>
+            <button class="btn" id="netCheckBtn" type="button">다시 확인</button>
+          </div>
+          <div class="g-actions">
+            <button class="btn" id="netSettingsBtn" type="button" hidden>태블릿 설정 열기</button>
+          </div>
+          <p class="g-state" id="netDetail" role="status"></p>
         </div>
-        <div class="g-actions" style="margin-top:8px;">
-          <button class="btn primary" id="appUpdateAuto" type="button">🚀 지금 원격 자동 업데이트</button>
+      </details>
+
+      <!-- v0.9.22 · 부모님 폰 '지금 화면 보기' + TV 화면 연결 -->
+      <details class="card g-card sec-acc" id="coreScreenCard">
+        <summary>
+          <span class="sa-ico" aria-hidden="true">📷</span>
+          <span class="sa-title">부모님 폰에서 화면 보기</span>
+          <span class="sa-badge" id="peekBadge"></span>
+        </summary>
+        <div class="sa-body">
+          <p class="g-hint">부모님이 부모님 폰에서 <b>📷 지금 화면 보기</b>를 누르면, 이 태블릿에 보이는 화면을 조용히 한 장 찍어 보내요. 셔터음·깜빡임·팝업이 없어 아이가 방해받지 않고, 유튜브 키즈 같은 다른 앱 화면도 찍혀요.</p>
+          <div class="upd-line">
+            <span class="upd-ver">지금 상태<small id="gScreenPermState">확인 중…</small></span>
+            <button class="btn" id="gScreenPermBtn" type="button">화면 보기 권한 켜기</button>
+          </div>
+          <p class="g-state" id="gScreenState" role="status"></p>
         </div>
-        <p class="g-state" id="appUpdateState" role="status"></p>
-        <p class="g-state" id="voiceState" role="status" hidden></p>
-        <div class="g-actions" id="appUpdateActions" hidden>
-          <button class="btn primary" id="appUpdateInstall" type="button">지금 설치</button>
+      </details>
+
+      <!-- v0.9.24 · 👀 눈 보호 (화면 거리 경고) -->
+      <details class="card g-card sec-acc" id="coreEyeCard">
+        <summary>
+          <span class="sa-ico" aria-hidden="true">👀</span>
+          <span class="sa-title">눈 보호 (화면 거리 경고)</span>
+          <span class="sa-badge" id="eyeBadge"></span>
+        </summary>
+        <div class="sa-body">
+          <p class="g-hint"><span class="kid-name">유민이</span>가 화면에 얼굴을 너무 가까이 대면 도래가 나와서 <b>한 걸음 뒤로 물러나 볼까요?</b> 하고 알려 줘요. 10초에 한 번 얼굴이 얼마나 크게 보이는지만 확인하고, 사진은 <b>저장하거나 보내지 않아요</b>. 켜고 끄는 것은 부모님 폰 <b>시간·취침</b> 탭에서 해요.</p>
+          <div class="upd-line">
+            <span class="upd-ver">지금 상태<small id="eyeStateLabel">확인 중…</small></span>
+            <button class="btn" id="eyePermBtn" type="button">카메라 허용</button>
+          </div>
+          <p class="g-state" id="eyeDetail" role="status"></p>
         </div>
-      </div>
+      </details>
+
+      <details class="card g-card sec-acc" id="coreCastCard">
+        <summary>
+          <span class="sa-ico" aria-hidden="true">📺</span>
+          <span class="sa-title">TV 화면 연결 (무선 미러링)</span>
+          <span class="sa-badge" id="castBadge"></span>
+        </summary>
+        <div class="sa-body">
+          <p class="g-hint">거실 TV에 수업 화면을 크게 띄울 때 눌러요. 태블릿의 <b>화면 전송(캐스트)</b> 화면이 바로 열려요. TV가 미라캐스트나 크롬캐스트를 지원해야 해요.</p>
+          <div class="g-actions">
+            <button class="btn primary" id="gCastBtn" type="button">TV 연결 열기</button>
+          </div>
+          <p class="g-state" id="gCastState" role="status"></p>
+        </div>
+      </details>
+
+      <details class="card g-card sec-acc" id="accountCard">
+        <summary>
+          <span class="sa-ico" aria-hidden="true">🔑</span>
+          <span class="sa-title">계정</span>
+          <span class="sa-badge" id="acctBadge"></span>
+        </summary>
+        <div class="sa-body">
+          <p class="g-hint">부모님 폰과 <b>같은 계정</b>으로 로그인하면 별·진도·쿠폰이 하나로 이어져요. 로그인하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>
+          <p class="acct-who" id="acctWho">로그인하지 않았어요 (이 기기에만 저장 중)</p>
+          <div class="acct-btns">
+            <button class="btn primary" id="acctLogin" type="button">로그인</button>
+            <button class="btn" id="acctLogout" type="button" hidden>로그아웃</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="card g-card sec-acc" id="gSecFam">
+        <summary>
+          <span class="sa-ico" aria-hidden="true">🏠</span>
+          <span class="sa-title">가족 연결 · 동기화</span>
+          <span class="sa-badge" id="famBadge">부모님 폰과 기록 맞추기</span>
+        </summary>
+        <div class="sa-body">
+          <div id="famSyncCard"></div>
+        </div>
+      </details>
+
+      <details class="card g-card sec-acc" id="appUpdateCard">
+        <summary>
+          <span class="sa-ico" aria-hidden="true">⬆️</span>
+          <span class="sa-title">앱 업데이트</span>
+          <span class="sa-badge" id="updBadge">확인 중</span>
+        </summary>
+        <div class="sa-body">
+          <p class="g-hint">태블릿에 깔린 앱 버전을 확인하고, 새 버전이 있으면 여기서 바로 내려받아 설치해요. 화면은 웹에서 자동으로 새로 받아요. <b>🚀 원격 자동 업데이트</b>는 부모님 폰에서도 실행할 수 있어요.</p>
+          <div class="upd-line">
+            <span class="upd-ver" id="appVersionLabel">앱 버전 확인 중…</span>
+            <button class="btn" id="appUpdateCheck" type="button">앱 업데이트 확인</button>
+          </div>
+          <div class="g-actions" style="margin-top:8px;">
+            <button class="btn primary" id="appUpdateAuto" type="button">🚀 지금 원격 자동 업데이트</button>
+          </div>
+          <p class="g-state" id="appUpdateState" role="status"></p>
+          <p class="g-state" id="voiceState" role="status" hidden></p>
+          <div class="g-actions" id="appUpdateActions" hidden>
+            <button class="btn primary" id="appUpdateInstall" type="button">지금 설치</button>
+          </div>
+        </div>
+      </details>
 
     </div>
 
     <div class="g-panel" id="gPanelStudy" data-gpanel="study" role="tabpanel" aria-label="학습 관리" hidden>
-    <div class="card g-card" style="border:1px solid #cfe9d9;background:linear-gradient(135deg,#f2fbf5,#ffffff);">
-      <h3>🌟 1년 맞춤 학습 관리</h3>
-      <p class="g-hint">100편 교육과정, 영역별 학습 수준, 자동 난이도 조절과 복습 기록을 확인해요.</p>
-      <a href="learning-center.html" class="btn primary" style="display:block;text-align:center;text-decoration:none;">학습 관리 열기 →</a>
-    </div>
-
-    <div class="card g-card g-summary" id="gSummaryCard">
-      <h3>오늘의 기록</h3>
-      <div class="gs-grid">
-        <div class="gs-item"><span class="gs-ico" aria-hidden="true">⭐</span><b id="gsStars">0</b><small>모은 별</small></div>
-        <div class="gs-item"><span class="gs-ico" aria-hidden="true">🌟</span><b id="gsPlaced">0/14</b><small>별 지도</small></div>
-        <div class="gs-item"><span class="gs-ico" aria-hidden="true">📅</span><b id="gsToday">0/2</b><small>오늘 모은 별</small></div>
-        <div class="gs-item"><span class="gs-ico" aria-hidden="true">🎁</span><b id="gsGift">0</b><small>선물 별</small></div>
-        <div class="gs-item"><span class="gs-ico" aria-hidden="true">🎟️</span><b id="gsTickets">0</b><small>소원 쿠폰</small></div>
+    <details class="card g-card sec-acc g-note-green">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🌟</span>
+        <span class="sa-title">1년 맞춤 학습 관리</span>
+        <span class="sa-badge"></span>
+      </summary>
+      <div class="sa-body">
+        <p class="g-hint">100편 교육과정, 영역별 학습 수준, 자동 난이도 조절과 복습 기록을 확인해요.</p>
+        <a href="learning-center.html" class="btn primary" style="display:block;text-align:center;text-decoration:none;">학습 관리 열기 →</a>
       </div>
-    </div>
+    </details>
 
-    <div class="card g-card" id="weekFocusCard">
-      <h3>🗓️ 이번 주 집중 과목 (2개 선택)</h3>
-      <p class="g-hint">학습 탭 <b>오늘의 추천</b>에 이 두 과목이 한 주 동안 고정으로 나와요. 아이가 두 과목을 차례로 하면 오늘 보상(2회)도 저절로 채워져요.</p>
-      <p class="wf-range" id="weekFocusRange">이번 주</p>
-      <div class="chips" id="weekFocusChips" role="group" aria-label="이번 주 집중 과목">
-        <button class="chip" type="button" data-wf="0">✏️ 한글 별</button>
-        <button class="chip" type="button" data-wf="1">🔢 수학 별</button>
-        <button class="chip" type="button" data-wf="2">🔤 영어 별</button>
-        <button class="chip" type="button" data-wf="3">🎨 그림 별</button>
-      </div>
-      <div class="g-actions">
-        <button class="btn" id="weekFocusAuto" type="button">↺ 자동 추천으로 되돌리기</button>
-        <span class="g-state" id="weekFocusState" role="status"></span>
-      </div>
-      <p class="wf-note" id="weekFocusNote">다른 과목을 누르면 먼저 고른 과목이 빠지고 새 과목이 들어와요. 다음 주가 되면 주차에 맞춰 자동으로 다시 골라요.</p>
-    </div>
-
-    <div class="card g-card">
-      <h3>아이 정보</h3>
-      <label class="field">
-        <span>아이 이름</span>
-        <input id="childNameInput" type="text" maxlength="10" placeholder="유민이">
-      </label>
-      <div class="field">
-        <span>생년월일</span>
-        <div class="birth-picks" role="group" aria-label="아이 생년월일">
-          <select id="childBirthYear" aria-label="태어난 연도"><option value="">년</option></select>
-          <select id="childBirthMonth" aria-label="태어난 월"><option value="">월</option></select>
-          <select id="childBirthDay" aria-label="태어난 일"><option value="">일</option></select>
+    <details class="card g-card sec-acc g-summary" id="gSummaryCard" open>
+      <summary>
+        <span class="sa-ico" aria-hidden="true">📊</span>
+        <span class="sa-title">오늘의 기록</span>
+        <span class="sa-badge" id="sumBadge"></span>
+      </summary>
+      <div class="sa-body">
+        <div class="gs-grid">
+          <div class="gs-item"><span class="gs-ico" aria-hidden="true">⭐</span><b id="gsStars">0</b><small>모은 별</small></div>
+          <div class="gs-item"><span class="gs-ico" aria-hidden="true">🌟</span><b id="gsPlaced">0/14</b><small>별 지도</small></div>
+          <div class="gs-item"><span class="gs-ico" aria-hidden="true">📅</span><b id="gsToday">0/2</b><small>오늘 모은 별</small></div>
+          <div class="gs-item"><span class="gs-ico" aria-hidden="true">🎁</span><b id="gsGift">0</b><small>선물 별</small></div>
+          <div class="gs-item"><span class="gs-ico" aria-hidden="true">🎟️</span><b id="gsTickets">0</b><small>소원 쿠폰</small></div>
         </div>
       </div>
-      <p class="wf-range" id="childBirthHint">생년월일을 넣으면 만 나이·개월이 자동으로 계산돼요.</p>
-      <div class="field">
-        <span>연령대 (학습 난이도 기준)</span>
-        <div class="chips" id="ageChips" role="group" aria-label="연령대">
-          <button class="chip" type="button" data-age="0">🌱 3~4세 (입문)</button>
-          <button class="chip" type="button" data-age="1">🌿 5~6세 (기초)</button>
-          <button class="chip" type="button" data-age="2">🌳 7+세 (심화)</button>
-        </div>
-      </div>
-      <div class="field">
-        <span>난이도 (24강 커리큘럼이 난이도마다 따로 있어요)</span>
-        <div class="chips" id="levelChipsGuardian" role="group" aria-label="난이도 단계">
-          <button class="chip" type="button" data-level="0">1단계 · 기초</button>
-          <button class="chip" type="button" data-level="1">2단계 · 발전</button>
-          <button class="chip" type="button" data-level="2">3단계 · 도전</button>
-        </div>
-      </div>
-      <div class="g-actions">
-        <button class="btn primary" id="saveChild" type="button">저장</button>
-        <span class="g-state" id="childState" role="status"></span>
-      </div>
-      <p class="g-dirty" id="childDirty" role="status" hidden>바뀐 내용이 있어요. 저장을 눌러 주세요.</p>
-    </div>
+    </details>
 
-    <div class="card g-card">
-      <h3>진도 설정 (테스트용)</h3>
-      <p class="g-hint">아이가 지금까지 푼 강을 확인하고, 원하는 강을 바로 열어 볼 수 있어요.</p>
-      <div class="prog-rows" id="progRows"></div>
-      <div class="field">
-        <span>강 바로 열기</span>
-        <div class="jump-row">
-          <select id="jumpSub" aria-label="과목"></select>
-          <select id="jumpNo" aria-label="강 번호"></select>
-          <button class="btn" id="jumpGo" type="button">열기</button>
+    <details class="card g-card sec-acc" id="weekFocusCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🗓️</span>
+        <span class="sa-title">이번 주 집중 과목 (2개 선택)</span>
+        <span class="sa-badge" id="wfBadge"></span>
+      </summary>
+      <div class="sa-body">
+        <p class="g-hint">학습 탭 <b>오늘의 추천</b>에 이 두 과목이 한 주 동안 고정으로 나와요. 아이가 두 과목을 차례로 하면 오늘 보상(2회)도 저절로 채워져요.</p>
+        <p class="wf-range" id="weekFocusRange">이번 주</p>
+        <div class="chips" id="weekFocusChips" role="group" aria-label="이번 주 집중 과목">
+          <button class="chip" type="button" data-wf="0">✏️ 한글 별</button>
+          <button class="chip" type="button" data-wf="1">🔢 수학 별</button>
+          <button class="chip" type="button" data-wf="2">🔤 영어 별</button>
+          <button class="chip" type="button" data-wf="3">🎨 그림 별</button>
+        </div>
+        <div class="g-actions">
+          <button class="btn" id="weekFocusAuto" type="button">↺ 자동 추천으로 되돌리기</button>
+          <span class="g-state" id="weekFocusState" role="status"></span>
+        </div>
+        <p class="wf-note" id="weekFocusNote">다른 과목을 누르면 먼저 고른 과목이 빠지고 새 과목이 들어와요. 다음 주가 되면 주차에 맞춰 자동으로 다시 골라요.</p>
+      </div>
+    </details>
+
+    <details class="card g-card sec-acc" id="childInfoCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🧒</span>
+        <span class="sa-title">아이 정보</span>
+        <span class="sa-badge" id="childBadge"></span>
+      </summary>
+      <div class="sa-body">
+        <label class="field">
+          <span>아이 이름</span>
+          <input id="childNameInput" type="text" maxlength="10" placeholder="유민이">
+        </label>
+        <div class="field">
+          <span>생년월일</span>
+          <div class="birth-picks" role="group" aria-label="아이 생년월일">
+            <select id="childBirthYear" aria-label="태어난 연도"><option value="">년</option></select>
+            <select id="childBirthMonth" aria-label="태어난 월"><option value="">월</option></select>
+            <select id="childBirthDay" aria-label="태어난 일"><option value="">일</option></select>
+          </div>
+        </div>
+        <p class="wf-range" id="childBirthHint">생년월일을 넣으면 만 나이·개월이 자동으로 계산돼요.</p>
+        <div class="field">
+          <span>연령대 (학습 난이도 기준)</span>
+          <div class="chips" id="ageChips" role="group" aria-label="연령대">
+            <button class="chip" type="button" data-age="0">🌱 3~4세 (입문)</button>
+            <button class="chip" type="button" data-age="1">🌿 5~6세 (기초)</button>
+            <button class="chip" type="button" data-age="2">🌳 7+세 (심화)</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>난이도 (24강 커리큘럼이 난이도마다 따로 있어요)</span>
+          <div class="chips" id="levelChipsGuardian" role="group" aria-label="난이도 단계">
+            <button class="chip" type="button" data-level="0">1단계 · 기초</button>
+            <button class="chip" type="button" data-level="1">2단계 · 발전</button>
+            <button class="chip" type="button" data-level="2">3단계 · 도전</button>
+          </div>
+        </div>
+        <div class="g-actions">
+          <button class="btn primary" id="saveChild" type="button">저장</button>
+          <span class="g-state" id="childState" role="status"></span>
+        </div>
+        <p class="g-dirty" id="childDirty" role="status" hidden>바뀐 내용이 있어요. 저장을 눌러 주세요.</p>
+      </div>
+    </details>
+
+    <details class="card g-card sec-acc" id="progressCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">📈</span>
+        <span class="sa-title">진도 설정 (테스트용)</span>
+        <span class="sa-badge"></span>
+      </summary>
+      <div class="sa-body">
+        <p class="g-hint">아이가 지금까지 푼 강을 확인하고, 원하는 강을 바로 열어 볼 수 있어요.</p>
+        <div class="prog-rows" id="progRows"></div>
+        <div class="field">
+          <span>강 바로 열기</span>
+          <div class="jump-row">
+            <select id="jumpSub" aria-label="과목"></select>
+            <select id="jumpNo" aria-label="강 번호"></select>
+            <button class="btn" id="jumpGo" type="button">열기</button>
+          </div>
+        </div>
+        <div class="g-actions">
+          <button class="btn" id="previewToggle" type="button">🔓 모든 강 미리보기 열기</button>
         </div>
       </div>
-      <div class="g-actions">
-        <button class="btn" id="previewToggle" type="button">🔓 모든 강 미리보기 열기</button>
-      </div>
-    </div>
+    </details>
 
-    <div class="card g-card">
-      <h3>하루 별 모으기 상한</h3>
-      <p class="g-hint">아이가 퀴즈로 하루에 모을 수 있는 별 개수예요. 상한을 다 채워도 강은 계속 열리고, 별만 더 안 쌓여요. (기본 하루 2개)<br>별 지도에 붙이는 것은 한도가 없어, 가진 별은 모두 바로 붙일 수 있어요.</p>
-      <div class="chips" id="dailyCapChips" role="group" aria-label="하루 모으기 상한">
-        <button class="chip" type="button" data-cap="1">하루 1개</button>
-        <button class="chip" type="button" data-cap="2">하루 2개</button>
-        <button class="chip" type="button" data-cap="3">하루 3개</button>
-        <button class="chip" type="button" data-cap="0">제한 없음 (테스트용)</button>
+    <details class="card g-card sec-acc" id="dailyCapCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🔆</span>
+        <span class="sa-title">하루 별 모으기 상한</span>
+        <span class="sa-badge" id="capBadge"></span>
+      </summary>
+      <div class="sa-body">
+        <p class="g-hint">아이가 퀴즈로 하루에 모을 수 있는 별 개수예요. 상한을 다 채워도 강은 계속 열리고, 별만 더 안 쌓여요. (기본 하루 2개)<br>별 지도에 붙이는 것은 한도가 없어, 가진 별은 모두 바로 붙일 수 있어요.</p>
+        <div class="chips" id="dailyCapChips" role="group" aria-label="하루 모으기 상한">
+          <button class="chip" type="button" data-cap="1">하루 1개</button>
+          <button class="chip" type="button" data-cap="2">하루 2개</button>
+          <button class="chip" type="button" data-cap="3">하루 3개</button>
+          <button class="chip" type="button" data-cap="0">제한 없음 (테스트용)</button>
+        </div>
+        <p class="g-state" id="dailyState" role="status"></p>
       </div>
-      <p class="g-state" id="dailyState" role="status"></p>
-    </div>
+    </details>
 
-    <div class="card g-card">
-      <h3>별 선물하기</h3>
-      <p class="g-hint">보낸 별은 아이 홈에 "○○의 별 선물이 도착했어!"로 떠요. 선물한 별은 하루 모으기 상한과 상관없이 아이 별로 따로 쌓여요.</p>
-      <p class="g-state" id="giftStarsState" role="status"></p>
-      <div class="field">
-        <span>별 개수</span>
-        <div class="chips" id="giftCountChips" role="group" aria-label="별 개수">
-          <button class="chip" type="button" data-gift="1">⭐ 1</button>
-          <button class="chip" type="button" data-gift="2">⭐ 2</button>
-          <button class="chip" type="button" data-gift="3">⭐ 3</button>
-          <button class="chip" type="button" data-gift="4">⭐ 4</button>
-          <button class="chip" type="button" data-gift="5">⭐ 5</button>
+    <details class="card g-card sec-acc" id="giftCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🎁</span>
+        <span class="sa-title">별 선물하기</span>
+        <span class="sa-badge" id="giftLeftBadge"></span>
+      </summary>
+      <div class="sa-body">
+        <p class="g-hint">보낸 별은 아이 홈에 "○○의 별 선물이 도착했어!"로 떠요. 선물한 별은 하루 모으기 상한과 상관없이 아이 별로 따로 쌓여요.</p>
+        <p class="g-state" id="giftStarsState" role="status"></p>
+        <div class="field">
+          <span>별 개수</span>
+          <div class="chips" id="giftCountChips" role="group" aria-label="별 개수">
+            <button class="chip" type="button" data-gift="1">⭐ 1</button>
+            <button class="chip" type="button" data-gift="2">⭐ 2</button>
+            <button class="chip" type="button" data-gift="3">⭐ 3</button>
+            <button class="chip" type="button" data-gift="4">⭐ 4</button>
+            <button class="chip" type="button" data-gift="5">⭐ 5</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>보내는 사람</span>
+          <div class="chips" id="giftFromChips" role="group" aria-label="보내는 사람">
+            <button class="chip" type="button" data-from="엄마">엄마</button>
+            <button class="chip" type="button" data-from="아빠">아빠</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>응원 문구</span>
+          <input id="giftMsgInput" type="text" maxlength="40" placeholder="유민아 오늘도 최고! 💕">
+        </label>
+        <div class="g-actions">
+          <button class="btn amber" id="sendGift" type="button">🎁 별 선물 보내기</button>
+          <span class="g-state" id="giftState" role="status"></span>
         </div>
       </div>
-      <div class="field">
-        <span>보내는 사람</span>
-        <div class="chips" id="giftFromChips" role="group" aria-label="보내는 사람">
-          <button class="chip" type="button" data-from="엄마">엄마</button>
-          <button class="chip" type="button" data-from="아빠">아빠</button>
-        </div>
-      </div>
-      <label class="field">
-        <span>응원 문구</span>
-        <input id="giftMsgInput" type="text" maxlength="40" placeholder="유민아 오늘도 최고! 💕">
-      </label>
-      <div class="g-actions">
-        <button class="btn amber" id="sendGift" type="button">🎁 별 선물 보내기</button>
-        <span class="g-state" id="giftState" role="status"></span>
-      </div>
-    </div>
+    </details>
 
-    <div class="card g-card">
-      <h3>소원 목록 만들기</h3>
-      <p class="g-hint">소원 이름과 필요한 소원 쿠폰 장수를 정해 우리 집 쿠폰함에 넣어요.</p>
-      <div class="field">
-        <span>소원 이름</span>
-        <input id="couponNameInput" type="text" maxlength="20" placeholder="예) 아빠랑 목마 타기 2번">
-      </div>
-      <div class="field">
-        <span>필요한 소원 쿠폰</span>
-        <div class="chips" id="couponTicketChips" role="group" aria-label="필요한 소원 쿠폰">
-          <button class="chip" type="button" data-ticket="1">🎟️ 1장</button>
-          <button class="chip" type="button" data-ticket="2">🎟️ 2장</button>
-          <button class="chip" type="button" data-ticket="3">🎟️ 3장</button>
+    <details class="card g-card sec-acc" id="couponNewCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🎟️</span>
+        <span class="sa-title">소원 목록 만들기</span>
+        <span class="sa-badge" id="couponCountBadge"></span>
+      </summary>
+      <div class="sa-body">
+        <p class="g-hint">소원 이름과 필요한 소원 쿠폰 장수를 정해 우리 집 쿠폰함에 넣어요.</p>
+        <div class="field">
+          <span>소원 이름</span>
+          <input id="couponNameInput" type="text" maxlength="20" placeholder="예) 아빠랑 목마 타기 2번">
         </div>
+        <div class="field">
+          <span>필요한 소원 쿠폰</span>
+          <div class="chips" id="couponTicketChips" role="group" aria-label="필요한 소원 쿠폰">
+            <button class="chip" type="button" data-ticket="1">🎟️ 1장</button>
+            <button class="chip" type="button" data-ticket="2">🎟️ 2장</button>
+            <button class="chip" type="button" data-ticket="3">🎟️ 3장</button>
+          </div>
+        </div>
+        <div class="g-actions">
+          <button class="btn primary" id="addCoupon" type="button">＋ 소원 추가</button>
+          <span class="g-state" id="couponState" role="status"></span>
+        </div>
+        <div class="coupon-admin" id="couponAdmin"></div>
       </div>
-      <div class="g-actions">
-        <button class="btn primary" id="addCoupon" type="button">＋ 소원 추가</button>
-        <span class="g-state" id="couponState" role="status"></span>
-      </div>
-      <div class="coupon-admin" id="couponAdmin"></div>
-    </div>
+    </details>
 
-    <div class="card g-card">
-      <h3>아이가 연 소원 쿠폰</h3>
-      <div class="req-list" id="guardianRequests"></div>
-    </div>
+    <details class="card g-card sec-acc" id="couponAskCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🙋</span>
+        <span class="sa-title">아이가 연 소원 쿠폰</span>
+        <span class="sa-badge" id="askBadge"></span>
+      </summary>
+      <div class="sa-body">
+        <div class="req-list" id="guardianRequests"></div>
+      </div>
+    </details>
     </div>
 
     <div class="g-panel" id="gPanelDrawer" data-gpanel="drawer" role="tabpanel" aria-labelledby="gTabDrawer" hidden>
-    <div class="card g-card" id="appDrawerCard">
-      <h3>보호자 앱 서랍</h3>
-      <p class="g-hint">어른이 잠깐 다른 앱(설정·플레이스토어·브라우저 등)을 써야 할 때, <b>기본 런처로 나가지 않고</b> 여기서 바로 열어요. 위의 '런처 앱 연결'은 <span class="kid-name">유민이</span> 홈 4칸에 넣을 앱을 정하는 곳이고, 이 서랍은 어른이 쓰는 전체 앱 목록이에요.</p>
-      <div class="ad-tools">
-        <input class="ad-search" id="appDrawerSearch" type="search" placeholder="앱 이름으로 찾기 (예: 설정)" aria-label="보호자 앱 서랍 검색">
-        <span class="ad-count" id="appDrawerCount"></span>
+    <details class="card g-card sec-acc" id="appDrawerCard" open>
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🗂️</span>
+        <span class="sa-title">보호자 앱 서랍</span>
+        <span class="sa-badge" id="drawerBadge"></span>
+      </summary>
+      <div class="sa-body">
+        <p class="g-hint">어른이 잠깐 다른 앱(설정·플레이스토어·브라우저 등)을 써야 할 때, <b>기본 런처로 나가지 않고</b> 여기서 바로 열어요. 위의 '런처 앱 연결'은 <span class="kid-name">유민이</span> 홈 4칸에 넣을 앱을 정하는 곳이고, 이 서랍은 어른이 쓰는 전체 앱 목록이에요.</p>
+        <div class="ad-tools">
+          <input class="ad-search" id="appDrawerSearch" type="search" placeholder="앱 이름으로 찾기 (예: 설정)" aria-label="보호자 앱 서랍 검색">
+          <span class="ad-count" id="appDrawerCount"></span>
+        </div>
+        <div class="ad-grid" id="appDrawerGrid"></div>
+        <p class="ad-note" id="appDrawerNote">앱을 누르면 기본 런처를 거치지 않고 바로 열려요.</p>
       </div>
-      <div class="ad-grid" id="appDrawerGrid"></div>
-      <p class="ad-note" id="appDrawerNote">앱을 누르면 기본 런처를 거치지 않고 바로 열려요.</p>
-    </div>
+    </details>
     </div>
 
     <div class="g-panel" id="gPanelDevice" data-gpanel="device" role="tabpanel" aria-labelledby="gTabDevice" hidden>
 
-    <div class="card g-card" id="guardAuthCard">
-      <h3>🔐 보호자 잠금</h3>
-      <p class="g-hint">보호자 탭은 태블릿의 <b>지문</b>이나 <b>화면 잠금(PIN·패턴)</b>으로 열어요. 기기에 지문·화면 잠금이 없거나 컴퓨터 브라우저에서 열면 예전처럼 어른 확인 문제로 열려요.</p>
-      <div class="upd-line">
-        <span class="upd-ver">지금 방식<small id="guardAuthLabel">확인 중…</small></span>
-      </div>
-    </div>
-
-    <details class="g-sec" id="gSecTime" open>
-      <summary><span class="gs-title">🌙 시간 · 화면 고정</span><span class="gs-sub" id="gsTimeSub">사용 시간 제한</span></summary>
-      <div class="gs-body">
-        <div class="card g-card" id="sleepCard">
-          <h3>🌙 사용 시간 제한</h3>
-          <p class="g-hint">정한 시간에는 홈·학습·별 지도·소원 쿠폰·유튜브 키즈 보상이 모두 잠기고, <span class="kid-name">유민이</span> 화면에는 잠금 화면만 보여요. 잠금 중에는 학습 기록·별·쿠폰이 줄지 않아요.</p>
-          <div class="sleep-row">
-            <span class="sleep-now" id="sleepNow"><b>지금은 잠금 시간이 아니에요</b>켜 두면 정한 시간마다 잠겨요.</span>
-            <button class="btn" id="sleepToggle" type="button">켜기</button>
-          </div>
-          <div class="sleep-times">
-            <label>시작 <input type="time" id="sleepStart" value="21:00" step="600" aria-label="잠금 시작 시각"></label>
-            <label>끝 <input type="time" id="sleepEnd" value="07:00" step="600" aria-label="잠금 끝 시각"></label>
-          </div>
-          <p class="sleep-state" id="sleepState">매일 21:00 ~ 07:00에 잠겨요.</p>
-          <div class="sleep-warn" id="sleepPinNote" hidden></div>
-          <div class="g-actions">
-            <button class="btn" id="sleepPinBtn" type="button" hidden>화면 고정 함께 켜기</button>
-            <span class="g-state" id="sleepPinState" role="status"></span>
-          </div>
+    <details class="card g-card sec-acc" id="guardAuthCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🔐</span>
+        <span class="sa-title">보호자 잠금</span>
+        <span class="sa-badge" id="guardBadge"></span>
+      </summary>
+      <div class="sa-body">
+        <p class="g-hint">보호자 탭은 태블릿의 <b>지문</b>이나 <b>화면 잠금(PIN·패턴)</b>으로 열어요. 기기에 지문·화면 잠금이 없거나 컴퓨터 브라우저에서 열면 예전처럼 어른 확인 문제로 열려요.</p>
+        <div class="upd-line">
+          <span class="upd-ver">지금 방식<small id="guardAuthLabel">확인 중…</small></span>
         </div>
       </div>
     </details>
 
-    <details class="g-sec" id="gSecApps">
-      <summary><span class="gs-title">🧩 앱 연결</span><span class="gs-sub" id="gsAppsSub">홈 4칸</span></summary>
-      <div class="gs-body">
-        <div class="card g-card" id="launcherAdminCard">
-          <h3>런처 앱 연결</h3>
-          <p class="g-hint">홈 화면의 <b>한글 · 수학 · 언어 · 도서관</b> 칸과 <b>유튜브 키즈</b> 보상에 열 앱을 연결해요. <b>앱 고르기</b>를 누르면 태블릿에 설치된 앱이 아이콘으로 나오고, 한 번 누르면 바로 연결돼요.</p>
-          <div class="launch-admin" id="launchAdmin"></div>
+    <details class="card g-card sec-acc" id="sleepCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🌙</span>
+        <span class="sa-title">사용 시간 제한</span>
+        <span class="sa-badge" id="sleepBadge"></span>
+      </summary>
+      <div class="sa-body">
+        <p class="g-hint">정한 시간에는 홈·학습·별 지도·소원 쿠폰·유튜브 키즈 보상이 모두 잠기고, <span class="kid-name">유민이</span> 화면에는 잠금 화면만 보여요. 잠금 중에는 학습 기록·별·쿠폰이 줄지 않아요.</p>
+        <div class="sleep-row">
+          <span class="sleep-now" id="sleepNow"><b>지금은 잠금 시간이 아니에요</b>켜 두면 정한 시간마다 잠겨요.</span>
+          <button class="btn" id="sleepToggle" type="button">켜기</button>
+        </div>
+        <div class="sleep-times">
+          <label>시작 <input type="time" id="sleepStart" value="21:00" step="600" aria-label="잠금 시작 시각"></label>
+          <label>끝 <input type="time" id="sleepEnd" value="07:00" step="600" aria-label="잠금 끝 시각"></label>
+        </div>
+        <p class="sleep-state" id="sleepState">매일 21:00 ~ 07:00에 잠겨요.</p>
+        <div class="sleep-warn" id="sleepPinNote" hidden></div>
+        <div class="g-actions">
+          <button class="btn" id="sleepPinBtn" type="button" hidden>화면 고정 함께 켜기</button>
+          <span class="g-state" id="sleepPinState" role="status"></span>
         </div>
       </div>
     </details>
 
-    <details class="g-sec" id="gSecInfo">
-      <summary><span class="gs-title">🔔 업데이트 · 정보</span><span class="gs-sub" id="gsInfoSub">버전 · 녹음 · 초기화</span></summary>
-      <div class="gs-body">
-        <div class="card g-card" id="voiceCard">
-          <h3>따라 말하기 녹음</h3>
-          <div class="voice-list" id="voiceList"></div>
-        </div>
+    <details class="card g-card sec-acc" id="launcherAdminCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🧩</span>
+        <span class="sa-title">런처 앱 연결</span>
+        <span class="sa-badge" id="gsAppsSub">홈 4칸</span>
+      </summary>
+      <div class="sa-body">
+        <p class="g-hint">홈 화면의 <b>한글 · 수학 · 언어 · 도서관</b> 칸과 <b>유튜브 키즈</b> 보상에 열 앱을 연결해요. <b>앱 고르기</b>를 누르면 태블릿에 설치된 앱이 아이콘으로 나오고, 한 번 누르면 바로 연결돼요.</p>
+        <div class="launch-admin" id="launchAdmin"></div>
+      </div>
+    </details>
 
-        <div class="card g-card danger" id="resetCard">
-          <h3>별 기록 초기화</h3>
-          <p class="g-hint">모은 별·별 지도·진도·쿠폰 기록을 모두 지우고 처음부터 시작해요.</p>
-          <div class="g-actions">
-            <button class="btn danger" id="resetBtn" type="button">기록 초기화</button>
-            <span class="g-state" id="resetState" role="status"></span>
-          </div>
+    <details class="card g-card sec-acc" id="voiceCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🎙️</span>
+        <span class="sa-title">따라 말하기 녹음</span>
+        <span class="sa-badge" id="voiceBadge"></span>
+      </summary>
+      <div class="sa-body">
+        <div class="voice-list" id="voiceList"></div>
+      </div>
+    </details>
+
+    <details class="card g-card sec-acc danger" id="resetCard">
+      <summary>
+        <span class="sa-ico" aria-hidden="true">🧹</span>
+        <span class="sa-title">별 기록 초기화</span>
+        <span class="sa-badge"></span>
+      </summary>
+      <div class="sa-body">
+        <p class="g-hint">모은 별·별 지도·진도·쿠폰 기록을 모두 지우고 처음부터 시작해요.</p>
+        <div class="g-actions">
+          <button class="btn danger" id="resetBtn" type="button">기록 초기화</button>
+          <span class="g-state" id="resetState" role="status"></span>
         </div>
       </div>
     </details>
@@ -9729,7 +9891,9 @@ var ART_ORDER = [
      아래 study/drawer/device 패널은 화면에 보이지 않는 예전 화면으로,
      남아 있는 스크립트(학습 관리·앱 서랍·가족 동기화)가 깨지지 않게 DOM만 둔다. */
   var GUARDIAN_TABS = ['core', 'study', 'drawer', 'device'];
-  var DEVICE_SECS = ['gSecTime', 'gSecApps', 'gSecFam', 'gSecInfo'];
+  /* 2026-12-03: 기기 설정 카드들이 모두 아코디언(sec-acc)으로 바뀌면서
+     접이식 섬네일은 가족 연결 하나만 남았다(나머지는 카드 자체가 <details>). */
+  var DEVICE_SECS = ['gSecFam'];
   var guardianTab = 'core';
   var guardianJump = null;   // { tab: 'core' }
 
@@ -9813,6 +9977,7 @@ var ART_ORDER = [
     if ($('childState')) $('childState').textContent = '';
     if ($('giftState')) $('giftState').textContent = '';
     if ($('resetState')) $('resetState').textContent = '';
+    syncAccBadges();
     if (jump) setTimeout(function () { applyGuardianJump(jump); }, 50);
   }
   function closeGuardian() {
@@ -9982,6 +10147,132 @@ var ART_ORDER = [
         });
       })(sec);
     }
+  })();
+
+  /* ── 2026-12-03 · 보호자 아코디언 헤더 배지 ──────────────────────────
+     카드 안의 상태 문구(#pinStateLabel 등)는 그대로 두고, 같은 내용을 짧게 줄여
+     한 줄 헤더 오른쪽 배지로 옮긴다. 열림/닫힘(<details open>)은 건드리지 않는다.
+     상태를 바꾸는 함수가 문구만 고쳐도 MutationObserver가 배지를 다시 맞춘다. */
+  function accTxt(id) {
+    var el = $(id);
+    return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  }
+  function accBadge(id, text, tone) {
+    var el = $(id);
+    if (!el) return;
+    var v = text || '';
+    if (el.textContent !== v) el.textContent = v;
+    if (tone) { if (el.getAttribute('data-tone') !== tone) el.setAttribute('data-tone', tone); }
+    else if (el.hasAttribute('data-tone')) el.removeAttribute('data-tone');
+  }
+  function accChips(boxId) {
+    var box = $(boxId), out = [];
+    if (!box) return out;
+    var on = box.querySelectorAll('.chip.on');
+    for (var i = 0; i < on.length; i++) out.push(String(on[i].textContent || '').trim());
+    return out;
+  }
+  function syncAccBadges() {
+    var t, m;
+    /* 📌 화면 고정 */
+    t = accTxt('pinStateLabel');
+    if (/^켜짐/.test(t)) accBadge('pinBadge', '켜짐', 'on');
+    else if (/^꺼짐/.test(t)) accBadge('pinBadge', '꺼짐', 'off');
+    else accBadge('pinBadge', '앱에서 켜기', 'warn');
+    /* 📶 와이파이 · 인터넷 */
+    t = accTxt('netStateLabel');
+    if (/연결됨/.test(t)) accBadge('netBadge', '연결됨', 'on');
+    else if (/끊/.test(t)) accBadge('netBadge', '끊김', 'warn');
+    else accBadge('netBadge', '확인 중', 'off');
+    /* 📷 부모님 폰에서 화면 보기 */
+    t = accTxt('gScreenPermState');
+    if (/켜짐/.test(t)) accBadge('peekBadge', '허용됨', 'on');
+    else if (/꺼짐/.test(t)) accBadge('peekBadge', '설정 필요', 'warn');
+    else if (/웹/.test(t)) accBadge('peekBadge', '앱에서만', 'off');
+    else accBadge('peekBadge', '확인 중', 'off');
+    /* 👀 눈 보호 */
+    t = accTxt('eyeStateLabel');
+    if (/켜짐/.test(t)) accBadge('eyeBadge', /가까/.test(t) ? '가까워요' : '켜짐', 'on');
+    else if (/꺼[져짐]/.test(t)) accBadge('eyeBadge', '꺼짐', 'off');
+    else if (/권한/.test(t)) accBadge('eyeBadge', '권한 필요', 'warn');
+    else accBadge('eyeBadge', '앱에서만', 'off');
+    /* 📺 TV 화면 연결 — 마지막으로 누른 결과만 보여 준다 */
+    t = accTxt('gCastState');
+    if (/열었어요/.test(t)) accBadge('castBadge', '연결 열림', 'on');
+    else if (/못/.test(t)) accBadge('castBadge', 'TV 없음', 'warn');
+    else accBadge('castBadge', '', '');
+    /* 🔑 계정 */
+    var who = $('acctWho');
+    t = accTxt('acctWho');
+    var signed = !!who && who.getAttribute('data-on') === '1';
+    var mail = (t.match(/[A-Za-z0-9._%+@\-]+@[A-Za-z0-9._\-]+\.[A-Za-z]{2,}/) || [''])[0];
+    if (signed) accBadge('acctBadge', mail || '로그인됨', 'on');
+    else if (/만료/.test(t)) accBadge('acctBadge', '만료', 'warn');
+    else accBadge('acctBadge', '미로그인', 'off');
+    /* 🏠 가족 연결 · 동기화 */
+    var fam = $('famState');
+    t = accTxt('famState');
+    if (fam && fam.getAttribute('data-on') === '1') accBadge('famBadge', '연결됨', 'on');
+    else if (/만료/.test(t)) accBadge('famBadge', '만료', 'warn');
+    else if (t) accBadge('famBadge', '미연결', 'off');
+    /* ⬆️ 앱 업데이트 — 태블릿에 깔린 버전 */
+    t = accTxt('appVersionLabel');
+    m = t.match(/v\s*(\d+(?:\.\d+){1,3})/);
+    if (m) accBadge('updBadge', 'v' + m[1], 'on');
+    else if (/웹/.test(t)) accBadge('updBadge', '웹 미리보기', 'off');
+    else accBadge('updBadge', '확인 중', 'off');
+    /* ── 학습 관리 · 기기 설정(예전 패널) ── */
+    t = accTxt('gsToday');
+    accBadge('sumBadge', t ? '오늘 ' + t : '', '');
+    var wf = [];
+    var wfAll = accChips('weekFocusChips');
+    for (var i = 0; i < wfAll.length; i++) wf.push(wfAll[i].replace(/^[^0-9A-Za-z가-힣]+/, '').replace(/\s*별$/, ''));
+    accBadge('wfBadge', wf.join(' · '), '');
+    t = accTxt('childBirthHint');
+    m = t.match(/만 \d+세/);
+    accBadge('childBadge', m ? m[0] : '', '');
+    var cap = accChips('dailyCapChips');
+    accBadge('capBadge', cap.length ? cap[0].replace(/\s*\(.*$/, '') : '', '');
+    t = accTxt('giftStarsState');
+    m = t.match(/(\d+)\s*개/);
+    accBadge('giftLeftBadge', m ? m[1] + '개' : '', '');
+    var cRows = document.querySelectorAll('#couponAdmin .coupon-admin-row');
+    accBadge('couponCountBadge', cRows.length ? '소원 ' + cRows.length + '개' : '', '');
+    var waits = 0;
+    try {
+      var reqs = (state && state.requests) || [];
+      for (var r = 0; r < reqs.length; r++) if (reqs[r].state === 'wait') waits++;
+    } catch (e) {}
+    if (waits) accBadge('askBadge', '대기 ' + waits + '개', 'warn');
+    else accBadge('askBadge', '', '');
+    t = accTxt('drawerCount') || accTxt('appDrawerCount');
+    accBadge('drawerBadge', t, '');
+    t = accTxt('guardAuthLabel');
+    if (/지문/.test(t)) accBadge('guardBadge', '지문', 'on');
+    else if (/시험/.test(t)) accBadge('guardBadge', '잠금 없음', 'warn');
+    else if (/문제/.test(t)) accBadge('guardBadge', '어른 확인 문제', 'on');
+    else accBadge('guardBadge', '', '');
+    t = accTxt('sleepState');
+    if (/지금 잠금 시간/.test(accTxt('sleepNow'))) accBadge('sleepBadge', '잠금 중', 'warn');
+    else if (/꺼져/.test(t)) accBadge('sleepBadge', '꺼짐', 'off');
+    else {
+      m = t.match(/(\d{1,2}:\d{2})\s*~\s*(\d{1,2}:\d{2})/);
+      accBadge('sleepBadge', m ? (m[1] + '~' + m[2]) : '', m ? 'on' : '');
+    }
+  }
+  /* 보호자 화면은 한 번 열어 두고 계속 쓰므로, 안쪽 DOM이 바뀔 때마다 배지를 다시 맞춘다 */
+  (function accBadgeWatcher() {
+    var sheet = $('guardianSheet');
+    if (!sheet) return;
+    if (typeof MutationObserver !== 'function') { syncAccBadges(); return; }
+    var queued = false;
+    var obs = new MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      setTimeout(function () { queued = false; syncAccBadges(); }, 40);
+    });
+    obs.observe(sheet, { subtree: true, childList: true, characterData: true });
+    syncAccBadges();
   })();
 
   /* 앱 고르기 모달 */

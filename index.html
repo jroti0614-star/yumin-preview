@@ -1661,12 +1661,20 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   background:#fdfcff;font-family:var(--body);font-size:16px;color:var(--ink);min-height:48px;
 }
 .lg-field input:focus{outline:none;border-color:#b9a8fa;background:#fff}
-.lg-pass{display:flex;gap:7px;align-items:stretch}
-.lg-pass input{flex:1;min-width:0}
+.lg-pass{position:relative;display:block}
+.lg-pass input{width:100%;padding-right:50px}
 .lg-eye{
-  border:1.5px solid #e4e0f2;background:#faf8ff;border-radius:13px;padding:0 12px;
-  color:#6c5ce7;font-family:var(--body);font-weight:800;font-size:12.5px;
+  position:absolute;top:50%;right:5px;transform:translateY(-50%);
+  width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  border:0;background:transparent;border-radius:11px;padding:0;color:#8b87a6;
+  -webkit-tap-highlight-color:transparent;transition:background .15s,color .15s;
 }
+.lg-eye svg{width:21px;height:21px;display:block;pointer-events:none}
+.lg-eye .ic-eye-off{display:none}
+.lg-eye[aria-pressed="true"]{color:#6c5ce7}
+.lg-eye[aria-pressed="true"] .ic-eye{display:none}
+.lg-eye[aria-pressed="true"] .ic-eye-off{display:block}
+.lg-eye:active{background:#f0ecff}
 .lg-actions{display:flex;gap:8px;margin-top:3px}
 .lg-actions .btn{flex:1;width:auto;min-height:48px;border-radius:13px;font-size:15px}
 .lg-msg{margin:2px 0 0;min-height:16px;font-size:12.5px;line-height:1.5;color:#6c7186;text-align:center}
@@ -2145,7 +2153,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       <label class="lg-field"><span>비밀번호</span>
         <div class="lg-pass">
           <input id="lgPass" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="6자 이상">
-          <button class="lg-eye" id="lgEye" type="button">보기</button>
+          <button class="lg-eye" id="lgEye" type="button" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><svg class="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.3 5.6 12 5.6 22.1 12 22.1 12 18.7 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.2"/></svg><svg class="ic-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.3 5.6 12 5.6 22.1 12 22.1 12 18.7 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.2"/><path d="M3.8 20.2 20.2 3.8"/></svg></button>
         </div>
       </label>
       <div class="lg-actions">
@@ -10588,7 +10596,10 @@ var ART_ORDER = [
       if (!f) return;
       var showing = f.type === 'text';
       f.type = showing ? 'password' : 'text';
-      this.textContent = showing ? '보기' : '숨기기';
+      var label = showing ? '비밀번호 보기' : '비밀번호 숨기기';
+      this.setAttribute('aria-pressed', showing ? 'false' : 'true');
+      this.setAttribute('aria-label', label);
+      this.setAttribute('title', label);
     });
     var skip = $('lgSkip');
     if (skip) skip.addEventListener('click', function () {

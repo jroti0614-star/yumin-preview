@@ -48,10 +48,18 @@ button{-webkit-appearance:none;appearance:none;font:inherit;cursor:pointer;}
 .btns{display:flex;flex-wrap:wrap;gap:8px;}
 input[type=email],input[type=password],input[type=time],input[type=text]{width:100%;padding:13px;
   border-radius:12px;border:1.5px solid var(--line);font-size:16px;background:#fff;color:var(--ink);min-height:48px;}
-.password-wrap{display:flex;align-items:stretch;gap:7px;}
-.password-wrap input{flex:1;min-width:0;}
-.password-toggle{border:1px solid var(--line);background:#f7f5ff;border-radius:12px;padding:0 13px;
-  color:var(--accent);font-size:13px;font-weight:700;white-space:nowrap;}
+.password-wrap{position:relative;display:block;}
+.password-wrap input{width:100%;padding-right:52px;}
+.password-toggle{position:absolute;top:50%;right:5px;transform:translateY(-50%);
+  width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  border:0;border-radius:11px;padding:0;background:transparent;color:#8b86a6;
+  -webkit-tap-highlight-color:transparent;transition:background .15s,color .15s;}
+.password-toggle svg{width:22px;height:22px;display:block;pointer-events:none;}
+.password-toggle .ic-eye-off{display:none;}
+.password-toggle[aria-pressed="true"]{color:var(--accent);}
+.password-toggle[aria-pressed="true"] .ic-eye{display:none;}
+.password-toggle[aria-pressed="true"] .ic-eye-off{display:block;}
+.password-toggle:active{background:var(--accent-soft);}
 label.field{display:block;margin:8px 0;}
 label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:4px;}
 .state{font-size:12.5px;color:var(--sub);min-height:18px;margin-top:8px;}
@@ -470,7 +478,7 @@ main{padding:16px 16px 0;}
       <div class="lg-or"><span>또는 이메일로</span></div>
       <form id="lgForm" novalidate>
         <label class="field"><span>이메일</span><input id="email" type="email" inputmode="email" autocomplete="username" placeholder="이메일 주소 입력"></label>
-        <label class="field"><span>비밀번호</span><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="부모 계정 비밀번호"><button class="password-toggle" id="showPassword" type="button" aria-pressed="false">보기</button></div></label>
+        <label class="field"><span>비밀번호</span><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="부모 계정 비밀번호"><button class="password-toggle" id="showPassword" type="button" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><svg class="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.3 5.6 12 5.6 22.1 12 22.1 12 18.7 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.2"/></svg><svg class="ic-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.3 5.6 12 5.6 22.1 12 22.1 12 18.7 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.2"/><path d="M3.8 20.2 20.2 3.8"/></svg></button></div></label>
         <div class="btns" style="margin-top:10px;">
           <button class="btn primary" id="loginBtn" type="submit" style="flex:1;">로그인</button>
           <button class="btn" id="signupBtn" type="button">회원가입</button>
@@ -2705,8 +2713,10 @@ main{padding:16px 16px 0;}
     var field = $('password');
     var showing = field.type === 'text';
     field.type = showing ? 'password' : 'text';
-    this.textContent = showing ? '보기' : '숨기기';
+    var label = showing ? '비밀번호 보기' : '비밀번호 숨기기';
     this.setAttribute('aria-pressed', showing ? 'false' : 'true');
+    this.setAttribute('aria-label', label);
+    this.setAttribute('title', label);
   });
 
   $('openPasswordChange').addEventListener('click', function () {

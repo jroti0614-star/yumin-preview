@@ -224,9 +224,16 @@ main{padding:16px 16px 0;}
 .claim-row .grow{flex:1 1 auto;min-width:0;}
 .claim-row small{display:block;color:var(--sub);font-size:11px;margin-top:2px;}
 .claim-row .grow div{word-break:keep-all;line-height:1.35;}
-/* 아이가 연 약속 — 미완료는 바로, 완료는 접어서 + 행마다 삭제 */
-.claims-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;flex-wrap:wrap;}
-.claims-head h3{margin:0;}
+/* 아이가 연 약속 — 기본은 접어 두고 제목·건수만, 누르면 미완료 목록이 펼쳐져요 */
+.claims-acc{margin-top:14px;border-top:1px solid #f1eefb;padding-top:12px;}
+.claims-acc>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:11px 13px;border-radius:14px;background:#f6f4ff;border:1px solid #e6e1f8;font-size:14px;font-weight:800;color:#3b3570;}
+.claims-acc>summary::-webkit-details-marker{display:none;}
+.claims-acc>summary::after{content:'▼';margin-left:8px;font-size:11px;color:#8a84ad;flex:0 0 auto;}
+.claims-acc[open]>summary::after{content:'▲';}
+.claims-acc .claims-count{margin-left:auto;font-size:11.5px;font-weight:800;color:#7a74a0;background:#fff;border:1px solid #e6e1f8;border-radius:999px;padding:3px 9px;white-space:nowrap;}
+.claims-acc .claims-count:empty{display:none;}
+.claims-acc .claims-body{padding-top:2px;}
+.claims-tools{display:flex;justify-content:flex-end;margin:8px 0 0;}
 .mini.danger{border-color:#f7cdd4;background:#fff5f6;color:#c0324a;}
 .claim-del{padding:6px 9px;font-size:11px;}
 .claim-row .claim-tag{display:inline-block;font-size:10.5px;font-weight:800;color:#2f8a5b;background:#f2fbf5;border:1px solid #bfe6c8;border-radius:999px;padding:4px 9px;}
@@ -745,11 +752,15 @@ main{padding:16px 16px 0;}
 
       <div id="pList"></div>
 
-      <div class="claims-head">
-        <h3>아이가 연 약속</h3>
-        <button class="mini danger claim-clear" id="claimsClearDone" type="button" hidden>완료 기록 비우기</button>
-      </div>
-      <div id="pClaims"><p class="hint" style="margin:2px 0;">아직 연 약속이 없어요.</p></div>
+      <details class="claims-acc" id="claimsBox">
+        <summary><b>아이가 연 약속</b><span class="claims-count" id="claimsCount"></span></summary>
+        <div class="claims-body">
+          <div class="claims-tools">
+            <button class="mini danger claim-clear" id="claimsClearDone" type="button" hidden>완료 기록 비우기</button>
+          </div>
+          <div id="pClaims"><p class="hint" style="margin:2px 0;">아직 연 약속이 없어요.</p></div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1970,6 +1981,14 @@ main{padding:16px 16px 0;}
 
     var clearBtn = $('claimsClearDone');
     if (clearBtn) clearBtn.hidden = !done.length;
+
+    /* 접힌 헤더에서도 바로 보이게 — 대기·완료 건수를 요약에 적어 둔다 */
+    var countEl = $('claimsCount');
+    if (countEl) {
+      countEl.textContent = pending.length
+        ? ('처리 대기 ' + pending.length + '건' + (done.length ? ' · 완료 ' + done.length + '건' : ''))
+        : (done.length ? ('완료 ' + done.length + '건') : '아직 없음');
+    }
 
     if (!reqs.length) {
       box.innerHTML = '<p class="hint" style="margin:2px 0;">아직 연 약속이 없어요.</p>';

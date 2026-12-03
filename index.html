@@ -2088,6 +2088,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 #guardianSheet .g-ios-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
   overscroll-behavior:contain;padding:0 18px 14px}
 #guardianSheet .g-ios-body .sa-body{padding:0}
+#guardianSheet .g-ios-body .g-ios-sub{display:none}
 #guardianSheet .g-ios-body .sa-body>.g-hint:first-child{margin-top:0}
 #guardianSheet .g-ios-foot{padding:10px 16px 12px;border-top:1px solid #f2effa;background:#fff}
 #guardianSheet .g-ios-foot .btn{width:100%;min-height:48px;font-size:15px}
@@ -13682,11 +13683,20 @@ var ART_ORDER = [
     if (!b) return;
     if (pending) { clearTimeout(pendingTimer); restore(pending); pending = null; }
     if (open) { restore(open); open = null; }
-    var hint = b.querySelector('p.g-hint');
+    var hint = null;
+    for (var i = 0; i < b.children.length; i++) {
+      var ch = b.children[i];
+      if (ch.tagName === 'P' && ch.classList.contains('g-hint')) { hint = ch; break; }
+    }
+    var sub = '';
+    if (hint) {
+      var t = plainText(hint);
+      if (t.length <= 100) { sub = t; hint.classList.add('g-ios-sub'); }
+    }
     open = { src: src, body: b, home: b.parentNode };
     bodyEl.appendChild(b);
-    titleEl.textContent = plainText(src.querySelector('.sa-title')) || '기기 설정';
-    if (subEl) subEl.textContent = hint ? plainText(hint).slice(0, 64) : '';
+    titleEl.textContent = src.getAttribute('data-gios-title') || plainText(src.querySelector('.sa-title')) || '기기 설정';
+    if (subEl) subEl.textContent = sub;
     bodyEl.scrollTop = 0;
     modal.hidden = false;
     requestAnimationFrame(function () { modal.classList.add('on'); });
@@ -13737,6 +13747,7 @@ var ART_ORDER = [
     var ico = sum.querySelector('.sa-ico');
     var title = sum.querySelector('.sa-title');
     var badge = sum.querySelector('.sa-badge');
+    if (title) src.setAttribute('data-gios-title', plainText(title));
     if (ico) row.appendChild(ico);
     if (title) row.appendChild(title);
     if (badge) row.appendChild(badge);
@@ -13748,6 +13759,7 @@ var ART_ORDER = [
     (function (card) {
       row.addEventListener('click', function () { openSheet(card); });
     })(src);
+    if (sum.parentNode) sum.parentNode.removeChild(sum);
     group.appendChild(row);
     src.classList.add('g-src');
     src.removeAttribute('open');

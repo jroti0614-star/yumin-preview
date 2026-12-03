@@ -529,6 +529,7 @@ body.guest .quick-bar,body.guest .quick-title{display:none;}
 .ios-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:0 16px 14px;}
 .ios-body .sa-body{padding:0;}
+.ios-body .ios-sub{display:none;}
 .ios-body .sa-body>p.hint:first-child{margin-top:0;}
 .ios-foot{padding:10px 16px 12px;border-top:1px solid #f2effa;background:#fff;}
 .ios-foot .btn{width:100%;min-height:48px;font-size:15px;}
@@ -1301,13 +1302,22 @@ body.ios-open{overflow:hidden;}
     if (!b) return;
     if (pending) { clearTimeout(pendingTimer); restore(pending); pending = null; }
     if (open) { restore(open); open = null; }
-    var label = plainText(src.querySelector('.sa-title'));
+    var label = src.getAttribute('data-ios-title') || plainText(src.querySelector('.sa-title')) || '설정';
     var hint = '';
-    var firstHint = b.querySelector('p.hint');
-    if (firstHint) hint = plainText(firstHint).slice(0, 70);
+    var firstHint = null;
+    for (var i = 0; i < b.children.length; i++) {
+      var ch = b.children[i];
+      if (ch.tagName === 'P' && ch.classList.contains('hint')) { firstHint = ch; break; }
+    }
+    /* 짧은 안내문은 머리말로 옮기고 본문에서는 감춘다 — 같은 글이 두 번 보이지 않게.
+       긴 안내문은 머리말로 줄이지 않고 본문에 그대로 둔다. */
+    if (firstHint) {
+      var t = plainText(firstHint);
+      if (t.length <= 100) { hint = t; firstHint.classList.add('ios-sub'); }
+    }
     open = { src: src, body: b, home: b.parentNode };
     bodyEl.appendChild(b);
-    titleEl.textContent = label || '설정';
+    titleEl.textContent = label;
     if (subEl) subEl.textContent = hint;
     bodyEl.scrollTop = 0;
     modal.hidden = false;
@@ -1350,6 +1360,7 @@ body.ios-open{overflow:hidden;}
     var ico = sum.querySelector('.sa-ico');
     var title = sum.querySelector('.sa-title');
     var badge = sum.querySelector('.sa-badge');
+    if (title) src.setAttribute('data-ios-title', plainText(title));
     if (ico) row.appendChild(ico);
     if (title) row.appendChild(title);
     if (badge) row.appendChild(badge);
@@ -1359,6 +1370,8 @@ body.ios-open{overflow:hidden;}
     chev.textContent = '›';
     row.appendChild(chev);
     row.addEventListener('click', function () { openSheet(src); });
+    /* 빈 <summary>는 숨은 카드에 남겨 두지 않는다(화살표·안내 문구가 같이 읽히지 않게) */
+    if (sum.parentNode) sum.parentNode.removeChild(sum);
     return row;
   }
 

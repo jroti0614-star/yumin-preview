@@ -2359,7 +2359,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 }
 </style>
 <script src="sync.js?v=20261203-25"></script>
-<script src="i18n.js?v=20261204-41"></script>
+<script src="i18n.js?v=20261205-42"></script>
 </head>
 <body>
 
@@ -2529,7 +2529,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         </section>
 
         <section class="card home-cheer" id="homeCheer">
-          <span class="hc-badge"><span aria-hidden="true">💬</span> <span class="kid-name">유민이</span> 응원 한마디</span>
+          <span class="hc-badge"><span aria-hidden="true">💬</span> <span class="kid-name">유민이</span><span data-i18n="kid.home.cheerSuffix"> 응원 한마디</span></span>
           <p class="hc-line" id="homeCheerLine">유민이는 오늘도 반짝반짝 빛나고 있어!</p>
           <span class="hc-from" data-i18n="kid.home.cheerFrom">엄마 · 아빠가 응원해요</span>
         </section>
@@ -5522,14 +5522,16 @@ var ART_ORDER = [
   }
   /* .kid-name 자리에는 성을 뺀 이름, 입력 예시도 아이 이름으로 */
   function applyKidNames() {
-    var label = kidLabel(state.name);
+    /* 다국어: 영어일 때는 '유민이' 대신 이름만 쓴다(한국어 화면은 그대로) */
+    var enUi = !!(window.ByeolI18n && ByeolI18n.getLang() === 'en');
+    var label = enUi ? (givenName(state.name) || 'Yumin') : kidLabel(state.name);
     var els = document.querySelectorAll('.kid-name');
     for (var i = 0; i < els.length; i++) els[i].textContent = label;
     var gm = $('giftMsgInput');
     if (gm) gm.setAttribute('placeholder', vocative(state.name) + ' 오늘도 최고!');
     var cn = $('childNameInput');
     if (cn) cn.setAttribute('placeholder', state.name);
-    document.title = '별별 탐험대 · ' + state.name;
+    document.title = (enUi ? 'Byeol Explorers · ' : '별별 탐험대 · ') + state.name;
   }
   /* 붙일 수 있는 별 = 퀴즈로 모은 별(지도에 붙여 소모한 별 제외) + 부모님이 선물한 별 */
   function quizStarsLeft() {
@@ -6365,28 +6367,48 @@ var ART_ORDER = [
       card: '아침 햇살이 반짝! 오늘도 신나게 시작해 볼까?',
       cheers: ['좋은 아침! 오늘도 {N}의 하루를 응원해!',
         '아침에 스스로 일어난 {N}, 정말 멋져!',
-        '오늘은 어떤 신나는 걸 배워 볼까?']
+        '오늘은 어떤 신나는 걸 배워 볼까?'],
+      helloEn: 'Good morning',
+      cardEn: 'Morning sunshine! Shall we start today with a bang?',
+      cheersEn: ['Good morning! Cheering for your day too!',
+        'You woke up all by yourself — amazing!',
+        'What fun thing shall we learn today?']
     },
     day: {
       hello: '즐거운 하루야', art: '🌤',
       card: '맛있는 점심 먹고 힘차게 놀아 볼까?',
       cheers: ['한 글자씩 배우는 {N}, 정말 멋져!',
         '틀려도 괜찮아. 다시 해 보는 게 제일 용감한 거야!',
-        '잘 모르겠으면 다시 한 번! {N}는 할 수 있어!']
+        '잘 모르겠으면 다시 한 번! {N}는 할 수 있어!'],
+      helloEn: 'Hello',
+      cardEn: 'After a yummy lunch, shall we play with lots of energy?',
+      cheersEn: ['Learning one letter at a time — great job!',
+        'It is okay to get it wrong. Trying again is the bravest thing!',
+        'If it is tricky, try once more. You can do it!']
     },
     evening: {
       hello: '좋은 저녁이야', art: '🌙',
       card: '오늘 하루도 참 잘했어, 이제 천천히 쉬어 볼까?',
       cheers: ['오늘 하루도 참 잘했어, {NA}!',
         '저녁엔 엄마 아빠랑 오늘 배운 걸 이야기해 볼까?',
-        '하루 동안 별을 모은 {N}, 자랑스러워!']
+        '하루 동안 별을 모은 {N}, 자랑스러워!'],
+      helloEn: 'Good evening',
+      cardEn: 'You did so well today. Shall we take it easy now?',
+      cheersEn: ['You did so well today!',
+        'Shall we talk about what you learned with Mom and Dad tonight?',
+        'So proud of the stars you collected today!']
     },
     night: {
       hello: '편안한 밤이야', art: '⭐',
       card: '별이 총총, 푹 자고 내일 또 만나!',
       cheers: ['오늘도 수고했어. 내일 또 만나!',
         '잘 자, {NA}. 별이 {N}를 지켜 줄 거야!',
-        '푹 자고 내일은 더 반짝반짝!']
+        '푹 자고 내일은 더 반짝반짝!'],
+      helloEn: 'Good night',
+      cardEn: 'Stars are out. Sleep well and see you tomorrow!',
+      cheersEn: ['Great work today. See you tomorrow!',
+        'Sleep well — the stars will watch over you!',
+        'Sleep tight, tomorrow will shine even more!']
     }
   };
   var WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
@@ -6413,15 +6435,18 @@ var ART_ORDER = [
     var d = new Date();
     var part = dayPartOf(d.getHours());
     var info = DAY_PARTS[part];
+    /* 다국어: 영어일 때만 영어 인사·응원 문구를 쓴다(한국어 화면은 예전 그대로) */
+    var enUi = !!(window.ByeolI18n && ByeolI18n.getLang() === 'en');
 
-    $('launchHello').textContent = info.hello + ', ' + vocative(state.name) + '!';
+    $('launchHello').textContent = (enUi ? info.helloEn : info.hello) + ', ' +
+      (enUi ? (givenName(state.name) || 'friend') : vocative(state.name)) + '!';
 
     var date = $('homeDate');
     if (date) date.textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEKDAY_KO[d.getDay()] + '요일';
     var art = $('homeArt');
     if (art) art.textContent = info.art;
     var greet = $('homeGreet');
-    if (greet) greet.textContent = info.card;
+    if (greet) greet.textContent = (enUi && info.cardEn) ? info.cardEn : info.card;
 
     var used = dailyUsed();
     var cap = state.dailyCap;
@@ -6445,13 +6470,19 @@ var ART_ORDER = [
 
     var cheer = $('homeCheerLine');
     if (cheer) {
-      var list = info.cheers;
+      var list = enUi && info.cheersEn ? info.cheersEn : info.cheers;
       var dayNo = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
-      cheer.textContent = kidT(list[dayNo % list.length]);
+      cheer.textContent = enUi ? list[dayNo % list.length] : kidT(list[dayNo % list.length]);
     }
 
     renderClock();
   }
+
+  /* 다국어: 언어를 바꾸면 이름이 들어가는 인사·응원 문구를 그 언어로 다시 그린다 */
+  window.__byeolLangRefresh = function () {
+    try { applyKidNames(); } catch (e) {}
+    try { renderHomeWidgets(); } catch (e) {}
+  };
 
   function renderLauncher() {
     var grid = $('launchGrid');
@@ -10374,7 +10405,11 @@ var ART_ORDER = [
     var el = $(id);
     if (!el) return;
     var v = text || '';
-    if (el.textContent !== v) el.textContent = v;
+    if (el.textContent !== v) {
+      el.textContent = v;
+      /* 다국어: 영어일 때 배지 글자를 바로 영어로 (잠깐 한국어가 보이지 않게) */
+      if (window.ByeolI18n && ByeolI18n.getLang() === 'en') { try { ByeolI18n.translateDynamic(el); } catch (e) {} }
+    }
     if (tone) { if (el.getAttribute('data-tone') !== tone) el.setAttribute('data-tone', tone); }
     else if (el.hasAttribute('data-tone')) el.removeAttribute('data-tone');
   }
@@ -13962,6 +13997,13 @@ var ART_ORDER = [
   cards[0].parentNode.insertBefore(group, cards[0]);
   cards[0].parentNode.insertBefore(head, group);
 })();
+</script>
+<script>
+/* 다국어 · 언어를 바꾸면 이름이 들어가는 인사·응원 문구를 그 언어로 다시 그린다
+   (한국어로 되돌리면 예전 한국어 문구 그대로) */
+document.addEventListener('byeor:langchange', function () {
+  try { if (window.__byeolLangRefresh) window.__byeolLangRefresh(); } catch (e) {}
+});
 </script>
 </body>
 </html>

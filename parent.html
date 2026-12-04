@@ -328,12 +328,93 @@ main{padding:16px 16px 0;}
 .rep-day-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
 .rep-day-head b{font-size:13px;}
 .rep-day-head span{font-size:12px;font-weight:800;color:#4b3fc0;}
-.rep-apps{font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.55;word-break:keep-all;}
+.rep-apps{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.55;word-break:keep-all;}
+.day-app{display:inline-flex;align-items:center;gap:4px;margin:0 9px 3px 0;font-size:11.5px;white-space:nowrap;}
+.day-app i{display:inline-block;width:6px;height:6px;border-radius:2px;background:#cfc9e8;flex:0 0 auto;}
+.day-app[data-k="edu"] i{background:#4cc47c;}
+.day-app[data-k="video"] i{background:#f4765c;}
+.day-app[data-k="other"] i{background:#b9b0e6;}
 .rep-month{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #f1eefb;font-size:13px;}
 .rep-month:first-child{border-top:none;}
 .rep-month small{font-size:11.5px;color:var(--sub);}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--sub);}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;}
+/* ── 2026-12-05 · 리포트 보강 (web-build 20261205-45) ───
+   이번 주 한눈에 · 또래 권장 기준 · 앱별 시간 · 눈 보호 기록 */
+.wk-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 0 2px;}
+.wk-hero-main{min-width:0;}
+.wk-hero-main b{display:block;font-size:27px;font-weight:900;letter-spacing:-.035em;color:#2f2b52;line-height:1.08;}
+.wk-hero-main span{display:block;font-size:11.5px;color:var(--sub);font-weight:700;margin-top:3px;}
+.wk-diff{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px;
+  background:#f4f2fd;border:1px solid #e6e1f8;color:#5a51a8;white-space:nowrap;line-height:1.2;}
+.wk-diff[data-tone="down"]{background:#eefaf3;border-color:#c9ecd9;color:#127a4a;}
+.wk-diff[data-tone="up"]{background:#fff6ea;border-color:#f3e0bd;color:#9a6a15;}
+.wk-diff:empty{display:none;}
+.wk-chart{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:14px 0 0;padding-top:12px;}
+.wk-col{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;}
+.wk-bar{position:relative;width:100%;max-width:26px;height:64px;display:flex;flex-direction:column-reverse;
+  border-radius:7px;background:#f5f3fc;overflow:hidden;}
+.wk-bar i{display:block;width:100%;}
+.wk-bar i[data-k="edu"]{background:linear-gradient(180deg,#8fe0a9,#4cc47c);}
+.wk-bar i[data-k="video"]{background:linear-gradient(180deg,#ffb59f,#f4765c);}
+.wk-bar i[data-k="other"]{background:#cfc9e8;}
+.wk-col[data-today="1"] .wk-bar{outline:2px solid #6c5ce7;outline-offset:1px;}
+.wk-dow{font-size:10.5px;font-weight:800;color:#8b86a6;line-height:1.1;}
+.wk-col[data-today="1"] .wk-dow{color:#4b3fc0;}
+.wk-min{font-size:9px;font-weight:700;color:#8c87a4;line-height:1.1;white-space:nowrap;}
+.wk-col[data-today="1"] .wk-min{color:#4b3fc0;font-weight:800;}
+.wk-guide{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed #b7aef1;pointer-events:none;}
+.wk-guide b{position:absolute;right:0;top:-13px;font-size:9px;font-weight:800;color:#7a6fd0;background:#fff;padding:0 3px;border-radius:4px;}
+.wk-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 0;}
+.wk-tile{border:1px solid #ece8fa;border-radius:14px;background:#fbfaff;padding:9px 6px;text-align:center;min-width:0;}
+.wk-tile b{display:block;font-size:16px;font-weight:900;color:#2f2b52;letter-spacing:-.02em;}
+.wk-tile span{display:block;font-size:10.5px;font-weight:700;color:#8b86a6;margin-top:2px;word-break:keep-all;line-height:1.25;}
+.bench{display:flex;flex-direction:column;gap:13px;margin-top:4px;}
+.bench-row{border-top:1px solid #f1eefb;padding-top:12px;}
+.bench-row:first-child{border-top:none;padding-top:0;}
+.bench-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.bench-head b{font-size:13.5px;color:#3b3570;min-width:0;}
+.bench-head span{font-size:11.5px;font-weight:700;color:#8b86a6;white-space:nowrap;flex:0 0 auto;}
+.bench-head span b{font-size:14.5px;font-weight:900;color:#2f2b52;}
+.bench-track{position:relative;height:12px;border-radius:99px;background:#f4f2fc;margin-top:8px;}
+.bench-fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#8fe0a9,#4cc47c);}
+.bench-fill[data-over="1"]{background:linear-gradient(90deg,#ffc48f,#f4765c);}
+.bench-tick{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:2px;background:#7a6fd0;opacity:.9;}
+.bench-tick::after{content:'';position:absolute;left:-2px;top:-2px;width:6px;height:6px;border-radius:50%;background:#7a6fd0;}
+.bench-tag{display:inline-block;margin-top:7px;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;
+  background:#eefaf3;color:#127a4a;border:1px solid #c9ecd9;}
+.bench-tag[data-tone="warn"]{background:#fff6ea;border-color:#f3e0bd;color:#9a6a15;}
+.bench-tag[data-tone="none"]{background:#f5f4f9;border-color:#e6e3f0;color:#7c7796;}
+.rep-note{font-size:10.5px;color:#8b86a6;line-height:1.6;margin:13px 0 0;padding-top:10px;
+  border-top:1px dashed #ece8fa;word-break:keep-all;}
+.seg{display:flex;gap:4px;background:#f4f2fc;border:1px solid #ece8fa;border-radius:12px;padding:3px;margin:0 0 6px;}
+.seg button{flex:1 1 0;border:none;background:transparent;border-radius:9px;padding:7px 6px;font-size:12.5px;
+  font-weight:800;color:#7c7796;min-height:34px;font-family:inherit;}
+.seg button.on{background:#fff;color:#4b3fc0;box-shadow:0 2px 8px rgba(80,60,160,.12);}
+.app-row{padding:10px 0;border-top:1px solid #f1eefb;}
+.app-row:first-child{border-top:none;padding-top:2px;}
+.app-top{display:flex;align-items:center;gap:7px;}
+.app-top b{flex:1 1 auto;min-width:0;font-size:13.5px;color:#2f2b52;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.app-top .app-min{flex:0 0 auto;font-size:13px;font-weight:900;color:#4b3fc0;}
+.cat{flex:0 0 auto;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap;}
+.cat[data-k="edu"]{background:#eefaf3;border-color:#c9ecd9;color:#127a4a;}
+.cat[data-k="video"]{background:#fff1ed;border-color:#f8d3c8;color:#b8462f;}
+.cat[data-k="other"]{background:#f4f2fc;border-color:#e2ddf5;color:#6a638f;}
+.app-bar{height:7px;border-radius:99px;background:#f4f2fc;margin-top:6px;overflow:hidden;}
+.app-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a99bf7,#6c5ce7);}
+.app-bar i[data-k="edu"]{background:linear-gradient(90deg,#8fe0a9,#4cc47c);}
+.app-bar i[data-k="video"]{background:linear-gradient(90deg,#ffb59f,#f4765c);}
+.app-bar i[data-k="other"]{background:linear-gradient(90deg,#dcd6f3,#b9b0e6);}
+.app-sub{font-size:10.5px;color:#8b86a6;margin-top:4px;line-height:1.45;word-break:keep-all;}
+.eye-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0 10px;}
+.eye-col{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;}
+.eye-bar{width:100%;max-width:24px;height:44px;border-radius:6px;background:#f5f3fc;display:flex;flex-direction:column-reverse;overflow:hidden;}
+.eye-bar i{display:block;width:100%;background:linear-gradient(180deg,#ffd08a,#f5a623);}
+.eye-col[data-today="1"] .eye-bar{outline:2px solid #6c5ce7;outline-offset:1px;}
+.eye-col b{font-size:9.5px;font-weight:800;color:#7c7796;line-height:1.1;}
+.eye-col span{font-size:10.5px;font-weight:800;color:#8b86a6;line-height:1.1;}
+.eye-col[data-today="1"] span{color:#4b3fc0;}
+.eye-none{padding:10px 0 2px;}
 /* ── v0.9.21 · 생활 미션 확인 카드 ──────────────────── */
 .habit-card{border-color:#ffe2a6;background:linear-gradient(150deg,#fffdf6,#fff8e6);}
 .habit-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #f6ecd8;}
@@ -1156,7 +1237,76 @@ body.pm-open{overflow:hidden;}
 
   <!-- ══════════ 5. 사용 리포트 ══════════ -->
   <section class="panel" id="panelReport" hidden>
-    <details class="card sec-acc" id="repCard" open>
+    <!-- 2026-12-05 · 리포트 보강 (web-build 20261205-45) — 이번 주 한눈에 · 앱별 시간 · 또래 기준 -->
+    <details class="card sec-acc" id="repWeekCard" open>
+      <summary>
+        <span class="sa-title" data-i18n="parent.rep.weekTitle">이번 주 한눈에</span>
+        <span class="sa-badge" id="repWeekBadge"></span>
+      </summary>
+      <div class="sa-body">
+      <p class="hint" data-i18n-html="parent.rep.weekHint">최근 7일 동안의 기록이에요. 막대 하나가 하루고, 점선은 하루 60분 기준이에요.</p>
+      <div class="wk-hero">
+        <div class="wk-hero-main"><b id="repWeekTotal">–</b><span data-i18n="parent.rep.weekTotalLabel">최근 7일 모두 쓴 시간</span></div>
+        <em class="wk-diff" id="repWeekDiff"></em>
+      </div>
+      <div class="wk-chart" id="repWeekDays" role="img" aria-label="요일별 사용 시간">
+        <span class="wk-guide" id="repWeekGuide" hidden></span>
+      </div>
+      <p class="legend" id="repWeekLegend" style="margin:6px 0 0;">
+        <span data-i18n-html="parent.rep.edu"><i style="background:#4cc47c"></i>교육·학습</span>
+        <span data-i18n-html="parent.rep.video"><i style="background:#f4765c"></i>유튜브·영상</span>
+        <span data-i18n-html="parent.rep.other"><i style="background:#cfc9e8"></i>기타</span>
+      </p>
+      <div class="wk-tiles" id="repWeekTiles">
+        <div class="wk-tile"><b id="repWeekLearnDays">–</b><span data-i18n="parent.rep.weekLearnDays">학습한 날</span></div>
+        <div class="wk-tile"><b id="repWeekVideoDays">–</b><span data-i18n="parent.rep.weekVideoDays">영상 본 날</span></div>
+        <div class="wk-tile"><b id="repWeekPromiseDays">–</b><span data-i18n="parent.rep.weekPromiseDays">약속 달성</span></div>
+      </div>
+      <p class="badge-line" id="repWeekLine"></p>
+      </div>
+    </details>
+
+    <details class="card sec-acc" id="repBenchCard" open>
+      <summary>
+        <span class="sa-title" data-i18n="parent.rep.benchTitle">또래 권장 기준과 비교</span>
+        <span class="sa-badge" id="repBenchBadge"></span>
+      </summary>
+      <div class="sa-body">
+      <p class="hint" data-i18n-html="parent.rep.benchHint">또래에게 권하는 화면 시간과 나란히 놓고 봐요. 다른 집 아이들의 실제 기록이 아니라, 널리 쓰이는 <b>권장 기준</b>이에요.</p>
+      <div class="bench" id="repBench"></div>
+      <p class="rep-note" data-i18n-html="parent.rep.benchNote">권장 기준은 세계보건기구(WHO)와 미국소아과학회(AAP)가 만 2~5세에게 권하는 <b>하루 화면 60분 이내</b>예요. 학습과 영상의 비율은 정해진 권고가 없어 <b>우리 집 목표(학습 50% 이상)</b>로 보여 줘요.</p>
+      </div>
+    </details>
+
+    <details class="card sec-acc" id="repAppsCard" open>
+      <summary>
+        <span class="sa-title" data-i18n="parent.rep.appsTitle">앱별 사용 시간</span>
+        <span class="sa-badge" id="repAppsBadge"></span>
+      </summary>
+      <div class="sa-body">
+      <div class="seg" id="repAppsRange" role="tablist" aria-label="기간">
+        <button type="button" role="tab" data-range="today" aria-selected="false" data-i18n="parent.rep.rangeToday">오늘</button>
+        <button type="button" role="tab" data-range="week" class="on" aria-selected="true" data-i18n="parent.rep.rangeWeek">최근 7일</button>
+      </div>
+      <div id="repApps"></div>
+      <p class="state" id="repAppsState"></p>
+      </div>
+    </details>
+
+    <details class="card sec-acc" id="repEyeCard">
+      <summary>
+        <span class="sa-title" data-i18n="parent.rep.eyeTitle">눈 보호 기록</span>
+        <span class="sa-badge" id="repEyeBadge"></span>
+      </summary>
+      <div class="sa-body">
+      <p class="hint" data-i18n-html="parent.rep.eyeHint">화면에 <b>30cm 안쪽</b>으로 가까워질 때마다 도래가 알려 준 횟수예요. 하루에 몇 번 알려 줬는지 볼 수 있어요.</p>
+      <div class="eye-days" id="repEyeDays"></div>
+      <p class="badge-line" id="repEyeLine"></p>
+      <p class="state" id="repEyeState"></p>
+      </div>
+    </details>
+
+    <details class="card sec-acc" id="repCard">
       <summary>
         <span class="sa-title" data-i18n="parent.rep.monthTitle">이번 달 사용</span>
         <span class="sa-badge" id="repMonthBadge"></span>
@@ -1177,6 +1327,7 @@ body.pm-open{overflow:hidden;}
         <span data-i18n-html="parent.rep.other"><i style="background:#cfc9e8"></i>기타</span>
       </p>
       <p class="badge-line" id="repRatioLine"></p>
+      <p class="badge-line" id="repMonthLine"></p>
       </div>
     </details>
 
@@ -1357,7 +1508,7 @@ body.pm-open{overflow:hidden;}
     panelTime: '시간 · 소리 · 영상 · 눈 보호',
     panelWish: '약속 쿠폰 · 목소리',
     panelAcct: '알림 · 앱 연결 · 계정',
-    panelReport: '최근 30일 사용 기록'
+    panelReport: '사용 리포트'
   };
 
   function directBody(src) {
@@ -2968,6 +3119,7 @@ body.pm-open{overflow:hidden;}
 
   /* ── 사용 리포트 ─────────────────────────────────────── */
   var repShowAll = false;
+  var repAppsRange = 'week';      /* 앱별 카드: 'today' | 'week' */
   function fmtDur(sec) {
     var s = Math.max(0, Math.round(Number(sec) || 0));
     if (s < 60) return s + '초';
@@ -2983,6 +3135,424 @@ body.pm-open{overflow:hidden;}
     var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
     return Number(m[2]) + '월 ' + Number(m[3]) + '일 (' + week[d.getDay()] + ')';
   }
+
+  /* ── 2026-12-05 · 리포트 보강 도우미 ─────────────────────
+     화면에 JS 가 그때그때 쓰는 숫자·날짜는 언어에 따라 모양이 달라서,
+     문구는 i18n 사전(parent.rep.*)·날짜와 시간은 여기서 언어를 보고 만든다. */
+  var REP_WEEK = 7;
+  var REP_BENCH = { screenMin: 60, videoMin: 60, learnPct: 50 };   /* WHO·AAP 만 2~5세 권장 + 우리 집 목표 */
+  function repEn() { try { return !!(window.ByeolI18n && window.ByeolI18n.getLang() === 'en'); } catch (e) { return false; } }
+  function repT(key, vars, fallback) {
+    try { if (window.ByeolI18n && window.ByeolI18n.has(key)) return window.ByeolI18n.t(key, vars); } catch (e) {}
+    return fallback;
+  }
+  function fmtDurL(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    if (!repEn()) return fmtDur(s);
+    if (s < 60) return s + ' s';
+    var m = Math.round(s / 60);
+    if (m < 60) return m + ' min';
+    var h = Math.floor(m / 60), mm = m % 60;
+    return h + ' h' + (mm ? ' ' + mm + ' min' : '');
+  }
+  var REP_DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  var REP_DOW_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var REP_MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function repDow(key, short) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+    if (!m) return '';
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    if (!repEn()) return REP_DOW_KO[d.getDay()];
+    return short ? REP_DOW_EN[d.getDay()].slice(0, 2) : REP_DOW_EN[d.getDay()];
+  }
+  function ymdShort(key) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+    if (!m) return String(key || '');
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    if (repEn()) return REP_MON_EN[d.getMonth()] + ' ' + Number(m[3]) + ' (' + REP_DOW_EN[d.getDay()] + ')';
+    return Number(m[2]) + '월 ' + Number(m[3]) + '일 (' + REP_DOW_KO[d.getDay()] + ')';
+  }
+  function ymdOfTs(ts) {
+    var d = new Date(Number(ts) || 0);
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  }
+  function repDayKeys(n) {
+    var out = [], base = new Date();
+    base.setHours(12, 0, 0, 0);
+    for (var i = n - 1; i >= 0; i--) {
+      var x = new Date(base.getTime() - i * 86400000);
+      out.push(x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()));
+    }
+    return out;
+  }
+  function repDaysMap(u) {
+    var map = {};
+    var list = (u && Object.prototype.toString.call(u.days) === '[object Array]') ? u.days : [];
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i];
+      if (d && d.d) map[String(d.d)] = d;
+    }
+    return map;
+  }
+  /* 최근 7일(오늘 포함) 요약 — 이번 주 카드와 또래 비교 카드가 같이 쓴다 */
+  function repWeekStat(u) {
+    var map = repDaysMap(u);
+    var keys = repDayKeys(REP_WEEK);
+    var prevKeys = repDayKeys(REP_WEEK * 2).slice(0, REP_WEEK);
+    var st = { keys: keys, prevKeys: prevKeys, days: [], total: 0, edu: 0, video: 0, other: 0,
+      prevTotal: 0, recordDays: 0, learnDays: 0, videoDays: 0, max: 0, best: null };
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var d = map[k] || null;
+      var t = d ? Math.max(0, Number(d.total) || 0) : 0;
+      var e = d ? Math.max(0, Number(d.edu) || 0) : 0;
+      var v = d ? Math.max(0, Number(d.video) || 0) : 0;
+      var o = d ? Math.max(0, Number(d.other) || 0) : 0;
+      st.days.push({ k: k, d: d, total: t, edu: e, video: v, other: o });
+      st.total += t; st.edu += e; st.video += v; st.other += o;
+      if (t > 0) st.recordDays++;
+      if (e >= 300) st.learnDays++;
+      if (v >= 300) st.videoDays++;
+      if (t > st.max) st.max = t;
+      if (t > 0 && (!st.best || t > st.best.total)) st.best = { k: k, total: t };
+    }
+    for (var j = 0; j < prevKeys.length; j++) {
+      var pd = map[prevKeys[j]];
+      if (pd) st.prevTotal += Math.max(0, Number(pd.total) || 0);
+    }
+    return st;
+  }
+  /* 지난주(8~14일 전)에 기록이 남은 날 수 — 이틀치만 있고 '많아요'라고 하지 않게 */
+  function repPrevRecordDays(u) {
+    var map = repDaysMap(u), keys = repDayKeys(REP_WEEK * 2).slice(0, REP_WEEK), n = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var d = map[keys[i]];
+      if (d && Math.max(0, Number(d.total) || 0) > 0) n++;
+    }
+    return n;
+  }
+  /* 이번 주(최근 7일)에 약속 쿠폰을 사용 완료한 날 수 */
+  function repPromiseDays(keys) {
+    var seen = {}, n = 0;
+    var list = (settings && Object.prototype.toString.call(settings.promises) === '[object Array]') ? settings.promises : [];
+    for (var i = 0; i < list.length; i++) {
+      var t = Number(list[i] && list[i].doneAt) || 0;
+      if (!t) continue;
+      var k = ymdOfTs(t);
+      if (keys.indexOf(k) < 0 || seen[k]) continue;
+      seen[k] = 1; n++;
+    }
+    return n;
+  }
+
+  function renderWeek(u) {
+    var st = repWeekStat(u);
+    var box = $('repWeekDays');
+    var totalEl = $('repWeekTotal'), diffEl = $('repWeekDiff');
+    if (totalEl) totalEl.textContent = st.recordDays ? fmtDurL(st.total) : '–';
+    setAccBadge('repWeekBadge', st.recordDays ? fmtDurL(st.total) : '');
+    if (diffEl) {
+      diffEl.textContent = '';
+      diffEl.removeAttribute('data-tone');
+      if (st.prevTotal > 0 && repPrevRecordDays(u) >= 3) {
+        var diff = st.total - st.prevTotal;
+        if (Math.abs(diff) < 300) {
+          diffEl.textContent = repT('parent.rep.diffSame', null, '지난주와 비슷해요');
+        } else if (diff < 0) {
+          diffEl.setAttribute('data-tone', 'down');
+          diffEl.textContent = repT('parent.rep.diffLess', { n: fmtDurL(-diff) }, '지난주보다 {n} 적어요');
+        } else {
+          diffEl.setAttribute('data-tone', 'up');
+          diffEl.textContent = repT('parent.rep.diffMore', { n: fmtDurL(diff) }, '지난주보다 {n} 많아요');
+        }
+      }
+    }
+    if (box) {
+      var old = box.querySelectorAll('.wk-col');
+      for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+      var scale = Math.max(st.max, REP_BENCH.screenMin * 60 * 1.15, 60);
+      var today = todayStr();
+      st.days.forEach(function (d) {
+        var col = document.createElement('div');
+        col.className = 'wk-col';
+        if (d.k === today) col.setAttribute('data-today', '1');
+        var bar = document.createElement('div');
+        bar.className = 'wk-bar';
+        [['edu', d.edu], ['video', d.video], ['other', d.other]].forEach(function (seg) {
+          if (!(seg[1] > 0)) return;
+          var s = document.createElement('i');
+          s.setAttribute('data-k', seg[0]);
+          s.style.height = Math.max(2, Math.round(seg[1] / scale * 100)) + '%';
+          bar.appendChild(s);
+        });
+        var dow = document.createElement('span');
+        dow.className = 'wk-dow';
+        dow.textContent = repDow(d.k, true);
+        var mn = document.createElement('span');
+        mn.className = 'wk-min';
+        mn.textContent = d.total > 0 ? Math.round(d.total / 60) + repT('parent.rep.minUnit', null, '분') : '–';
+        col.appendChild(bar); col.appendChild(dow); col.appendChild(mn);
+        box.appendChild(col);
+      });
+      var guide = $('repWeekGuide');
+      if (guide) {
+        var guideSec = REP_BENCH.screenMin * 60;
+        var vis = st.recordDays > 0 && st.max > 0;
+        guide.hidden = !vis;
+        if (vis) guide.style.top = (12 + Math.round((1 - Math.min(1, guideSec / scale)) * 64)) + 'px';
+      }
+    }
+    /* 기록이 하나도 없으면 빈 막대 7칸 대신 안내문만 보여 준다 */
+    if (box) box.style.display = st.recordDays ? '' : 'none';
+    if ($('repWeekLegend')) $('repWeekLegend').style.display = st.recordDays ? '' : 'none';
+    var learnEl = $('repWeekLearnDays'), videoEl = $('repWeekVideoDays'), promEl = $('repWeekPromiseDays');
+    if (learnEl) learnEl.textContent = repT('parent.rep.dayUnit', { n: st.learnDays }, '{n}일');
+    if (videoEl) videoEl.textContent = repT('parent.rep.dayUnit', { n: st.videoDays }, '{n}일');
+    if (promEl) promEl.textContent = repT('parent.rep.dayUnit', { n: repPromiseDays(st.keys) }, '{n}일');
+    var line = $('repWeekLine');
+    if (line) {
+      if (!st.recordDays) line.textContent = repT('parent.rep.weekNoData', null, '이번 주 기록이 아직 없어요. 태블릿을 켜 두면 채워져요.');
+      else if (st.best) line.textContent = repT('parent.rep.weekBest', { d: ymdShort(st.best.k), t: fmtDurL(st.best.total) }, '가장 많이 쓴 날 · {d} {t}');
+      else line.textContent = '';
+    }
+  }
+
+  function renderBench(u) {
+    var box = $('repBench');
+    if (!box) return;
+    var st = repWeekStat(u);
+    box.innerHTML = '';
+    if (!st.recordDays) {
+      setAccBadge('repBenchBadge', '');
+      box.innerHTML = '<p class="hint" style="margin:4px 0;">' +
+        repT('parent.rep.weekNoData', null, '이번 주 기록이 아직 없어요. 태블릿을 켜 두면 채워져요.') + '</p>';
+      return;
+    }
+    var avgTotal = st.total / REP_WEEK, avgVideo = st.video / REP_WEEK;
+    var learnPct = st.total > 0 ? Math.round(st.edu / st.total * 100) : 0;
+    var rows = [
+      { label: repT('parent.rep.benchScreen', null, '하루 화면 시간'), kind: 'sec',
+        value: avgTotal, target: REP_BENCH.screenMin * 60, over: avgTotal > REP_BENCH.screenMin * 60 },
+      { label: repT('parent.rep.benchVideo', null, '하루 영상 시간'), kind: 'sec',
+        value: avgVideo, target: REP_BENCH.videoMin * 60, over: avgVideo > REP_BENCH.videoMin * 60 },
+      { label: repT('parent.rep.benchLearn', null, '학습 비중'), kind: 'pct',
+        value: learnPct, target: REP_BENCH.learnPct, over: learnPct < REP_BENCH.learnPct }
+    ];
+    rows.forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'bench-row';
+      var head = document.createElement('div');
+      head.className = 'bench-head';
+      var name = document.createElement('b');
+      name.textContent = r.label;
+      var vals = document.createElement('span');
+      var v = document.createElement('b');
+      v.textContent = r.kind === 'sec' ? fmtDurL(r.value) : Math.round(r.value) + '%';
+      vals.appendChild(v);
+      vals.appendChild(document.createTextNode(' ' + repT(r.kind === 'sec' ? 'parent.rep.benchVsMin' : 'parent.rep.benchVsPct',
+        { n: r.kind === 'sec' ? REP_BENCH.screenMin : REP_BENCH.learnPct },
+        r.kind === 'sec' ? '/ 기준 {n}분' : '/ 목표 {n}%')));
+      head.appendChild(name); head.appendChild(vals);
+      var track = document.createElement('div');
+      track.className = 'bench-track';
+      var scaleMax = r.kind === 'sec' ? Math.max(r.value, r.target) * 1.25 : 100;
+      var fill = document.createElement('i');
+      fill.className = 'bench-fill';
+      if (r.over) fill.setAttribute('data-over', '1');
+      fill.style.width = Math.min(100, Math.round(r.value / scaleMax * 100)) + '%';
+      var tick = document.createElement('u');
+      tick.className = 'bench-tick';
+      tick.style.left = Math.min(100, Math.round(r.target / scaleMax * 100)) + '%';
+      track.appendChild(fill); track.appendChild(tick);
+      var tag = document.createElement('em');
+      tag.className = 'bench-tag';
+      if (r.kind === 'pct') {
+        if (r.over) { tag.setAttribute('data-tone', 'warn'); tag.textContent = repT('parent.rep.goalShort', { n: Math.round(REP_BENCH.learnPct - learnPct) }, '목표보다 {n}%p 낮아요'); }
+        else tag.textContent = repT('parent.rep.goalMet', null, '목표 달성');
+      } else {
+        if (r.over) { tag.setAttribute('data-tone', 'warn'); tag.textContent = repT('parent.rep.overBy', { n: fmtDurL(r.value - r.target) }, '기준보다 {n} 많아요'); }
+        else tag.textContent = repT('parent.rep.within', null, '기준 안');
+      }
+      row.appendChild(head); row.appendChild(track); row.appendChild(tag);
+      box.appendChild(row);
+    });
+    setAccBadge('repBenchBadge', fmtDurL(avgTotal) + ' / ' + REP_BENCH.screenMin + repT('parent.rep.minUnit', null, '분'),
+      avgTotal > REP_BENCH.screenMin * 60 ? 'warn' : 'on');
+  }
+
+  /* 앱 이름 — 영어 화면에서는 흔한 앱(유튜브 키즈·크롬 등)만 영어 이름으로.
+     그 밖의 앱은 기기에서 온 이름 그대로 둔다(고유 이름이라 번역하지 않는다). */
+  var REP_APP_EN = {
+    'com.google.android.youtube.kids': 'YouTube Kids',
+    'com.android.chrome': 'Chrome',
+    'com.google.android.apps.photos': 'Photos',
+    'com.samsung.android.gallery': 'Gallery',
+    'com.sec.android.gallery3d': 'Gallery',
+    'com.android.settings': 'Settings',
+    'com.sec.android.app.camera': 'Camera',
+    'com.google.android.apps.youtube.music': 'YouTube Music',
+    'com.google.android.youtube': 'YouTube',
+    'com.netflix.mediaclient': 'Netflix'
+  };
+  function repAppName(pkg, given) {
+    if (repEn() && REP_APP_EN[pkg]) return REP_APP_EN[pkg];
+    return String(given || pkg || '앱');
+  }
+
+  /* 기간(오늘 / 최근 7일) 동안 앱별로 모은 시간 */
+  function repAppList(u, range) {
+    var map = repDaysMap(u), out = [], idx = {};
+    var keys = range === 'today' ? [todayStr()] : repDayKeys(REP_WEEK);
+    for (var i = 0; i < keys.length; i++) {
+      var d = map[keys[i]];
+      if (!d) continue;
+      var apps = (Object.prototype.toString.call(d.apps) === '[object Array]') ? d.apps : [];
+      for (var j = 0; j < apps.length; j++) {
+        var a = apps[j];
+        if (!a) continue;
+        var p = String(a.p || a.n || '');
+        var s = Math.max(0, Math.round(Number(a.s) || 0));
+        if (!p || s <= 0) continue;
+        var it = idx[p];
+        if (!it) { it = idx[p] = { p: p, n: String(a.n || a.p || '앱'), c: String(a.c || 'other'), s: 0, days: {} }; out.push(it); }
+        it.s += s;
+        it.days[keys[i]] = 1;
+        if (a.n) it.n = String(a.n);
+        if (a.c === 'edu' || a.c === 'video') it.c = a.c;
+      }
+    }
+    for (var k = 0; k < out.length; k++) out[k].dayCount = Object.keys(out[k].days).length;
+    out.sort(function (a, b) { return b.s - a.s; });
+    return out;
+  }
+
+  function renderApps(u) {
+    var box = $('repApps'), stEl = $('repAppsState');
+    if (!box) return;
+    var list = repAppList(u, repAppsRange);
+    box.innerHTML = '';
+    var seg = $('repAppsRange');
+    if (seg) {
+      var btns = seg.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        var on = btns[i].getAttribute('data-range') === repAppsRange;
+        btns[i].classList.toggle('on', on);
+        btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      }
+    }
+    if (!list.length) {
+      setAccBadge('repAppsBadge', '');
+      box.innerHTML = '<p class="hint" style="margin:4px 0;">' +
+        repT('parent.rep.appNone', null, '앱별 기록이 아직 없어요. 태블릿에서 20초 넘게 쓴 앱부터 쌓여요.') + '</p>';
+      if (stEl) { stEl.textContent = ''; stEl.className = 'state'; }
+      return;
+    }
+    var total = 0;
+    for (var t = 0; t < list.length; t++) total += list[t].s;
+    var CAT = {
+      edu: repT('parent.rep.appCatEdu', null, '학습'),
+      video: repT('parent.rep.appCatVideo', null, '영상'),
+      other: repT('parent.rep.appCatOther', null, '기타')
+    };
+    var top = list.slice(0, 8);
+    top.forEach(function (a) {
+      var row = document.createElement('div');
+      row.className = 'app-row';
+      var head = document.createElement('div');
+      head.className = 'app-top';
+      var name = document.createElement('b');
+      name.textContent = repAppName(a.p, a.n);
+      var cat = document.createElement('span');
+      cat.className = 'cat';
+      cat.setAttribute('data-k', a.c === 'edu' || a.c === 'video' ? a.c : 'other');
+      cat.textContent = CAT[a.c === 'edu' || a.c === 'video' ? a.c : 'other'];
+      var mins = document.createElement('span');
+      mins.className = 'app-min';
+      mins.textContent = fmtDurL(a.s);
+      head.appendChild(name); head.appendChild(cat); head.appendChild(mins);
+      var bar = document.createElement('div');
+      bar.className = 'app-bar';
+      var fill = document.createElement('i');
+      fill.setAttribute('data-k', a.c === 'edu' || a.c === 'video' ? a.c : 'other');
+      fill.style.width = Math.max(3, Math.round(a.s / Math.max(1, total) * 100)) + '%';
+      bar.appendChild(fill);
+      var sub = document.createElement('div');
+      sub.className = 'app-sub';
+      var share = repT('parent.rep.appShare', { n: Math.max(1, Math.round(a.s / Math.max(1, total) * 100)) }, '전체의 {n}%');
+      sub.textContent = repAppsRange === 'week'
+        ? share + ' · ' + repT('parent.rep.appDays', { n: a.dayCount }, '{n}일 사용')
+        : share;
+      row.appendChild(head); row.appendChild(bar); row.appendChild(sub);
+      box.appendChild(row);
+    });
+    if (list.length > top.length) {
+      var rest = list.slice(top.length);
+      var restSec = 0;
+      for (var r = 0; r < rest.length; r++) restSec += rest[r].s;
+      var more = document.createElement('p');
+      more.className = 'badge-line';
+      more.textContent = repT('parent.rep.appMore', { n: rest.length, t: fmtDurL(restSec) }, '+{n}개 더 · 합계 {t}');
+      box.appendChild(more);
+    }
+    setAccBadge('repAppsBadge', repT('parent.rep.top1', { n: repAppName(list[0].p, list[0].n), t: fmtDurL(list[0].s) }, '1위 {n} {t}'));
+    if (stEl) {
+      stEl.textContent = repT('parent.rep.appsNote', null, '20초 넘게 쓴 앱만 세요. 태블릿이 10분마다 새로 보내요.');
+      stEl.className = 'state';
+    }
+  }
+
+  function renderEyeReport() {
+    var eye = (book && book.eye && typeof book.eye === 'object') ? book.eye : null;
+    var hist = (eye && eye.hist && typeof eye.hist === 'object' && Object.keys(eye.hist).length) ? eye.hist : null;
+    var box = $('repEyeDays'), line = $('repEyeLine'), stEl = $('repEyeState');
+    var keys = repDayKeys(REP_WEEK);
+    var total = 0, max = 0, best = null, today = todayStr();
+    var vals = keys.map(function (k) { var n = hist ? Math.max(0, Math.round(Number(hist[k]) || 0)) : 0; return { k: k, n: n }; });
+    vals.forEach(function (v) { total += v.n; if (v.n > max) max = v.n; if (v.n > 0 && (!best || v.n > best.n)) best = v; });
+    if (box) {
+      box.style.display = hist ? '' : 'none';
+      box.innerHTML = '';
+      vals.forEach(function (v) {
+        var col = document.createElement('div');
+        col.className = 'eye-col';
+        if (v.k === today) col.setAttribute('data-today', '1');
+        var cnt = document.createElement('b');
+        cnt.textContent = v.n > 0 ? v.n : '';
+        var bar = document.createElement('div');
+        bar.className = 'eye-bar';
+        if (v.n > 0) {
+          var fill = document.createElement('i');
+          fill.style.height = Math.max(10, Math.round(v.n / Math.max(1, max) * 100)) + '%';
+          bar.appendChild(fill);
+        }
+        var dow = document.createElement('span');
+        dow.textContent = repDow(v.k, true);
+        col.appendChild(cnt); col.appendChild(bar); col.appendChild(dow);
+        box.appendChild(col);
+      });
+    }
+    if (line) {
+      if (total > 0 && best) line.textContent = repT('parent.rep.eyeBest', { d: ymdShort(best.k), n: best.n }, '가장 많았던 날 · {d} ({n}회)');
+      else if (hist) line.textContent = repT('parent.rep.eyeNone', null, '이번 주에는 30cm 안쪽으로 가까워진 알림이 없었어요.');
+      else line.textContent = '';
+    }
+    setAccBadge('repEyeBadge', hist ? repT('parent.rep.eyeBadgeN', { n: total }, '이번 주 {n}회') : (eye ? repT('parent.rep.eyeBadgePre', null, '기록 전') : ''));
+    if (stEl) {
+      if (!eye) {
+        stEl.textContent = repT('parent.rep.eyeOff', null, '태블릿에서 눈 보호를 켜면 알림 횟수가 여기에 쌓여요.');
+      } else if (!hist) {
+        stEl.textContent = repT('parent.rep.eyeNoHist', null, '태블릿이 새 버전으로 기록을 보내면 여기에 쌓여요.') +
+          (Number(eye.cm) ? ' ' + repT('parent.rep.eyeNow', { n: Math.round(Number(eye.cm)) }, '지금 화면 거리 약 {n}cm') : '');
+      } else {
+        var bits = [];
+        if (eye.on === false) bits.push(repT('parent.rep.eyePaused', null, '태블릿에서 눈 보호가 꺼져 있어요.'));
+        if (Number(eye.cm)) bits.push(repT('parent.rep.eyeNow', { n: Math.round(Number(eye.cm)) }, '지금 화면 거리 약 {n}cm'));
+        if (String(eye.perm || '') !== 'granted') bits.push(repT('parent.rep.eyePerm', null, '태블릿 카메라 권한이 없어 재지 못해요.'));
+        stEl.textContent = bits.join(' · ');
+      }
+      stEl.className = 'state';
+    }
+  }
   function renderReport() {
     var u = (book && book.usage && typeof book.usage === 'object') ? book.usage : null;
     var stateEl = $('repState');
@@ -2990,8 +3560,12 @@ body.pm-open{overflow:hidden;}
     var months = (u && Object.prototype.toString.call(u.months) === '[object Array]') ? u.months.slice() : [];
     days.sort(function (a, b) { return String(b.d).localeCompare(String(a.d)); });
     months.sort(function (a, b) { return String(b.m).localeCompare(String(a.m)); });
-    setAccBadge('repDaysBadge', repShowAll ? '30일' : '14일');
-    setAccBadge('repMonthsBadge', months.length ? months.length + '개월' : '');
+    setAccBadge('repDaysBadge', repShowAll ? repT('parent.rep.daysBadge30', null, '30일') : repT('parent.rep.daysBadge14', null, '14일'));
+    setAccBadge('repMonthsBadge', months.length ? repT('parent.rep.monthsBadge', { n: months.length }, '{n}개월') : '');
+    try { renderWeek(u); } catch (e) {}
+    try { renderBench(u); } catch (e) {}
+    try { renderApps(u); } catch (e) {}
+    try { renderEyeReport(); } catch (e) {}
 
     var usageOk = !!(u && u.hasUsageAccess);
     if (!u) {
@@ -2999,30 +3573,35 @@ body.pm-open{overflow:hidden;}
       $('repMonthDays').textContent = '–';
       $('repMonthVideo').textContent = '–';
       $('repRatioLine').textContent = '';
-      $('repDays').innerHTML = '<p class="hint" style="margin:4px 0;">아직 사용 기록이 없어요. 태블릿을 켜 두면 10분 안에 채워져요.</p>';
-      $('repMonths').innerHTML = '<p class="hint" style="margin:4px 0;">월별 기록이 아직 없어요.</p>';
+      $('repDays').innerHTML = '<p class="hint" style="margin:4px 0;">' +
+        repT('parent.rep.noUsage', null, '아직 사용 기록이 없어요. 태블릿을 켜 두면 10분 안에 채워져요.') + '</p>';
+      $('repMonths').innerHTML = '<p class="hint" style="margin:4px 0;">' +
+        repT('parent.rep.noMonths', null, '월별 기록이 아직 없어요.') + '</p>';
       setRatio(0, 0, 0);
       if (stateEl) { stateEl.textContent = ''; stateEl.className = 'state'; }
       return;
     }
     var m = months[0] || { total: 0, edu: 0, video: 0, other: 0, days: 0, m: '' };
-    $('repMonthTotal').textContent = fmtDur(m.total);
-    setAccBadge('repMonthBadge', m.total ? fmtDur(m.total) : '');
-    $('repMonthDays').textContent = (m.days || 0) + '일';
-    $('repMonthVideo').textContent = fmtDur(m.video);
+    $('repMonthTotal').textContent = fmtDurL(m.total);
+    setAccBadge('repMonthBadge', m.total ? fmtDurL(m.total) : '');
+    $('repMonthDays').textContent = repT('parent.rep.dayUnit', { n: m.days || 0 }, '{n}일');
+    $('repMonthVideo').textContent = fmtDurL(m.video);
     setRatio(m.edu, m.video, m.other);
     var total = (m.edu || 0) + (m.video || 0) + (m.other || 0);
     $('repRatioLine').textContent = total > 0
-      ? '교육 ' + Math.round(m.edu / total * 100) + '% · 유튜브·영상 ' + Math.round(m.video / total * 100) +
-        '% · 기타 ' + Math.round(m.other / total * 100) + '%'
-      : '이번 달 기록이 아직 없어요.';
+      ? repT('parent.rep.ratioLine', {
+          e: Math.round(m.edu / total * 100),
+          v: Math.round(m.video / total * 100),
+          o: Math.round(m.other / total * 100)
+        }, '교육 {e}% · 유튜브·영상 {v}% · 기타 {o}%')
+      : repT('parent.rep.noMonthYet', null, '이번 달 기록이 아직 없어요.');
 
-    /* 날짜별 */
+    /* 날짜별 — 어떤 앱을 몇 분 썼는지 색으로 구분해 보여 준다 */
     var box = $('repDays');
     box.innerHTML = '';
     var show = repShowAll ? days : days.slice(0, 14);
     if (!show.length) {
-      box.innerHTML = '<p class="hint" style="margin:4px 0;">기록이 아직 없어요.</p>';
+      box.innerHTML = '<p class="hint" style="margin:4px 0;">' + repT('parent.rep.noDays', null, '기록이 아직 없어요.') + '</p>';
     }
     show.forEach(function (d) {
       var row = document.createElement('div');
@@ -3030,28 +3609,39 @@ body.pm-open{overflow:hidden;}
       var head = document.createElement('div');
       head.className = 'rep-day-head';
       var name = document.createElement('b');
-      name.textContent = ymdLabel(d.d);
+      name.textContent = ymdShort(d.d);
       var dur = document.createElement('span');
-      dur.textContent = fmtDur(d.total);
+      dur.textContent = d.total > 0 ? fmtDurL(d.total) : '–';
       head.appendChild(name);
       head.appendChild(dur);
       var apps = document.createElement('div');
       apps.className = 'rep-apps';
       var list = Object.prototype.toString.call(d.apps) === '[object Array]' ? d.apps : [];
-      apps.textContent = list.length
-        ? list.slice(0, 6).map(function (a) {
-            return (a.n || a.p || '앱') + ' ' + fmtDur(a.s);
-          }).join(' · ')
-        : '앱별 기록 없음';
+      if (!list.length) {
+        apps.textContent = repT('parent.rep.noAppsThatDay', null, '앱별 기록 없음');
+      } else {
+        list.slice(0, 6).forEach(function (a) {
+          var chip = document.createElement('span');
+          chip.className = 'day-app';
+          chip.setAttribute('data-k', a.c === 'edu' || a.c === 'video' ? a.c : 'other');
+          var dot = document.createElement('i');
+          chip.appendChild(dot);
+          chip.appendChild(document.createTextNode(repAppName(a.p, a.n) + ' ' + fmtDurL(a.s)));
+          apps.appendChild(chip);
+        });
+      }
       row.appendChild(head);
       row.appendChild(apps);
       box.appendChild(row);
     });
     if ($('repDaysHint')) {
-      $('repDaysHint').textContent = repShowAll ? '최근 30일 · 어떤 앱을 몇 분 썼는지' : '최근 14일 · 어떤 앱을 몇 분 썼는지';
+      var nHint = repShowAll ? 30 : 14;
+      $('repDaysHint').textContent = repT('parent.rep.daysHint', { n: nHint }, '최근 {n}일 · 어떤 앱을 몇 분 썼는지');
     }
     if ($('repMoreBtn')) {
-      $('repMoreBtn').textContent = repShowAll ? '최근 14일만 보기' : '지난 30일 모두 보기';
+      $('repMoreBtn').textContent = repShowAll
+        ? repT('parent.rep.moreLess', null, '최근 14일만 보기')
+        : repT('parent.rep.more', null, '지난 30일 모두 보기');
       $('repMoreBtn').hidden = days.length <= 14;
     }
 
@@ -3059,7 +3649,7 @@ body.pm-open{overflow:hidden;}
     var mbox = $('repMonths');
     mbox.innerHTML = '';
     if (!months.length) {
-      mbox.innerHTML = '<p class="hint" style="margin:4px 0;">월별 기록이 아직 없어요.</p>';
+      mbox.innerHTML = '<p class="hint" style="margin:4px 0;">' + repT('parent.rep.noMonths', null, '월별 기록이 아직 없어요.') + '</p>';
     }
     months.forEach(function (mm) {
       var row = document.createElement('div');
@@ -3067,14 +3657,18 @@ body.pm-open{overflow:hidden;}
       var left = document.createElement('div');
       var ym = String(mm.m || '').split('-');
       var title = document.createElement('b');
-      title.textContent = (ym[0] || '') + '년 ' + Number(ym[1] || 0) + '월';
+      title.textContent = repEn()
+        ? ((REP_MON_EN[Number(ym[1] || 1) - 1] || '') + ' ' + (ym[0] || ''))
+        : ((ym[0] || '') + '년 ' + Number(ym[1] || 0) + '월');
       var sub = document.createElement('small');
-      sub.textContent = '출석 ' + (mm.days || 0) + '일 · 교육 ' + fmtDur(mm.edu) + ' / 유튜브 ' + fmtDur(mm.video);
+      sub.textContent = repT('parent.rep.monthSub', {
+        d: mm.days || 0, e: fmtDurL(mm.edu), v: fmtDurL(mm.video)
+      }, '출석 {d}일 · 교육 {e} / 유튜브 {v}');
       left.appendChild(title);
       left.appendChild(sub);
       var right = document.createElement('span');
       right.style.fontWeight = '800';
-      right.textContent = fmtDur(mm.total);
+      right.textContent = fmtDurL(mm.total);
       row.appendChild(left);
       row.appendChild(right);
       mbox.appendChild(row);
@@ -3082,10 +3676,13 @@ body.pm-open{overflow:hidden;}
 
     if (stateEl) {
       if (!usageOk) {
-        stateEl.textContent = '태블릿에서 사용 정보 접근이 꺼져 있어요. 태블릿 설정 > 앱 > 특별한 접근 > 사용 정보 접근에서 허용해 주세요.';
+        stateEl.textContent = repT('parent.rep.needAccess', null,
+          '태블릿에서 사용 정보 접근이 꺼져 있어요. 태블릿 설정 > 앱 > 특별한 접근 > 사용 정보 접근에서 허용해 주세요.');
         stateEl.className = 'state err';
       } else {
-        stateEl.textContent = u.generatedAt ? ('마지막 기록 ' + timeLabel(u.generatedAt)) : '';
+        stateEl.textContent = u.generatedAt
+          ? repT('parent.rep.lastAt', { t: timeLabel(u.generatedAt) }, '마지막 기록 {t}')
+          : '';
         stateEl.className = 'state';
       }
     }
@@ -3769,6 +4366,24 @@ body.pm-open{overflow:hidden;}
       renderReport();
     });
   }
+  /* 2026-12-05 · 앱별 사용 시간 — 오늘 / 최근 7일 */
+  if ($('repAppsRange')) {
+    $('repAppsRange').addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== this) {
+        if (t.getAttribute && t.getAttribute('data-range')) {
+          var next = t.getAttribute('data-range');
+          if (next !== repAppsRange) { repAppsRange = next === 'today' ? 'today' : 'week'; renderReport(); }
+          return;
+        }
+        t = t.parentNode;
+      }
+    });
+  }
+  /* 언어를 바꾸면 리포트 숫자·날짜·문구도 그 언어로 다시 그린다 */
+  document.addEventListener('byeor:langchange', function () {
+    try { renderReport(); } catch (e) {}
+  });
 
 
   /* ── 조절 버튼 ────────────────────────────────────────── */

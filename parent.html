@@ -598,7 +598,7 @@ body.pm-open{overflow:hidden;}
 .pm-btns{display:grid;gap:8px;margin-top:14px;}
 .pm-btns .btn{width:100%;}
 </style>
-<script src="i18n.js?v=20261204-40"></script>
+<script src="i18n.js?v=20261204-41"></script>
 </head>
 <body class="guest">
 
@@ -1552,6 +1552,14 @@ body.pm-open{overflow:hidden;}
       }
       var name = live ? String(live.textContent || '') : (open.src && open.src.getAttribute('data-ios-title')) || '';
       if (name.trim()) titleEl.textContent = name.replace(/\s+/g, ' ').trim();
+      /* 팝업 머리말의 짧은 안내문(ios-sub)도 그 언어로 다시 읽어 온다 */
+      if (subEl && open.body) {
+        var kids = open.body.children, hintEl = null;
+        for (var k2 = 0; k2 < kids.length; k2++) {
+          if (kids[k2].tagName === 'P' && kids[k2].classList.contains('hint') && kids[k2].classList.contains('ios-sub')) { hintEl = kids[k2]; break; }
+        }
+        if (hintEl) subEl.textContent = String(hintEl.textContent || '').replace(/\s+/g, ' ').trim();
+      }
     }
   });
   /* 지금 잠금 퀵 타일 문구는 설정이 바뀔 때마다 맞춘다 */

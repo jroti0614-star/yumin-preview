@@ -1,11 +1,11 @@
 {
-  "versionCode": 36,
-  "versionName": "0.9.27",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.27-debug.apk",
-  "sha256": "55d741c1994bcad59fb325230794fe88fcecb5b47bf8c302c1c81086740c2608",
-  "sizeBytes": 18789156,
-  "publishedAt": "2026-12-04T13:53:21+09:00",
-  "notes": "🛡️ 화면 위 '공부방' 돌아가기 버튼이 도래 미니 배지로 새로워졌어요. 흰 바탕에 도래 얼굴 아이콘과 '← 공부방' 글자가 있고, 평소에는 화면 가장자리에 아이콘만 살짝 보이게 숨어 있어요. 숨은 버튼을 톡 누르면 쏙 나오고, 살짝 눌러서는 공부방으로 나가지 않아요 - 1.5초 꾹 누르면 도래 아이콘 둘레에 보라색 고리가 차오르며 진동과 함께 공부방으로 돌아갑니다. 버튼은 끌어서 옮길 수 있고, 태블릿을 돌리거나 화면 크기·해상도가 달라져도 화면 밖으로 나가지 않아요. · versionCode 36 / versionName 0.9.27",
+  "versionCode": 37,
+  "versionName": "0.9.28",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.28-debug.apk",
+  "sha256": "252141d73dd0d005974f9ec1b93a318b5328b79dd2346b1f0a69961453f82bf9",
+  "sizeBytes": 18809226,
+  "publishedAt": "2026-12-05T08:35:55+09:00",
+  "notes": "🛡️ 부모님이 태블릿 화면을 들여다보던 '원격 화면 보기' 기능을 완전히 뺐어요. 화면 위에 뜨는 도래 '공부방' 버튼이 약 1.5배 커져서 찾기 쉽고 누르기 편해졌어요(가장자리에 접혔을 때도 조금 더 넉넉해요). 눈 보호는 이제 1분에 한 번만 살펴봐서 카메라 표시등이 자주 켜지지 않아요(가까이 있으면 예전처럼 1.2초마다 확인). 보상 앱을 유튜브 키즈가 아닌 다른 앱으로 바꿔도 20분이 지나면 공부방으로 돌아와요. 부모님 폰·태블릿 영어 화면에서 단어가 쪼개지던 머리말과 남아 있던 한글을 정리했어요. · versionCode 37 / versionName 0.9.28",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.27-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.28-debug.apk"
 }

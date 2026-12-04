@@ -895,11 +895,26 @@
   /* ── 👀 눈 보호 상태 (v0.9.24) ─────────────────────────
      태블릿이 마지막으로 확인한 거리 검사 상태를 book.eye 에 남겨
      부모님 폰 '시간·취침' 탭에서 '잘 되고 있는지' 볼 수 있게 한다. */
+  function cleanEyeHist(h) {
+    if (!h || typeof h !== 'object') return null;
+    var out = {}, keys = [], k;
+    for (k in h) {
+      if (!Object.prototype.hasOwnProperty.call(h, k)) continue;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+      keys.push(k);
+    }
+    keys.sort();
+    for (var i = keys.length - 1; i >= 0 && Object.keys(out).length < 30; i--) {
+      var v = Math.max(0, Math.min(999, Math.round(num(h[keys[i]], 0))));
+      if (v > 0) out[keys[i]] = v;
+    }
+    return Object.keys(out).length ? out : null;
+  }
   function cleanEye(e) {
     if (!e || typeof e !== 'object') return null;
     var t = num(e.at, 0);
     if (!t) return null;
-    return {
+    var out = {
       at: t,
       on: e.on !== false,
       perm: String(e.perm || '').slice(0, 16),
@@ -909,6 +924,10 @@
       cm: Math.max(0, Math.round(num(e.cm, 0))),
       message: String(e.message || '').slice(0, 90)
     };
+    /* 2026-12-05 · 하루별 '가까워요' 알림 횟수 { 'YYYY-MM-DD': n } — 부모님 폰 리포트 */
+    var hist = cleanEyeHist(e.hist);
+    if (hist) out.hist = hist;
+    return out;
   }
   function mergeEye(a, b) {
     var ea = cleanEye(a), eb = cleanEye(b);

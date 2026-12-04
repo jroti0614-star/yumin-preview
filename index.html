@@ -13141,6 +13141,26 @@ var ART_ORDER = [
     try { return updParse(bridge.setEyeProtection(key)); } catch (e) { return null; }
   }
 
+  /* 2026-12-05 · 눈 보호 알림 횟수 — '가까워요'로 바뀔 때마다 그날 횟수를 하나 올린다.
+     부모님 폰 리포트 탭의 '눈 보호 기록'에 최근 7일 그래프로 쓴다(최근 30일만 보관). */
+  function eyeHistBump(hist) {
+    var src = (hist && typeof hist === 'object') ? hist : {};
+    var key = todayStr();
+    var out = {};
+    var keys = Object.keys(src).sort();
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i] >= key || Object.keys(out).length >= 29) continue;
+      var v = Math.max(0, Math.min(999, Math.round(Number(src[keys[i]]) || 0)));
+      if (v > 0) out[keys[i]] = v;
+    }
+    out[key] = Math.max(0, Math.min(999, Math.round(Number(src[key]) || 0))) + 1;
+    return out;
+  }
+  function eyeHistNow(prev) {
+    var h = (prev && prev.hist && typeof prev.hist === 'object') ? prev.hist : {};
+    return h;
+  }
+
   function eyeReceive(raw) {
     var s = updParse(raw);
     if (!s) return;
@@ -13149,12 +13169,16 @@ var ART_ORDER = [
     EYE.overlay = s.overlay !== false;
     EYE.on = s.on !== false;
     var prev = (state.eye && typeof state.eye === 'object') ? state.eye : null;
+    var prevNear = !!(prev && prev.near);
+    var hist = eyeHistNow(prev);
+    if (EYE.near && !prevNear) hist = eyeHistBump(hist);
     var rec = {
       at: Number(s.at) || Date.now(),
       on: EYE.on, perm: EYE.perm, overlay: EYE.overlay, near: EYE.near,
       ratio: Math.max(0, Math.min(1, Number(s.ratio) || 0)),
       cm: Math.max(0, Math.round(Number(s.cm) || 0)),
-      message: String(s.message || '').slice(0, 90)
+      message: String(s.message || '').slice(0, 90),
+      hist: hist
     };
     var changed = !prev || prev.on !== rec.on || prev.perm !== rec.perm ||
       prev.near !== rec.near || prev.overlay !== rec.overlay;

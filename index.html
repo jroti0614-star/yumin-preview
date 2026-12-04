@@ -2053,6 +2053,19 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 #guardianSheet .gq-state small{display:block;font-size:11px;color:#6f6b8a;line-height:1.4;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #guardianSheet .gq .g-state{font-size:11px;line-height:1.4;margin:0;color:#0e7a4b}
+/* 2026-12-04 · 네모 박스 글자·정렬 보강 (web-build 20261204-35)
+   아이콘을 뺀 자리를 제목·설명 글자를 한 단계 키우고(13.5px / 12px) 줄바꿈을 허용해 채운다.
+   제목이 '부모님 폰 화면 …'처럼 잘리지 않게 말줄임을 푼다. */
+#guardianSheet .gq{justify-content:center;gap:7px;min-height:96px;padding:13px}
+#guardianSheet .gq-top{align-items:flex-start;gap:6px}
+#guardianSheet .gq-name{font-size:13.5px;font-weight:800;line-height:1.3;letter-spacing:-.02em;
+  white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all}
+#guardianSheet .gq .sa-badge{flex:0 0 auto;font-size:10.5px;padding:3px 8px;max-width:none;margin-top:1px;white-space:nowrap}
+#guardianSheet .gq-state{flex:1 1 auto}
+#guardianSheet .gq-state small{font-size:12px;line-height:1.4;letter-spacing:-.01em;
+  white-space:normal;overflow:visible;text-overflow:clip}
+#guardianSheet .gq-foot{margin-top:0;gap:8px}
+#guardianSheet .gq-foot .btn{font-size:12.5px;min-height:36px;padding:8px 12px}
 #guardianSheet .g-ios{background:#fff;border:1px solid #eceaf6;border-radius:18px;overflow:hidden;
   box-shadow:0 4px 16px rgba(80,60,160,.05)}
 #guardianSheet .g-row{display:flex;align-items:center;gap:11px;width:100%;min-height:60px;padding:13px 16px;
@@ -2770,7 +2783,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <div class="gq" id="gqNet">
           <div class="gq-top">
             
-            <span class="gq-name">와이파이 · 인터넷</span>
+            <span class="gq-name">인터넷 연결</span>
             <span class="sa-badge" id="netBadge"></span>
           </div>
           <div class="gq-foot">

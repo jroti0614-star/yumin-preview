@@ -519,6 +519,58 @@ body.guest .quick-bar,body.guest .quick-title{display:none;}
 .ios-foot .btn{width:100%;min-height:48px;font-size:15px;}
 body.ios-open{overflow:hidden;}
 @media (max-width:359px){.ios-row{padding:11px 12px;gap:9px;} .qtile{padding:10px;}}
+
+/* ══ 2026-12-04 · 네모 박스 글자·정렬 보강 + 프리미엄 버튼 (web-build 20261204-35) ══
+   아이콘을 뺀 자리가 휑하지 않게, 제목·부제를 한 단계만 키우고(15px / 12.5px)
+   박스 안쪽 여백을 줄여 내용을 가운데로 모은다. 과하게 키우지 않는 선에서 맞춤. */
+.quick-bar .qtile{justify-content:center;gap:5px;min-height:82px;padding:13px 14px;}
+.qtile .qt-name{font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.25;
+  white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+.qtile .qt-sub{font-size:12.5px;line-height:1.4;letter-spacing:-.01em;}
+.qtile .qt-foot{margin-top:0;align-items:center;}
+.qtile.qt-dark .qt-sub{color:#e2ddff;}
+.qtile .toggle{width:47px;height:28px;}
+.qtile .toggle i{width:22px;height:22px;}
+.qtile .toggle[aria-pressed="true"] i{left:23px;}
+
+/* 유민이 부르기 · 칭찬 도장 — 두 줄짜리 버튼을 가운데 정렬해 박스 높이를 줄인다 */
+#callGrid .call-btn{align-items:center;justify-content:center;text-align:center;gap:4px;
+  min-height:74px;padding:12px 10px;border-radius:17px;}
+#callGrid .call-btn b{font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.25;}
+#callGrid .call-btn small{font-size:12.5px;line-height:1.35;letter-spacing:-.01em;}
+.praise-stamp-btn{min-height:66px;}
+
+/* 상단 4칸 요약 — 숫자와 이름 사이를 조금 더 채운다 */
+.summary-strip .sum{padding:11px 6px 10px;}
+.summary-strip .sum span{font-size:11px;margin-top:3px;}
+
+/* ── 머리말 프리미엄 버튼 — 로열 퍼플 + 골드, 은은한 글로우와 빛 반사 ── */
+.premium-chip{position:relative;overflow:hidden;isolation:isolate;gap:7px;
+  padding:10px 15px 10px 13px;border:1px solid rgba(255,214,138,.5);border-radius:999px;
+  background:linear-gradient(135deg,#2b1e60 0%,#4830b2 38%,#6845d6 62%,#372778 100%);
+  color:#ffe7ad;font-size:12.5px;font-weight:800;letter-spacing:-.01em;
+  box-shadow:0 6px 18px -6px rgba(74,48,180,.62),inset 0 1px 0 rgba(255,255,255,.18),
+    inset 0 0 0 1px rgba(255,214,138,.12);
+  transition:transform .18s ease,box-shadow .22s ease;}
+.premium-chip:active{transform:translateY(1px) scale(.99);}
+/* 버튼 표면을 스쳐 지나가는 빛 반사(쉬머) */
+.premium-chip::after{content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,238,200,.34) 45%,rgba(255,255,255,.78) 50%,rgba(255,238,200,.34) 55%,transparent 70%);
+  transform:translateX(-130%);animation:pmShine 4.8s cubic-bezier(.45,0,.25,1) infinite;}
+@keyframes pmShine{0%{transform:translateX(-130%)}44%{transform:translateX(130%)}100%{transform:translateX(130%)}}
+/* 작은 반짝임 — 이모지 대신 순수 CSS 도형 */
+.premium-chip .pm-glint{flex:0 0 auto;position:relative;z-index:1;width:9px;height:9px;
+  background:linear-gradient(160deg,#fff9e6,#ffd47a 58%,#dda63a);
+  clip-path:polygon(50% 0%,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0% 50%,41% 41%);
+  filter:drop-shadow(0 0 4px rgba(255,214,138,.95));animation:pmTwinkle 3.2s ease-in-out infinite;}
+@keyframes pmTwinkle{0%,100%{opacity:.5;transform:scale(.8) rotate(0deg)}45%{opacity:1;transform:scale(1.12) rotate(12deg)}}
+.premium-chip .pm-label{position:relative;z-index:1;}
+/* 프리미엄 화면을 보고 있을 때는 골드로 반전 */
+.premium-chip.on{background:linear-gradient(135deg,#f3cd7e,#ffe9b4 46%,#e6b458);border-color:#e0b060;color:#33206f;
+  box-shadow:0 8px 22px -8px rgba(190,140,40,.58),inset 0 1px 0 rgba(255,255,255,.7);}
+.premium-chip.on::after{display:none;}
+.premium-chip.on .pm-glint{background:linear-gradient(160deg,#fff,#fff2c9 55%,#a97a1d);}
+@media (prefers-reduced-motion: reduce){.premium-chip::after,.premium-chip .pm-glint{animation:none}}
 </style>
 </head>
 <body class="guest">
@@ -533,7 +585,7 @@ body.ios-open{overflow:hidden;}
       </div>
     </div>
     <!-- v0.9.23 · 6번째 탭(프리미엄)은 머리말 우측 배지로 — 나머지 5탭을 큼직하게 -->
-    <button class="tab premium-chip" type="button" data-ptab="premium" aria-label="프리미엄">프리미엄</button>
+    <button class="tab premium-chip" type="button" data-ptab="premium" aria-label="프리미엄"><span class="pm-glint" aria-hidden="true"></span><span class="pm-label">프리미엄</span></button>
   </div>
   <div class="summary-strip" id="summaryStrip">
     <div class="sum"><b id="sumStars">–</b><span>모은 별</span></div>

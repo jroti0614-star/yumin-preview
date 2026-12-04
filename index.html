@@ -2359,7 +2359,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 }
 </style>
 <script src="sync.js?v=20261203-25"></script>
-<script src="i18n.js?v=20261204-39"></script>
+<script src="i18n.js?v=20261204-40"></script>
 </head>
 <body>
 
@@ -2956,6 +2956,25 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       </div>
 
       <!-- v0.9.24 · 👀 눈 보호 (화면 거리 경고) -->
+      <!-- 2026-12-04 · 언어 선택을 기기 설정 목록 맨 위 한 줄로 꺼낸다.
+           (예전에는 ‘계정’ 팝업 안쪽에만 있어 찾기 어려웠다) -->
+      <details class="card g-card sec-acc" id="langCard">
+        <summary>
+          <span class="sa-title" data-i18n="kid.guardian.langTitle">언어 / Language</span>
+          <span class="sa-badge" id="gLangBadge" data-lang-badge>한국어</span>
+        </summary>
+        <div class="sa-body">
+          <p class="g-hint" data-i18n="kid.guardian.langBody">태블릿에 보이는 안내 글자를 한국어와 English 중에서 고를 수 있어요. 유민이 학습 화면은 한국어 그대로예요.</p>
+          <div class="field">
+            <span data-i18n="common.language">언어</span>
+            <div class="chips" role="group" aria-label="언어">
+              <button class="chip" type="button" data-lang-set="ko">한국어</button>
+              <button class="chip" type="button" data-lang-set="en">English</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
       <details class="card g-card sec-acc" id="coreEyeCard">
         <summary>
           <span class="sa-title" data-i18n="kid.guardian.eyeTitle">눈 보호 (화면 거리 경고)</span>

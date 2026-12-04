@@ -2218,9 +2218,141 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 }
 /* 취침 예고 바가 떠 있을 때는 홈 높이를 그만큼 줄여 아래 '유튜브 키즈' 카드가 바에 가리지 않게 한다 */
 @media (min-width:900px){
-  body[data-cd="1"] #panelHome{height:calc(100dvh - 234px);min-height:480px}
+  body[data-cd="1"] #panelHome{height:calc(100dvh - 156px - var(--pad-y,20px) - var(--tabbar-h,61px));min-height:0}
   /* 가로 화면의 홈은 위에서 이미 높이를 줄였으니 아래 여백은 두지 않는다(쓸데없는 스크롤 방지) */
   body[data-cd="1"][data-tab="home"] .wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+
+/* ══ 2026-12-04 · 화면 인치·비율에 맞춰 통째로 늘고 주는 태블릿 반응형 (web-build 20261204-37) ═════════════
+   같은 '태블릿 가로'라도 8인치 1280×600·10인치 1024×768(4:3)·11인치 1920×1200(16:10)처럼 화면 크기와
+   비율이 제각각이다. 고정 px 대신 폭과 높이를 함께 묶은 clamp(min, min(vh,vw), max)로 타일·시계·
+   도래 차고 카드·레벨 줄을 비율대로 늘리고 줄인다. 기준점은 13인치 1280×800 가로.
+   · 짧은 가로(600~700px 높이)에서도 홈이 하단 탭에 가리지 않게 홈 높이를 화면에서 계산해 잡는다.
+   · 넓은 화면(1920 등)에서는 본문 폭 상한을 풀어 여백만 남지 않게 한다. */
+@media (min-width:900px){
+  :root{--pad-y:clamp(10px,1.8vh,22px);--tabbar-h:clamp(61px,6.4vh,78px)}
+  /* 가로 홈은 위에서 높이를 이미 계산했으니 body 아래 여백을 두지 않는다(쓸데없는 스크롤 방지) */
+  body[data-tab="home"]{padding-bottom:0}
+  body[data-tab="home"] .wrap{max-width:min(1720px,96vw);padding:var(--pad-y) clamp(16px,1.9vw,36px) clamp(8px,1.4vh,22px)}
+  /* 상단 바도 홈 본문과 같은 폭으로 맞춰 넓은 화면에서 로고와 카드가 어긋나지 않게 */
+  body[data-tab="home"] .topbar-inner{max-width:min(1720px,96vw);padding-left:clamp(16px,1.9vw,36px);padding-right:clamp(16px,1.9vw,36px)}
+  #panelHome{height:calc(100dvh - 65px - var(--pad-y) - var(--tabbar-h) - 11px);min-height:0}
+  #panelHome .home-dash{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(12px,1.7vw,26px)}
+  #panelHome .home-main{gap:clamp(8px,1.2vh,16px)}
+  /* 인사말 */
+  #panelHome .launch-hero{margin:0 2px clamp(6px,1.2vh,14px)}
+  #panelHome .launch-title{font-size:clamp(17px,min(2.6vh,1.5vw),32px)}
+  #panelHome .launch-sub{font-size:clamp(11px,min(1.7vh,1vw),17px)}
+  /* 학습 타일 4칸 — 화면 폭·높이에 함께 비례 */
+  #panelHome .launch-grid{gap:clamp(9px,1.5vh,20px)}
+  #panelHome .launch-tile{padding:clamp(8px,1.4vh,22px) clamp(12px,1.4vw,28px);border-radius:clamp(18px,2.6vh,34px);gap:clamp(3px,.8vh,12px)}
+  #panelHome .lt-icon{width:clamp(54px,min(10.6vh,6.6vw),140px);height:clamp(54px,min(10.6vh,6.6vw),140px);
+    border-radius:clamp(16px,3vh,46px);font-size:clamp(28px,min(5.4vh,3.3vw),66px)}
+  #panelHome .lt-name{font-size:clamp(19px,min(4.2vh,2.6vw),44px)}
+  /* 오른쪽 위젯: 시계·별·응원 한마디 */
+  #panelHome .home-side{gap:clamp(8px,1.2vh,18px)}
+  #panelHome .home-side>.card{padding:clamp(10px,1.5vh,26px) clamp(12px,1.2vw,26px);flex-shrink:0;min-height:auto;overflow:visible}
+  #panelHome .hw-art{width:clamp(46px,min(9vh,5.2vw),112px);height:clamp(46px,min(9vh,5.2vw),112px);
+    border-radius:clamp(16px,3vh,36px);font-size:clamp(24px,min(4.4vh,2.4vw),56px)}
+  #panelHome .hw-date{font-size:clamp(11.5px,min(1.5vh,.95vw),17px)}
+  #panelHome .hw-clock{font-size:clamp(34px,min(6.4vh,3.9vw),98px)}
+  #panelHome .hw-greet{font-size:clamp(11.5px,min(1.5vh,.95vw),18px)}
+  #panelHome .hs-title{font-size:clamp(11.5px,min(1.5vh,.95vw),16px)}
+  #panelHome .hs-head strong{font-size:clamp(18px,min(2.9vh,1.8vw),36px)}
+  #panelHome .hs-bar{height:clamp(8px,1.1vh,16px)}
+  #panelHome .hs-next{font-size:clamp(11px,min(1.4vh,.9vw),16px)}
+  #panelHome .hc-badge{font-size:clamp(11px,min(1.4vh,.9vw),15px)}
+  #panelHome .hc-line{font-size:clamp(15px,min(2.3vh,1.45vw),32px)}
+  #panelHome .hc-from{font-size:clamp(11px,min(1.4vh,.9vw),15px)}
+  /* 보상 줄(유튜브 키즈) */
+  #panelHome .home-reward{padding:clamp(7px,1vh,16px) clamp(10px,1.1vw,20px);gap:clamp(8px,1vw,16px)}
+  #panelHome .home-reward .hr-ico{width:clamp(32px,min(5.4vh,3.2vw),64px);height:clamp(32px,min(5.4vh,3.2vw),64px);
+    border-radius:clamp(10px,1.6vh,20px);font-size:clamp(16px,min(2.6vh,1.5vw),30px)}
+  #panelHome .hr-title{font-size:clamp(13px,min(1.9vh,1.1vw),22px)}
+  #panelHome .hr-sub{font-size:clamp(10.5px,min(1.4vh,.9vw),15px)}
+  #panelHome .hr-btn{padding:clamp(6px,.9vh,12px) clamp(10px,1vw,18px);font-size:clamp(11.5px,min(1.5vh,.95vw),16px);border-radius:clamp(10px,1.4vh,14px)}
+  /* 도래 출동 차량 카드 */
+  #panelHome .v2-homecar{padding:clamp(6px,1.1vh,16px) clamp(12px,1.4vw,24px);gap:clamp(10px,1.4vw,22px);
+    margin:0 0 clamp(8px,1.4vh,16px);border-radius:clamp(14px,2vh,24px)}
+  #panelHome .v2-homecar-art{flex:0 0 clamp(96px,min(19vh,15vw),340px)}
+  #panelHome .v2-homecar-copy strong{font-size:clamp(14px,min(2vh,1.2vw),24px)}
+  #panelHome .v2-homecar-copy small{font-size:clamp(11px,min(1.5vh,.95vw),16px);margin-top:clamp(2px,.5vh,6px)}
+  #panelHome .v2-homecar-go{font-size:clamp(11px,min(1.5vh,.95vw),16px)}
+  /* 레벨 줄 */
+  #panelHome .bk-level{padding:clamp(6px,1.1vh,16px) clamp(10px,1.2vw,20px);gap:clamp(8px,1.2vw,16px);margin:0 0 clamp(8px,1.4vh,16px)}
+  #panelHome .bk-lv-emoji{width:clamp(30px,min(5.6vh,3.4vw),64px);height:clamp(30px,min(5.6vh,3.4vw),64px);
+    border-radius:clamp(10px,1.8vh,20px);font-size:clamp(18px,min(3.4vh,2vw),38px)}
+  #panelHome .bk-lv-badge{font-size:clamp(11px,min(1.5vh,.95vw),15px)}
+  #panelHome .bk-lv-title{font-size:clamp(13px,min(1.9vh,1.15vw),22px)}
+  #panelHome .bk-lv-xp{font-size:clamp(10.5px,min(1.4vh,.9vw),15px)}
+  #panelHome .bk-lv-go{padding:clamp(5px,.8vh,11px) clamp(8px,.8vw,14px);font-size:clamp(11px,min(1.5vh,.9vw),15px)}
+  /* 하단 탭도 화면 높이에 맞춰 조금씩 크게 (높이는 --tabbar-h로 미리 계산해 홈과 겹치지 않게) */
+  .tabbar-inner{max-width:min(840px,92vw)}
+  .tab{height:calc(var(--tabbar-h) - 1px);min-height:0;padding:4px 4px;gap:2px}
+  .tab span{font-size:clamp(19px,2.3vh,25px)}
+  .tab b{font-size:clamp(11.5px,1.5vh,15px)}
+}
+/* 낮은 가로 화면(8~9인치 1280×600·1024×600): 위쪽 줄을 줄여 타일 자리를 지킨다 */
+@media (min-width:900px) and (max-height:700px){
+  #panelHome .bk-lv-next{display:none}
+  #panelHome .bk-lv-bar{margin:clamp(2px,.5vh,6px) 0 0}
+  #panelHome .launch-sub{display:none}
+  #panelHome .hc-line{font-size:clamp(14px,min(2.1vh,1.4vw),26px)}
+}
+/* 아주 낮은 가로 화면(넷북·8인치 600px): 인사말 줄까지 숨겨 4칸 타일을 지킨다 */
+@media (min-width:900px) and (max-height:620px){
+  #panelHome .launch-hero{display:none}
+}
+/* 낮은 가로 화면: 오른쪽 위젯 세 칸이 스크롤 없이 다 들어오게 여백을 좁힌다 */
+@media (min-width:900px) and (max-height:660px){
+  #panelHome .home-side{gap:6px}
+  #panelHome .home-welcome{padding:8px 12px;gap:10px}
+  #panelHome .hw-art{width:clamp(38px,7.4vh,56px);height:clamp(38px,7.4vh,56px);border-radius:14px;font-size:clamp(20px,3.6vh,30px)}
+  #panelHome .hw-greet{display:none}
+  #panelHome .home-stars{padding:8px 12px;gap:5px}
+  #panelHome .home-cheer{padding:8px 12px;gap:4px}
+}
+/* 아주 낮은 화면(높이 560px 미만): 타일을 짜부라뜨리는 대신 페이지가 스크롤되게 둔다 */
+@media (min-width:900px) and (max-height:560px){
+  #panelHome{height:auto;min-height:0}
+  #panelHome .launch-grid{grid-template-rows:auto}
+  #panelHome .launch-tile{min-height:104px}
+  body[data-tab="home"]{padding-bottom:calc(var(--tabbar-h,61px) + 16px)}
+}
+/* 세로 태블릿: 화면이 클수록 타일도 조금씩 커진다 */
+@media (min-width:700px) and (max-width:899px){
+  .launch-tile{min-height:clamp(186px,27vw,236px)}
+  .lt-icon{width:clamp(64px,9.6vw,96px);height:clamp(64px,9.6vw,96px);border-radius:clamp(20px,3vw,28px);font-size:clamp(32px,4.9vw,48px)}
+  .lt-name{font-size:clamp(21px,3.3vw,30px)}
+  .hw-clock{font-size:clamp(38px,6vw,60px)}
+}
+/* 보호자 화면(퀵 타일·한 줄 목록·팝업)도 넓은 태블릿에서는 같이 커지게 */
+@media (min-width:1000px){
+  .sheet-top,.sheet-body{max-width:min(1100px,92vw)}
+  .sheet-top{gap:clamp(10px,1vw,16px);padding:clamp(12px,1.4vh,18px) clamp(16px,1.5vw,28px) clamp(10px,1.2vh,16px)}
+  .sheet-body{padding:0 clamp(16px,1.5vw,28px) clamp(40px,5vh,64px);gap:clamp(14px,1.6vh,22px)}
+  .sheet-top-text strong{font-size:clamp(17px,2.1vh,23px)}
+  .sheet-top-text small{font-size:clamp(11.5px,1.45vh,15px)}
+  .icon-btn{width:clamp(38px,4.6vh,50px);height:clamp(38px,4.6vh,50px);flex-basis:clamp(38px,4.6vh,50px);font-size:clamp(18px,2.2vh,24px)}
+  .counter{font-size:clamp(13px,1.7vh,18px);padding:clamp(6px,.9vh,10px) clamp(12px,1.2vw,18px)}
+  #guardianSheet .g-card{padding:clamp(14px,1.8vh,24px) clamp(16px,1.4vw,26px)}
+  #guardianSheet .g-card h3,#guardianSheet .g-summary h3{font-size:clamp(16px,2vh,22px)}
+  #guardianSheet .g-hint{font-size:clamp(12px,1.5vh,15px)}
+  #guardianSheet .g-sec-title{font-size:clamp(12px,1.5vh,16px)}
+  #guardianSheet .g-quick{gap:clamp(9px,1vw,16px)}
+  #guardianSheet .gq{min-height:clamp(96px,10.4vh,128px);padding:clamp(12px,1.5vh,20px);gap:clamp(6px,.9vh,10px)}
+  #guardianSheet .gq-name{font-size:clamp(13.5px,1.6vh,17px)}
+  #guardianSheet .gq .sa-badge{font-size:clamp(10.5px,1.35vh,14px)}
+  #guardianSheet .gq-state small{font-size:clamp(12px,1.55vh,16px)}
+  #guardianSheet .gq-foot .btn{font-size:clamp(12.5px,1.5vh,15px);min-height:clamp(34px,3.9vh,44px);padding:clamp(7px,.9vh,11px) clamp(11px,1vw,16px)}
+  #guardianSheet .g-ios{border-radius:clamp(18px,2.4vh,28px)}
+  #guardianSheet .g-row{min-height:clamp(60px,7.2vh,86px);padding:clamp(13px,1.6vh,20px) clamp(16px,1.4vw,26px)}
+  #guardianSheet .sa-title{font-size:clamp(14.5px,1.85vh,20px)}
+  #guardianSheet .sa-badge{font-size:clamp(11px,1.4vh,15px);padding:clamp(4px,.6vh,7px) clamp(9px,.8vw,14px)}
+  #guardianSheet .g-row .ir-chev{font-size:clamp(18px,2.2vh,24px)}
+  #guardianSheet .g-ios-head h2{font-size:clamp(17px,2.1vh,23px)}
+  #guardianSheet .g-ios-head p{font-size:clamp(11.5px,1.45vh,15px)}
+  #guardianSheet .g-ios-card{max-width:min(720px,90vw)}
 }
 </style>
 <script src="sync.js?v=20261203-25"></script>

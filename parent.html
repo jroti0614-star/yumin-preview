@@ -107,13 +107,8 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
   line-height:1.2;letter-spacing:-.02em;white-space:nowrap;
   transition:background .16s,color .16s,border-color .16s,box-shadow .16s;}
 .tab.on{background:#fff;color:#4b3fc0;border-color:#e0d9fb;box-shadow:0 2px 10px rgba(90,70,180,.1);}
-/* 머리말 우측 프리미엄 배지 — 6번째 탭과 같은 동작(data-ptab=premium) */
-.premium-chip{flex:0 0 auto;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;
-  margin-top:1px;padding:9px 13px;border:1px solid #ded7fb;border-radius:999px;
-  background:linear-gradient(135deg,#fff,#f5f1ff);color:#5b4bd6;
-  font-size:12px;font-weight:800;line-height:1;letter-spacing:-.01em;white-space:nowrap;
-  box-shadow:0 2px 8px rgba(90,70,180,.08);}
-.premium-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(108,92,231,.3);}
+/* 머리말 우측 프리미엄 버튼 — 실제 스타일은 아래 2026-12-04-36 블록에 있다.
+   (탭이 아니라 바텀시트 팝업을 여는 버튼이다) */
 /* ── 로그인 전(body.guest) — 머리말 로고·제목만 남기고 요약·탭·프리미엄 배지를 숨긴다 ──
    빈 카드(– 표시)와 누를 수 없는 탭이 로그인 화면을 어수선하게 만들지 않도록,
    로그인·가족 연결이 끝난 뒤에만 요약·탭을 보여 준다. */
@@ -520,7 +515,7 @@ body.guest .quick-bar,body.guest .quick-title{display:none;}
 body.ios-open{overflow:hidden;}
 @media (max-width:359px){.ios-row{padding:11px 12px;gap:9px;} .qtile{padding:10px;}}
 
-/* ══ 2026-12-04 · 네모 박스 글자·정렬 보강 + 프리미엄 버튼 (web-build 20261204-35) ══
+/* ══ 2026-12-04 · 네모 박스 글자·정렬 보강 (web-build 20261204-35) ══
    아이콘을 뺀 자리가 휑하지 않게, 제목·부제를 한 단계만 키우고(15px / 12.5px)
    박스 안쪽 여백을 줄여 내용을 가운데로 모은다. 과하게 키우지 않는 선에서 맞춤. */
 .quick-bar .qtile{justify-content:center;gap:5px;min-height:82px;padding:13px 14px;}
@@ -544,33 +539,54 @@ body.ios-open{overflow:hidden;}
 .summary-strip .sum{padding:11px 6px 10px;}
 .summary-strip .sum span{font-size:11px;margin-top:3px;}
 
-/* ── 머리말 프리미엄 버튼 — 로열 퍼플 + 골드, 은은한 글로우와 빛 반사 ── */
-.premium-chip{position:relative;overflow:hidden;isolation:isolate;gap:7px;
-  padding:10px 15px 10px 13px;border:1px solid rgba(255,214,138,.5);border-radius:999px;
-  background:linear-gradient(135deg,#2b1e60 0%,#4830b2 38%,#6845d6 62%,#372778 100%);
-  color:#ffe7ad;font-size:12.5px;font-weight:800;letter-spacing:-.01em;
-  box-shadow:0 6px 18px -6px rgba(74,48,180,.62),inset 0 1px 0 rgba(255,255,255,.18),
-    inset 0 0 0 1px rgba(255,214,138,.12);
-  transition:transform .18s ease,box-shadow .22s ease;}
-.premium-chip:active{transform:translateY(1px) scale(.99);}
-/* 버튼 표면을 스쳐 지나가는 빛 반사(쉬머) */
-.premium-chip::after{content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(105deg,transparent 30%,rgba(255,238,200,.34) 45%,rgba(255,255,255,.78) 50%,rgba(255,238,200,.34) 55%,transparent 70%);
-  transform:translateX(-130%);animation:pmShine 4.8s cubic-bezier(.45,0,.25,1) infinite;}
-@keyframes pmShine{0%{transform:translateX(-130%)}44%{transform:translateX(130%)}100%{transform:translateX(130%)}}
-/* 작은 반짝임 — 이모지 대신 순수 CSS 도형 */
-.premium-chip .pm-glint{flex:0 0 auto;position:relative;z-index:1;width:9px;height:9px;
-  background:linear-gradient(160deg,#fff9e6,#ffd47a 58%,#dda63a);
+/* ── 머리말 프리미엄 버튼 — 화이트+라벤더 톤에 맞춘 차분한 라벤더 틴트 (2026-12-04-36) ──
+   진한 보라 배경·골드 테두리·큰 글로우를 걷어내고, 흰 배경 위에 살짝 도드라지는
+   연한 라벤더 그라데이션 + 얇은 테두리만 남겼다. 빛 반사도 아주 옅게 한 번씩만. */
+.premium-chip{flex:0 0 auto;position:relative;overflow:hidden;isolation:isolate;
+  display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;
+  margin-top:1px;padding:9px 14px 9px 12px;border:1px solid #ddd5f6;border-radius:999px;
+  background:linear-gradient(135deg,#fbfaff 0%,#f4f0ff 52%,#eae2ff 100%);
+  color:#5b4bd6;font-size:12.5px;font-weight:800;line-height:1;letter-spacing:-.01em;white-space:nowrap;
+  box-shadow:0 1px 3px rgba(90,70,180,.08),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:background .2s,box-shadow .22s,transform .18s;}
+.premium-chip:active{transform:translateY(1px);}
+/* 표면을 아주 옅게 스쳐 지나가는 빛 반사 — 6.5초에 한 번, 짧게 */
+.premium-chip::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.62) 50%,transparent 58%);
+  transform:translateX(-145%);animation:pmShine 6.5s cubic-bezier(.45,0,.3,1) infinite;}
+@keyframes pmShine{0%{transform:translateX(-145%)}28%{transform:translateX(145%)}100%{transform:translateX(145%)}}
+/* 작은 반짝임 — 이모지 대신 순수 CSS 4각 별 하나만 은은하게 */
+.premium-chip .pm-glint{flex:0 0 auto;position:relative;z-index:1;width:8px;height:8px;
+  background:linear-gradient(160deg,#fff,#ded5ff 58%,#bbaaf3);
   clip-path:polygon(50% 0%,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0% 50%,41% 41%);
-  filter:drop-shadow(0 0 4px rgba(255,214,138,.95));animation:pmTwinkle 3.2s ease-in-out infinite;}
-@keyframes pmTwinkle{0%,100%{opacity:.5;transform:scale(.8) rotate(0deg)}45%{opacity:1;transform:scale(1.12) rotate(12deg)}}
+  opacity:.85;animation:pmTwinkle 5.6s ease-in-out infinite;}
+@keyframes pmTwinkle{0%,100%{opacity:.45;transform:scale(.86)}45%{opacity:.95;transform:scale(1.06)}}
 .premium-chip .pm-label{position:relative;z-index:1;}
-/* 프리미엄 화면을 보고 있을 때는 골드로 반전 */
-.premium-chip.on{background:linear-gradient(135deg,#f3cd7e,#ffe9b4 46%,#e6b458);border-color:#e0b060;color:#33206f;
-  box-shadow:0 8px 22px -8px rgba(190,140,40,.58),inset 0 1px 0 rgba(255,255,255,.7);}
+/* 팝업이 열려 있는 동안은 한 단계만 진하게 */
+.premium-chip.on{background:linear-gradient(135deg,#f7f3ff 0%,#eee6ff 55%,#e2d7ff 100%);
+  border-color:#cfc3f5;color:#4b3fc0;
+  box-shadow:0 2px 8px rgba(90,70,180,.13),inset 0 1px 0 rgba(255,255,255,.9);}
 .premium-chip.on::after{display:none;}
-.premium-chip.on .pm-glint{background:linear-gradient(160deg,#fff,#fff2c9 55%,#a97a1d);}
 @media (prefers-reduced-motion: reduce){.premium-chip::after,.premium-chip .pm-glint{animation:none}}
+
+/* ── 프리미엄 바텀시트 내용 — 카드 껍데기 없이 팝업 본문에 바로 담는다 ── */
+body.pm-open{overflow:hidden;}
+.pm-badge{display:inline-block;font-size:11px;font-weight:800;border-radius:99px;
+  padding:5px 10px;background:#f3f1fa;color:#77718e;}
+.pm-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 4px;}
+.pm-cell{background:#faf9ff;border:1px solid #ece8fa;border-radius:14px;padding:11px 8px;text-align:center;}
+.pm-cell b{display:block;font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:#2f2b52;}
+.pm-cell span{display:block;margin-top:3px;font-size:11px;font-weight:600;color:#8b86a6;}
+.pm-h3{margin:18px 0 4px;font-size:12.5px;font-weight:800;color:#5c5678;letter-spacing:.01em;}
+.pm-list{border-top:1px solid #f0edf8;}
+.pm-li{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 0;border-bottom:1px solid #f0edf8;font-size:14px;font-weight:600;color:var(--ink);}
+.pm-li>span{min-width:0;}
+.pm-li small{display:block;font-weight:400;color:var(--sub);font-size:11.5px;margin-top:2px;line-height:1.45;}
+.pm-li>b{flex:0 0 auto;font-size:11px;font-weight:800;color:#6f6a8c;
+  background:#f5f3fc;border:1px solid #e9e5f6;border-radius:99px;padding:4px 9px;white-space:nowrap;}
+.pm-btns{display:grid;gap:8px;margin-top:14px;}
+.pm-btns .btn{width:100%;}
 </style>
 </head>
 <body class="guest">
@@ -584,8 +600,9 @@ body.ios-open{overflow:hidden;}
         <span class="who" id="headWho"></span>
       </div>
     </div>
-    <!-- v0.9.23 · 6번째 탭(프리미엄)은 머리말 우측 배지로 — 나머지 5탭을 큼직하게 -->
-    <button class="tab premium-chip" type="button" data-ptab="premium" aria-label="프리미엄"><span class="pm-glint" aria-hidden="true"></span><span class="pm-label">프리미엄</span></button>
+    <!-- v0.9.23 · 6번째 탭(프리미엄)은 머리말 우측 배지로 — 나머지 5탭을 큼직하게
+         2026-12-04 · 누르면 탭 이동이 아니라 바텀시트 팝업(#pmModal)으로 열린다 -->
+    <button class="tab premium-chip" type="button" aria-label="프리미엄" aria-haspopup="dialog" aria-expanded="false" aria-controls="pmModal"><span class="pm-glint" aria-hidden="true"></span><span class="pm-label">프리미엄</span></button>
   </div>
   <div class="summary-strip" id="summaryStrip">
     <div class="sum"><b id="sumStars">–</b><span>모은 별</span></div>
@@ -1165,32 +1182,6 @@ body.ios-open{overflow:hidden;}
     <p class="foot">태블릿 설정에서 <b>사용 정보 접근</b>을 허용해야 시간이 쌓여요.<br>허용하지 않으면 리포트가 비어 있어요.</p>
   </section>
 
-  <!-- ══════════ 6. 프리미엄 ══════════ -->
-  <section class="panel" id="panelPremium" hidden>
-    <div class="card" id="premiumAccessCard" style="border-color:#ded5ff;background:linear-gradient(145deg,#fff,#f7f4ff);">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <h2>별별 탐험대 프리미엄</h2>
-        <span id="premiumStatusBadge" style="font-size:11px;font-weight:800;border-radius:99px;padding:5px 10px;background:#f0edf8;color:#77718e;">무료 이용 중</span>
-      </div>
-      <p class="hint" id="premiumStatusText">보호자 통합 관리 기능을 준비하고 있어요.</p>
-      <div class="summary-strip" style="grid-template-columns:repeat(2,1fr);margin:10px 0;">
-        <div class="sum"><b id="premiumPlanName">FREE</b><span>이용 등급</span></div>
-        <div class="sum"><b id="premiumExpiry">—</b><span>이용 기간</span></div>
-      </div>
-      <h3 style="margin-top:14px;">프리미엄 기능 로드맵</h3>
-      <div class="row"><span class="label">자녀 보호 고급 설정<small>요일별 시간표 · 앱별 제한 · 원격 잠금</small></span><b>준비 중</b></div>
-      <div class="row"><span class="label">기기 상태 모니터링<small>배터리 · 저장공간 · 네트워크</small></span><b>준비 중</b></div>
-      <div class="row"><span class="label">원격 관리<small>화면 공유 · 권한 기반 원격 지원</small></span><b>개발 예정</b></div>
-      <div class="row"><span class="label">업데이트 관리<small>OTA 확인 · 원격 자동 설치</small></span><b>지원</b></div>
-      <p class="hint" style="margin-top:10px;">현재 프리미엄 활성화는 이 부모 기기에서만 적용되는 개발·테스트용입니다. 실제 결제나 서버 인증은 연결되어 있지 않아요.</p>
-      <div class="btns">
-        <button class="btn primary" id="premiumTestActivate" type="button">테스트용 프리미엄 활성화</button>
-        <button class="btn" id="premiumTestDeactivate" type="button">테스트 해제</button>
-      </div>
-      <p class="state" id="premiumTestState" role="status"></p>
-    </div>
-    <p class="foot">프리미엄 기능은 앞으로 붙일 보호자 기능의 준비 단계예요.<br>지금은 태블릿·부모앱 모두 무료로 모든 기능을 쓸 수 있어요.</p>
-  </section>
 
 </main>
 
@@ -1258,6 +1249,81 @@ body.ios-open{overflow:hidden;}
   </div>
 </div>
 
+<!-- 2026-12-04 · 프리미엄 — 별도 탭 대신 이 바텀시트 팝업으로 열린다 (web-build 20261204-36) -->
+<div class="ios-modal" id="pmModal" role="dialog" aria-modal="true" aria-labelledby="pmSheetTitle" hidden>
+  <div class="ios-bg" data-pm-close aria-hidden="true"></div>
+  <div class="ios-card">
+    <div class="ios-handle" aria-hidden="true"></div>
+    <div class="ios-head">
+      <div class="ios-head-text">
+        <h2 id="pmSheetTitle">별별 탐험대 프리미엄</h2>
+        <p id="pmSheetSub">요금제와 준비 중인 기능을 확인해요</p>
+      </div>
+      <button class="ios-x" type="button" data-pm-close aria-label="닫기">✕</button>
+    </div>
+    <div class="ios-body" id="pmSheetBody">
+      <span class="pm-badge" id="premiumStatusBadge">무료 이용 중</span>
+      <p class="hint" id="premiumStatusText">보호자 통합 관리 기능을 준비하고 있어요.</p>
+      <div class="pm-grid">
+        <div class="pm-cell"><b id="premiumPlanName">FREE</b><span>이용 등급</span></div>
+        <div class="pm-cell"><b id="premiumExpiry">—</b><span>이용 기간</span></div>
+      </div>
+      <p class="pm-h3">프리미엄 기능 로드맵</p>
+      <div class="pm-list">
+        <div class="pm-li"><span>자녀 보호 고급 설정<small>요일별 시간표 · 앱별 제한 · 원격 잠금</small></span><b>준비 중</b></div>
+        <div class="pm-li"><span>기기 상태 모니터링<small>배터리 · 저장공간 · 네트워크</small></span><b>준비 중</b></div>
+        <div class="pm-li"><span>원격 관리<small>화면 공유 · 권한 기반 원격 지원</small></span><b>개발 예정</b></div>
+        <div class="pm-li"><span>업데이트 관리<small>OTA 확인 · 원격 자동 설치</small></span><b>지원</b></div>
+      </div>
+      <p class="hint">현재 프리미엄 활성화는 이 부모 기기에서만 적용되는 개발·테스트용입니다. 실제 결제나 서버 인증은 연결되어 있지 않아요.</p>
+      <div class="pm-btns">
+        <button class="btn primary" id="premiumTestActivate" type="button">테스트용 프리미엄 활성화</button>
+        <button class="btn" id="premiumTestDeactivate" type="button">테스트 해제</button>
+      </div>
+      <p class="state" id="premiumTestState" role="status"></p>
+    </div>
+    <div class="ios-foot"><button class="btn" type="button" data-pm-close>닫기</button></div>
+  </div>
+</div>
+
+<script>
+/* ══ 2026-12-04 · 프리미엄 바텀시트 팝업 (web-build 20261204-36) ══
+   머리말 '프리미엄'은 탭이 아니라 이 팝업을 연다. 내용·상태(id)는 그대로 두고
+   renderPremium() 이 이 자리에서 바로 갱신한다. */
+(function () {
+  'use strict';
+  var modal = document.getElementById('pmModal');
+  var chip = document.querySelector('.premium-chip');
+  if (!modal) return;
+
+  function openPM() {
+    modal.hidden = false;
+    document.body.classList.add('pm-open');
+    if (chip) { chip.classList.add('on'); chip.setAttribute('aria-expanded', 'true'); }
+    var b = document.getElementById('pmSheetBody');
+    if (b) b.scrollTop = 0;
+    requestAnimationFrame(function () { modal.classList.add('on'); });
+  }
+  function closePM() {
+    modal.classList.remove('on');
+    document.body.classList.remove('pm-open');
+    if (chip) { chip.classList.remove('on'); chip.setAttribute('aria-expanded', 'false'); }
+    setTimeout(function () { if (!modal.classList.contains('on')) modal.hidden = true; }, 260);
+  }
+  window.pmSheet = { open: openPM, close: closePM };
+
+  modal.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== modal) {
+      if (t.getAttribute && t.getAttribute('data-pm-close') !== null) { closePM(); return; }
+      t = t.parentNode;
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) closePM();
+  });
+})();
+</script>
 <script>
 /* ══ 2026-12-04 · 아이폰 설정형 그룹 목록 + 바텀시트 팝업 (web-build 20261204-34) ══
    각 탭의 카드(details.sec-acc)는 DOM 그대로 두고 화면에서만 감춘 뒤,
@@ -1828,7 +1894,8 @@ body.ios-open{overflow:hidden;}
   }
 
   /* ── 화면 ─────────────────────────────────────────────── */
-  var PTABS = ['call', 'time', 'wish', 'acct', 'report', 'premium'];
+  /* 프리미엄은 2026-12-04부터 탭이 아니라 머리말 버튼 → 바텀시트 팝업(#pmModal)이다. */
+  var PTABS = ['call', 'time', 'wish', 'acct', 'report'];
   /* 재접속(새로고침·앱 다시 열기)은 언제나 첫 탭 '호출·칭찬'에서 시작한다.
      마지막에 보던 탭은 기억하지 않는다 — 저장도 복원도 하지 않고,
      예전 판이 남긴 byeol-parent-tab-v1 도 지운다. */
@@ -1852,12 +1919,11 @@ body.ios-open{overflow:hidden;}
     if (panels.length) {
       for (var j = 0; j < panels.length; j++) panels[j].hidden = panels[j].getAttribute('data-ptab-panel') !== name;
     }
-    var map = { call: 'panelCall', time: 'panelTime', wish: 'panelWish', acct: 'panelAcct', report: 'panelReport', premium: 'panelPremium' };
+    var map = { call: 'panelCall', time: 'panelTime', wish: 'panelWish', acct: 'panelAcct', report: 'panelReport' };
     PTABS.forEach(function (k) {
       var el = $(map[k]);
       if (el) el.hidden = !loggedIn || (k !== name);
     });
-    if (name === 'premium') renderPremium();
     if ($('loginPanel')) $('loginPanel').hidden = signed;
     if ($('joinPanel')) $('joinPanel').hidden = !signed || !!member || !memberLoaded;
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
@@ -4087,7 +4153,14 @@ body.ios-open{overflow:hidden;}
   document.querySelectorAll('.tab').forEach(function (t) {
     t.addEventListener('click', function () {
       if (!cfg.session) { lgState('로그인하면 이 메뉴를 쓸 수 있어요.', 'err'); return; }
-      setTab(this.getAttribute('data-ptab'));
+      var ptab = this.getAttribute('data-ptab');
+      /* 머리말 '프리미엄' 버튼 — 탭 이동 대신 바텀시트 팝업을 연다 */
+      if (!ptab) {
+        renderPremium();
+        if (window.pmSheet) window.pmSheet.open();
+        return;
+      }
+      setTab(ptab);
     });
   });
 

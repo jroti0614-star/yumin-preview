@@ -1210,7 +1210,7 @@
     [/^오늘 모은 별: (\d+) \/ (\d+)개$/, function (m) { return 'Stars today: ' + m[1] + ' / ' + m[2]; }],
     [/^\(오늘 모은 별: (\d+) \/ (\d+)개\)$/, function (m) { return '(Stars today: ' + m[1] + ' / ' + m[2] + ')'; }],
     [/^별 지도 (\d+) \/ (\d+)칸 ?(·)?\s*$/, function (m) { return 'Star map ' + m[1] + ' / ' + m[2] + (m[3] ? ' · ' : ''); }],
-    [/^소원 쿠폰까지 (\d+)개$/, function (m) { return m[1] + ' to a wish coupon'; }],
+    [/^소원 쿠폰까지 (\d+)개$/, function (m) { return m[1] + ' more to a wish coupon'; }],
     [/^소원 쿠폰을 받았어!$/, function () { return 'You earned a wish coupon!'; }],
     [/^🎁 선물 (\d+)개 ?·?\s*$/, function (m) { return '🎁 Gifts ' + m[1] + ' · '; }],
     [/^(\d+) \/ (\d+)개$/, function (m) { return m[1] + ' / ' + m[2]; }],
@@ -1235,7 +1235,7 @@
       return 'Opens after ' + m[1] + ' learning sessions (' + m[2] + '/' + m[3] + ' now)';
     }],
     [/^학습 (\d+)회 완료 시 (\d+)분 열려요 \(현재 (\d+)\/(\d+)\)$/, function (m) {
-      return 'Opens after ' + m[1] + ' learning sessions (' + m[3] + '/' + m[4] + ' now), for ' + m[2] + ' min';
+      return 'Opens after ' + m[1] + ' learning sessions (' + m[3] + '/' + m[4] + ' now) · ' + m[2] + ' min';
     }],
     [/^하루 (\d+)개$/, function (m) { return m[1] + ' a day'; }],
     /* 단위만 있는 글 */

@@ -103,10 +103,9 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
   border-top:1px solid #ece7fb;border-bottom:1px solid #e7e2f6;box-shadow:0 6px 16px rgba(80,60,170,.05);}
 .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   min-width:0;border:1px solid transparent;background:transparent;border-radius:14px;
-  padding:7px 2px 6px;font-size:clamp(12px,3.15vw,13px);font-weight:800;color:#8b86a6;
+  padding:13px 2px 12px;font-size:clamp(12px,3.15vw,13px);font-weight:800;color:#8b86a6;
   line-height:1.2;letter-spacing:-.02em;white-space:nowrap;
   transition:background .16s,color .16s,border-color .16s,box-shadow .16s;}
-.tab>span{display:block;font-size:20px;line-height:1;margin:0;}
 .tab.on{background:#fff;color:#4b3fc0;border-color:#e0d9fb;box-shadow:0 2px 10px rgba(90,70,180,.1);}
 /* 머리말 우측 프리미엄 배지 — 6번째 탭과 같은 동작(data-ptab=premium) */
 .premium-chip{flex:0 0 auto;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;
@@ -114,7 +113,6 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
   background:linear-gradient(135deg,#fff,#f5f1ff);color:#5b4bd6;
   font-size:12px;font-weight:800;line-height:1;letter-spacing:-.01em;white-space:nowrap;
   box-shadow:0 2px 8px rgba(90,70,180,.08);}
-.premium-chip>span{display:inline;font-size:13px;margin:0;}
 .premium-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(108,92,231,.3);}
 /* ── 로그인 전(body.guest) — 머리말 로고·제목만 남기고 요약·탭·프리미엄 배지를 숨긴다 ──
    빈 카드(– 표시)와 누를 수 없는 탭이 로그인 화면을 어수선하게 만들지 않도록,
@@ -144,11 +142,10 @@ main{padding:16px 16px 0;}
 
 /* ── 원격 호출 ────────────────────────────────────── */
 .call-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 4px;}
-.call-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:76px;
+.call-btn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:76px;
   border:1px solid #e6e1fa;border-radius:16px;padding:12px 13px;background:linear-gradient(150deg,#fff,#f8f6ff);
   color:#3b3658;text-align:left;}
 .call-btn:active{transform:scale(.985);}
-.call-btn span{font-size:24px;line-height:1;}
 .call-btn b{font-size:13.5px;font-weight:800;}
 .call-btn small{font-size:10.5px;color:#8a86a8;line-height:1.35;}
 .call-btn[disabled]{opacity:.55;}
@@ -163,7 +160,6 @@ main{padding:16px 16px 0;}
 .praise-stamp-btn{width:100%;min-height:66px;border:1px solid #e8c66d;border-radius:16px;
   background:linear-gradient(110deg,#fff1bd,#ffe39a);color:#684b12;font-size:16px;font-weight:900;
   display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 3px 0 #e8cf91;}
-.praise-stamp-btn span{font-size:27px;}
 .praise-stamp-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #e8cf91;}
 .praise-stamp-btn[disabled]{opacity:.6;}
 
@@ -188,7 +184,6 @@ main{padding:16px 16px 0;}
 .voice-row{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:15px;margin-top:10px;background:#fdfcff;}
 .voice-row[hidden]{display:none;}
 .vr-head{display:flex;align-items:center;gap:10px;}
-.vr-emoji{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--accent-soft);}
 .vr-head b{display:block;font-size:14px;}
 .vr-head small{display:block;font-size:11.5px;color:var(--sub);margin-top:2px;}
 .vr-head small.on{color:var(--good);font-weight:700;}
@@ -197,11 +192,7 @@ main{padding:16px 16px 0;}
 
 /* ── 약속 쿠폰 ────────────────────────────────────── */
 .promise-form{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fffdf8;margin:10px 0 4px;}
-.emoji-pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
-.emoji-pick button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;}
-.emoji-pick button.on{border-color:var(--accent);background:var(--accent-soft);}
 .promise-row{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid #f3e3c8;border-radius:14px;background:#fff;margin-top:9px;}
-.promise-row .pemo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:20px;background:#fff6e3;flex:0 0 auto;}
 .promise-row .pbody{flex:1 1 auto;min-width:0;}
 .promise-row .ptitle{font-size:14px;font-weight:800;color:#4a3a22;word-break:keep-all;line-height:1.35;}
 .promise-row .psub{font-size:11.5px;color:#8b7857;margin-top:3px;line-height:1.45;word-break:keep-all;}
@@ -245,12 +236,10 @@ main{padding:16px 16px 0;}
 .claims-done .claim-row{opacity:.9;}
 
 /* ── 앱 연결 (v0.9.23: 좁은 폰에서도 안 깨지게 위아래 2단으로) ──────── */
-.slot-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 11px;align-items:center;
+.slot-row{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 11px;align-items:center;
   padding:13px 0;border-top:1px solid #f1eefb;}
 .slot-row:first-of-type{border-top:none;}
-.slot-row .semo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;
-  background:var(--accent-soft);grid-column:1;grid-row:1;}
-.slot-row .sbody{grid-column:2;grid-row:1;min-width:0;}
+.slot-row .sbody{grid-column:1;grid-row:1;min-width:0;}
 .slot-row .stitle{font-size:14.5px;font-weight:800;letter-spacing:-.01em;}
 .slot-row .scur{font-size:12px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .slot-row select{grid-column:1 / -1;grid-row:2;width:100%;max-width:none;margin-top:9px;min-height:44px;
@@ -273,7 +262,6 @@ main{padding:16px 16px 0;}
   justify-content:center;padding:20px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .lock-card{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:22px;
   padding:22px 18px 16px;box-shadow:0 14px 38px rgba(80,60,160,.14);text-align:center;}
-.lock-emoji{font-size:34px;line-height:1;}
 .lock-card h2{font-size:17px;margin:10px 0 6px;}
 .lock-card p.hint{font-size:12.5px;color:var(--sub);margin:0 0 14px;line-height:1.5;}
 .pin-dots{display:flex;justify-content:center;gap:12px;margin:6px 0 14px;}
@@ -357,7 +345,6 @@ main{padding:16px 16px 0;}
 .habit-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #f6ecd8;}
 .habit-acts{display:flex;gap:6px;flex:0 0 auto;margin-left:auto;}
 .habit-row:first-of-type{border-top:none;}
-.habit-emoji{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#fff3d6;flex:0 0 auto;}
 .habit-body{flex:1 1 120px;min-width:0;}
 .habit-body b{display:block;font-size:13.5px;color:#4a3a22;}
 .habit-body small{display:block;font-size:11px;color:#8b7857;margin-top:2px;}
@@ -416,7 +403,6 @@ main{padding:16px 16px 0;}
 .mini{font-size:12px;padding:8px 12px;}
 .call-grid{gap:10px;margin:14px 0 6px;}
 .call-btn{min-height:84px;border-radius:18px;padding:13px 14px;}
-.call-btn span{font-size:25px;}
 .call-btn b{font-size:14px;}
 .call-btn small{font-size:11px;}
 .praise-stamp-btn{min-height:70px;border-radius:17px;}
@@ -434,8 +420,6 @@ main{padding:16px 16px 0;}
 .sec-acc[open]>summary::after{content:'▴';}
 .sec-acc>summary:active{background:#faf8ff;}
 .sec-acc[open]>summary{border-bottom:1px solid #f1eefb;border-radius:20px 20px 0 0;}
-.sec-acc .sa-ico{width:32px;height:32px;flex:0 0 32px;border-radius:11px;display:grid;place-items:center;
-  background:#f4f1ff;font-size:17px;line-height:1;}
 .sec-acc .sa-title{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:800;color:var(--ink);
   letter-spacing:-.015em;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .sec-acc .sa-badge{flex:0 0 auto;max-width:42%;font-size:11px;font-weight:800;letter-spacing:-.01em;
@@ -457,7 +441,7 @@ main{padding:16px 16px 0;}
 .inner-acc .ia-body{padding:0 12px 12px;}
 .inner-acc .promise-form{border:none;background:transparent;padding:0;margin:0;}
 
-/* ══ 2026-12-04 · 퀵 타일 · 아이폰 설정형 목록 · 바텀시트 팝업 (web-build 20261204-33) ══
+/* ══ 2026-12-04 · 퀵 타일 · 아이폰 설정형 목록 · 바텀시트 팝업 (web-build 20261204-34) ══
    급한 제어는 위쪽 퀵 타일에서 한 번에, 나머지 세부 설정은 한 줄 목록 → 팝업.
    기존 카드는 DOM 그대로 두고 화면에서만 감춘다(자바스크립트가 목록 줄을 만든다). */
 .ios-title{font-size:12px;font-weight:800;color:#8b86a6;margin:14px 4px 8px;letter-spacing:.01em;}
@@ -470,8 +454,6 @@ body.guest .quick-bar,body.guest .quick-title{display:none;}
 .qtile:active{background:#faf8ff;}
 .qtile[disabled]{opacity:.6;}
 .qtile .qt-top{display:flex;align-items:center;gap:8px;min-width:0;}
-.qtile .qt-ico{width:28px;height:28px;flex:0 0 28px;border-radius:9px;display:grid;place-items:center;
-  background:#f4f1ff;font-size:15px;line-height:1;}
 .qtile .qt-name{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;letter-spacing:-.015em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .qtile .qt-sub{font-size:10.5px;color:#8b86a6;line-height:1.35;}
@@ -480,7 +462,6 @@ body.guest .quick-bar,body.guest .quick-title{display:none;}
 .qtile.qt-dark{background:linear-gradient(140deg,#3a3470,#5247c4);border-color:#4b3fc0;color:#fff;
   box-shadow:0 6px 18px rgba(75,63,192,.26);}
 .qtile.qt-dark:active{background:linear-gradient(140deg,#332e64,#4a3fb6);}
-.qtile.qt-dark .qt-ico{background:rgba(255,255,255,.16);}
 .qtile.qt-dark .qt-sub{color:#dcd8ff;}
 .qtile .toggle{width:46px;height:27px;}
 .qtile .toggle i{width:21px;height:21px;}
@@ -493,8 +474,6 @@ body.guest .quick-bar,body.guest .quick-title{display:none;}
   border:0;border-top:1px solid #ECEEF5;background:#fff;text-align:left;color:var(--ink);}
 .ios-row:first-child{border-top:0;}
 .ios-row:active{background:#f7f5ff;}
-.ios-row .sa-ico{width:30px;height:30px;flex:0 0 30px;border-radius:10px;display:grid;place-items:center;
-  background:#f4f1ff;font-size:16px;line-height:1;}
 .ios-row .sa-title{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:700;color:var(--ink);
   letter-spacing:-.015em;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .ios-row .sa-title small{display:block;font-size:10.5px;font-weight:500;color:#8b86a6;margin-top:1px;}
@@ -554,7 +533,7 @@ body.ios-open{overflow:hidden;}
       </div>
     </div>
     <!-- v0.9.23 · 6번째 탭(프리미엄)은 머리말 우측 배지로 — 나머지 5탭을 큼직하게 -->
-    <button class="tab premium-chip" type="button" data-ptab="premium" aria-label="프리미엄"><span>✦</span>프리미엄</button>
+    <button class="tab premium-chip" type="button" data-ptab="premium" aria-label="프리미엄">프리미엄</button>
   </div>
   <div class="summary-strip" id="summaryStrip">
     <div class="sum"><b id="sumStars">–</b><span>모은 별</span></div>
@@ -567,7 +546,7 @@ body.ios-open{overflow:hidden;}
   <section class="card device-card" id="deviceStatusCard" aria-label="태블릿 상태" hidden>
     <div class="dsc-head">
       <span class="presence-pill" id="presenceBadge" data-kind="off" role="status" hidden><span id="presenceText">태블릿 상태 확인 중</span></span>
-      <span class="battery-pill" id="batteryBadge" role="status" hidden><span id="batteryText">🔋 –</span></span>
+      <span class="battery-pill" id="batteryBadge" role="status" hidden><span id="batteryText">배터리 –</span></span>
     </div>
     <p class="dsc-now" id="deviceNow">–</p>
     <p class="dsc-meta" id="deviceMeta">오늘 사용 – · 마지막 확인 –</p>
@@ -577,34 +556,34 @@ body.ios-open{overflow:hidden;}
 
 <!-- 탭 바만 화면 위에 고정 — 머리말·요약·태블릿 카드는 자연스럽게 스크롤된다 -->
 <nav class="tabs" role="tablist" aria-label="부모님 메뉴">
-  <button class="tab on" type="button" role="tab" data-ptab="call" aria-selected="true"><span>📣</span>호출·칭찬</button>
-  <button class="tab" type="button" role="tab" data-ptab="time" aria-selected="false"><span>🕒</span>시간·취침</button>
-  <button class="tab" type="button" role="tab" data-ptab="wish" aria-selected="false"><span>🎙️</span>쿠폰·목소리</button>
-  <button class="tab" type="button" role="tab" data-ptab="acct" aria-selected="false"><span>⚙️</span>앱·계정</button>
-  <button class="tab" type="button" role="tab" data-ptab="report" aria-selected="false"><span>📊</span>리포트</button>
+  <button class="tab on" type="button" role="tab" data-ptab="call" aria-selected="true">호출·칭찬</button>
+  <button class="tab" type="button" role="tab" data-ptab="time" aria-selected="false">시간·취침</button>
+  <button class="tab" type="button" role="tab" data-ptab="wish" aria-selected="false">쿠폰·목소리</button>
+  <button class="tab" type="button" role="tab" data-ptab="acct" aria-selected="false">앱·계정</button>
+  <button class="tab" type="button" role="tab" data-ptab="report" aria-selected="false">리포트</button>
 </nav>
 
 <main>
-  <!-- 2026-12-04 · 급한 제어는 퀵 타일에서 한 번에 (web-build 20261204-33) -->
+  <!-- 2026-12-04 · 급한 제어는 퀵 타일에서 한 번에 (web-build 20261204-34) -->
   <p class="group-title quick-title">지금 바로 제어</p>
   <div class="quick-bar" id="quickBar" role="group" aria-label="지금 바로 제어">
     <button class="qtile qt-dark" id="screenOffBtn" type="button">
-      <span class="qt-top"><span class="qt-ico" aria-hidden="true">🌙</span><span class="qt-name">화면 끄기</span></span>
+      <span class="qt-top"><span class="qt-name">화면 끄기</span></span>
       <span class="qt-sub">태블릿 화면만 꺼요</span>
     </button>
     <div class="qtile qt-lock" id="qtLockTile" role="group" aria-label="지금 잠금">
-      <div class="qt-top"><span class="qt-ico" aria-hidden="true">🔒</span><span class="qt-name">지금 잠금</span></div>
+      <div class="qt-top"><span class="qt-name">지금 잠금</span></div>
       <div class="qt-foot">
         <span class="qt-sub" id="qtLockSub">꺼짐</span>
         <button class="toggle" id="remoteToggle" type="button" aria-pressed="false" aria-label="지금 잠금"><i></i></button>
       </div>
     </div>
     <button class="qtile" id="qtCall" type="button">
-      <span class="qt-top"><span class="qt-ico" aria-hidden="true">📣</span><span class="qt-name">유민이 부르기</span></span>
+      <span class="qt-top"><span class="qt-name">유민이 부르기</span></span>
       <span class="qt-sub">6가지 중 골라 보내요</span>
     </button>
     <button class="qtile" id="screenPeekBtn" type="button">
-      <span class="qt-top"><span class="qt-ico" aria-hidden="true">📷</span><span class="qt-name">지금 화면 보기</span></span>
+      <span class="qt-top"><span class="qt-name">지금 화면 보기</span></span>
       <span class="qt-sub">한 장 찍어 와요</span>
     </button>
   </div>
@@ -639,15 +618,15 @@ body.ios-open{overflow:hidden;}
   <!-- 가족 연결 (아직 우리 집 태블릿에 연결되지 않은 계정) -->
   <section class="panel" id="joinPanel" hidden>
     <div class="card" id="joinCard">
-      <h2>🏠 우리 집 태블릿 연결</h2>
-      <p class="hint">태블릿 <b>보호자 → 기기 설정 → 🏠 가족 연결</b>에 있는 6자리를 넣고, 내가 <b>엄마</b>인지 <b>아빠</b>인지 골라 주세요. 한 번만 하면 다음부터는 내 아이디로 들어와도 자동으로 이어져요.</p>
+      <h2>우리 집 태블릿 연결</h2>
+      <p class="hint">태블릿 <b>보호자 → 기기 설정 → 가족 연결</b>에 있는 6자리를 넣고, 내가 <b>엄마</b>인지 <b>아빠</b>인지 골라 주세요. 한 번만 하면 다음부터는 내 아이디로 들어와도 자동으로 이어져요.</p>
       <label class="field" id="joinCodeField"><span>가족 연결 코드 (6자리)</span><input id="joinCode" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="123456"></label>
       <p class="hint" id="joinOwnerHint" hidden>이 계정은 태블릿과 <b>같은 계정</b>이에요. 코드 없이 역할만 골라 주세요.</p>
       <div class="sender-row" style="border-top:none;margin-top:2px;padding-top:0;">
         <span class="label">내 역할</span>
         <div class="chiprow" id="joinRoleChips">
-          <button class="chipbtn" type="button" data-jrole="mom">👩 엄마</button>
-          <button class="chipbtn" type="button" data-jrole="dad">👨 아빠</button>
+          <button class="chipbtn" type="button" data-jrole="mom">엄마</button>
+          <button class="chipbtn" type="button" data-jrole="dad">아빠</button>
         </div>
       </div>
       <label class="field"><span>이름 (선택)</span><input id="joinName" type="text" maxlength="12" autocomplete="nickname" placeholder="엄마 / 아빠"></label>
@@ -663,7 +642,7 @@ body.ios-open{overflow:hidden;}
   <!-- ══════════ 1. 호출 · 칭찬 ══════════ -->
   <section class="panel" id="panelCall" hidden>
     <div class="card habit-card" id="habitCard" hidden>
-      <h2>🪥 생활 미션 확인</h2>
+      <h2>생활 미션 확인</h2>
       <p class="hint">유민이가 <b>다 했어요</b>를 눌렀어요. 잘했으면 별 1개를 주세요. 승인하면 유민이 태블릿에 별과 오늘 미션 기록이 바로 반영돼요.</p>
       <div id="habitList"></div>
       <p class="state" id="habitState"></p>
@@ -671,19 +650,18 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc" id="callCard" open>
       <summary>
-        <span class="sa-ico" aria-hidden="true">📣</span>
         <span class="sa-title">유민이 부르기</span>
         <span class="sa-badge" id="callBadge"></span>
       </summary>
       <div class="sa-body">
       <p class="hint">누르면 태블릿에 도래가 나타나고, <b>녹음해 둔 엄마·아빠 목소리</b>로 알려 줘요. 목소리가 없으면 다정한 목소리로 읽어 줘요.</p>
       <div class="call-grid" id="callGrid">
-        <button class="call-btn" type="button" data-call="meal" data-phrase="식탁으로 출동할 시간이야!"><span>🍚</span><b>밥 먹자</b><small>식탁으로 출동!</small></button>
-        <button class="call-btn" type="button" data-call="brush" data-phrase="반짝반짝 양치할 시간이야!"><span>🪥</span><b>양치하자</b><small>이를 반짝반짝</small></button>
-        <button class="call-btn" type="button" data-call="bed" data-phrase="이제 꿈나라로 출발할 시간이야!"><span>🌙</span><b>잘 시간이야</b><small>꿈나라 출발</small></button>
-        <button class="call-btn" type="button" data-call="come" data-phrase="엄마 아빠에게 와 줄래?"><span>🐾</span><b>이리 와</b><small>안아 줄게</small></button>
-        <button class="call-btn" type="button" data-call="clean" data-phrase="장난감 정리하고 도래랑 산책하자!"><span>🧺</span><b>정리하자</b><small>장난감 정리</small></button>
-        <button class="call-btn" type="button" data-call="wash" data-phrase="따뜻한 물로 씻고 파자!"><span>🛁</span><b>씻자</b><small>따뜻하게 씻고</small></button>
+        <button class="call-btn" type="button" data-call="meal" data-phrase="식탁으로 출동할 시간이야!" data-emoji="🍚"><b>밥 먹자</b><small>식탁으로 출동!</small></button>
+        <button class="call-btn" type="button" data-call="brush" data-phrase="반짝반짝 양치할 시간이야!" data-emoji="🪥"><b>양치하자</b><small>이를 반짝반짝</small></button>
+        <button class="call-btn" type="button" data-call="bed" data-phrase="이제 꿈나라로 출발할 시간이야!" data-emoji="🌙"><b>잘 시간이야</b><small>꿈나라 출발</small></button>
+        <button class="call-btn" type="button" data-call="come" data-phrase="엄마 아빠에게 와 줄래?" data-emoji="🐾"><b>이리 와</b><small>안아 줄게</small></button>
+        <button class="call-btn" type="button" data-call="clean" data-phrase="장난감 정리하고 도래랑 산책하자!" data-emoji="🧺"><b>정리하자</b><small>장난감 정리</small></button>
+        <button class="call-btn" type="button" data-call="wash" data-phrase="따뜻한 물로 씻고 파자!" data-emoji="🛁"><b>씻자</b><small>따뜻하게 씻고</small></button>
       </div>
       <div class="sender-row">
         <span class="label">보내는 사람</span>
@@ -699,9 +677,8 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc praise-card">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🏅</span>
         <span class="sa-title">칭찬 도장</span>
-        <span class="sa-badge" id="praiseBadge">⭐ 1</span>
+        <span class="sa-badge" id="praiseBadge">1개</span>
       </summary>
       <div class="sa-body">
       <p class="hint">태블릿에 칭찬 도장이 쾅 찍히고 폭죽이 터져요. 보너스 별은 바로 유민이 별이 돼요.</p>
@@ -709,28 +686,27 @@ body.ios-open{overflow:hidden;}
         <span class="label">보너스 별</span>
         <div class="chiprow" id="praiseBonusChips">
           <button class="chipbtn" type="button" data-bonus-star="0">없음</button>
-          <button class="chipbtn on" type="button" data-bonus-star="1">⭐ 1</button>
-          <button class="chipbtn" type="button" data-bonus-star="3">⭐ 3</button>
-          <button class="chipbtn" type="button" data-bonus-star="5">⭐ 5</button>
+          <button class="chipbtn on" type="button" data-bonus-star="1">1개</button>
+          <button class="chipbtn" type="button" data-bonus-star="3">3개</button>
+          <button class="chipbtn" type="button" data-bonus-star="5">5개</button>
         </div>
       </div>
-      <button class="praise-stamp-btn" type="button" id="praiseStampBtn" style="margin-top:12px;"><span>🏅</span>칭찬 도장 쾅!</button>
+      <button class="praise-stamp-btn" type="button" id="praiseStampBtn" style="margin-top:12px;">칭찬 도장 쾅!</button>
       <p class="state" id="praiseState"></p>
       </div>
     </details>
 
     <details class="card sec-acc">
       <summary>
-        <span class="sa-ico" aria-hidden="true">💌</span>
         <span class="sa-title">목소리 한마디 보내기</span>
         <span class="sa-badge" id="msgBadge"></span>
       </summary>
       <div class="sa-body">
       <p class="hint">짧게 녹음해 바로 보내요. 저장하지 않고 한 번만 들려줘요. (최대 5초)</p>
       <div class="rec-actions">
-        <button class="btn primary" id="recBtn" type="button">🎙️ 녹음</button>
+        <button class="btn primary" id="recBtn" type="button">녹음</button>
         <button class="btn" id="recStop" type="button" disabled>중지</button>
-        <button class="btn soft" id="recPlay" type="button" disabled>▶️ 미리 듣기</button>
+        <button class="btn soft" id="recPlay" type="button" disabled>미리 듣기</button>
         <button class="btn" id="recSend" type="button" disabled>보내기</button>
       </div>
       <p class="rec-state" id="recState" role="status">아직 녹음하지 않았어요.</p>
@@ -742,7 +718,6 @@ body.ios-open{overflow:hidden;}
   <section class="panel" id="panelTime" hidden>
     <details class="card sec-acc" id="sleepCard" open>
       <summary>
-        <span class="sa-ico" aria-hidden="true">🌙</span>
         <span class="sa-title">사용 시간 제한 · 취침</span>
         <span class="sa-badge" id="sleepBadge">21:00~07:00</span>
       </summary>
@@ -767,7 +742,6 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc" id="volCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🔊</span>
         <span class="sa-title">소리 크기 제한</span>
         <span class="sa-badge" id="volBadge">30%</span>
       </summary>
@@ -785,7 +759,6 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc" id="ytCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🎬</span>
         <span class="sa-title">유튜브 키즈</span>
         <span class="sa-badge" id="ytBadge">20분</span>
       </summary>
@@ -829,7 +802,6 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc" id="mapCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🌟</span>
         <span class="sa-title">별 지도</span>
         <span class="sa-badge" id="mapBadge">0/14</span>
       </summary>
@@ -847,7 +819,6 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc" id="eyeCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">👀</span>
         <span class="sa-title">눈 보호 <small>화면 거리 경고</small></span>
         <span class="sa-badge" id="eyeBadge">켜짐</span>
       </summary>
@@ -858,7 +829,7 @@ body.ios-open{overflow:hidden;}
         <button class="toggle" id="eyeToggle" type="button" aria-pressed="true" aria-label="눈 보호"><i></i></button>
       </div>
       <p class="badge-line" id="eyeLine">태블릿 상태 확인 중…</p>
-      <p class="hint" style="margin:6px 0 0;">처음 한 번은 태블릿에서 <b>카메라 권한</b>을 허용해야 해요. 태블릿 > 보호자 > 기기 설정 > 👀 눈 보호에서 허용할 수 있어요.</p>
+      <p class="hint" style="margin:6px 0 0;">처음 한 번은 태블릿에서 <b>카메라 권한</b>을 허용해야 해요. 태블릿 > 보호자 > 기기 설정 > 눈 보호에서 허용할 수 있어요.</p>
       </div>
     </details>
   </section>
@@ -867,7 +838,6 @@ body.ios-open{overflow:hidden;}
   <section class="panel" id="panelWish" hidden>
     <details class="card sec-acc" id="promiseCard" open>
       <summary>
-        <span class="sa-ico" aria-hidden="true">🤝</span>
         <span class="sa-title">약속 쿠폰</span>
         <span class="sa-badge" id="promiseBadge"></span>
       </summary>
@@ -877,19 +847,9 @@ body.ios-open{overflow:hidden;}
       <div id="pList"></div>
 
       <details class="inner-acc" id="promiseFormBox">
-        <summary><span aria-hidden="true">➕</span>새 약속 만들기</summary>
+        <summary>새 약속 만들기</summary>
         <div class="ia-body">
       <div class="promise-form">
-        <div class="emoji-pick" id="pEmojiChips" role="group" aria-label="약속 그림">
-          <button class="on" type="button" data-pemoji="🍦">🍦</button>
-          <button type="button" data-pemoji="🎠">🎠</button>
-          <button type="button" data-pemoji="🍿">🍿</button>
-          <button type="button" data-pemoji="🎡">🎡</button>
-          <button type="button" data-pemoji="🎲">🎲</button>
-          <button type="button" data-pemoji="📚">📚</button>
-          <button type="button" data-pemoji="🧸">🧸</button>
-          <button type="button" data-pemoji="🎁">🎁</button>
-        </div>
         <label class="field" style="margin-top:4px;"><span>약속 이름</span><input id="pTitle" type="text" maxlength="24" placeholder="예) 아이스크림 먹기"></label>
         <div class="row" style="border-top:none;padding-top:4px;">
           <div class="label">필요한 별<small>지금부터 이만큼 더 모으면 돼요</small></div>
@@ -921,7 +881,6 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc" id="voiceCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🎙️</span>
         <span class="sa-title" id="voiceTitle">엄마 · 아빠 목소리</span>
         <span class="sa-badge" id="voiceBadge"></span>
       </summary>
@@ -930,12 +889,11 @@ body.ios-open{overflow:hidden;}
 
       <div class="voice-row" data-voice="mom">
         <div class="vr-head">
-          <span class="vr-emoji" aria-hidden="true">👩</span>
           <div><b>엄마 목소리</b><small id="voiceStateMom">아직 저장하지 않았어요</small></div>
         </div>
         <div class="vr-btns">
-          <button class="btn primary" type="button" data-vrec="mom">🎙️ 녹음</button>
-          <button class="btn" type="button" data-vplay="mom" disabled>▶️ 듣기</button>
+          <button class="btn primary" type="button" data-vrec="mom">녹음</button>
+          <button class="btn" type="button" data-vplay="mom" disabled>듣기</button>
           <button class="btn soft" type="button" data-vsave="mom" disabled>저장</button>
           <button class="btn danger" type="button" data-vdel="mom" hidden>삭제</button>
         </div>
@@ -943,12 +901,11 @@ body.ios-open{overflow:hidden;}
 
       <div class="voice-row" data-voice="dad">
         <div class="vr-head">
-          <span class="vr-emoji" aria-hidden="true">👨</span>
           <div><b>아빠 목소리</b><small id="voiceStateDad">아직 저장하지 않았어요</small></div>
         </div>
         <div class="vr-btns">
-          <button class="btn primary" type="button" data-vrec="dad">🎙️ 녹음</button>
-          <button class="btn" type="button" data-vplay="dad" disabled>▶️ 듣기</button>
+          <button class="btn primary" type="button" data-vrec="dad">녹음</button>
+          <button class="btn" type="button" data-vplay="dad" disabled>듣기</button>
           <button class="btn soft" type="button" data-vsave="dad" disabled>저장</button>
           <button class="btn danger" type="button" data-vdel="dad" hidden>삭제</button>
         </div>
@@ -962,7 +919,6 @@ body.ios-open{overflow:hidden;}
   <section class="panel" id="panelAcct" hidden>
     <details class="card sec-acc" id="pushCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🔔</span>
         <span class="sa-title">잠금화면 알림</span>
         <span class="sa-badge" id="pushBadge"></span>
       </summary>
@@ -979,7 +935,6 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc" id="slotCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🧩</span>
         <span class="sa-title">홈 화면 앱 연결</span>
         <span class="sa-badge" id="slotBadge"></span>
       </summary>
@@ -992,18 +947,17 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc" id="updCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">⬆️</span>
         <span class="sa-title">태블릿 앱 업데이트</span>
         <span class="sa-badge" id="updBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint">태블릿에 깔린 별별 탐험대 앱 버전을 확인하고, 새 버전이 있으면 태블릿이 직접 내려받아 설치해요. <b>🚀 태블릿 자동 업데이트 실행</b>을 누르면 기기 소유자(키오스크) 태블릿은 확인 창 없이 바로 설치하고 앱이 다시 켜져요. (이번 버전은 태블릿에서 한 번만 직접 설치하면 돼요.)</p>
+      <p class="hint">태블릿에 깔린 별별 탐험대 앱 버전을 확인하고, 새 버전이 있으면 태블릿이 직접 내려받아 설치해요. <b>태블릿 자동 업데이트 실행</b>을 누르면 기기 소유자(키오스크) 태블릿은 확인 창 없이 바로 설치하고 앱이 다시 켜져요. (이번 버전은 태블릿에서 한 번만 직접 설치하면 돼요.)</p>
       <div class="upd-box">
         <span class="ver" id="updVer">–</span>
-        <button class="btn" id="updCheckBtn" type="button">🔄 업데이트 확인</button>
+        <button class="btn" id="updCheckBtn" type="button">업데이트 확인</button>
       </div>
       <div class="upd-box" style="margin-top:8px;">
-        <button class="btn primary" id="updAutoBtn" type="button" style="width:100%;margin-left:0;">🚀 태블릿 자동 업데이트 실행</button>
+        <button class="btn primary" id="updAutoBtn" type="button" style="width:100%;margin-left:0;">태블릿 자동 업데이트 실행</button>
       </div>
       <p class="badge-line" id="updLine"></p>
       <p class="state" id="updState"></p>
@@ -1012,7 +966,6 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc" id="mgmtCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">📱</span>
         <span class="sa-title">태블릿 앱 관리</span>
         <span class="sa-badge" id="mgmtBadge"></span>
       </summary>
@@ -1035,7 +988,6 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc" id="lockCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🔒</span>
         <span class="sa-title">부모님 화면 잠금</span>
         <span class="sa-badge" id="plockBadge"></span>
       </summary>
@@ -1065,7 +1017,6 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc" id="roleCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🏠</span>
         <span class="sa-title">가족 연결 · 내 역할</span>
         <span class="sa-badge" id="roleBadge"></span>
       </summary>
@@ -1075,8 +1026,8 @@ body.ios-open{overflow:hidden;}
       <div class="sender-row" style="border-top:none;margin-top:0;padding-top:0;">
         <span class="label">내 역할</span>
         <div class="chiprow" id="acctRoleChips">
-          <button class="chipbtn" type="button" data-arole="mom">👩 엄마</button>
-          <button class="chipbtn" type="button" data-arole="dad">👨 아빠</button>
+          <button class="chipbtn" type="button" data-arole="mom">엄마</button>
+          <button class="chipbtn" type="button" data-arole="dad">아빠</button>
         </div>
       </div>
       <p class="state" id="roleState" role="status"></p>
@@ -1085,7 +1036,6 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc" id="acctCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🔑</span>
         <span class="sa-title">계정</span>
         <span class="sa-badge" id="acctBadge"></span>
       </summary>
@@ -1113,7 +1063,6 @@ body.ios-open{overflow:hidden;}
   <section class="panel" id="panelReport" hidden>
     <details class="card sec-acc" id="repCard" open>
       <summary>
-        <span class="sa-ico" aria-hidden="true">📊</span>
         <span class="sa-title">이번 달 사용</span>
         <span class="sa-badge" id="repMonthBadge"></span>
       </summary>
@@ -1138,7 +1087,6 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc" id="repDaysCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">📅</span>
         <span class="sa-title">날짜별 자세히</span>
         <span class="sa-badge" id="repDaysBadge"></span>
       </summary>
@@ -1154,7 +1102,6 @@ body.ios-open{overflow:hidden;}
 
     <details class="card sec-acc" id="repMonthsCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🗓️</span>
         <span class="sa-title">월별</span>
         <span class="sa-badge" id="repMonthsBadge"></span>
       </summary>
@@ -1170,7 +1117,7 @@ body.ios-open{overflow:hidden;}
   <section class="panel" id="panelPremium" hidden>
     <div class="card" id="premiumAccessCard" style="border-color:#ded5ff;background:linear-gradient(145deg,#fff,#f7f4ff);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <h2>✦ 별별 탐험대 프리미엄</h2>
+        <h2>별별 탐험대 프리미엄</h2>
         <span id="premiumStatusBadge" style="font-size:11px;font-weight:800;border-radius:99px;padding:5px 10px;background:#f0edf8;color:#77718e;">무료 이용 중</span>
       </div>
       <p class="hint" id="premiumStatusText">보호자 통합 관리 기능을 준비하고 있어요.</p>
@@ -1198,7 +1145,6 @@ body.ios-open{overflow:hidden;}
 <!-- 화면 잠금 -->
 <div id="lockBox" class="hide" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
   <div class="lock-card">
-    <div class="lock-emoji" aria-hidden="true">🔒</div>
     <h2 id="lockTitle">부모님 화면이 잠겨 있어요</h2>
     <p class="hint" id="lockHint">Face ID 또는 지문으로 열어 주세요.</p>
     <button class="btn primary" id="lockBioBtn" type="button">Face ID / 지문으로 열기</button>
@@ -1226,7 +1172,7 @@ body.ios-open{overflow:hidden;}
 <div class="shot-open" id="shotOpen" hidden role="dialog" aria-modal="true" aria-labelledby="shotTitle">
   <div class="shot-card">
     <div class="shot-head">
-      <h2 id="shotTitle">📷 태블릿 지금 화면</h2>
+      <h2 id="shotTitle">태블릿 지금 화면</h2>
       <button class="shot-close" id="shotClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="shot-frame" id="shotFrame">
@@ -1261,7 +1207,7 @@ body.ios-open{overflow:hidden;}
 </div>
 
 <script>
-/* ══ 2026-12-04 · 아이폰 설정형 그룹 목록 + 바텀시트 팝업 (web-build 20261204-33) ══
+/* ══ 2026-12-04 · 아이폰 설정형 그룹 목록 + 바텀시트 팝업 (web-build 20261204-34) ══
    각 탭의 카드(details.sec-acc)는 DOM 그대로 두고 화면에서만 감춘 뒤,
    한 줄 목록 버튼을 만들어 누르면 카드 본문(.sa-body)을 팝업으로 옮겨 띄운다.
    id·입력값·이벤트 리스너·동기화 함수는 하나도 건드리지 않는다. */
@@ -1623,7 +1569,7 @@ body.ios-open{overflow:hidden;}
     return (u && u.id) ? String(u.id) : '';
   }
   function roleLabel(role) {
-    return role === 'mom' ? '👩 엄마' : (role === 'dad' ? '👨 아빠' : '');
+    return role === 'mom' ? '엄마' : (role === 'dad' ? '아빠' : '');
   }
   /* 배지에는 이모지 없이 (헤더 아이콘과 겹치지 않게) */
   function roleWord(role) {
@@ -1946,15 +1892,15 @@ body.ios-open{overflow:hidden;}
     if (num(r.endsAt, 0) > Date.now()) {
       line += ' · 지금 보는 중 (약 ' + Math.ceil((num(r.endsAt, 0) - Date.now()) / 60000) + '분 남음)';
     }
-    if (settings && settings.remoteLock) line += ' · 🔒 지금 잠금';
+    if (settings && settings.remoteLock) line += ' · 지금 잠금';
     $('syncLine').textContent = line;
   }
 
   /* ── 태블릿 상태 배지 ─────────────────────────────────
      태블릿이 book.presence 에 남긴 값을 읽어 한 줄로 보여 준다.
-     · 🟢 온라인 · 활동    — 75초 안에 하트비트(25초 주기)가 왔을 때
-     · 🔵 앱 이용 중 · 앱  — 외부 학습·유튜브 앱이 화면을 덮고 있을 때
-     · ⚫ 오프라인 (N분 전) — 화면이 꺼졌거나 기록이 오래됐을 때 */
+     · 온라인 · 활동    — 75초 안에 하트비트(25초 주기)가 왔을 때
+     · 앱 이용 중 · 앱  — 외부 학습·유튜브 앱이 화면을 덮고 있을 때
+     · 오프라인 (N분 전) — 화면이 꺼졌거나 기록이 오래됐을 때 */
   var PRESENCE_FRESH = 75000;
   var PRESENCE_AWAY_MAX = 25 * 60 * 1000;
   function presenceAgo(ms) {
@@ -1995,9 +1941,8 @@ body.ios-open{overflow:hidden;}
     pill.hidden = false;
     if (card) card.hidden = false;
     var v = presenceView();
-    var mark = !v ? '⚫ ' : (v.kind === 'on' ? '🟢 ' : (v.kind === 'app' ? '🔵 ' : '⚫ '));
     pill.setAttribute('data-kind', v ? v.kind : 'off');
-    txt.textContent = mark + (v ? v.text : '오프라인 (기록 없음)');
+    txt.textContent = v ? v.text : '오프라인 (기록 없음)';
     renderDeviceStatus(v);
     renderBattery();
   }
@@ -2069,20 +2014,20 @@ body.ios-open{overflow:hidden;}
       else if (u.pending && age < 60000) line.textContent = '태블릿이 업데이트를 확인하는 중이에요…';
       else if (u.pending) line.textContent = '태블릿이 아직 답하지 않았어요 · 태블릿이 켜져 있고 인터넷이 되는지 확인해 주세요.';
       else if (u.ok === false) line.textContent = u.error || '업데이트를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
-      else if (u.hasUpdate) line.textContent = '새 버전 v' + (u.latest || '?') + '이 있어요 · 🚀 태블릿 자동 업데이트 실행을 눌러 주세요.';
+      else if (u.hasUpdate) line.textContent = '새 버전 v' + (u.latest || '?') + '이 있어요 · 태블릿 자동 업데이트 실행을 눌러 주세요.';
       else line.textContent = '지금이 최신이에요' + (u.checkedAt ? ' · ' + timeLabel(u.checkedAt) + ' 확인' : '');
     }
     if (btn) {
       var waiting = !!(u && u.pending && age < 45000);
       btn.disabled = waiting;
-      btn.textContent = waiting ? '확인 중…' : '🔄 업데이트 확인';
+      btn.textContent = waiting ? '확인 중…' : '업데이트 확인';
     }
     if (autoBtn) {
       autoBtn.disabled = busyPhase;
       autoBtn.textContent = busyPhase
         ? (u.phase === 'downloading' ? '내려받는 중… ' + pct + '%'
           : (u.phase === 'installing' ? '설치하는 중…' : '확인 중…'))
-        : '🚀 태블릿 자동 업데이트 실행';
+        : '태블릿 자동 업데이트 실행';
     }
   }
 
@@ -2117,7 +2062,7 @@ body.ios-open{overflow:hidden;}
   }
   function peekFailText(reason) {
     var r = String(reason || '');
-    if (r === 'permission') return '태블릿에서 화면 보기 권한이 꺼져 있어요.<br>태블릿 보호자 → 기기 설정 → 📷 화면 보기에서 <b>화면 보기 권한 켜기</b>를 눌러 주세요.';
+    if (r === 'permission') return '태블릿에서 화면 보기 권한이 꺼져 있어요.<br>태블릿 보호자 → 기기 설정 → 화면 보기에서 <b>화면 보기 권한 켜기</b>를 눌러 주세요.';
     if (r === 'screen_off') return '태블릿 화면이 꺼져 있어요.<br>태블릿을 켜 둔 뒤 다시 <b>지금 화면 보기</b>를 눌러 주세요.';
     if (r === 'no_app') return '태블릿 앱에서만 화면을 볼 수 있어요.<br>(지금은 브라우저로 열린 화면이에요)';
     if (r === 'unsupported') return '이 태블릿(안드로이드 버전)에서는 화면을 찍을 수 없어요.';
@@ -2226,7 +2171,7 @@ body.ios-open{overflow:hidden;}
     var min = Math.max(0, Math.round((Date.now() - Number(e.at)) / 60000));
     var when = min < 2 ? '방금' : (min < 60 ? min + '분 전' : Math.round(min / 60) + '시간 전');
     if (String(e.perm || '') !== 'granted') {
-      el.textContent = '태블릿 카메라 권한이 없어 동작하지 않아요 · 태블릿 > 보호자 > 기기 설정 > 👀 눈 보호에서 허용해 주세요.';
+      el.textContent = '태블릿 카메라 권한이 없어 동작하지 않아요 · 태블릿 > 보호자 > 기기 설정 > 눈 보호에서 허용해 주세요.';
       return;
     }
     if (!e.overlay) {
@@ -2370,7 +2315,7 @@ body.ios-open{overflow:hidden;}
         };
         mr.start();
         rec.active = true;
-        recStateMsg('🔴 녹음 중… 5초 뒤 자동으로 멈춰요.', 'rec');
+        recStateMsg('녹음 중… 5초 뒤 자동으로 멈춰요.', 'rec');
         renderVoices();
         rec.timer = setTimeout(stopRec, 5000);
       })
@@ -2407,7 +2352,7 @@ body.ios-open{overflow:hidden;}
     var list = settings ? settings.promises : [];
     setAccBadge('promiseBadge', list.length ? '진행 ' + list.length + '개' : '없음', list.length ? 'on' : 'off');
     if (!list.length) {
-      box.innerHTML = '<p class="hint" style="margin:8px 0 0;">아직 정한 약속이 없어요. 아래 ➕ 새 약속 만들기에서 첫 약속을 만들어 주세요.</p>';
+      box.innerHTML = '<p class="hint" style="margin:8px 0 0;">아직 정한 약속이 없어요. 아래 새 약속 만들기에서 첫 약속을 만들어 주세요.</p>';
       return;
     }
     var stars = num(book && book.stars, 0);
@@ -2417,8 +2362,6 @@ body.ios-open{overflow:hidden;}
       var paid = !!p.doneAt;
       var row = document.createElement('div');
       row.className = 'promise-row';
-      var em = document.createElement('div');
-      em.className = 'pemo'; em.textContent = p.emoji || '🎁';
       var body = document.createElement('div');
       body.className = 'pbody';
       var t = document.createElement('div');
@@ -2447,7 +2390,7 @@ body.ios-open{overflow:hidden;}
       delBtn.type = 'button'; delBtn.className = 'mini'; delBtn.textContent = '삭제';
       delBtn.addEventListener('click', function () { removePromise(p.id); });
       act.appendChild(delBtn);
-      row.appendChild(em); row.appendChild(body); row.appendChild(act);
+      row.appendChild(body); row.appendChild(act);
       box.appendChild(row);
     });
   }
@@ -2527,8 +2470,6 @@ body.ios-open{overflow:hidden;}
   function claimRow(r, done, promises) {
     var row = document.createElement('div');
     row.className = 'claim-row';
-    var em = document.createElement('span');
-    em.textContent = r.emoji || '🎁';
     var grow = document.createElement('div');
     grow.className = 'grow';
     var name = document.createElement('div');
@@ -2537,7 +2478,7 @@ body.ios-open{overflow:hidden;}
     var small = document.createElement('small');
     small.textContent = timeLabel(r.time) + (r.kind === 'promise' ? '' : ' · 쿠폰 ' + (r.tickets || 1) + '장');
     grow.appendChild(name); grow.appendChild(small);
-    row.appendChild(em); row.appendChild(grow);
+    row.appendChild(grow);
     if (done) {
       var tag = document.createElement('span');
       tag.className = 'claim-tag';
@@ -2708,11 +2649,11 @@ body.ios-open{overflow:hidden;}
   }
 
   var SLOTS = [
-    { key: 'hangul', emoji: '✏️', title: '한글' },
-    { key: 'math', emoji: '🔢', title: '수학' },
-    { key: 'lang', emoji: '🔤', title: '언어' },
-    { key: 'library', emoji: '📚', title: '도서관' },
-    { key: 'reward', emoji: '🎬', title: '유튜브 키즈 (보상)' }
+    { key: 'hangul', title: '한글' },
+    { key: 'math', title: '수학' },
+    { key: 'lang', title: '언어' },
+    { key: 'library', title: '도서관' },
+    { key: 'reward', title: '유튜브 키즈 (보상)' }
   ];
   function renderSlots() {
     var box = $('appSlots');
@@ -2724,8 +2665,6 @@ body.ios-open{overflow:hidden;}
       var cur = slots[slot.key] || { name: '', pkg: '' };
       var row = document.createElement('div');
       row.className = 'slot-row';
-      var em = document.createElement('div');
-      em.className = 'semo'; em.textContent = slot.emoji;
       var body = document.createElement('div');
       body.className = 'sbody';
       var t = document.createElement('div');
@@ -2754,7 +2693,7 @@ body.ios-open{overflow:hidden;}
         next[slot.key] = { name: name, pkg: pkg };
         push({ slots: next }, pkg ? slot.title + ' 칸에 ' + name + ' 연결했어요' : slot.title + ' 칸 연결을 풀었어요');
       });
-      row.appendChild(em); row.appendChild(body); row.appendChild(sel);
+      row.appendChild(body); row.appendChild(sel);
       box.appendChild(row);
     });
     if ($('appState')) {
@@ -2784,7 +2723,7 @@ body.ios-open{overflow:hidden;}
     pill.hidden = false;
     var low = b.level <= 20 && !b.charging;
     pill.setAttribute('data-low', low ? '1' : '0');
-    txt.textContent = '🔋 ' + Math.round(b.level) + '%' + (b.charging ? ' ⚡충전 중' : (low ? ' 충전 필요' : ''));
+    txt.textContent = '배터리 ' + Math.round(b.level) + '%' + (b.charging ? ' · 충전 중' : (low ? ' · 충전 필요' : ''));
   }
 
   /* ── 최대 볼륨 상한 ───────────────────────────────────── */
@@ -2803,11 +2742,11 @@ body.ios-open{overflow:hidden;}
     }
     var parts = [];
     if (dev.isDeviceOwner) {
-      parts.push('✔ 기기 소유자(키오스크) — 설치 차단·앱 숨김·제거가 실제로 적용돼요.');
+      parts.push('기기 소유자(키오스크) — 설치 차단·앱 숨김·제거가 실제로 적용돼요.');
     } else {
-      parts.push('⚠ 이 태블릿은 기기 소유자로 설정되어 있지 않아 설치 차단·앱 숨김·제거가 실제로는 적용되지 않아요(런처 목록에서만 감춰요).');
+      parts.push('이 태블릿은 기기 소유자로 설정되어 있지 않아 설치 차단·앱 숨김·제거가 실제로는 적용되지 않아요(런처 목록에서만 감춰요).');
     }
-    parts.push(usageOk ? '✔ 사용 정보 접근 허용됨 — 사용 시간이 쌓여요.' : '⚠ 사용 정보 접근이 꺼져 있어 사용 시간이 비어 있을 수 있어요.');
+    parts.push(usageOk ? '사용 정보 접근 허용됨 — 사용 시간이 쌓여요.' : '사용 정보 접근이 꺼져 있어 사용 시간이 비어 있을 수 있어요.');
     el.className = 'badge-line' + (!dev.isDeviceOwner || !usageOk ? ' warn' : '');
     el.textContent = parts.join(' ');
   }
@@ -2938,9 +2877,6 @@ body.ios-open{overflow:hidden;}
     pend.slice(0, 6).forEach(function (r) {
       var row = document.createElement('div');
       row.className = 'habit-row';
-      var em = document.createElement('span');
-      em.className = 'habit-emoji';
-      em.textContent = r.emoji || '🪥';
       var body = document.createElement('div');
       body.className = 'habit-body';
       var t = document.createElement('b');
@@ -2952,7 +2888,7 @@ body.ios-open{overflow:hidden;}
       var ok = document.createElement('button');
       ok.type = 'button';
       ok.className = 'btn habit-ok';
-      ok.textContent = '👍 잘했어요 · 별 1개 주기';
+      ok.textContent = '잘했어요 · 별 1개 주기';
       ok.addEventListener('click', function () { decideHabit(r.id, 'ok', ok); });
       var no = document.createElement('button');
       no.type = 'button';
@@ -2963,7 +2899,6 @@ body.ios-open{overflow:hidden;}
       acts.className = 'habit-acts';
       acts.appendChild(ok);
       acts.appendChild(no);
-      row.appendChild(em);
       row.appendChild(body);
       row.appendChild(acts);
       box.appendChild(row);
@@ -3066,7 +3001,7 @@ body.ios-open{overflow:hidden;}
       var list = Object.prototype.toString.call(d.apps) === '[object Array]' ? d.apps : [];
       apps.textContent = list.length
         ? list.slice(0, 6).map(function (a) {
-            return (a.n || a.p || '앱') + ' ' + fmtDur(a.s) + (a.c === 'video' ? ' 🎬' : (a.c === 'edu' ? ' 📚' : ''));
+            return (a.n || a.p || '앱') + ' ' + fmtDur(a.s);
           }).join(' · ')
         : '앱별 기록 없음';
       row.appendChild(head);
@@ -3739,7 +3674,7 @@ body.ios-open{overflow:hidden;}
     ensureToken().then(function () {
       return req('POST', '/functions/v1/send-parent-push', {
         familyId: getFamilyId(), kind: 'test',
-        title: '🔔 테스트 알림', body: '이 알림이 잠금화면에 보이면 설정이 끝났어요!'
+        title: '테스트 알림', body: '이 알림이 잠금화면에 보이면 설정이 끝났어요!'
       });
     }).then(function (res) {
       var sent = res && typeof res.sent === 'number' ? res.sent : 0;
@@ -3757,16 +3692,16 @@ body.ios-open{overflow:hidden;}
     setAccBadge('pushBadge', !supported ? '지원 안 함' : (on ? '켜짐' : (perm === 'denied' ? '차단됨' : '꺼짐')),
       !supported ? 'off' : (on ? 'on' : (perm === 'denied' ? 'warn' : 'off')));
     if (!supported) {
-      line.textContent = '🔕 이 브라우저는 잠금화면 알림을 지원하지 않아요.';
+      line.textContent = '이 브라우저는 잠금화면 알림을 지원하지 않아요.';
       btn.hidden = true; test.hidden = true;
     } else if (on) {
-      line.textContent = '🔔 켜짐 · 이 폰으로 잠금화면 알림이 와요.';
+      line.textContent = '켜짐 · 이 폰으로 잠금화면 알림이 와요.';
       btn.textContent = '알림 끄기'; btn.hidden = false; test.hidden = false;
     } else if (perm === 'denied') {
-      line.textContent = '🔕 알림이 차단되어 있어요 · 아이폰 설정 > 알림에서 별별 탐험대를 허용해 주세요.';
+      line.textContent = '알림이 차단되어 있어요 · 아이폰 설정 > 알림에서 별별 탐험대를 허용해 주세요.';
       btn.textContent = '알림 켜기'; btn.hidden = false; test.hidden = false;
     } else {
-      line.textContent = pushInfo.ready ? '🔕 꺼짐 · 알림을 켜면 잠금화면에 와요.' : '확인 중…';
+      line.textContent = pushInfo.ready ? '꺼짐 · 알림을 켜면 잠금화면에 와요.' : '확인 중…';
       btn.textContent = '알림 켜기'; btn.hidden = false; test.hidden = false;
     }
     btn.disabled = !!pushInfo.busy;
@@ -3920,7 +3855,7 @@ body.ios-open{overflow:hidden;}
     praiseChips[ps].addEventListener('click', function () {
       draft.praiseStars = Number(this.getAttribute('data-bonus-star')) || 0;
       for (var k = 0; k < praiseChips.length; k++) praiseChips[k].classList.toggle('on', praiseChips[k] === this);
-      setAccBadge('praiseBadge', draft.praiseStars ? '⭐ ' + draft.praiseStars : '없음', draft.praiseStars ? '' : 'off');
+      setAccBadge('praiseBadge', draft.praiseStars ? draft.praiseStars + '개' : '없음', draft.praiseStars ? '' : 'off');
     });
   }
 
@@ -3941,7 +3876,7 @@ body.ios-open{overflow:hidden;}
       btn.disabled = true;
       sendCommand({
         kind: 'preset', preset: this.getAttribute('data-call'),
-        text: phrase, emoji: this.querySelector('span') ? this.querySelector('span').textContent : '🐶'
+        text: phrase, emoji: this.getAttribute('data-emoji') || '🐶'
       }, '호출을 태블릿으로 보냈어요').then(function (ok) {
         btn.disabled = false;
         $('callState').textContent = ok ? draft.sender + ' 호출을 보냈어요. 태블릿이 온라인이면 10초 안에 울려요.' : '';
@@ -4018,13 +3953,6 @@ body.ios-open{overflow:hidden;}
   });
 
   /* ── 약속 쿠폰 ────────────────────────────────────────── */
-  var pEmojiBtns = document.querySelectorAll('#pEmojiChips [data-pemoji]');
-  for (var pe = 0; pe < pEmojiBtns.length; pe++) {
-    pEmojiBtns[pe].addEventListener('click', function () {
-      draft.emoji = this.getAttribute('data-pemoji') || '🎁';
-      for (var k = 0; k < pEmojiBtns.length; k++) pEmojiBtns[k].classList.toggle('on', pEmojiBtns[k] === this);
-    });
-  }
   var pSteps = document.querySelectorAll('[data-pstep]');
   for (var pst = 0; pst < pSteps.length; pst++) {
     pSteps[pst].addEventListener('click', function () {

@@ -603,7 +603,6 @@ h1,h2,h3,p{margin:0}
   display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;
   border-radius:14px;background:linear-gradient(160deg,#f7f5ff,#fdfcff);border:1px solid #ece9fa;
 }
-.gs-ico{font-size:17px;line-height:1}
 .gs-item b{font-family:var(--display);font-size:16px;font-weight:400;color:#3f3670;line-height:1.1}
 .gs-item small{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.2}
 
@@ -2015,8 +2014,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 #guardianSheet .sec-acc>summary:hover{background:#faf8ff}
 #guardianSheet .sec-acc>summary:active{background:#f7f4ff}
 #guardianSheet .sec-acc[open]>summary{border-bottom:1px solid #f1eefb;border-radius:20px 20px 0 0}
-#guardianSheet .sa-ico{width:32px;height:32px;flex:0 0 32px;border-radius:11px;display:grid;place-items:center;
-  background:#f4f1ff;font-size:17px;line-height:1}
 #guardianSheet .sa-title{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:800;color:var(--ink);
   letter-spacing:-.015em;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #guardianSheet .sa-badge{flex:0 0 auto;max-width:44%;font-size:11px;font-weight:800;letter-spacing:-.01em;
@@ -2035,11 +2032,10 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 @media (max-width:640px){
   #guardianSheet .sec-acc>summary{padding:12px 15px;min-height:54px;gap:9px}
   #guardianSheet .sa-title{font-size:13.5px}
-  #guardianSheet .sa-ico{width:29px;height:29px;flex:0 0 29px;border-radius:10px;font-size:15px}
   #guardianSheet .sa-badge{font-size:10.5px;padding:3px 8px;max-width:40%}
   #guardianSheet .sa-body{padding:4px 16px 16px}
 }
-/* ══ 2026-12-04 · 보호자 화면 퀵 타일 · 한 줄 목록 · 팝업 (web-build 20261204-33) ═════════════
+/* ══ 2026-12-04 · 보호자 화면 퀵 타일 · 한 줄 목록 · 팝업 (web-build 20261204-34) ═════════════
    모바일 2열 / 태블릿 가로 4열 퀵 타일로 급한 기기 제어를 빼고,
    나머지는 부모앱과 같은 한 줄 목록 → 바텀시트 팝업으로 연다. */
 #guardianSheet .g-sec-title{font-size:12px;font-weight:800;color:#8b90a3;letter-spacing:.01em;margin:2px 0 -4px}
@@ -2048,8 +2044,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 #guardianSheet .gq{display:flex;flex-direction:column;gap:8px;min-height:98px;padding:12px 13px;
   border:1px solid #e7e2f6;border-radius:16px;background:#fff;box-shadow:0 3px 12px rgba(80,60,160,.05)}
 #guardianSheet .gq-top{display:flex;align-items:center;gap:7px;min-width:0}
-#guardianSheet .gq-ico{width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;
-  background:#f4f1ff;font-size:14px;line-height:1}
 #guardianSheet .gq-name{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;letter-spacing:-.015em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 #guardianSheet .gq .sa-badge{font-size:10px;padding:3px 7px;max-width:52%}
@@ -2737,10 +2731,10 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   <div class="sheet-top">
     <button class="icon-btn" id="guardianClose" type="button" aria-label="닫기">✕</button>
     <div class="sheet-top-text">
-      <strong id="guardianTitle">🔒 보호자 · 기기 설정</strong>
+      <strong id="guardianTitle">보호자 · 기기 설정</strong>
       <small>인터넷 · 계정 · 앱 업데이트 · 화면 고정</small>
     </div>
-    <span class="counter" id="guardianStars">⭐ 0</span>
+    <span class="counter" id="guardianStars">0개</span>
   </div>
   </div>
 
@@ -2751,7 +2745,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
       <!-- 2026-12-03 · 카드는 한 줄 아코디언 목록(sec-acc). 태블릿에서 자주 만지는 화면 고정·와이파이만 펼쳐 둔다. -->
       <div class="card g-card g-note" id="coreParentNote">
-        <h3>📱 상세 관리는 부모님 폰에서 해요</h3>
+        <h3>상세 관리는 부모님 폰에서 해요</h3>
         <p class="g-hint">시간 제한·취침 잠금·유튜브 키즈 시간·별 선물·약속 쿠폰·앱 연결은 부모님 폰 화면(<b>parent.html</b>)에서 한 번에 바꿔요. 이 태블릿에는 아이가 만져서는 안 되는 <b>기기 설정만</b> 남겼어요.</p>
         <div class="g-actions">
           <button class="btn soft" id="coreParentLink" type="button">부모님 폰 주소 복사</button>
@@ -2759,12 +2753,12 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <p class="g-state" id="coreParentState" role="status"></p>
       </div>
 
-      <!-- 2026-12-04 · 급한 기기 제어는 위쪽 퀵 타일에서 바로 (web-build 20261204-33) -->
+      <!-- 2026-12-04 · 급한 기기 제어는 위쪽 퀵 타일에서 바로 (web-build 20261204-34) -->
       <p class="g-sec-title">지금 바로 제어</p>
       <div class="g-quick" id="gQuickBar" role="group" aria-label="지금 바로 제어">
         <div class="gq" id="gqPin">
           <div class="gq-top">
-            <span class="gq-ico" aria-hidden="true">📌</span>
+            
             <span class="gq-name">화면 고정</span>
             <span class="sa-badge" id="pinBadge"></span>
           </div>
@@ -2775,7 +2769,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         </div>
         <div class="gq" id="gqNet">
           <div class="gq-top">
-            <span class="gq-ico" aria-hidden="true">📶</span>
+            
             <span class="gq-name">와이파이 · 인터넷</span>
             <span class="sa-badge" id="netBadge"></span>
           </div>
@@ -2788,7 +2782,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         </div>
         <div class="gq" id="gqPeek">
           <div class="gq-top">
-            <span class="gq-ico" aria-hidden="true">📷</span>
+            
             <span class="gq-name">부모님 폰 화면 보기</span>
             <span class="sa-badge" id="peekBadge"></span>
           </div>
@@ -2800,7 +2794,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         </div>
         <div class="gq" id="gqCast">
           <div class="gq-top">
-            <span class="gq-ico" aria-hidden="true">📺</span>
+            
             <span class="gq-name">TV 화면 연결</span>
             <span class="sa-badge" id="castBadge"></span>
           </div>
@@ -2815,7 +2809,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       <!-- v0.9.24 · 👀 눈 보호 (화면 거리 경고) -->
       <details class="card g-card sec-acc" id="coreEyeCard">
         <summary>
-          <span class="sa-ico" aria-hidden="true">👀</span>
           <span class="sa-title">눈 보호 (화면 거리 경고)</span>
           <span class="sa-badge" id="eyeBadge"></span>
         </summary>
@@ -2831,7 +2824,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
       <details class="card g-card sec-acc" id="accountCard">
         <summary>
-          <span class="sa-ico" aria-hidden="true">🔑</span>
           <span class="sa-title">계정</span>
           <span class="sa-badge" id="acctBadge"></span>
         </summary>
@@ -2847,7 +2839,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
       <details class="card g-card sec-acc" id="gSecFam">
         <summary>
-          <span class="sa-ico" aria-hidden="true">🏠</span>
           <span class="sa-title">가족 연결 · 동기화</span>
           <span class="sa-badge" id="famBadge">부모님 폰과 기록 맞추기</span>
         </summary>
@@ -2858,18 +2849,17 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
       <details class="card g-card sec-acc" id="appUpdateCard">
         <summary>
-          <span class="sa-ico" aria-hidden="true">⬆️</span>
           <span class="sa-title">앱 업데이트</span>
           <span class="sa-badge" id="updBadge">확인 중</span>
         </summary>
         <div class="sa-body">
-          <p class="g-hint">태블릿에 깔린 앱 버전을 확인하고, 새 버전이 있으면 여기서 바로 내려받아 설치해요. 화면은 웹에서 자동으로 새로 받아요. <b>🚀 원격 자동 업데이트</b>는 부모님 폰에서도 실행할 수 있어요.</p>
+          <p class="g-hint">태블릿에 깔린 앱 버전을 확인하고, 새 버전이 있으면 여기서 바로 내려받아 설치해요. 화면은 웹에서 자동으로 새로 받아요. <b>원격 자동 업데이트</b>는 부모님 폰에서도 실행할 수 있어요.</p>
           <div class="upd-line">
             <span class="upd-ver" id="appVersionLabel">앱 버전 확인 중…</span>
             <button class="btn" id="appUpdateCheck" type="button">앱 업데이트 확인</button>
           </div>
           <div class="g-actions" style="margin-top:8px;">
-            <button class="btn primary" id="appUpdateAuto" type="button">🚀 지금 원격 자동 업데이트</button>
+            <button class="btn primary" id="appUpdateAuto" type="button">지금 원격 자동 업데이트</button>
           </div>
           <p class="g-state" id="appUpdateState" role="status"></p>
           <p class="g-state" id="voiceState" role="status" hidden></p>
@@ -2884,7 +2874,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
     <div class="g-panel" id="gPanelStudy" data-gpanel="study" role="tabpanel" aria-label="학습 관리" hidden>
     <details class="card g-card sec-acc g-note-green">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🌟</span>
         <span class="sa-title">1년 맞춤 학습 관리</span>
         <span class="sa-badge"></span>
       </summary>
@@ -2896,24 +2885,22 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
     <details class="card g-card sec-acc g-summary" id="gSummaryCard" open>
       <summary>
-        <span class="sa-ico" aria-hidden="true">📊</span>
         <span class="sa-title">오늘의 기록</span>
         <span class="sa-badge" id="sumBadge"></span>
       </summary>
       <div class="sa-body">
         <div class="gs-grid">
-          <div class="gs-item"><span class="gs-ico" aria-hidden="true">⭐</span><b id="gsStars">0</b><small>모은 별</small></div>
-          <div class="gs-item"><span class="gs-ico" aria-hidden="true">🌟</span><b id="gsPlaced">0/14</b><small>별 지도</small></div>
-          <div class="gs-item"><span class="gs-ico" aria-hidden="true">📅</span><b id="gsToday">0/2</b><small>오늘 모은 별</small></div>
-          <div class="gs-item"><span class="gs-ico" aria-hidden="true">🎁</span><b id="gsGift">0</b><small>선물 별</small></div>
-          <div class="gs-item"><span class="gs-ico" aria-hidden="true">🎟️</span><b id="gsTickets">0</b><small>소원 쿠폰</small></div>
+          <div class="gs-item"><b id="gsStars">0</b><small>모은 별</small></div>
+          <div class="gs-item"><b id="gsPlaced">0/14</b><small>별 지도</small></div>
+          <div class="gs-item"><b id="gsToday">0/2</b><small>오늘 모은 별</small></div>
+          <div class="gs-item"><b id="gsGift">0</b><small>선물 별</small></div>
+          <div class="gs-item"><b id="gsTickets">0</b><small>소원 쿠폰</small></div>
         </div>
       </div>
     </details>
 
     <details class="card g-card sec-acc" id="weekFocusCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🗓️</span>
         <span class="sa-title">이번 주 집중 과목 (2개 선택)</span>
         <span class="sa-badge" id="wfBadge"></span>
       </summary>
@@ -2921,13 +2908,13 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <p class="g-hint">학습 탭 <b>오늘의 추천</b>에 이 두 과목이 한 주 동안 고정으로 나와요. 아이가 두 과목을 차례로 하면 오늘 보상(2회)도 저절로 채워져요.</p>
         <p class="wf-range" id="weekFocusRange">이번 주</p>
         <div class="chips" id="weekFocusChips" role="group" aria-label="이번 주 집중 과목">
-          <button class="chip" type="button" data-wf="0">✏️ 한글 별</button>
-          <button class="chip" type="button" data-wf="1">🔢 수학 별</button>
-          <button class="chip" type="button" data-wf="2">🔤 영어 별</button>
-          <button class="chip" type="button" data-wf="3">🎨 그림 별</button>
+          <button class="chip" type="button" data-wf="0">한글 별</button>
+          <button class="chip" type="button" data-wf="1">수학 별</button>
+          <button class="chip" type="button" data-wf="2">영어 별</button>
+          <button class="chip" type="button" data-wf="3">그림 별</button>
         </div>
         <div class="g-actions">
-          <button class="btn" id="weekFocusAuto" type="button">↺ 자동 추천으로 되돌리기</button>
+          <button class="btn" id="weekFocusAuto" type="button">자동 추천으로 되돌리기</button>
           <span class="g-state" id="weekFocusState" role="status"></span>
         </div>
         <p class="wf-note" id="weekFocusNote">다른 과목을 누르면 먼저 고른 과목이 빠지고 새 과목이 들어와요. 다음 주가 되면 주차에 맞춰 자동으로 다시 골라요.</p>
@@ -2936,7 +2923,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
     <details class="card g-card sec-acc" id="childInfoCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🧒</span>
         <span class="sa-title">아이 정보</span>
         <span class="sa-badge" id="childBadge"></span>
       </summary>
@@ -2957,9 +2943,9 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <div class="field">
           <span>연령대 (학습 난이도 기준)</span>
           <div class="chips" id="ageChips" role="group" aria-label="연령대">
-            <button class="chip" type="button" data-age="0">🌱 3~4세 (입문)</button>
-            <button class="chip" type="button" data-age="1">🌿 5~6세 (기초)</button>
-            <button class="chip" type="button" data-age="2">🌳 7+세 (심화)</button>
+            <button class="chip" type="button" data-age="0">3~4세 (입문)</button>
+            <button class="chip" type="button" data-age="1">5~6세 (기초)</button>
+            <button class="chip" type="button" data-age="2">7+세 (심화)</button>
           </div>
         </div>
         <div class="field">
@@ -2980,7 +2966,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
     <details class="card g-card sec-acc" id="progressCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">📈</span>
         <span class="sa-title">진도 설정 (테스트용)</span>
         <span class="sa-badge"></span>
       </summary>
@@ -2996,14 +2981,13 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
           </div>
         </div>
         <div class="g-actions">
-          <button class="btn" id="previewToggle" type="button">🔓 모든 강 미리보기 열기</button>
+          <button class="btn" id="previewToggle" type="button">모든 강 미리보기 열기</button>
         </div>
       </div>
     </details>
 
     <details class="card g-card sec-acc" id="dailyCapCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🔆</span>
         <span class="sa-title">하루 별 모으기 상한</span>
         <span class="sa-badge" id="capBadge"></span>
       </summary>
@@ -3021,7 +3005,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
     <details class="card g-card sec-acc" id="giftCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🎁</span>
         <span class="sa-title">별 선물하기</span>
         <span class="sa-badge" id="giftLeftBadge"></span>
       </summary>
@@ -3031,11 +3014,11 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <div class="field">
           <span>별 개수</span>
           <div class="chips" id="giftCountChips" role="group" aria-label="별 개수">
-            <button class="chip" type="button" data-gift="1">⭐ 1</button>
-            <button class="chip" type="button" data-gift="2">⭐ 2</button>
-            <button class="chip" type="button" data-gift="3">⭐ 3</button>
-            <button class="chip" type="button" data-gift="4">⭐ 4</button>
-            <button class="chip" type="button" data-gift="5">⭐ 5</button>
+            <button class="chip" type="button" data-gift="1">1개</button>
+            <button class="chip" type="button" data-gift="2">2개</button>
+            <button class="chip" type="button" data-gift="3">3개</button>
+            <button class="chip" type="button" data-gift="4">4개</button>
+            <button class="chip" type="button" data-gift="5">5개</button>
           </div>
         </div>
         <div class="field">
@@ -3047,10 +3030,10 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         </div>
         <label class="field">
           <span>응원 문구</span>
-          <input id="giftMsgInput" type="text" maxlength="40" placeholder="유민아 오늘도 최고! 💕">
+          <input id="giftMsgInput" type="text" maxlength="40" placeholder="유민아 오늘도 최고!">
         </label>
         <div class="g-actions">
-          <button class="btn amber" id="sendGift" type="button">🎁 별 선물 보내기</button>
+          <button class="btn amber" id="sendGift" type="button">별 선물 보내기</button>
           <span class="g-state" id="giftState" role="status"></span>
         </div>
       </div>
@@ -3058,7 +3041,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
     <details class="card g-card sec-acc" id="couponNewCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🎟️</span>
         <span class="sa-title">소원 목록 만들기</span>
         <span class="sa-badge" id="couponCountBadge"></span>
       </summary>
@@ -3071,9 +3053,9 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <div class="field">
           <span>필요한 소원 쿠폰</span>
           <div class="chips" id="couponTicketChips" role="group" aria-label="필요한 소원 쿠폰">
-            <button class="chip" type="button" data-ticket="1">🎟️ 1장</button>
-            <button class="chip" type="button" data-ticket="2">🎟️ 2장</button>
-            <button class="chip" type="button" data-ticket="3">🎟️ 3장</button>
+            <button class="chip" type="button" data-ticket="1">1장</button>
+            <button class="chip" type="button" data-ticket="2">2장</button>
+            <button class="chip" type="button" data-ticket="3">3장</button>
           </div>
         </div>
         <div class="g-actions">
@@ -3086,7 +3068,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
     <details class="card g-card sec-acc" id="couponAskCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🙋</span>
         <span class="sa-title">아이가 연 소원 쿠폰</span>
         <span class="sa-badge" id="askBadge"></span>
       </summary>
@@ -3099,7 +3080,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
     <div class="g-panel" id="gPanelDrawer" data-gpanel="drawer" role="tabpanel" aria-labelledby="gTabDrawer" hidden>
     <details class="card g-card sec-acc" id="appDrawerCard" open>
       <summary>
-        <span class="sa-ico" aria-hidden="true">🗂️</span>
         <span class="sa-title">보호자 앱 서랍</span>
         <span class="sa-badge" id="drawerBadge"></span>
       </summary>
@@ -3119,7 +3099,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
     <details class="card g-card sec-acc" id="guardAuthCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🔐</span>
         <span class="sa-title">보호자 잠금</span>
         <span class="sa-badge" id="guardBadge"></span>
       </summary>
@@ -3133,7 +3112,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
     <details class="card g-card sec-acc" id="sleepCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🌙</span>
         <span class="sa-title">사용 시간 제한</span>
         <span class="sa-badge" id="sleepBadge"></span>
       </summary>
@@ -3158,7 +3136,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
     <details class="card g-card sec-acc" id="launcherAdminCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🧩</span>
         <span class="sa-title">런처 앱 연결</span>
         <span class="sa-badge" id="gsAppsSub">홈 4칸</span>
       </summary>
@@ -3170,7 +3147,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
     <details class="card g-card sec-acc" id="voiceCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🎙️</span>
         <span class="sa-title">따라 말하기 녹음</span>
         <span class="sa-badge" id="voiceBadge"></span>
       </summary>
@@ -3181,7 +3157,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
     <details class="card g-card sec-acc danger" id="resetCard">
       <summary>
-        <span class="sa-ico" aria-hidden="true">🧹</span>
         <span class="sa-title">별 기록 초기화</span>
         <span class="sa-badge"></span>
       </summary>
@@ -5375,7 +5350,7 @@ var ART_ORDER = [
     var els = document.querySelectorAll('.kid-name');
     for (var i = 0; i < els.length; i++) els[i].textContent = label;
     var gm = $('giftMsgInput');
-    if (gm) gm.setAttribute('placeholder', vocative(state.name) + ' 오늘도 최고! 💕');
+    if (gm) gm.setAttribute('placeholder', vocative(state.name) + ' 오늘도 최고!');
     var cn = $('childNameInput');
     if (cn) cn.setAttribute('placeholder', state.name);
     document.title = '별별 탐험대 · ' + state.name;
@@ -6069,7 +6044,7 @@ var ART_ORDER = [
 
   function renderHeader() {
     $('starCount').textContent = availableStars();
-    $('guardianStars').textContent = '⭐ ' + availableStars();
+    $('guardianStars').textContent = availableStars() + '개';
     applyKidNames();
   }
 
@@ -7522,18 +7497,18 @@ var ART_ORDER = [
   /* 유민이 홈 4칸을 정하는 '런처 앱 연결'과는 다른, 어른용 전체 앱 목록이다.
      안드로이드 앱에서는 설치된 앱 전체, 웹 브라우저에서는 대표 앱 예시로 보여 준다. */
   var DRAWER_SAMPLES = [
-    { label: '설정', pkg: 'com.android.settings', emoji: '⚙️' },
-    { label: 'Chrome', pkg: 'com.android.chrome', emoji: '🌐' },
-    { label: 'YouTube', pkg: 'com.google.android.youtube', emoji: '📺' },
-    { label: 'Play 스토어', pkg: 'com.android.vending', emoji: '🛍️' },
-    { label: '카메라', pkg: 'com.android.camera', emoji: '📷' },
-    { label: '계산기', pkg: 'com.android.calculator2', emoji: '🧮' },
-    { label: '갤러리', pkg: 'com.android.gallery3d', emoji: '🖼️' },
-    { label: '시계', pkg: 'com.android.deskclock', emoji: '⏰' },
-    { label: '윙크', pkg: 'com.wink.coin', emoji: '🐣' },
-    { label: '토도한글', pkg: 'com.todotos.hangul', emoji: '✏️' },
-    { label: '토도수학', pkg: 'com.todotos.math', emoji: '🔢' },
-    { label: '밀리의서재', pkg: 'com.millie.themillie', emoji: '📚' }
+    { label: '설정', pkg: 'com.android.settings' },
+    { label: 'Chrome', pkg: 'com.android.chrome' },
+    { label: 'YouTube', pkg: 'com.google.android.youtube' },
+    { label: 'Play 스토어', pkg: 'com.android.vending' },
+    { label: '카메라', pkg: 'com.android.camera' },
+    { label: '계산기', pkg: 'com.android.calculator2' },
+    { label: '갤러리', pkg: 'com.android.gallery3d' },
+    { label: '시계', pkg: 'com.android.deskclock' },
+    { label: '윙크', pkg: 'com.wink.coin' },
+    { label: '토도한글', pkg: 'com.todotos.hangul' },
+    { label: '토도수학', pkg: 'com.todotos.math' },
+    { label: '밀리의서재', pkg: 'com.millie.themillie' }
   ];
   var drawerQuery = '';
 
@@ -7711,7 +7686,7 @@ var ART_ORDER = [
         $('couponNameInput').value = c.name;
         var chips = $('couponTicketChips').querySelectorAll('[data-ticket]');
         for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('on', Number(chips[i].getAttribute('data-ticket')) === c.tickets);
-        $('addCoupon').textContent = '💾 수정 저장';
+        $('addCoupon').textContent = '수정 저장';
         $('couponState').textContent = '"' + c.name + '" 쿠폰을 고치는 중이에요.';
       });
       row.appendChild(edit);
@@ -7761,7 +7736,7 @@ var ART_ORDER = [
   });
 
   function renderProgressPanel() {
-    $('previewToggle').textContent = state.preview ? '🔒 모든 강 미리보기 끄기' : '🔓 모든 강 미리보기 열기';
+    $('previewToggle').textContent = state.preview ? '모든 강 미리보기 끄기' : '모든 강 미리보기 열기';
     $('previewToggle').classList.toggle('on', state.preview);
 
     var caps = $('dailyCapChips').querySelectorAll('[data-cap]');
@@ -10474,7 +10449,7 @@ var ART_ORDER = [
     saveState();
     renderAll();
     $('giftState').textContent = giftForm.from + '의 별 ' + giftForm.count + '개를 보냈어요!';
-    toast('🎁 별 ' + giftForm.count + '개를 보냈어요!');
+    toast('별 ' + giftForm.count + '개를 보냈어요!');
   });
 
   /* ── 보호자: 진도 · 하루 상한 ───────────────────────── */
@@ -10496,7 +10471,7 @@ var ART_ORDER = [
     state.preview = !state.preview;
     saveState();
     renderGuardian();
-    toast(state.preview ? '🔓 모든 강을 열었어요 (테스트용)' : '🔒 잠금 규칙으로 돌아갔어요');
+    toast(state.preview ? '모든 강을 열었어요 (테스트용)' : '잠금 규칙으로 돌아갔어요');
   });
   $('jumpSub').addEventListener('change', function () {
     var sub = SUBJECTS[Number(this.value) || 0];
@@ -13649,7 +13624,7 @@ var ART_ORDER = [
 })();
 </script>
 <script>
-/* ══ 2026-12-04 · 보호자 기기 설정 — 한 줄 목록 + 바텀시트 팝업 (web-build 20261204-33) ══
+/* ══ 2026-12-04 · 보호자 기기 설정 — 한 줄 목록 + 바텀시트 팝업 (web-build 20261204-34) ══
    기존 카드(details.sec-acc)는 DOM 그대로 두고 화면에서만 감춘 뒤,
    한 줄 목록을 만들어 누르면 카드 본문(.sa-body)을 팝업으로 옮겨 띄운다. */
 (function () {

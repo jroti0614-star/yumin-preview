@@ -346,10 +346,10 @@
       'parent.sumMap': 'Star map',
       'parent.sumLearn': 'Studied today',
       'parent.sumCoupon': 'Wish coupons',
-      'parent.tab.call': 'Call·Praise',
-      'parent.tab.time': 'Time·Bedtime',
-      'parent.tab.wish': 'Coupons·Voice',
-      'parent.tab.acct': 'App·Account',
+      'parent.tab.call': 'Calls',
+      'parent.tab.time': 'Limits',
+      'parent.tab.wish': 'Coupons',
+      'parent.tab.acct': 'Account',
       'parent.tab.report': 'Report',
       'parent.quickTitle': 'Quick controls',
       'parent.qtScreenOff': 'Screen off',
@@ -625,6 +625,22 @@
     nodes = scope.querySelectorAll('[data-i18n-title]');
     for (var m = 0; m < nodes.length; m++) setAttr(nodes[m], 'title', 'data-i18n-title');
     syncPickers(scope);
+    syncLangBadges(scope);
+  }
+
+  /* 언어 선택 줄 오른쪽 배지(한국어 / English)를 지금 언어에 맞춘다.
+     data-lang-badge 를 단 요소는 어디에 있든 같이 맞춰진다. */
+  function langLabel(code) {
+    for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === code) return LANGS[i].label;
+    return LANGS[0].label;
+  }
+  function syncLangBadges(scope) {
+    var nodes = (scope || document).querySelectorAll('[data-lang-badge]');
+    for (var i = 0; i < nodes.length; i++) {
+      var label = langLabel(current);
+      if (nodes[i].textContent !== label) nodes[i].textContent = label;
+      nodes[i].setAttribute('data-lang-now', current);
+    }
   }
 
   /* 언어 고르기 버튼(data-lang-set)의 켜짐 표시를 지금 언어에 맞춘다 */

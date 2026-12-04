@@ -107,6 +107,16 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
   line-height:1.2;letter-spacing:-.02em;white-space:nowrap;
   transition:background .16s,color .16s,border-color .16s,box-shadow .16s;}
 .tab.on{background:#fff;color:#4b3fc0;border-color:#e0d9fb;box-shadow:0 2px 10px rgba(90,70,180,.1);}
+/* ── 2026-12-04 · 영어 탭 라벨이 칸 폭을 넘어 서로 겹치던 문제 ───────
+   영문 라벨은 한국어보다 길어 390px 폰에서 5칸 폭(약 71px)을 넘겼고,
+   nowrap 이라 옆 칸 글자 위로 그려져 글씨가 깨져 보였다.
+   라벨 자체를 짧게 바꾸고(i18n.js), 영어일 때만 ① 칸 폭을 정확히 1/5로
+   고정하고(minmax(0,1fr) — 내용이 넓어도 칸이 늘지 않는다) ② 넘치면
+   두 줄로 접히게 해서 어떤 길이의 글자도 이웃 칸과 절대 겹치지 않게 한다.
+   한국어(ko)는 이 규칙의 영향을 받지 않는다 — 기존 레이아웃 그대로. */
+html[data-lang="en"] .tabs{grid-template-columns:repeat(5,minmax(0,1fr));}
+html[data-lang="en"] .tab{white-space:normal;overflow-wrap:anywhere;
+  padding-left:3px;padding-right:3px;line-height:1.18;letter-spacing:-.025em;}
 /* 머리말 우측 프리미엄 버튼 — 실제 스타일은 아래 2026-12-04-36 블록에 있다.
    (탭이 아니라 바텀시트 팝업을 여는 버튼이다) */
 /* ── 로그인 전(body.guest) — 머리말 로고·제목만 남기고 요약·탭·프리미엄 배지를 숨긴다 ──
@@ -588,7 +598,7 @@ body.pm-open{overflow:hidden;}
 .pm-btns{display:grid;gap:8px;margin-top:14px;}
 .pm-btns .btn{width:100%;}
 </style>
-<script src="i18n.js?v=20261204-39"></script>
+<script src="i18n.js?v=20261204-40"></script>
 </head>
 <body class="guest">
 
@@ -987,6 +997,25 @@ body.pm-open{overflow:hidden;}
 
   <!-- ══════════ 4. 앱 · 계정 ══════════ -->
   <section class="panel" id="panelAcct" hidden>
+    <!-- 2026-12-04 · 언어 선택을 앱·계정 탭 맨 위 한 줄로 꺼낸다.
+         (예전에는 ‘계정’ 카드 안쪽에만 있어 찾기 어려웠다) -->
+    <details class="card sec-acc" id="langCard">
+      <summary>
+        <span class="sa-title" data-i18n="parent.acct.langTitle">언어 / Language</span>
+        <span class="sa-badge" id="langBadge" data-lang-badge>한국어</span>
+      </summary>
+      <div class="sa-body">
+      <p class="hint" data-i18n="parent.acct.langHint">부모님 폰 화면의 안내 글자를 한국어와 English 중에서 고를 수 있어요. 유민이 태블릿의 학습 화면은 한국어 그대로예요.</p>
+      <div class="field">
+        <span data-i18n="common.language">언어</span>
+        <div class="chiprow" role="group" aria-label="언어">
+          <button class="chipbtn" type="button" data-lang-set="ko">한국어</button>
+          <button class="chipbtn" type="button" data-lang-set="en">English</button>
+        </div>
+      </div>
+      </div>
+    </details>
+
     <details class="card sec-acc" id="pushCard">
       <summary>
         <span class="sa-title" data-i18n="parent.acct.pushTitle">잠금화면 알림</span>
@@ -1514,6 +1543,16 @@ body.pm-open{overflow:hidden;}
       if (ttl) r.__i18nSrc.setAttribute('data-ios-title', String(ttl.textContent || '').replace(/\s+/g, ' ').trim());
     }
     if (window.ByeolI18n) { try { window.ByeolI18n.applyI18n(document); window.ByeolI18n.translateDynamic(document.body); } catch (e) {} }
+    /* 팝업이 열린 채로 언어를 바꾸면(언어 줄에서 바로 바꾸는 경우) 제목이
+       #iosSheetTitle 의 기본값 '설정'으로 돌아가므로, 그 카드의 지금 제목으로 다시 맞춘다 */
+    if (open && titleEl) {
+      var live = null;
+      for (var j = 0; j < rows.length; j++) {
+        if (rows[j].__i18nSrc === open.src) { live = rows[j].querySelector('.sa-title'); break; }
+      }
+      var name = live ? String(live.textContent || '') : (open.src && open.src.getAttribute('data-ios-title')) || '';
+      if (name.trim()) titleEl.textContent = name.replace(/\s+/g, ' ').trim();
+    }
   });
   /* 지금 잠금 퀵 타일 문구는 설정이 바뀔 때마다 맞춘다 */
   var lockSub = document.getElementById('qtLockSub');

@@ -1,11 +1,11 @@
 {
-  "versionCode": 34,
-  "versionName": "0.9.25",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.25-debug.apk",
-  "sha256": "45bd8893b646df42e076cee598d40505c9ef71d49c4d6587ef82f3a82df6e556",
-  "sizeBytes": 18244198,
-  "publishedAt": "2026-12-03T10:35:24+09:00",
-  "notes": "👀 눈 보호가 훨씬 가벼워졌어요 — 가까이 있으면 1.2초마다 다시 확인하고, 뒤로 물러나면 0.35초 만에 안내가 닫혀요(최대 12초 → 약 1.5초). 사진은 작은 크기(480px)로 한 번만 찍고 바로 지워 카메라·CPU 부담을 줄였어요. 태블릿 가로 화면에서는 학습 앱 타일과 시계가 더 크게 보이고, 홈에 있던 중복 앱 서랍·보호자 버튼은 정리했어요. 보호자 확인 키패드는 누르는 즉시 입력되고, 홈의 '오늘의 학습' 카드는 뺐어요. · versionCode 34 / versionName 0.9.25",
+  "versionCode": 35,
+  "versionName": "0.9.26",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.26-debug.apk",
+  "sha256": "94170ccb2bddca99fccd7d75424c107f72d1e91774a4cbfda619cbb7e9c8cb5d",
+  "sizeBytes": 18728553,
+  "publishedAt": "2026-12-04T13:43:42+09:00",
+  "notes": "🛡️ 화면 위 '공부방' 돌아가기 버튼이 도래 미니 배지로 새로워졌어요. 흰 바탕에 도래 아이콘과 '← 공부방' 글자가 있고, 평소에는 화면 가장자리에 아이콘만 살짝 보이게 숨어 있어요. 숨은 버튼을 톡 누르면 쏙 나오고, 살짝 눌러서는 공부방으로 나가지 않아요 — 1.5초 꾹 누르면 도래 아이콘 둘레에 보라색 고리가 차오르며 진동과 함께 공부방으로 돌아갑니다. 버튼은 끌어서 옮길 수 있고, 태블릿을 돌리거나 화면 크기·해상도가 달라져도 화면 밖으로 나가지 않아요. · versionCode 35 / versionName 0.9.26",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.25-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.26-debug.apk"
 }

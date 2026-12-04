@@ -78,7 +78,7 @@ h1,h2,h3,p{margin:0}
   padding:11px 20px;
   display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
-.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 auto}
 .brand-mark{
   width:40px;height:40px;flex:0 0 40px;border-radius:13px;
   display:block;object-fit:cover;
@@ -86,8 +86,8 @@ h1,h2,h3,p{margin:0}
   box-shadow:0 8px 18px -8px rgba(52,96,190,.55);
 }
 .brand-text{display:flex;flex-direction:column;min-width:0}
-.brand-text strong{font-family:var(--display);font-size:19px;line-height:1.15;letter-spacing:-.2px}
-.brand-text small{font-size:11.5px;color:var(--muted);margin-top:1px}
+.brand-text strong{font-family:var(--display);font-size:19px;line-height:1.15;letter-spacing:-.2px;word-break:normal;overflow-wrap:break-word}
+.brand-text small{font-size:11.5px;color:var(--muted);margin-top:1px;word-break:normal;overflow-wrap:break-word;line-height:1.3}
 .top-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .star-pill{
   display:inline-flex;align-items:center;gap:5px;
@@ -2043,7 +2043,9 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
    나머지는 부모앱과 같은 한 줄 목록 → 바텀시트 팝업으로 연다. */
 #guardianSheet .g-sec-title{font-size:12px;font-weight:800;color:#8b90a3;letter-spacing:.01em;margin:2px 0 -4px}
 #guardianSheet .g-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-@media (min-width:820px){#guardianSheet .g-quick{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#guardianSheet .g-quick>*:last-child{grid-column:1/-1}
+@media (min-width:820px){#guardianSheet .g-quick{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #guardianSheet .g-quick>*:last-child{grid-column:auto}}
 #guardianSheet .gq{display:flex;flex-direction:column;gap:8px;min-height:98px;padding:12px 13px;
   border:1px solid #e7e2f6;border-radius:16px;background:#fff;box-shadow:0 3px 12px rgba(80,60,160,.05)}
 #guardianSheet .gq-top{display:flex;align-items:center;gap:7px;min-width:0}
@@ -2359,7 +2361,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 }
 </style>
 <script src="sync.js?v=20261203-25"></script>
-<script src="i18n.js?v=20261205-43"></script>
+<script src="i18n.js?v=20261205-44"></script>
 </head>
 <body>
 
@@ -2929,18 +2931,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
           <p class="g-state" id="netDetail" role="status"></p>
           <button class="btn" id="netSettingsBtn" type="button" hidden>태블릿 설정 열기</button>
         </div>
-        <div class="gq" id="gqPeek">
-          <div class="gq-top">
-            
-            <span class="gq-name" data-i18n="kid.guardian.peekTile">부모님 폰 화면 보기</span>
-            <span class="sa-badge" id="peekBadge"></span>
-          </div>
-          <div class="gq-foot">
-            <span class="gq-state"><small id="gScreenPermState">확인 중…</small></span>
-            <button class="btn" id="gScreenPermBtn" type="button">화면 보기 권한 켜기</button>
-          </div>
-          <p class="g-state" id="gScreenState" role="status"></p>
-        </div>
         <div class="gq" id="gqCast">
           <div class="gq-top">
             
@@ -2981,7 +2971,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
           <span class="sa-badge" id="eyeBadge"></span>
         </summary>
         <div class="sa-body">
-          <p class="g-hint" data-i18n-html="kid.guardian.eyeBody"><span class="kid-name">유민이</span>가 화면에 얼굴을 너무 가까이 대면 도래가 나와서 <b>한 걸음 뒤로 물러나 볼까요?</b> 하고 알려 줘요. 10초에 한 번 얼굴이 얼마나 크게 보이는지만 확인하고, 사진은 <b>저장하거나 보내지 않아요</b>. 켜고 끄는 것은 부모님 폰 <b>시간·취침</b> 탭에서 해요.</p>
+          <p class="g-hint" data-i18n-html="kid.guardian.eyeBody"><span class="kid-name">유민이</span>가 화면에 얼굴을 너무 가까이 대면 도래가 나와서 <b>한 걸음 뒤로 물러나 볼까요?</b> 하고 알려 줘요. 1분에 한 번 얼굴이 얼마나 크게 보이는지만 확인하고, 사진은 <b>저장하거나 보내지 않아요</b>. 켜고 끄는 것은 부모님 폰 <b>시간·취침</b> 탭에서 해요.</p>
           <div class="upd-line">
             <span class="upd-ver">지금 상태<small id="eyeStateLabel">확인 중…</small></span>
             <button class="btn" id="eyePermBtn" type="button" data-i18n="kid.guardian.eyeAllow">카메라 허용</button>
@@ -10264,16 +10254,6 @@ var ART_ORDER = [
     }
     var st = $('netSettingsBtn');
     if (st) st.hidden = !(window.YuminLauncherBridge && typeof window.YuminLauncherBridge.launchApp === 'function');
-    /* v0.9.22: 화면 보기 권한(접근성) 상태 */
-    var peek = bridgeJson(callBridge('screenCaptureState', []));
-    var peekEl = $('gScreenPermState');
-    var peekBtn = $('gScreenPermBtn');
-    if (peekEl) {
-      if (!peek) peekEl.textContent = '웹 미리보기 · 앱에서만 쓸 수 있어요';
-      else if (peek.ready) peekEl.textContent = '켜짐 · 조용한 화면 캡처 가능';
-      else peekEl.textContent = '꺼짐 · 한 번만 켜 주세요';
-    }
-    if (peekBtn) peekBtn.textContent = (peek && peek.ready) ? '권한 설정 열기' : '화면 보기 권한 켜기';
   }
   function gSay(id, msg, kind) {
     var el = $(id);
@@ -10343,22 +10323,6 @@ var ART_ORDER = [
 
     window.addEventListener('online', renderCoreGuardian);
     window.addEventListener('offline', renderCoreGuardian);
-
-    /* v0.9.22: 화면 보기 권한(접근성 설정) 열기 */
-    var permBtn = $('gScreenPermBtn');
-    if (permBtn) permBtn.addEventListener('click', function () {
-      var bridge = window.YuminLauncherBridge;
-      if (!bridge || typeof bridge.openScreenCaptureSettings !== 'function') {
-        gSay('gScreenState', '웹 미리보기에서는 열 수 없어요. 태블릿 앱에서 열어 주세요.');
-        return;
-      }
-      var ok = false;
-      try { ok = !!bridge.openScreenCaptureSettings(); } catch (e) { ok = false; }
-      gSay('gScreenState', ok
-        ? '접근성 설정을 열었어요. 목록에서 “별별 탐험대 화면 보기”를 찾아 켜 주세요.'
-        : '설정을 열지 못했어요. 태블릿 설정 > 접근성에서 직접 켜 주세요.', ok ? '' : 'err');
-      setTimeout(function () { renderCoreGuardian(); }, 1200);
-    });
 
     /* v0.9.22: TV 화면 연결(무선 미러링) — 기기 기본 캐스트 화면 열기 */
     var castBtn = $('gCastBtn');
@@ -10432,12 +10396,6 @@ var ART_ORDER = [
     if (/연결됨/.test(t)) accBadge('netBadge', '연결됨', 'on');
     else if (/끊/.test(t)) accBadge('netBadge', '끊김', 'warn');
     else accBadge('netBadge', '확인 중', 'off');
-    /* 📷 부모님 폰에서 화면 보기 */
-    t = accTxt('gScreenPermState');
-    if (/켜짐/.test(t)) accBadge('peekBadge', '허용됨', 'on');
-    else if (/꺼짐/.test(t)) accBadge('peekBadge', '설정 필요', 'warn');
-    else if (/웹/.test(t)) accBadge('peekBadge', '앱에서만', 'off');
-    else accBadge('peekBadge', '확인 중', 'off');
     /* 👀 눈 보호 */
     t = accTxt('eyeStateLabel');
     if (/켜짐/.test(t)) accBadge('eyeBadge', /가까/.test(t) ? '가까워요' : '켜짐', 'on');
@@ -12910,74 +12868,6 @@ var ART_ORDER = [
     }
   }
 
-  /* ── 📷 부모님 폰 '지금 화면 보기' (v0.9.22) ─────────────────
-     부모님 폰이 family_state.screen_req = {id, at} 를 올리면,
-     앱 다리(YuminLauncherBridge.captureScreen)로 화면을 한 장 찍어
-     window.YuminScreenCapture.onResult(JSON) 로 돌려받아 family_state.screen 에 올린다.
-     · 처리한 요청 id 는 localStorage 에 남겨 같은 요청을 두 번 찍지 않는다
-     · 3분이 지난 옛 요청은 실행하지 않는다(앱을 다시 켰을 때 갑자기 찍히지 않게)
-     · 앱이 없으면(웹 미리보기) '웹에서는 볼 수 없다'는 결과만 올린다 */
-  var SCREEN_REQ_KEY = 'byeol-screen-req-v1';
-  var SCREEN_SHOT = null;
-  function lastScreenReqId() {
-    try { return String(window.localStorage.getItem(SCREEN_REQ_KEY) || ''); } catch (e) { return ''; }
-  }
-  function saveScreenReqId(id) {
-    try { window.localStorage.setItem(SCREEN_REQ_KEY, String(id)); } catch (e) {}
-  }
-  function publishScreenShot(res) {
-    var fam = window.ByeolFamily;
-    if (!fam || typeof fam.pushScreenCapture !== 'function') return;
-    try { fam.pushScreenCapture(res); } catch (e) {}
-  }
-  function finishScreenShot(id, res) {
-    if (SCREEN_SHOT && SCREEN_SHOT.id === id) SCREEN_SHOT = null;
-    var out = (res && typeof res === 'object') ? res : { ok: false, reason: 'failed' };
-    out.id = id;
-    out.at = Number(out.at) || Date.now();
-    publishScreenShot(out);
-    try { if ($('gScreenState')) screenGuardianSay(out); } catch (e) {}
-  }
-  function startScreenCapture(id) {
-    var bridge = window.YuminLauncherBridge;
-    if (!bridge || typeof bridge.captureScreen !== 'function') {
-      finishScreenShot(id, { ok: false, reason: 'no_app' });
-      return;
-    }
-    SCREEN_SHOT = { id: id, at: Date.now() };
-    setTimeout(function () {
-      if (SCREEN_SHOT && SCREEN_SHOT.id === id) finishScreenShot(id, { ok: false, reason: 'timeout' });
-    }, 9000);
-    try { bridge.captureScreen(); } catch (e) { finishScreenShot(id, { ok: false, reason: 'failed' }); }
-  }
-  function applyScreenRequest(req) {
-    if (!req || typeof req !== 'object') return;
-    var id = String(req.id || '').slice(0, 60);
-    if (!id || id === lastScreenReqId()) return;
-    saveScreenReqId(id);
-    var at = Number(req.at) || 0;
-    if (at && Math.abs(Date.now() - at) > 3 * 60 * 1000) return;
-    startScreenCapture(id);
-  }
-  window.YuminScreenCapture = {
-    onResult: function (raw) {
-      var res = bridgeJson(raw);
-      var pending = SCREEN_SHOT;
-      if (!pending) return;
-      finishScreenShot(pending.id, res);
-    }
-  };
-  function screenGuardianSay(res) {
-    var el = $('gScreenState');
-    if (!el) return;
-    var at = Number(res && res.at) || Date.now();
-    var t = new Date(at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
-    el.textContent = res && res.ok
-      ? ('방금 화면을 찍어 보냈어요 · ' + t)
-      : ('화면을 찍지 못했어요' + (res && res.reason === 'permission' ? ' · 화면 보기 권한을 켜 주세요'
-        : (res && res.reason === 'screen_off' ? ' · 태블릿 화면이 꺼져 있어요' : '')));
-  }
-
   /* ── 🔄 부모님 폰에서 보낸 '태블릿 앱 업데이트 확인' (v0.9.22) ──
      remoteCommand(kind:'checkUpdate') 를 받으면 앱(OTA)에 확인을 시키고,
      결과는 book.update 에 남겨 부모님 폰 '앱·계정' 탭에 그대로 보인다. */
@@ -13202,7 +13092,7 @@ var ART_ORDER = [
 
   /* ══════════════════════════════════════════════════════
      v0.9.24 · 👀 눈 보호 (화면 거리 경고)
-     - 태블릿 앱이 10초에 한 번 전면 카메라로 한 장만 받아 '얼굴 크기 비율'만 보고
+     - 태블릿 앱이 1분에 한 번 전면 카메라로 한 장만 받아 '얼굴 크기 비율'만 보고
        너무 가까우면 도래 안내 창을 띄운다. 사진은 저장도 전송도 하지 않는다.
      - 여기서는 ① 부모님이 정한 켜기/끄기·취침 시간을 앱에 알리고
                 ② 앱이 알려 준 상태를 book.eye 에 남겨 부모님 폰에서 보이게 한다.
@@ -13268,7 +13158,7 @@ var ART_ORDER = [
     };
     var changed = !prev || prev.on !== rec.on || prev.perm !== rec.perm ||
       prev.near !== rec.near || prev.overlay !== rec.overlay;
-    /* 거리(cm)는 10초마다 조금씩 달라진다 — 그럴 땐 5분에 한 번만 올려
+    /* 거리(cm)는 1분마다 조금씩 달라진다 — 그럴 땐 5분에 한 번만 올려
        가족 동기화(서버)를 너무 자주 건드리지 않는다. */
     var stale = !EYE.savedAt || Date.now() - EYE.savedAt > 5 * 60 * 1000;
     state.eye = rec;
@@ -13320,7 +13210,7 @@ var ART_ORDER = [
     if (!on) label.textContent = '부모님 폰에서 꺼져 있어요';
     else if (perm !== 'granted') label.textContent = '카메라 권한이 필요해요';
     else if (!overlay) label.textContent = '켜짐 · 다른 앱 위에 표시 권한이 없어요';
-    else label.textContent = near ? '켜짐 · 지금 가까워요' : '켜짐 · 10초마다 살펴보는 중';
+    else label.textContent = near ? '켜짐 · 지금 가까워요' : '켜짐 · 1분마다 살펴보는 중';
     if (detail) {
       if (perm !== 'granted') {
         detail.textContent = '카메라를 허용해야 눈 보호가 동작해요. 사진은 저장하거나 보내지 않아요.';
@@ -13401,8 +13291,6 @@ var ART_ORDER = [
     getBook: syncSnapshot,
     applyBook: applySyncBook,
     applySettings: applySyncSettings,
-    /* v0.9.22: 부모님 폰 '지금 화면 보기' 요청 — 런처가 앞에 있을 때 웹이 처리한다 */
-    applyScreenRequest: applyScreenRequest,
     /* 태블릿 '기기 설정'에서 직접 바꾼 시간 제한을 부모 폰과 맞출 때 쓴다 */
     getLockSettings: function () {
       if (!state.lock || typeof state.lock !== 'object') return null;
@@ -13516,25 +13404,6 @@ var ART_ORDER = [
     if (document.hidden) return;
     setTimeout(function () { try { eyeReceive(eyeNativePush(true)); } catch (e) {} }, 800);
   });
-  /* [v0.9.22] 런처가 뒤에 있을 때(유튜브 키즈 등) 부모님이 '지금 화면 보기'를 누르면
-     앱(네이티브)이 대신 찍어 올릴 수 있게, 로그인 정보를 앱에 계속 넘겨 둔다.
-     토큰이 새로 발급되면 이 콜백이 10초 동기화마다 다시 불린다. */
-  (function screenMonitorLink() {
-    var fam = window.ByeolFamily;
-    if (!fam || typeof fam.onStatus !== 'function' || typeof fam.nativeSession !== 'function') return;
-    function pushSession() {
-      var bridge = window.YuminLauncherBridge;
-      if (!bridge || typeof bridge.setScreenMonitor !== 'function') return;
-      try {
-        var s = fam.nativeSession();
-        if (!s || !s.token || !s.family) return;
-        bridge.setScreenMonitor(JSON.stringify(s));
-      } catch (e) {}
-    }
-    try { fam.onStatus(pushSession); } catch (e) {}
-    pushSession();
-    setInterval(pushSession, 60000);
-  })();
   presenceStart();          /* 부모님 폰 배지: 25초 하트비트 시작 */
   /* [v0.9.23] 앱이 자동 업데이트로 새 버전이 되어 다시 켰으면 그 결과를 부모님 폰에 알린다 */
   try { otaReadLastResult(); } catch (e) {}

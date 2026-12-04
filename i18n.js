@@ -107,13 +107,12 @@
       'kid.guardian.pinTile': '화면 고정',
       'kid.guardian.pinHint': '태블릿 앱에서만 켤 수 있어요',
       'kid.guardian.netTile': '인터넷 연결',
-      'kid.guardian.peekTile': '부모님 폰 화면 보기',
       'kid.guardian.castTile': 'TV 화면 연결',
       'kid.guardian.castHint': '거실 TV로 크게 보기',
       'kid.guardian.netCheck': '다시 확인',
       'kid.guardian.castOpen': 'TV 연결 열기',
       'kid.guardian.eyeTitle': '눈 보호 (화면 거리 경고)',
-      'kid.guardian.eyeBody': '<span class="kid-name">유민이</span>가 화면에 얼굴을 너무 가까이 대면 도래가 나와서 <b>한 걸음 뒤로 물러나 볼까요?</b> 하고 알려 줘요. 10초에 한 번 얼굴이 얼마나 크게 보이는지만 확인하고, 사진은 <b>저장하거나 보내지 않아요</b>. 켜고 끄는 것은 부모님 폰 <b>시간·취침</b> 탭에서 해요.',
+      'kid.guardian.eyeBody': '<span class="kid-name">유민이</span>가 화면에 얼굴을 너무 가까이 대면 도래가 나와서 <b>한 걸음 뒤로 물러나 볼까요?</b> 하고 알려 줘요. 1분에 한 번 얼굴이 얼마나 크게 보이는지만 확인하고, 사진은 <b>저장하거나 보내지 않아요</b>. 켜고 끄는 것은 부모님 폰 <b>시간·취침</b> 탭에서 해요.',
       'kid.guardian.eyeState': '지금 상태',
       'kid.guardian.eyeAllow': '카메라 허용',
       'kid.guardian.acctTitle': '계정',
@@ -152,8 +151,6 @@
       'parent.qtLock': '지금 잠금',
       'parent.qtCall': '유민이 부르기',
       'parent.qtCallSub': '6가지 중 골라 보내요',
-      'parent.qtPeek': '지금 화면 보기',
-      'parent.qtPeekSub': '한 장 찍어 와요',
 
       /* 부모님 폰 · 로그인 */
       'parent.login.title': '부모님 로그인',
@@ -314,13 +311,12 @@
       'kid.guardian.pinTile': 'Screen pinning',
       'kid.guardian.pinHint': 'Can only be turned on in the tablet app',
       'kid.guardian.netTile': 'Internet',
-      'kid.guardian.peekTile': 'View parent phone screen',
       'kid.guardian.castTile': 'Cast to TV',
       'kid.guardian.castHint': 'Watch bigger on the living room TV',
       'kid.guardian.netCheck': 'Check again',
       'kid.guardian.castOpen': 'Open TV connection',
       'kid.guardian.eyeTitle': 'Eye protection (distance warning)',
-      'kid.guardian.eyeBody': 'When <span class="kid-name">Yumin</span> holds the screen too close to the face, Dorae appears and asks <b>Shall we step back one step?</b> It only checks every 10 seconds how large the face looks, and photos are <b>never saved or sent</b>. Turn it on or off on the parent phone, <b>Time · Bedtime</b> tab.',
+      'kid.guardian.eyeBody': 'When <span class="kid-name">Yumin</span> holds the screen too close to the face, Dorae appears and asks <b>Shall we step back one step?</b> It only checks once a minute how large the face looks, and photos are <b>never saved or sent</b>. Turn it on or off on the parent phone, <b>Time · Bedtime</b> tab.',
       'kid.guardian.eyeState': 'Status',
       'kid.guardian.eyeAllow': 'Allow camera',
       'kid.guardian.acctTitle': 'Account',
@@ -359,8 +355,6 @@
       'parent.qtLock': 'Lock now',
       'parent.qtCall': 'Call Yumin',
       'parent.qtCallSub': 'Pick one of 6 messages',
-      'parent.qtPeek': 'See screen now',
-      'parent.qtPeekSub': 'Takes one snapshot',
 
       /* parent · login */
       'parent.login.title': 'Parent sign-in',
@@ -477,7 +471,7 @@
       "parent.hint.role": "우리 집 태블릿과 같은 기록을 쓰고, 호출·목소리·알림에 <b>내 이름(아빠/엄마)</b>이 자동으로 붙어요.",
       "parent.hint.vol": "태블릿에서 볼륨을 올려도 <b>이 크기를 넘지 않아요.</b> 아이가 유튜브 키즈에서 볼륨 키를 눌러도 1~2초 안에 다시 줄어요.",
       "parent.hint.yt": "학습을 마치면 열리는 보상이에요. 바꾼 값은 태블릿이 1분 안에 받아 가요.",
-      "parent.hint.eye": "태블릿 전면 카메라로 <b>10초에 한 번</b> 얼굴이 얼마나 크게 보이는지만 살펴보고, <b>30cm 안쪽</b>으로 너무 가까워지면 도래가 나와 <b>“너무 가까워요! 한 걸음 뒤로 물러나 볼까요?”</b> 하고 알려 줘요. 사진은 <b>저장하거나 보내지 않고</b> 바로 지워요.",
+      "parent.hint.eye": "태블릿 전면 카메라로 <b>1분에 한 번</b> 얼굴이 얼마나 크게 보이는지만 살펴보고, <b>30cm 안쪽</b>으로 너무 가까워지면 도래가 나와 <b>“너무 가까워요! 한 걸음 뒤로 물러나 볼까요?”</b> 하고 알려 줘요. 사진은 <b>저장하거나 보내지 않고</b> 바로 지워요.",
       "parent.hint.promise": "“별 10개 모으면 아이스크림”처럼 현실 약속을 정해 두면, 유민이 <b>소원 쿠폰</b> 탭에서 진행률을 보며 모아요. 다 모으면 부모님께 알려요.",
       "parent.hint.report": "태블릿이 보낸 최근 30일 기록이에요. 10분마다 새로 받아요.",
     },
@@ -600,10 +594,19 @@
   function ensureStyle() {
     if (document.getElementById(STYLE_ID)) return;
     var css = ''
-      + 'html[data-lang="en"] [data-i18n],html[data-lang="en"] [data-i18n-html]{overflow-wrap:anywhere;word-break:keep-all}'
+      + 'html[data-lang="en"] [data-i18n],html[data-lang="en"] [data-i18n-html]{overflow-wrap:break-word;word-break:normal;hyphens:none}'
       + 'html[data-lang="en"] .tab b,html[data-lang="en"] .gq-name,html[data-lang="en"] .qt-name,'
       + 'html[data-lang="en"] .sa-title,html[data-lang="en"] .label,html[data-lang="en"] .chipbtn,'
       + 'html[data-lang="en"] .btn,html[data-lang="en"] .mini{line-height:1.15}'
+      + 'html[data-lang="en"] .top-actions{flex:0 1 auto;min-width:0}'
+      + 'html[data-lang="en"] .top-adult b{min-width:0;overflow:hidden;text-overflow:ellipsis}'
+      + '@media (max-width:560px){html[data-lang="en"] .top-adult b{display:none}'
+      + 'html[data-lang="en"] .top-adult{padding:8px 10px}'
+      + 'html[data-lang="en"] .star-pill .unit{display:none}'
+      + 'html[data-lang="en"] .star-pill{padding:7px 10px;gap:4px}}'
+      + 'html[data-lang="en"] .brand-text{min-width:0}'
+      + 'html[data-lang="en"] .brand-text strong{font-size:16px;letter-spacing:-.3px;white-space:normal;overflow-wrap:break-word;word-break:normal}'
+      + 'html[data-lang="en"] .brand-text small{font-size:10px;line-height:1.3;overflow-wrap:break-word;word-break:normal}'
       + 'html[data-lang="en"] .tab b{font-size:11.5px;letter-spacing:-.01em}'
       + 'html[data-lang="en"] .qt-name,html[data-lang="en"] .gq-name{font-size:.95em}'
       /* 차고 — 영어 이름이 길어 좁은 칸에서 잘리던 곳 */
@@ -691,7 +694,6 @@
     '켜짐 · 조용한 화면 캡처 가능': 'On · silent screen capture ready',
     '꺼짐 · 한 번만 켜 주세요': 'Off · please turn it on once',
     '켜짐 · 학습 잠금': 'On · learning locked',
-    '화면 보기 권한 켜기': 'Allow screen view',
     '권한 설정 열기': 'Open permission settings',
     '연결됨 · 좋음': 'Connected · Good',
     '앱에서 켜기': 'Turn on in app',
@@ -847,6 +849,9 @@
     "그림책 2권 더 읽기": "Read 2 more picture books",
     "보드게임 · 물감 놀이": "Board game · painting",
     "주말 나들이 대장": "Weekend outing leader",
+    "여행": "Family trip",
+    "가족 여행": "Family trip",
+    "소원 열기": "Open wish",
     "부품을 골라 차에 붙여 보세요": "Pick a part to put on the car",
     "미리보기 취소": "Cancel preview",
     "보유한 부품은 언제든 다시 붙였다 뗐다 할 수 있어요.": "You can take any part you own on and off anytime.",
@@ -870,6 +875,14 @@
     "1단계 순찰차": "Stage 1 patrol car",
     "2단계 특수 경찰차": "Stage 2 special police car",
     "3단계 변신 로봇": "Stage 3 robot",
+    "1단계": "Stage 1",
+    "2단계": "Stage 2",
+    "3단계": "Stage 3",
+    "순찰차": "Patrol car",
+    "특수 경찰차": "Special police car",
+    "변신 경찰 로봇": "Transforming police robot",
+    "순찰차로 돌아가 부품 붙이기": "Back to patrol car to attach parts",
+    "🚓 순찰차로 돌아가 부품 붙이기": "🚓 Back to patrol car",
     "기본 바퀴": "Standard wheels",
     "스포츠 바퀴": "Sport wheels",
     "험로 바퀴": "Off-road wheels",
@@ -931,6 +944,12 @@
     "용감한 구조대원": "Brave Rescuer",
     "명예 경찰관": "Honorary Officer",
     "별빛 수호대": "Starlight Guard",
+    "2단계 · 특수 경찰차예요": "This is a Stage 2 special police car",
+    "3단계 · 변신 경찰 로봇예요": "This is a Stage 3 transforming police robot",
+    "색·바퀴·스티커·경광등·장비는 1단계 순찰차에서 붙이고 뗄 수 있어요.": "Colors, wheels, stickers, lights and gear can be attached on the Stage 1 patrol car.",
+    "경찰차 진화에서 순찰차로 바꾸기 ›": "Switch to the patrol car in Car evolution ›",
+    "최고 레벨": "Max level",
+    "다음 칭호까지": "To next title",
     "은하 구조대장": "Galaxy Rescue Chief",
     "우주 사령관": "Space Commander",
     "전설의 탐험대장": "Legendary Captain",
@@ -1166,7 +1185,6 @@
     "지우기": "Clear",
     "PIN으로 열기": "Open with PIN",
     "태블릿 지금 화면": "Tablet screen now",
-    "태블릿에 화면을 부탁하는 중이에요…": "Asking the tablet for a screenshot…",
     "보통 3~10초 걸려요.": "Usually takes 3–10 seconds.",
     "사진은 부모님 폰에서만 보여요. 새로 찍으면 이전 사진은 지워지고, 태블릿에는 아무 흔적도 남지 않아요.": "The photo shows only on the parent phone. A new one replaces it and nothing is left on the tablet.",
     "설정": "Settings",
@@ -1209,6 +1227,8 @@
     /* 별·칸·개·명·장·회·분 세는 말 */
     [/^오늘 모은 별: (\d+) \/ (\d+)개$/, function (m) { return 'Stars today: ' + m[1] + ' / ' + m[2]; }],
     [/^\(오늘 모은 별: (\d+) \/ (\d+)개\)$/, function (m) { return '(Stars today: ' + m[1] + ' / ' + m[2] + ')'; }],
+    [/^\(오늘 모은 별: (\d+)개\)$/, function (m) { return '(Stars today: ' + m[1] + ')'; }],
+    [/^오늘 모은 별: (\d+)개$/, function (m) { return 'Stars today: ' + m[1]; }],
     [/^별 지도 (\d+) \/ (\d+)칸 ?(·)?\s*$/, function (m) { return 'Star map ' + m[1] + ' / ' + m[2] + (m[3] ? ' · ' : ''); }],
     [/^소원 쿠폰까지 (\d+)개$/, function (m) { return m[1] + ' more to a wish coupon'; }],
     [/^소원 쿠폰을 받았어!$/, function () { return 'You earned a wish coupon!'; }],
@@ -1229,6 +1249,7 @@
     [/^(\d+)장 필요 · 지금 (\d+)장$/, function (m) { return 'Needs ' + m[1] + ' · you have ' + m[2]; }],
     [/^(\d+)장 필요$/, function (m) { return 'Needs ' + m[1]; }],
     [/^다음 칭호 ‘(.+)’까지 별 (\d+)개$/, function (m) { return m[2] + ' stars to the next title, ' + (TEXT_EN[m[1]] || m[1]); }],
+    [/^Lv\.(\d+) (.+)$/, function (m) { return 'Lv.' + m[1] + ' ' + (TEXT_EN[m[2]] || m[2]); }],
     [/^다음 칭호까지 ⭐(\d+)$/, function (m) { return '⭐' + m[1] + ' to next title'; }],
     [/^별 (\d+)개가 들어 있어요$/, function (m) { return 'It holds ' + m[1] + ' stars'; }],
     [/^학습 (\d+)회 완료 시 열려요 \(현재 (\d+)\/(\d+)\)$/, function (m) {
@@ -1249,6 +1270,8 @@
     [/^(\d+)칸$/, function (m) { return m[1]; }],
     /* 보내는 사람 */
     [/^(.+)의 별 선물이 도착했어!$/, function (m) { return 'A star gift from ' + (TEXT_EN[m[1]] || m[1]) + ' arrived!'; }],
+    /* 이모지 + 이름 (예: '🛡️ 별빛 수호대' → '🛡️ Starlight Guard') */
+    [/^([^\sA-Za-z0-9가-힣]+) (.+)$/, function (m) { var t = TEXT_EN[m[2]]; return t ? m[1] + ' ' + t : ''; }],
     [/^(.+)로 보냄$/, function (m) { return 'Sent by ' + (TEXT_EN[m[1]] || m[1]); }],
     /* ' · ' 로 이은 이름 (차고 설명 등) — 조각마다 사전에 있으면 바꾼다 */
     [/^(.* · .*)$/, function (m) {
@@ -1265,6 +1288,8 @@
 
   function englishText(key) {
     if (Object.prototype.hasOwnProperty.call(STATUS_EN, key)) return STATUS_EN[key];
+    /* 정확히 같은 문장이 사전에 있으면 숫자 규칙보다 먼저 쓴다(더 구체적인 번역) */
+    if (Object.prototype.hasOwnProperty.call(TEXT_EN, key)) return TEXT_EN[key];
     for (var i = 0; i < PATTERNS_EN.length; i++) {
       var m = PATTERNS_EN[i][0].exec(key);
       if (m) {

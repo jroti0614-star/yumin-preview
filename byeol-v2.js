@@ -1156,8 +1156,9 @@
     if (!dash) return;
     var card = document.createElement('button');
     card.type = 'button'; card.id = 'v2HomeCar'; card.className = 'v2-homecar';
-    card.innerHTML = '<span class="v2-homecar-art" id="v2HomeCarArt"></span><span class="v2-homecar-copy"><strong>🚨 나의 출동 차량</strong><small id="v2HomeCarDesc">내 차를 꾸며 보세요!</small></span><span class="v2-homecar-go">차고 열기 ›</span>';
+    card.innerHTML = '<span class="v2-homecar-art" id="v2HomeCarArt"></span><span class="v2-homecar-copy"><strong>🚨 나의 출동 차량</strong><small id="v2HomeCarDesc" data-i18n="kid.garage.desc">내 차를 꾸며 보세요!</small></span><span class="v2-homecar-go" data-i18n="kid.garage.open">차고 열기 ›</span>';
     dash.parentNode.insertBefore(card, dash);
+    if (window.ByeolI18n) { try { ByeolI18n.applyI18n(card); } catch (e) {} }
     card.addEventListener('click', function(){ clickTab('explore'); });
   }
   /* 홈 런처 배경 테마: 차고에서 고른 배경을 홈 화면 뒤에 옅게 깐다 */
@@ -1248,7 +1249,7 @@
     panel.innerHTML = `
       <div class="v2-garage">
         <div class="v2-garage-head">
-          <div><h2>🚓 나만의 차고</h2><p>부품 그림을 차에 톡 붙이고, 밖으로 끌어서 떼 보세요</p></div>
+          <div><h2 data-i18n="kid.garage.title">🚓 나만의 차고</h2><p data-i18n="kid.garage.sub">부품 그림을 차에 톡 붙이고, 밖으로 끌어서 떼 보세요</p></div>
           <div class="v2-garage-tools"><strong class="v2-lv" id="v2LevelChip" hidden></strong><strong class="v2-coupon" id="v2CouponBalance">🎟️ 소원 쿠폰 0장</strong><button type="button" class="v2-snd" id="v2Sound" aria-label="소리 켜기/끄기">🔊</button></div>
         </div>
         <div class="v2-bench">
@@ -1268,9 +1269,12 @@
         </div>
       </div>`;
     main.appendChild(panel);
-    var tab = document.createElement('button'); tab.className = 'tab'; tab.type = 'button'; tab.dataset.tab = 'explore'; tab.innerHTML = '<span aria-hidden="true">🚓</span><b>차고</b>';
+    /* 다국어(i18n) 뼈대 · 차고도 런처 UI라 고른 언어로 그린다(부품 이름은 그대로) */
+    if (window.ByeolI18n) { try { ByeolI18n.applyI18n(panel); } catch (e) {} }
+    var tab = document.createElement('button'); tab.className = 'tab'; tab.type = 'button'; tab.dataset.tab = 'explore'; tab.innerHTML = '<span aria-hidden="true">🚓</span><b data-i18n="kid.tab.garage">차고</b>';
     var board = nav.querySelector('[data-tab="board"]');
     nav.insertBefore(tab, board || null);
+    if (window.ByeolI18n) { try { ByeolI18n.applyI18n(tab); } catch (e) {} }
     tab.addEventListener('click', function(){ switchExplore(); });
     /* 아이가 가장 자주 쓰는 순서로 정리: 홈 → 차고 → 별 지도 → 소원 쿠폰 → 학습 */
     var TAB_ORDER = ['home', 'explore', 'board', 'shop', 'learn', 'guardian'];

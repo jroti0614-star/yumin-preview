@@ -953,7 +953,10 @@ h1,h2,h3,p{margin:0}
 .board-actions{align-items:center}
 .board-left2{font-size:12.5px;color:var(--muted)}
 .board-left2 b{font-family:var(--display);font-weight:400;color:var(--amber-ink)}
-@media (max-width:559px){
+@media (max-width:619px){
+  /* 별 지도는 map 상자 폭이 560px 미만이면 세로형(MAP_TALL) 노드 배치로 바뀐다.
+     상자 폭은 화면 폭보다 60~70px 작으므로, 화면 619px 이하에서 같이 세로형 캔버스로 바꿔야
+     노드가 겹치거나 지도 밖으로 잘리지 않는다(560~619px 구간에서 겹침·13·14번 잘림이 있었다). */
   .starmap{aspect-ratio:3/4;border-radius:18px}
   .map-node{width:40px;height:40px}
   .map-node .mn-star{font-size:15px}
@@ -7158,9 +7161,11 @@ var ART_ORDER = [
   ];
 
   function mapLayout() {
-    var box = $('starMap');
-    var w = box ? box.getBoundingClientRect().width : window.innerWidth;
-    return w < 560 ? MAP_TALL : MAP_WIDE;
+    /* 캔버스 모양은 화면 폭 619px 이하에서 세로형(3:4)으로 바뀐다(index.html CSS의 .starmap).
+       노드 배치도 같은 기준(화면 폭)을 써야 상자 폭이 560px 근처일 때 가로·세로 배치가
+       엇갈리지 않는다. 예전엔 상자 폭 560px을 기준으로 삼아 화면 560~629px에서
+       세로 배치가 납작한 캔버스에 그려져 노드가 겹치고 13·14번이 지도 밖으로 잘렸다. */
+    return window.innerWidth < 620 ? MAP_TALL : MAP_WIDE;
   }
 
   function smoothPath(pts) {

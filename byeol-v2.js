@@ -1156,7 +1156,7 @@
     if (!dash) return;
     var card = document.createElement('button');
     card.type = 'button'; card.id = 'v2HomeCar'; card.className = 'v2-homecar';
-    card.innerHTML = '<span class="v2-homecar-art" id="v2HomeCarArt"></span><span class="v2-homecar-copy"><strong>🚨 나의 출동 차량</strong><small id="v2HomeCarDesc" data-i18n="kid.garage.desc">내 차를 꾸며 보세요!</small></span><span class="v2-homecar-go" data-i18n="kid.garage.open">차고 열기 ›</span>';
+    card.innerHTML = '<span class="v2-homecar-art" id="v2HomeCarArt"></span><span class="v2-homecar-copy"><strong>🚨 나의 출동 차량</strong><small id="v2HomeCarDesc">내 차를 꾸며 보세요!</small></span><span class="v2-homecar-go" data-i18n="kid.garage.open">차고 열기 ›</span>';
     dash.parentNode.insertBefore(card, dash);
     if (window.ByeolI18n) { try { ByeolI18n.applyI18n(card); } catch (e) {} }
     card.addEventListener('click', function(){ clickTab('explore'); });

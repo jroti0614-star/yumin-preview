@@ -1286,7 +1286,7 @@
   var lastRemoteBook = null;
 
   function pullOnce() {
-    return request('GET', rowIdPath('&select=book,settings,book_updated_at,settings_updated_at,screen_req'))
+    return request('GET', rowIdPath('&select=book,settings,book_updated_at,settings_updated_at'))
       .then(function (rows) {
         var row = (rows && rows[0]) || null;
         lastRemoteBook = (row && row.book && typeof row.book === 'object') ? row.book : null;
@@ -1356,52 +1356,6 @@
         { settings: s, settings_updated_at: cfg.settingsT || nowMs(), updated_at: new Date().toISOString() },
         { 'Prefer': 'return=minimal' });
     });
-  }
-
-  /* ── 부모님 폰 '📷 지금 화면 보기' 결과 올리기 (v0.9.22) ─────
-     부모님 폰이 family_state.screen_req = {id, at} 를 올리면, 태블릿이 화면을 찍어
-     family_state.screen = {id, ok, image, at, ...} 로 돌려준다.
-     사진은 한 장만 남기고 덮어쓴다(보관함이 아니다). */
-  function pushScreenCapture(res) {
-    if (!signedIn() || !res || !res.id) return Promise.resolve(false);
-    var payload = {
-      id: String(res.id).slice(0, 60),
-      ok: res.ok !== false,
-      at: num(res.at, nowMs())
-    };
-    if (payload.ok) {
-      payload.image = String(res.image || '').slice(0, 400000);
-      payload.source = String(res.source || 'screen').slice(0, 16);
-      payload.w = num(res.w, 0);
-      payload.h = num(res.h, 0);
-      payload.bytes = num(res.bytes, 0);
-    } else {
-      payload.reason = String(res.reason || 'failed').slice(0, 30);
-      /* v0.9.23: '태블릿 화면이 꺼져 있어요' 같은 안내 문구도 부모님 폰에 그대로 보이게 */
-      var msg = String(res.message || '').slice(0, 80);
-      if (msg) payload.message = msg;
-    }
-    return ensureToken().then(function () {
-      return request('PATCH', rowIdPath(),
-        { screen: payload, screen_updated_at: payload.at, updated_at: new Date().toISOString() },
-        { 'Prefer': 'return=minimal' });
-    }).then(function () { return true; })
-      .catch(function (e) {
-        if (tokenRejected(e)) {
-          try { dropExpiredSession(); } catch (err) {}
-        }
-        return false;
-      });
-  }
-
-  /* 앱(네이티브) 감시기에 넘길 로그인 정보 — 런처가 뒤에 있을 때 화면 보기 요청을 받아 준다 */
-  function nativeSession() {
-    return {
-      url: endpoint(),
-      key: anonKey(),
-      token: (cfg.session && cfg.session.access_token) || '',
-      family: getFamilyId()
-    };
   }
 
   /* ── 부모님 폰 잠금화면 푸시 (send-parent-push Edge Function) ────
@@ -1499,11 +1453,6 @@
           try { app.applyBook(merged); } catch (e) {}
         }
         if (changedSettings) applySettingsToApp(prevSettings, settings());
-
-        /* v0.9.22: 부모님 폰의 '지금 화면 보기' 요청 — 런처가 앞에 있을 때 웹이 처리한다 */
-        if (row.screen_req && app && typeof app.applyScreenRequest === 'function') {
-          try { app.applyScreenRequest(row.screen_req); } catch (e) {}
-        }
 
         state.lastSync = nowMs();
         cfg.lastSync = state.lastSync;
@@ -2061,9 +2010,6 @@
     refreshFamilyCard: function () { return loadFamCode(); },
     /* 부모관리 v0.9.21: 외부 앱을 열기 직전 presence 즉시 올리기 */
     pushPresenceNow: pushPresenceNow,
-    /* v0.9.22: 부모님 폰 '지금 화면 보기' 결과 올리기 / 네이티브 감시기 로그인 정보 */
-    pushScreenCapture: pushScreenCapture,
-    nativeSession: nativeSession,
     login: signIn,
     changePassword: changePassword,
     logout: logout,

@@ -1,11 +1,11 @@
 {
-  "versionCode": 31,
-  "versionName": "0.9.22",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.22-debug.apk",
-  "sha256": "de6ec1701913e4e65f1e2be2cac61e3187a1f4b6131755f4c8f102f405f12045",
-  "sizeBytes": 17276875,
-  "publishedAt": "2026-12-02T20:35:00+09:00",
-  "notes": "부모님 폰에서 📷 지금 화면 보기를 누르면 태블릿 화면을 조용히 한 장 찍어 보여 줘요(유튜브 키즈 등 다른 앱 화면도 OK, 최초 1회만 화면 보기 권한 필요) · 보호자 > 기기 설정에 📺 TV 화면 연결(무선 미러링) 버튼 추가 · 부모님 폰에 태블릿 앱 버전이 보이고 🔄 업데이트 확인을 누르면 태블릿이 바로 확인해요 · versionCode 31 / versionName 0.9.22",
+  "versionCode": 36,
+  "versionName": "0.9.27",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.27-debug.apk",
+  "sha256": "55d741c1994bcad59fb325230794fe88fcecb5b47bf8c302c1c81086740c2608",
+  "sizeBytes": 18789156,
+  "publishedAt": "2026-12-04T13:53:21+09:00",
+  "notes": "🛡️ 화면 위 '공부방' 돌아가기 버튼이 도래 미니 배지로 새로워졌어요. 흰 바탕에 도래 얼굴 아이콘과 '← 공부방' 글자가 있고, 평소에는 화면 가장자리에 아이콘만 살짝 보이게 숨어 있어요. 숨은 버튼을 톡 누르면 쏙 나오고, 살짝 눌러서는 공부방으로 나가지 않아요 - 1.5초 꾹 누르면 도래 아이콘 둘레에 보라색 고리가 차오르며 진동과 함께 공부방으로 돌아갑니다. 버튼은 끌어서 옮길 수 있고, 태블릿을 돌리거나 화면 크기·해상도가 달라져도 화면 밖으로 나가지 않아요. · versionCode 36 / versionName 0.9.27",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.22-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.27-debug.apk"
 }

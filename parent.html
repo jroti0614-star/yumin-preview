@@ -286,17 +286,6 @@ main{padding:16px 16px 0;}
 .dsc-actions .btn{flex:1 1 auto;padding:9px 12px;font-size:12.5px;border-radius:13px;}
 .app-head .device-card .dsc-actions{margin-top:7px;gap:6px;}
 .app-head .device-card .dsc-actions .btn{padding:7px 10px;font-size:11.5px;}
-.shot-open{position:fixed;inset:0;z-index:70;background:rgba(24,18,48,.55);display:flex;align-items:center;justify-content:center;padding:18px 14px;}
-.shot-open[hidden]{display:none;}
-.shot-card{width:100%;max-width:430px;max-height:88vh;overflow-y:auto;background:#fff;border-radius:22px;padding:16px 15px 15px;box-shadow:0 18px 44px rgba(20,14,50,.32);}
-.shot-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
-.shot-head h2{font-size:16px;margin:0;}
-.shot-close{border:none;background:#f2effb;border-radius:12px;width:32px;height:32px;font-size:15px;color:#5f5885;}
-.shot-frame{margin-top:12px;border:1px solid #e6e2f5;border-radius:16px;background:#f7f5ff;min-height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
-.shot-frame img{display:block;width:100%;height:auto;}
-.shot-empty{font-size:12.5px;color:#8a84ad;text-align:center;padding:26px 14px;line-height:1.55;}
-.shot-meta{margin:9px 0 0;font-size:12px;color:#7b7699;}
-.shot-note{margin:8px 0 0;font-size:11.5px;color:#9a95b5;line-height:1.45;}
 .upd-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
 .upd-box .ver{font-size:15px;font-weight:900;color:#2f2b52;}
 .upd-box .ver small{display:block;font-size:11px;color:#8a84ad;font-weight:700;margin-top:2px;}
@@ -453,6 +442,9 @@ main{padding:16px 16px 0;}
 .quick-title{margin:16px 4px 8px;}
 body.guest .quick-bar,body.guest .quick-title{display:none;}
 .quick-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0;}
+.quick-bar>.qtile:last-child{grid-column:1/-1;}
+@media (min-width:520px){.quick-bar{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .quick-bar>.qtile:last-child{grid-column:auto;}}
 .qtile{display:flex;flex-direction:column;gap:6px;min-height:72px;width:100%;
   padding:11px 12px;border:1px solid #e7e2f6;border-radius:16px;background:#fff;
   text-align:left;color:var(--ink);box-shadow:0 3px 12px rgba(80,60,160,.05);}
@@ -598,7 +590,7 @@ body.pm-open{overflow:hidden;}
 .pm-btns{display:grid;gap:8px;margin-top:14px;}
 .pm-btns .btn{width:100%;}
 </style>
-<script src="i18n.js?v=20261205-43"></script>
+<script src="i18n.js?v=20261205-44"></script>
 </head>
 <body class="guest">
 
@@ -661,10 +653,6 @@ body.pm-open{overflow:hidden;}
     <button class="qtile" id="qtCall" type="button">
       <span class="qt-top"><span class="qt-name" data-i18n="parent.qtCall">유민이 부르기</span></span>
       <span class="qt-sub" data-i18n="parent.qtCallSub">6가지 중 골라 보내요</span>
-    </button>
-    <button class="qtile" id="screenPeekBtn" type="button">
-      <span class="qt-top"><span class="qt-name" data-i18n="parent.qtPeek">지금 화면 보기</span></span>
-      <span class="qt-sub" data-i18n="parent.qtPeekSub">한 장 찍어 와요</span>
     </button>
   </div>
 
@@ -903,7 +891,7 @@ body.pm-open{overflow:hidden;}
         <span class="sa-badge" id="eyeBadge">켜짐</span>
       </summary>
       <div class="sa-body">
-      <p class="hint" data-i18n-html="parent.hint.eye">태블릿 전면 카메라로 <b>10초에 한 번</b> 얼굴이 얼마나 크게 보이는지만 살펴보고, <b>30cm 안쪽</b>으로 너무 가까워지면 도래가 나와 <b>“너무 가까워요! 한 걸음 뒤로 물러나 볼까요?”</b> 하고 알려 줘요. 사진은 <b>저장하거나 보내지 않고</b> 바로 지워요.</p>
+      <p class="hint" data-i18n-html="parent.hint.eye">태블릿 전면 카메라로 <b>1분에 한 번</b> 얼굴이 얼마나 크게 보이는지만 살펴보고, <b>30cm 안쪽</b>으로 너무 가까워지면 도래가 나와 <b>“너무 가까워요! 한 걸음 뒤로 물러나 볼까요?”</b> 하고 알려 줘요. 사진은 <b>저장하거나 보내지 않고</b> 바로 지워요.</p>
       <div class="row">
         <div class="label">눈 보호 켜기<small>기본 켜짐 · 화면이 꺼져 있거나 취침 시간에는 쉬어요</small></div>
         <button class="toggle" id="eyeToggle" type="button" aria-pressed="true" aria-label="눈 보호"><i></i></button>
@@ -1248,27 +1236,6 @@ body.pm-open{overflow:hidden;}
 </div>
 
 <div id="pToast" role="status" aria-live="polite"></div>
-
-<!-- v0.9.22 · 지금 화면 보기 -->
-<div class="shot-open" id="shotOpen" hidden role="dialog" aria-modal="true" aria-labelledby="shotTitle">
-  <div class="shot-card">
-    <div class="shot-head">
-      <h2 id="shotTitle">태블릿 지금 화면</h2>
-      <button class="shot-close" id="shotClose" type="button" aria-label="닫기">✕</button>
-    </div>
-    <div class="shot-frame" id="shotFrame">
-      <img id="shotImg" alt="태블릿 화면 캡처" hidden>
-      <p class="shot-empty" id="shotEmpty">태블릿에 화면을 부탁하는 중이에요…<br>보통 3~10초 걸려요.</p>
-    </div>
-    <p class="shot-meta" id="shotMeta"></p>
-    <div class="btns" style="margin-top:10px;">
-      <button class="btn primary" id="shotAgain" type="button" style="flex:1;">새로고침</button>
-      <button class="btn" id="shotClose2" type="button">닫기</button>
-    </div>
-    <p class="state" id="shotState"></p>
-    <p class="shot-note">사진은 부모님 폰에서만 보여요. 새로 찍으면 이전 사진은 지워지고, 태블릿에는 아무 흔적도 남지 않아요.</p>
-  </div>
-</div>
 
 <!-- 2026-12-04 · 세부 설정 팝업(바텀시트) — 목록에서 고른 카드 본문이 이리로 옮겨 온다 -->
 <div class="ios-modal" id="iosModal" role="dialog" aria-modal="true" aria-labelledby="iosSheetTitle" hidden>
@@ -2224,129 +2191,6 @@ body.pm-open{overflow:hidden;}
           : (u.phase === 'installing' ? '설치하는 중…' : '확인 중…'))
         : '태블릿 자동 업데이트 실행';
     }
-  }
-
-  /* ── v0.9.22 · 📷 지금 화면 보기 ───────────────────── */
-  var PEEK = { id: '', busy: false, timer: null, giveTimer: null };
-  function peekEls() {
-    return { open: $('shotOpen'), img: $('shotImg'), empty: $('shotEmpty'), meta: $('shotMeta'), state: $('shotState') };
-  }
-  function peekSay(msg, kind) {
-    var e = peekEls();
-    if (!e.state) return;
-    e.state.textContent = msg || '';
-    e.state.className = 'state' + (kind ? ' ' + kind : '');
-  }
-  function peekHide() {
-    if (PEEK.timer) { clearInterval(PEEK.timer); PEEK.timer = null; }
-    if (PEEK.giveTimer) { clearTimeout(PEEK.giveTimer); PEEK.giveTimer = null; }
-    PEEK.busy = false;
-    PEEK.id = '';
-    var e = peekEls();
-    if (e.open) e.open.hidden = true;
-  }
-  function peekReset() {
-    var e = peekEls();
-    if (e.img) { e.img.hidden = true; try { e.img.removeAttribute('src'); } catch (err) {} }
-    if (e.empty) {
-      e.empty.hidden = false;
-      e.empty.innerHTML = '태블릿에 화면을 부탁하는 중이에요…<br>보통 3~10초 걸려요.';
-    }
-    if (e.meta) e.meta.textContent = '';
-    peekSay('');
-  }
-  function peekFailText(reason) {
-    var r = String(reason || '');
-    if (r === 'permission') return '태블릿에서 화면 보기 권한이 꺼져 있어요.<br>태블릿 보호자 → 기기 설정 → 화면 보기에서 <b>화면 보기 권한 켜기</b>를 눌러 주세요.';
-    if (r === 'screen_off') return '태블릿 화면이 꺼져 있어요.<br>태블릿을 켜 둔 뒤 다시 <b>지금 화면 보기</b>를 눌러 주세요.';
-    if (r === 'no_app') return '태블릿 앱에서만 화면을 볼 수 있어요.<br>(지금은 브라우저로 열린 화면이에요)';
-    if (r === 'unsupported') return '이 태블릿(안드로이드 버전)에서는 화면을 찍을 수 없어요.';
-    return '태블릿이 화면을 보내지 못했어요.<br>태블릿이 켜져 있고 인터넷이 연결돼 있는지 확인해 주세요.';
-  }
-
-  /* v0.9.23: 태블릿이 꺼져 있거나 오래 소식이 없으면 11초 기다리지 않고 바로 안내한다.
-     (presence.state === 'offline' = 화면 꺼짐·앱 종료, updatedAt 이 3분 넘게 낡음 = 전원 꺼짐) */
-  function tabletLooksOff() {
-    var p = (book && book.presence && typeof book.presence === 'object') ? book.presence : null;
-    if (!p) return false;
-    if (String(p.state || '') === 'offline') return true;
-    var t = p.updatedAt ? Date.parse(p.updatedAt) : 0;
-    return !!(t && Date.now() - t > 3 * 60 * 1000);
-  }
-  function peekFinish(sc) {
-    PEEK.busy = false;
-    if (PEEK.timer) { clearInterval(PEEK.timer); PEEK.timer = null; }
-    if (PEEK.giveTimer) { clearTimeout(PEEK.giveTimer); PEEK.giveTimer = null; }
-    var e = peekEls();
-    var ok = !!(sc && sc.ok && sc.image);
-    if (ok) {
-      if (e.img) { e.img.src = String(sc.image); e.img.hidden = false; }
-      if (e.empty) e.empty.hidden = true;
-      var at = Number(sc.at) || Date.now();
-      var bits = ['찍은 시각 ' + timeLabel(at)];
-      if (sc.source === 'app') bits.push('런처 화면만');
-      if (sc.w && sc.h) bits.push(sc.w + '×' + sc.h);
-      if (sc.bytes) bits.push(Math.round(Number(sc.bytes) / 1024) + 'KB');
-      if (e.meta) e.meta.textContent = bits.join(' · ');
-      peekSay('');
-    } else {
-      if (e.img) { e.img.hidden = true; try { e.img.removeAttribute('src'); } catch (err) {} }
-      if (e.empty) { e.empty.hidden = false; e.empty.innerHTML = peekFailText(sc && sc.reason); }
-      /* v0.9.23: 태블릿이 보낸 안내 문구('태블릿 화면이 꺼져 있어요')가 있으면 그대로 보여 준다 */
-      peekSay(String((sc && sc.message) || '지금은 화면을 볼 수 없어요.'), 'err');
-    }
-  }
-  function peekPoll() {
-    if (!PEEK.busy || !PEEK.id) return;
-    var wantId = PEEK.id;
-    ensureToken().then(ensureIdentity).then(function () {
-      return req('GET', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()) + '&select=screen,screen_updated_at');
-    }).then(function (rows) {
-      if (!PEEK.busy || PEEK.id !== wantId) return;
-      var sc = rows && rows[0] && rows[0].screen;
-      if (!sc || String(sc.id || '') !== wantId) return;
-      peekFinish(sc);
-    }).catch(function () {});
-  }
-  function requestPeek() {
-    if (!cfg.session) { toast('먼저 로그인해 주세요'); return; }
-    if (PEEK.busy) return;
-    /* 태블릿이 꺼져 있으면 요청을 보내고 11초 기다릴 필요가 없다 */
-    if (tabletLooksOff()) {
-      var off = peekEls();
-      if (off.open) off.open.hidden = false;
-      peekReset();
-      if (off.empty) {
-        off.empty.hidden = false;
-        off.empty.innerHTML = '태블릿이 꺼져 있거나 오프라인이라<br>지금은 화면을 볼 수 없어요.';
-      }
-      peekSay('태블릿이 꺼져 있거나 오프라인이라 화면을 볼 수 없어요.', 'err');
-      return;
-    }
-    PEEK.id = 'sc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-    PEEK.busy = true;
-    var e = peekEls();
-    if (e.open) e.open.hidden = false;
-    peekReset();
-    ensureToken().then(ensureIdentity).then(function () {
-      return req('PATCH', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()),
-        { screen_req: { id: PEEK.id, at: Date.now() } }, { 'Prefer': 'return=minimal' });
-    }).catch(function () {
-      if (PEEK.busy) { PEEK.busy = false; peekSay('요청을 보내지 못했어요. 인터넷을 확인해 주세요.', 'err'); }
-    });
-    if (PEEK.timer) clearInterval(PEEK.timer);
-    PEEK.timer = setInterval(peekPoll, 1500);
-    if (PEEK.giveTimer) clearTimeout(PEEK.giveTimer);
-    PEEK.giveTimer = setTimeout(function () {
-      if (!PEEK.busy) return;
-      if (PEEK.timer) { clearInterval(PEEK.timer); PEEK.timer = null; }
-      var el = peekEls();
-      if (el.empty) {
-        el.empty.hidden = false;
-        el.empty.innerHTML = '태블릿이 아직 대답하지 않아요.<br>태블릿이 켜져 있는지 확인하고 <b>새로고침</b>을 눌러 주세요.';
-      }
-      peekSay('10초 안에 오지 않았어요. 태블릿이 꺼져 있거나 인터넷이 없을 수 있어요.', 'err');
-    }, 11000);
   }
 
   /* v0.9.24 · 👀 눈 보호 — 태블릿이 마지막으로 알린 상태(book.eye)를 한 줄로 */
@@ -3964,7 +3808,7 @@ body.pm-open{overflow:hidden;}
   $('lockToggle').addEventListener('click', function () {    if (!settings) return;
     push({ lockOn: !settings.lockOn }, settings.lockOn ? '시간 제한을 껐어요' : '시간 제한을 켰어요');
   });
-  /* v0.9.24 · 👀 눈 보호 — 태블릿이 10초에 한 번 거리를 살펴볼지 정한다(기본 켜짐) */
+  /* v0.9.24 · 👀 눈 보호 — 태블릿이 1분에 한 번 거리를 살펴볼지 정한다(기본 켜짐) */
   $('eyeToggle').addEventListener('click', function () {
     if (!settings) return;
     var next = settings.eyeProtection === false;
@@ -3983,18 +3827,6 @@ body.pm-open{overflow:hidden;}
     setTimeout(function () { btn.disabled = false; }, 4000);
     push({ screenOffAt: Date.now() }, '태블릿 화면을 껐어요');
   });
-  /* ── v0.9.22 · 📷 지금 화면 보기 · 🔄 업데이트 확인 ──── */
-  var peekBtn = $('screenPeekBtn');
-  if (peekBtn) peekBtn.addEventListener('click', function () { requestPeek(); });
-  var peekAgain = $('shotAgain');
-  if (peekAgain) peekAgain.addEventListener('click', function () {
-    if (PEEK.busy) return;
-    requestPeek();
-  });
-  var peekClose = $('shotClose');
-  if (peekClose) peekClose.addEventListener('click', peekHide);
-  var peekClose2 = $('shotClose2');
-  if (peekClose2) peekClose2.addEventListener('click', peekHide);
   var updBtn = $('updCheckBtn');
   if (updBtn) updBtn.addEventListener('click', function () {
     if (!settings) { toast('먼저 로그인해 주세요'); return; }
@@ -4020,9 +3852,6 @@ body.pm-open{overflow:hidden;}
     [2500, 7000, 15000, 25000, 40000, 60000, 90000, 120000, 150000, 180000].forEach(function (ms) {
       setTimeout(done, ms);
     });
-  });
-  document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && PEEK.id) peekHide();
   });
   $('lockStart').addEventListener('change', function () {
     if (!settings) return;

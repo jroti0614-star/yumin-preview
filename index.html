@@ -2359,6 +2359,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 }
 </style>
 <script src="sync.js?v=20261203-25"></script>
+<script src="i18n.js?v=20261204-39"></script>
 </head>
 <body>
 
@@ -2434,18 +2435,18 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       <img class="brand-mark" src="assets/app-icon.png?v=20261203-26" alt="" aria-hidden="true" decoding="async">
       <span class="brand-text">
         <strong>별별 탐험대</strong>
-        <small>배움이 즐거운 작은 우주</small>
+        <small data-i18n="kid.tagline">배움이 즐거운 작은 우주</small>
       </span>
     </div>
     <div class="top-actions">
-      <button class="top-adult" id="homeDrawerBtn" type="button" aria-label="앱 서랍 열기">
-        <span aria-hidden="true">▦</span><b>앱 서랍</b>
+      <button class="top-adult" id="homeDrawerBtn" type="button" aria-label="앱 서랍 열기" data-i18n-aria="kid.drawerAria">
+        <span aria-hidden="true">▦</span><b data-i18n="kid.drawer">앱 서랍</b>
       </button>
-      <button class="top-adult" id="parentBtn" type="button" aria-label="보호자 메뉴 열기">
-        <span aria-hidden="true">🔒</span><b>보호자</b>
+      <button class="top-adult" id="parentBtn" type="button" aria-label="보호자 메뉴 열기" data-i18n-aria="kid.guardianAria">
+        <span aria-hidden="true">🔒</span><b data-i18n="kid.guardian">보호자</b>
       </button>
       <div class="star-pill" id="starPill" title="지금 쓸 수 있는 별">
-        <span aria-hidden="true">⭐</span><b id="starCount">0</b><span class="unit">개</span>
+        <span aria-hidden="true">⭐</span><b id="starCount">0</b><span class="unit" data-i18n="kid.starUnit">개</span>
       </div>
     </div>
   </div>
@@ -2472,7 +2473,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <div class="launch-hero">
           <div class="lh-copy">
             <h1 class="launch-title" id="launchHello">안녕, 유민아!</h1>
-            <p class="launch-sub" id="launchSub">오늘 열고 싶은 앱을 콕 눌러 봐요</p>
+            <p class="launch-sub" id="launchSub" data-i18n="kid.home.sub">오늘 열고 싶은 앱을 콕 눌러 봐요</p>
           </div>
           <span class="launch-time" id="launchClock" aria-hidden="true">--:--</span>
         </div>
@@ -2481,8 +2482,8 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
         <section class="external-study-card" id="externalStudyCard" aria-live="polite">
           <div class="external-study-copy">
-            <strong>📚 외부 앱 학습 보상</strong>
-            <small id="externalStudyHint">학습 앱에서 공부한 뒤 돌아오면 사용 시간을 확인해요.</small>
+            <strong data-i18n="kid.external.title">📚 외부 앱 학습 보상</strong>
+            <small id="externalStudyHint" data-i18n="kid.external.hint">학습 앱에서 공부한 뒤 돌아오면 사용 시간을 확인해요.</small>
           </div>
           <div class="external-study-right">
             <b id="externalStudyTime">0 / 5분</b>
@@ -2495,7 +2496,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <div class="home-reward" id="homeReward" data-state="locked">
           <span class="hr-ico" aria-hidden="true">🎬</span>
           <div class="hr-body">
-            <strong class="hr-title">유튜브 키즈</strong>
+            <strong class="hr-title" data-i18n="kid.reward.title">유튜브 키즈</strong>
             <small class="hr-sub" id="hrSub">학습 2회 완료 시 열려요 (현재 0/2)</small>
           </div>
           <div class="hr-right">
@@ -2520,7 +2521,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
         <section class="card home-stars" id="homeStars">
           <div class="hs-head">
-            <span class="hs-title"><span aria-hidden="true">⭐</span> 오늘 모은 별</span>
+            <span class="hs-title" data-i18n-html="kid.home.starTitleHtml"><span aria-hidden="true">⭐</span> 오늘 모은 별</span>
             <strong id="hsToday">0 / 2개</strong>
           </div>
           <div class="hs-bar" aria-hidden="true"><i id="hsBar"></i></div>
@@ -2530,7 +2531,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <section class="card home-cheer" id="homeCheer">
           <span class="hc-badge"><span aria-hidden="true">💬</span> <span class="kid-name">유민이</span> 응원 한마디</span>
           <p class="hc-line" id="homeCheerLine">유민이는 오늘도 반짝반짝 빛나고 있어!</p>
-          <span class="hc-from">엄마 · 아빠가 응원해요</span>
+          <span class="hc-from" data-i18n="kid.home.cheerFrom">엄마 · 아빠가 응원해요</span>
         </section>
 
       </aside>
@@ -2675,9 +2676,9 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
 <nav class="tabbar" aria-label="메인 탭">
   <div class="tabbar-inner">
-    <button class="tab on" type="button" data-tab="home"><span aria-hidden="true">🏠</span><b>홈</b></button>
-    <button class="tab" type="button" data-tab="board"><span aria-hidden="true">🌟</span><b>별 지도</b></button>
-    <button class="tab" type="button" data-tab="shop"><span aria-hidden="true">🎟️</span><b>소원 쿠폰</b></button>
+    <button class="tab on" type="button" data-tab="home"><span aria-hidden="true">🏠</span><b data-i18n="kid.tab.home">홈</b></button>
+    <button class="tab" type="button" data-tab="board"><span aria-hidden="true">🌟</span><b data-i18n="kid.tab.board">별 지도</b></button>
+    <button class="tab" type="button" data-tab="shop"><span aria-hidden="true">🎟️</span><b data-i18n="kid.tab.shop">소원 쿠폰</b></button>
   </div>
 </nav>
 
@@ -2685,7 +2686,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 <div class="modal" id="launchModal" role="dialog" aria-modal="true" aria-labelledby="launchTitle" hidden>
   <div class="modal-card launch-modal">
     <div class="celeb-emoji" id="launchEmoji" aria-hidden="true">📚</div>
-    <h2 id="launchTitle">아직 연결된 앱이 없어요</h2>
+    <h2 id="launchTitle" data-i18n="kid.launch.title">아직 연결된 앱이 없어요</h2>
     <p class="celeb-sub" id="launchMsg">보호자 탭에서 연결할 앱을 골라 주세요.</p>
     <div class="modal-actions" id="launchActions"></div>
   </div>
@@ -2700,7 +2701,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       <div class="rw-timer" id="rewardTimer" aria-live="polite" hidden>20:00</div>
     </div>
     <div class="rw-picks">
-      <p class="rw-picks-title" id="rewardPickTitle">4살에게 좋은 채널</p>
+      <p class="rw-picks-title" id="rewardPickTitle" data-i18n="kid.rewardModal.picks">4살에게 좋은 채널</p>
       <ul class="rw-list" id="rewardList"></ul>
       <p class="rw-note" id="rewardHint">학습을 2번 마치면 저절로 열려요.</p>
     </div>
@@ -2715,10 +2716,10 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 <div class="modal" id="appPickModal" role="dialog" aria-modal="true" aria-labelledby="pickTitle" hidden>
   <div class="modal-card pick-modal">
     <div class="pick-head">
-      <h2 id="pickTitle">앱 고르기</h2>
+      <h2 id="pickTitle" data-i18n="kid.pick.title">앱 고르기</h2>
       <p class="modal-sub" id="pickSub">설치된 앱에서 골라 주세요.</p>
     </div>
-    <input class="pk-search" id="pickSearch" type="search" placeholder="앱 이름으로 찾기" aria-label="연결할 앱 검색">
+    <input class="pk-search" id="pickSearch" type="search" placeholder="앱 이름으로 찾기" data-i18n-placeholder="kid.pick.search" aria-label="연결할 앱 검색" data-i18n-aria="kid.pick.searchAria">
     <div class="pk-grid" id="pickGrid" role="listbox" aria-label="연결할 앱 목록"></div>
     <div class="modal-actions">
       <button class="btn" id="pickClose" type="button">닫기</button>
@@ -2846,8 +2847,8 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 <!-- ══════════════ PIN ══════════════ -->
 <div class="modal" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinTitle" hidden>
   <div class="modal-card small">
-    <h2 id="pinTitle">🔒 보호자 확인</h2>
-    <p class="modal-sub" id="pinSub">어른만 풀 수 있는 문제예요. 답을 적어 주세요.</p>
+    <h2 id="pinTitle" data-i18n="kid.pin.title">🔒 보호자 확인</h2>
+    <p class="modal-sub" id="pinSub" data-i18n="kid.pin.sub">어른만 풀 수 있는 문제예요. 답을 적어 주세요.</p>
     <div class="pin-quiz" id="pinQuiz">-- + -- = ?</div>
     <input class="pin-input" id="pinInput" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="4" aria-label="문제의 답">
     <div class="pin-pad" id="pinPad" role="group" aria-label="숫자 키패드">
@@ -2862,11 +2863,11 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       <button class="pin-key" type="button" data-pin-key="9">9</button>
       <button class="pin-key is-del" type="button" data-pin-key="del" aria-label="한 글자 지우기">⌫</button>
       <button class="pin-key" type="button" data-pin-key="0">0</button>
-      <button class="pin-key is-ok" type="button" data-pin-key="ok" aria-label="확인">확인</button>
+      <button class="pin-key is-ok" type="button" data-pin-key="ok" aria-label="확인" data-i18n-aria="kid.pin.ok" data-i18n="kid.pin.ok">확인</button>
     </div>
     <p class="pin-error" id="pinError" role="alert"></p>
     <div class="modal-actions">
-      <button class="btn" id="pinCancel" type="button">취소</button>
+      <button class="btn" id="pinCancel" type="button" data-i18n="common.cancel">취소</button>
       <!-- 확인은 키패드의 '확인' 키가 한다. 키보드 Enter 도 이 버튼을 눌러 준다(화면에는 숨김) -->
       <button class="btn primary" id="pinConfirm" type="button" style="display:none" aria-hidden="true" tabindex="-1">확인</button>
     </div>
@@ -2877,10 +2878,10 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 <div class="sheet" id="guardianSheet" role="dialog" aria-modal="true" aria-labelledby="guardianTitle" hidden>
   <div class="sheet-head">
   <div class="sheet-top">
-    <button class="icon-btn" id="guardianClose" type="button" aria-label="닫기">✕</button>
+    <button class="icon-btn" id="guardianClose" type="button" aria-label="닫기" data-i18n-aria="common.close">✕</button>
     <div class="sheet-top-text">
-      <strong id="guardianTitle">보호자 · 기기 설정</strong>
-      <small>인터넷 · 계정 · 앱 업데이트 · 화면 고정</small>
+      <strong id="guardianTitle" data-i18n="kid.guardian.title">보호자 · 기기 설정</strong>
+      <small data-i18n="kid.guardian.sub">인터넷 · 계정 · 앱 업데이트 · 화면 고정</small>
     </div>
     <span class="counter" id="guardianStars">0개</span>
   </div>
@@ -2893,21 +2894,21 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
       <!-- 2026-12-03 · 카드는 한 줄 아코디언 목록(sec-acc). 태블릿에서 자주 만지는 화면 고정·와이파이만 펼쳐 둔다. -->
       <div class="card g-card g-note" id="coreParentNote">
-        <h3>상세 관리는 부모님 폰에서 해요</h3>
-        <p class="g-hint">시간 제한·취침 잠금·유튜브 키즈 시간·별 선물·약속 쿠폰·앱 연결은 부모님 폰 화면(<b>parent.html</b>)에서 한 번에 바꿔요. 이 태블릿에는 아이가 만져서는 안 되는 <b>기기 설정만</b> 남겼어요.</p>
+        <h3 data-i18n="kid.guardian.noteTitle">상세 관리는 부모님 폰에서 해요</h3>
+        <p class="g-hint" data-i18n-html="kid.guardian.noteBody">시간 제한·취침 잠금·유튜브 키즈 시간·별 선물·약속 쿠폰·앱 연결은 부모님 폰 화면(<b>parent.html</b>)에서 한 번에 바꿔요. 이 태블릿에는 아이가 만져서는 안 되는 <b>기기 설정만</b> 남겼어요.</p>
         <div class="g-actions">
-          <button class="btn soft" id="coreParentLink" type="button">부모님 폰 주소 복사</button>
+          <button class="btn soft" id="coreParentLink" type="button" data-i18n="kid.guardian.parentLink">부모님 폰 주소 복사</button>
         </div>
         <p class="g-state" id="coreParentState" role="status"></p>
       </div>
 
       <!-- 2026-12-04 · 급한 기기 제어는 위쪽 퀵 타일에서 바로 (web-build 20261204-34) -->
-      <p class="g-sec-title">지금 바로 제어</p>
+      <p class="g-sec-title" data-i18n="kid.guardian.quick">지금 바로 제어</p>
       <div class="g-quick" id="gQuickBar" role="group" aria-label="지금 바로 제어">
         <div class="gq" id="gqPin">
           <div class="gq-top">
             
-            <span class="gq-name">화면 고정</span>
+            <span class="gq-name" data-i18n="kid.guardian.pinTile">화면 고정</span>
             <span class="sa-badge" id="pinBadge"></span>
           </div>
           <div class="gq-foot">
@@ -2918,12 +2919,12 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <div class="gq" id="gqNet">
           <div class="gq-top">
             
-            <span class="gq-name">인터넷 연결</span>
+            <span class="gq-name" data-i18n="kid.guardian.netTile">인터넷 연결</span>
             <span class="sa-badge" id="netBadge"></span>
           </div>
           <div class="gq-foot">
             <span class="gq-state"><small id="netStateLabel">확인 중…</small></span>
-            <button class="btn" id="netCheckBtn" type="button">다시 확인</button>
+            <button class="btn" id="netCheckBtn" type="button" data-i18n="kid.guardian.netCheck">다시 확인</button>
           </div>
           <p class="g-state" id="netDetail" role="status"></p>
           <button class="btn" id="netSettingsBtn" type="button" hidden>태블릿 설정 열기</button>
@@ -2931,7 +2932,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <div class="gq" id="gqPeek">
           <div class="gq-top">
             
-            <span class="gq-name">부모님 폰 화면 보기</span>
+            <span class="gq-name" data-i18n="kid.guardian.peekTile">부모님 폰 화면 보기</span>
             <span class="sa-badge" id="peekBadge"></span>
           </div>
           <div class="gq-foot">
@@ -2943,12 +2944,12 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <div class="gq" id="gqCast">
           <div class="gq-top">
             
-            <span class="gq-name">TV 화면 연결</span>
+            <span class="gq-name" data-i18n="kid.guardian.castTile">TV 화면 연결</span>
             <span class="sa-badge" id="castBadge"></span>
           </div>
           <div class="gq-foot">
-            <span class="gq-state"><small>거실 TV로 크게 보기</small></span>
-            <button class="btn" id="gCastBtn" type="button">TV 연결 열기</button>
+            <span class="gq-state"><small data-i18n="kid.guardian.castHint">거실 TV로 크게 보기</small></span>
+            <button class="btn" id="gCastBtn" type="button" data-i18n="kid.guardian.castOpen">TV 연결 열기</button>
           </div>
           <p class="g-state" id="gCastState" role="status"></p>
         </div>
@@ -2957,14 +2958,14 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       <!-- v0.9.24 · 👀 눈 보호 (화면 거리 경고) -->
       <details class="card g-card sec-acc" id="coreEyeCard">
         <summary>
-          <span class="sa-title">눈 보호 (화면 거리 경고)</span>
+          <span class="sa-title" data-i18n="kid.guardian.eyeTitle">눈 보호 (화면 거리 경고)</span>
           <span class="sa-badge" id="eyeBadge"></span>
         </summary>
         <div class="sa-body">
-          <p class="g-hint"><span class="kid-name">유민이</span>가 화면에 얼굴을 너무 가까이 대면 도래가 나와서 <b>한 걸음 뒤로 물러나 볼까요?</b> 하고 알려 줘요. 10초에 한 번 얼굴이 얼마나 크게 보이는지만 확인하고, 사진은 <b>저장하거나 보내지 않아요</b>. 켜고 끄는 것은 부모님 폰 <b>시간·취침</b> 탭에서 해요.</p>
+          <p class="g-hint" data-i18n-html="kid.guardian.eyeBody"><span class="kid-name">유민이</span>가 화면에 얼굴을 너무 가까이 대면 도래가 나와서 <b>한 걸음 뒤로 물러나 볼까요?</b> 하고 알려 줘요. 10초에 한 번 얼굴이 얼마나 크게 보이는지만 확인하고, 사진은 <b>저장하거나 보내지 않아요</b>. 켜고 끄는 것은 부모님 폰 <b>시간·취침</b> 탭에서 해요.</p>
           <div class="upd-line">
             <span class="upd-ver">지금 상태<small id="eyeStateLabel">확인 중…</small></span>
-            <button class="btn" id="eyePermBtn" type="button">카메라 허용</button>
+            <button class="btn" id="eyePermBtn" type="button" data-i18n="kid.guardian.eyeAllow">카메라 허용</button>
           </div>
           <p class="g-state" id="eyeDetail" role="status"></p>
         </div>
@@ -2972,23 +2973,31 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
       <details class="card g-card sec-acc" id="accountCard">
         <summary>
-          <span class="sa-title">계정</span>
+          <span class="sa-title" data-i18n="kid.guardian.acctTitle">계정</span>
           <span class="sa-badge" id="acctBadge"></span>
         </summary>
         <div class="sa-body">
-          <p class="g-hint">부모님 폰과 <b>같은 계정</b>으로 로그인하면 별·진도·쿠폰이 하나로 이어져요. 로그인하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>
+          <p class="g-hint" data-i18n-html="kid.guardian.acctBody">부모님 폰과 <b>같은 계정</b>으로 로그인하면 별·진도·쿠폰이 하나로 이어져요. 로그인하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>
           <p class="acct-who" id="acctWho">로그인하지 않았어요 (이 기기에만 저장 중)</p>
+          <div class="field" id="langRow">
+            <span data-i18n="kid.guardian.langTitle">언어 / Language</span>
+            <div class="chips" role="group" aria-label="언어">
+              <button class="chip" type="button" data-lang-set="ko">한국어</button>
+              <button class="chip" type="button" data-lang-set="en">English</button>
+            </div>
+            <p class="g-hint" data-i18n="kid.guardian.langBody">태블릿에 보이는 안내 글자를 한국어와 English 중에서 고를 수 있어요. 유민이 학습 화면은 한국어 그대로예요.</p>
+          </div>
           <div class="acct-btns">
-            <button class="btn primary" id="acctLogin" type="button">로그인</button>
-            <button class="btn" id="acctLogout" type="button" hidden>로그아웃</button>
+            <button class="btn primary" id="acctLogin" type="button" data-i18n="common.login">로그인</button>
+            <button class="btn" id="acctLogout" type="button" hidden data-i18n="common.logout">로그아웃</button>
           </div>
         </div>
       </details>
 
       <details class="card g-card sec-acc" id="gSecFam">
         <summary>
-          <span class="sa-title">가족 연결 · 동기화</span>
-          <span class="sa-badge" id="famBadge">부모님 폰과 기록 맞추기</span>
+          <span class="sa-title" data-i18n="kid.guardian.famTitle">가족 연결 · 동기화</span>
+          <span class="sa-badge" id="famBadge" data-i18n="kid.guardian.famBadge">부모님 폰과 기록 맞추기</span>
         </summary>
         <div class="sa-body">
           <div id="famSyncCard"></div>
@@ -2997,17 +3006,17 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
       <details class="card g-card sec-acc" id="appUpdateCard">
         <summary>
-          <span class="sa-title">앱 업데이트</span>
-          <span class="sa-badge" id="updBadge">확인 중</span>
+          <span class="sa-title" data-i18n="kid.guardian.updTitle">앱 업데이트</span>
+          <span class="sa-badge" id="updBadge" data-i18n="kid.guardian.updBadge">확인 중</span>
         </summary>
         <div class="sa-body">
-          <p class="g-hint">태블릿에 깔린 앱 버전을 확인하고, 새 버전이 있으면 여기서 바로 내려받아 설치해요. 화면은 웹에서 자동으로 새로 받아요. <b>원격 자동 업데이트</b>는 부모님 폰에서도 실행할 수 있어요.</p>
+          <p class="g-hint" data-i18n-html="kid.guardian.updBody">태블릿에 깔린 앱 버전을 확인하고, 새 버전이 있으면 여기서 바로 내려받아 설치해요. 화면은 웹에서 자동으로 새로 받아요. <b>원격 자동 업데이트</b>는 부모님 폰에서도 실행할 수 있어요.</p>
           <div class="upd-line">
             <span class="upd-ver" id="appVersionLabel">앱 버전 확인 중…</span>
-            <button class="btn" id="appUpdateCheck" type="button">앱 업데이트 확인</button>
+            <button class="btn" id="appUpdateCheck" type="button" data-i18n="kid.guardian.updCheck">앱 업데이트 확인</button>
           </div>
           <div class="g-actions" style="margin-top:8px;">
-            <button class="btn primary" id="appUpdateAuto" type="button">지금 원격 자동 업데이트</button>
+            <button class="btn primary" id="appUpdateAuto" type="button" data-i18n="kid.guardian.updAuto">지금 원격 자동 업데이트</button>
           </div>
           <p class="g-state" id="appUpdateState" role="status"></p>
           <p class="g-state" id="voiceState" role="status" hidden></p>
@@ -3327,13 +3336,13 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       <div class="g-ios-handle" aria-hidden="true"></div>
       <div class="g-ios-head">
         <div class="g-ios-head-text">
-          <h2 id="gIosTitle">설정</h2>
+          <h2 id="gIosTitle" data-i18n="common.settings">설정</h2>
           <p id="gIosSub"></p>
         </div>
         <button class="g-ios-x" type="button" data-gios-close aria-label="닫기">✕</button>
       </div>
       <div class="g-ios-body" id="gIosBody"></div>
-      <div class="g-ios-foot"><button class="btn primary" type="button" data-gios-close>저장하고 닫기</button></div>
+      <div class="g-ios-foot"><button class="btn primary" type="button" data-gios-close data-i18n="common.saveClose">저장하고 닫기</button></div>
     </div>
   </div>
 </div>
@@ -6055,6 +6064,9 @@ var ART_ORDER = [
     } catch (e) { /* 소리를 못 내도 화면은 그대로 동작합니다 */ }
   }
   function speakEn(text) { speak(text, 'en-US'); }
+  /* 다국어(i18n) 뼈대 · 화면 안내 문구를 지금 고른 언어 목소리로 읽을 때 쓴다.
+     학습 퀴즈 음성은 늘 ko-KR 이고 이 훅을 쓰지 않는다. */
+  try { window.__byeolSpeak = speak; } catch (e) {}
   function stopSpeak() {
     stopVoiceAudio();
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
@@ -9973,7 +9985,7 @@ var ART_ORDER = [
     $('pinInput').value = '';
     $('pinError').textContent = '';
     var sub = $('pinSub');
-    if (sub) sub.textContent = reason || '어른만 풀 수 있는 문제예요. 답을 적어 주세요.';
+    if (sub) sub.textContent = reason || (window.ByeolI18n ? ByeolI18n.t('kid.pin.sub') : '어른만 풀 수 있는 문제예요. 답을 적어 주세요.');
     newPinQuiz();
     $('pinModal').hidden = false;
     setTimeout(function () { $('pinInput').focus(); }, 60);
@@ -13477,7 +13489,7 @@ var ART_ORDER = [
   });
 })();
 </script>
-<script src="byeol-v2.js?v=2.2.0"></script>
+<script src="byeol-v2.js?v=2.2.1"></script>
 <script src="byeol-book.js?v=1.0.0"></script>
 <script>
 /* ── 🐶 도래: 홈 화면에서 아장아장 걸어다니고, 만지면 대답해요 ───────────── */
@@ -13850,6 +13862,32 @@ var ART_ORDER = [
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !modal.hidden) closeSheet();
   });
+  /* 다국어(i18n) 뼈대 · 언어를 바꾸면 목록에서 미리 잡아 둔 팝업 제목과
+     지금 열려 있는 팝업의 제목·부제도 그 언어로 다시 맞춘다. */
+  document.addEventListener('byeor:langchange', function () {
+    try {
+      var rows = document.querySelectorAll('#gPanelCore .g-row');
+      for (var r = 0; r < rows.length; r++) {
+        var rw = rows[r];
+        if (!rw.__giosCard) continue;
+        var tt = rw.querySelector('.sa-title');
+        if (tt) rw.__giosCard.setAttribute('data-gios-title', plainText(tt));
+      }
+      if (!open) return;
+      var live = null;
+      for (var k2 = 0; k2 < rows.length; k2++) {
+        if (rows[k2].__giosCard === open.src) { live = rows[k2].querySelector('.sa-title'); break; }
+      }
+      titleEl.textContent = live ? plainText(live) : (open.src.getAttribute('data-gios-title') || titleEl.textContent);
+      if (subEl) {
+        var h = null, kids = open.body.children;
+        for (var i3 = 0; i3 < kids.length; i3++) {
+          if (kids[i3].tagName === 'P' && kids[i3].classList.contains('g-hint') && kids[i3].classList.contains('g-ios-sub')) { h = kids[i3]; break; }
+        }
+        if (h) subEl.textContent = plainText(h);
+      }
+    } catch (e) {}
+  });
   /* 보호자 화면이 닫히면 팝업도 같이 닫아, 본문이 숨은 채로 남지 않게 한다 */
   if (window.MutationObserver) {
     var gs = document.getElementById('guardianSheet');
@@ -13876,6 +13914,7 @@ var ART_ORDER = [
     row.type = 'button';
     row.className = 'g-row';
     row.setAttribute('role', 'listitem');
+    row.__giosCard = src;   /* 다국어: 언어를 바꿀 때 이 줄의 제목으로 팝업 제목을 다시 맞춘다 */
     var ico = sum.querySelector('.sa-ico');
     var title = sum.querySelector('.sa-title');
     var badge = sum.querySelector('.sa-badge');

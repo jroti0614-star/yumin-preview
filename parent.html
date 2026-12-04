@@ -588,6 +588,7 @@ body.pm-open{overflow:hidden;}
 .pm-btns{display:grid;gap:8px;margin-top:14px;}
 .pm-btns .btn{width:100%;}
 </style>
+<script src="i18n.js?v=20261204-39"></script>
 </head>
 <body class="guest">
 
@@ -596,19 +597,19 @@ body.pm-open{overflow:hidden;}
     <div class="head-brand">
       <img class="brand-mark" src="assets/parent-icon.png?v=20261203-26" alt="" aria-hidden="true" decoding="async">
       <div class="head-title">
-        <h1>별별 탐험대 · 부모님</h1>
+        <h1 data-i18n="parent.headTitle">별별 탐험대 · 부모님</h1>
         <span class="who" id="headWho"></span>
       </div>
     </div>
     <!-- v0.9.23 · 6번째 탭(프리미엄)은 머리말 우측 배지로 — 나머지 5탭을 큼직하게
          2026-12-04 · 누르면 탭 이동이 아니라 바텀시트 팝업(#pmModal)으로 열린다 -->
-    <button class="tab premium-chip" type="button" aria-label="프리미엄" aria-haspopup="dialog" aria-expanded="false" aria-controls="pmModal"><span class="pm-glint" aria-hidden="true"></span><span class="pm-label">프리미엄</span></button>
+    <button class="tab premium-chip" type="button" aria-label="프리미엄" aria-haspopup="dialog" aria-expanded="false" aria-controls="pmModal"><span class="pm-glint" aria-hidden="true"></span><span class="pm-label" data-i18n="parent.premium">프리미엄</span></button>
   </div>
   <div class="summary-strip" id="summaryStrip">
-    <div class="sum"><b id="sumStars">–</b><span>모은 별</span></div>
-    <div class="sum"><b id="sumMap">–</b><span>별 지도</span></div>
-    <div class="sum"><b id="sumLearn">–</b><span>오늘 학습</span></div>
-    <div class="sum"><b id="sumCoupon">–</b><span>소원 쿠폰</span></div>
+    <div class="sum"><b id="sumStars">–</b><span data-i18n="parent.sumStars">모은 별</span></div>
+    <div class="sum"><b id="sumMap">–</b><span data-i18n="parent.sumMap">별 지도</span></div>
+    <div class="sum"><b id="sumLearn">–</b><span data-i18n="parent.sumLearn">오늘 학습</span></div>
+    <div class="sum"><b id="sumCoupon">–</b><span data-i18n="parent.sumCoupon">소원 쿠폰</span></div>
   </div>
   <p class="sync-line" id="syncLine">부모님 계정으로 로그인하면 유민이 기록이 여기로 이어져요.</p>
   <!-- 태블릿 상태(부모앱에서만 보는 기기 상태) — 모든 탭 공통이라 탭 바 바로 위에 둔다 -->
@@ -625,115 +626,115 @@ body.pm-open{overflow:hidden;}
 
 <!-- 탭 바만 화면 위에 고정 — 머리말·요약·태블릿 카드는 자연스럽게 스크롤된다 -->
 <nav class="tabs" role="tablist" aria-label="부모님 메뉴">
-  <button class="tab on" type="button" role="tab" data-ptab="call" aria-selected="true">호출·칭찬</button>
-  <button class="tab" type="button" role="tab" data-ptab="time" aria-selected="false">시간·취침</button>
-  <button class="tab" type="button" role="tab" data-ptab="wish" aria-selected="false">쿠폰·목소리</button>
-  <button class="tab" type="button" role="tab" data-ptab="acct" aria-selected="false">앱·계정</button>
-  <button class="tab" type="button" role="tab" data-ptab="report" aria-selected="false">리포트</button>
+  <button class="tab on" type="button" role="tab" data-ptab="call" aria-selected="true" data-i18n="parent.tab.call">호출·칭찬</button>
+  <button class="tab" type="button" role="tab" data-ptab="time" aria-selected="false" data-i18n="parent.tab.time">시간·취침</button>
+  <button class="tab" type="button" role="tab" data-ptab="wish" aria-selected="false" data-i18n="parent.tab.wish">쿠폰·목소리</button>
+  <button class="tab" type="button" role="tab" data-ptab="acct" aria-selected="false" data-i18n="parent.tab.acct">앱·계정</button>
+  <button class="tab" type="button" role="tab" data-ptab="report" aria-selected="false" data-i18n="parent.tab.report">리포트</button>
 </nav>
 
 <main>
   <!-- 2026-12-04 · 급한 제어는 퀵 타일에서 한 번에 (web-build 20261204-34) -->
-  <p class="group-title quick-title">지금 바로 제어</p>
+  <p class="group-title quick-title" data-i18n="parent.quickTitle">지금 바로 제어</p>
   <div class="quick-bar" id="quickBar" role="group" aria-label="지금 바로 제어">
     <button class="qtile qt-dark" id="screenOffBtn" type="button">
-      <span class="qt-top"><span class="qt-name">화면 끄기</span></span>
-      <span class="qt-sub">태블릿 화면만 꺼요</span>
+      <span class="qt-top"><span class="qt-name" data-i18n="parent.qtScreenOff">화면 끄기</span></span>
+      <span class="qt-sub" data-i18n="parent.qtScreenOffSub">태블릿 화면만 꺼요</span>
     </button>
     <div class="qtile qt-lock" id="qtLockTile" role="group" aria-label="지금 잠금">
-      <div class="qt-top"><span class="qt-name">지금 잠금</span></div>
+      <div class="qt-top"><span class="qt-name" data-i18n="parent.qtLock">지금 잠금</span></div>
       <div class="qt-foot">
         <span class="qt-sub" id="qtLockSub">꺼짐</span>
         <button class="toggle" id="remoteToggle" type="button" aria-pressed="false" aria-label="지금 잠금"><i></i></button>
       </div>
     </div>
     <button class="qtile" id="qtCall" type="button">
-      <span class="qt-top"><span class="qt-name">유민이 부르기</span></span>
-      <span class="qt-sub">6가지 중 골라 보내요</span>
+      <span class="qt-top"><span class="qt-name" data-i18n="parent.qtCall">유민이 부르기</span></span>
+      <span class="qt-sub" data-i18n="parent.qtCallSub">6가지 중 골라 보내요</span>
     </button>
     <button class="qtile" id="screenPeekBtn" type="button">
-      <span class="qt-top"><span class="qt-name">지금 화면 보기</span></span>
-      <span class="qt-sub">한 장 찍어 와요</span>
+      <span class="qt-top"><span class="qt-name" data-i18n="parent.qtPeek">지금 화면 보기</span></span>
+      <span class="qt-sub" data-i18n="parent.qtPeekSub">한 장 찍어 와요</span>
     </button>
   </div>
 
   <!-- 로그인 -->
   <section class="panel on" id="loginPanel">
     <div class="card" id="loginCard">
-      <h2>부모님 로그인</h2>
-      <p class="hint">태블릿에서 처음 로그인한 것과 <b>같은 계정</b>으로 들어오면 유민이 기록이 바로 이어져요.</p>
+      <h2 data-i18n="parent.login.title">부모님 로그인</h2>
+      <p class="hint" data-i18n-html="parent.login.hint">태블릿에서 처음 로그인한 것과 <b>같은 계정</b>으로 들어오면 유민이 기록이 바로 이어져요.</p>
       <button class="lg-oauth lg-kakao" id="lgKakao" type="button">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#191600" d="M12 3.4c-4.9 0-8.9 3.1-8.9 6.9 0 2.4 1.6 4.6 4 5.8-.2.7-.7 2.5-.8 2.9-.1.4.2.5.5.3.3-.1 2.6-1.8 3.1-2.2.7.1 1.4.2 2.1.2 4.9 0 8.9-3.1 8.9-6.9S16.9 3.4 12 3.4z"/></svg>
-        <span>카카오톡으로 로그인</span>
+        <span data-i18n="parent.login.kakao">카카오톡으로 로그인</span>
       </button>
       <button class="lg-oauth lg-google" id="lgGoogle" type="button">
         <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.3 9 3.7l6.7-6.7C35.6 2.7 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.9 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v7.8h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.6-10.3 6.6-16.9z"/><path fill="#FBBC05" d="M10.4 28.2c-.5-1.4-.8-2.9-.8-4.2s.3-2.9.8-4.2l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.3l7.8-6.1z"/><path fill="#34A853" d="M24 47.5c6.2 0 11.4-2 15.2-5.6l-7.6-5.9c-2.1 1.4-4.9 2.4-7.6 2.4-6.4 0-11.7-4.4-13.6-10.3l-7.8 6.1C6.5 42.1 14.6 47.5 24 47.5z"/></svg>
-        <span>Google로 로그인</span>
+        <span data-i18n="parent.login.google">Google로 로그인</span>
       </button>
-      <div class="lg-or"><span>또는 이메일로</span></div>
+      <div class="lg-or"><span data-i18n="parent.login.orEmail">또는 이메일로</span></div>
       <form id="lgForm" novalidate>
-        <label class="field"><span>이메일</span><input id="email" type="email" inputmode="email" autocomplete="username" placeholder="이메일 주소 입력"></label>
-        <label class="field"><span>비밀번호</span><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="부모 계정 비밀번호"><button class="password-toggle" id="showPassword" type="button" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><svg class="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.3 5.6 12 5.6 22.1 12 22.1 12 18.7 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.2"/></svg><svg class="ic-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.3 5.6 12 5.6 22.1 12 22.1 12 18.7 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.2"/><path d="M3.8 20.2 20.2 3.8"/></svg></button></div></label>
+        <label class="field"><span data-i18n="parent.login.email">이메일</span><input id="email" type="email" inputmode="email" autocomplete="username" placeholder="이메일 주소 입력" data-i18n-placeholder="parent.login.emailPh"></label>
+        <label class="field"><span data-i18n="parent.login.password">비밀번호</span><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="부모 계정 비밀번호" data-i18n-placeholder="parent.login.passwordPh"><button class="password-toggle" id="showPassword" type="button" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><svg class="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.3 5.6 12 5.6 22.1 12 22.1 12 18.7 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.2"/></svg><svg class="ic-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.3 5.6 12 5.6 22.1 12 22.1 12 18.7 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.2"/><path d="M3.8 20.2 20.2 3.8"/></svg></button></div></label>
         <div class="btns" style="margin-top:10px;">
-          <button class="btn primary" id="loginBtn" type="submit" style="flex:1;">로그인</button>
-          <button class="btn" id="signupBtn" type="button">회원가입</button>
+          <button class="btn primary" id="loginBtn" type="submit" style="flex:1;" data-i18n="parent.login.submit">로그인</button>
+          <button class="btn" id="signupBtn" type="button" data-i18n="parent.login.signup">회원가입</button>
         </div>
       </form>
       <p class="state" id="loginState"></p>
     </div>
-    <p class="foot">부모님 폰에서만 쓰는 화면이에요.</p>
+    <p class="foot" data-i18n="parent.login.foot">부모님 폰에서만 쓰는 화면이에요.</p>
   </section>
 
   <!-- 가족 연결 (아직 우리 집 태블릿에 연결되지 않은 계정) -->
   <section class="panel" id="joinPanel" hidden>
     <div class="card" id="joinCard">
-      <h2>우리 집 태블릿 연결</h2>
-      <p class="hint">태블릿 <b>보호자 → 기기 설정 → 가족 연결</b>에 있는 6자리를 넣고, 내가 <b>엄마</b>인지 <b>아빠</b>인지 골라 주세요. 한 번만 하면 다음부터는 내 아이디로 들어와도 자동으로 이어져요.</p>
-      <label class="field" id="joinCodeField"><span>가족 연결 코드 (6자리)</span><input id="joinCode" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="123456"></label>
+      <h2 data-i18n="parent.join.title">우리 집 태블릿 연결</h2>
+      <p class="hint" data-i18n-html="parent.join.hint">태블릿 <b>보호자 → 기기 설정 → 가족 연결</b>에 있는 6자리를 넣고, 내가 <b>엄마</b>인지 <b>아빠</b>인지 골라 주세요. 한 번만 하면 다음부터는 내 아이디로 들어와도 자동으로 이어져요.</p>
+      <label class="field" id="joinCodeField"><span data-i18n="parent.join.code">가족 연결 코드 (6자리)</span><input id="joinCode" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="123456"></label>
       <p class="hint" id="joinOwnerHint" hidden>이 계정은 태블릿과 <b>같은 계정</b>이에요. 코드 없이 역할만 골라 주세요.</p>
       <div class="sender-row" style="border-top:none;margin-top:2px;padding-top:0;">
-        <span class="label">내 역할</span>
+        <span class="label" data-i18n="parent.join.role">내 역할</span>
         <div class="chiprow" id="joinRoleChips">
           <button class="chipbtn" type="button" data-jrole="mom">엄마</button>
           <button class="chipbtn" type="button" data-jrole="dad">아빠</button>
         </div>
       </div>
-      <label class="field"><span>이름 (선택)</span><input id="joinName" type="text" maxlength="12" autocomplete="nickname" placeholder="엄마 / 아빠"></label>
+      <label class="field"><span data-i18n="parent.join.name">이름 (선택)</span><input id="joinName" type="text" maxlength="12" autocomplete="nickname" placeholder="엄마 / 아빠"></label>
       <div class="btns">
-        <button class="btn primary" id="joinBtn" type="button" style="flex:1;">연결하기</button>
-        <button class="btn" id="joinLogout" type="button">로그아웃</button>
+        <button class="btn primary" id="joinBtn" type="button" style="flex:1;" data-i18n="parent.join.connect">연결하기</button>
+        <button class="btn" id="joinLogout" type="button" data-i18n="common.logout">로그아웃</button>
       </div>
       <p class="state" id="joinState" role="status"></p>
     </div>
-    <p class="foot">엄마·아빠가 각자 자기 아이디로 로그인하면, 호출·목소리·알림이 누가 보냈는지 자동으로 구분돼요.</p>
+    <p class="foot" data-i18n-html="parent.join.foot">엄마·아빠가 각자 자기 아이디로 로그인하면, 호출·목소리·알림이 누가 보냈는지 자동으로 구분돼요.</p>
   </section>
 
   <!-- ══════════ 1. 호출 · 칭찬 ══════════ -->
   <section class="panel" id="panelCall" hidden>
     <div class="card habit-card" id="habitCard" hidden>
-      <h2>생활 미션 확인</h2>
-      <p class="hint">유민이가 <b>다 했어요</b>를 눌렀어요. 잘했으면 별 1개를 주세요. 승인하면 유민이 태블릿에 별과 오늘 미션 기록이 바로 반영돼요.</p>
+      <h2 data-i18n="parent.call.habitTitle">생활 미션 확인</h2>
+      <p class="hint" data-i18n-html="parent.call.habitHint">유민이가 <b>다 했어요</b>를 눌렀어요. 잘했으면 별 1개를 주세요. 승인하면 유민이 태블릿에 별과 오늘 미션 기록이 바로 반영돼요.</p>
       <div id="habitList"></div>
       <p class="state" id="habitState"></p>
     </div>
 
     <details class="card sec-acc" id="callCard" open>
       <summary>
-        <span class="sa-title">유민이 부르기</span>
+        <span class="sa-title" data-i18n="parent.call.cardTitle">유민이 부르기</span>
         <span class="sa-badge" id="callBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint">누르면 태블릿에 도래가 나타나고, <b>녹음해 둔 엄마·아빠 목소리</b>로 알려 줘요. 목소리가 없으면 다정한 목소리로 읽어 줘요.</p>
+      <p class="hint" data-i18n-html="parent.call.cardHint">누르면 태블릿에 도래가 나타나고, <b>녹음해 둔 엄마·아빠 목소리</b>로 알려 줘요. 목소리가 없으면 다정한 목소리로 읽어 줘요.</p>
       <div class="call-grid" id="callGrid">
-        <button class="call-btn" type="button" data-call="meal" data-phrase="식탁으로 출동할 시간이야!" data-emoji="🍚"><b>밥 먹자</b><small>식탁으로 출동!</small></button>
-        <button class="call-btn" type="button" data-call="brush" data-phrase="반짝반짝 양치할 시간이야!" data-emoji="🪥"><b>양치하자</b><small>이를 반짝반짝</small></button>
-        <button class="call-btn" type="button" data-call="bed" data-phrase="이제 꿈나라로 출발할 시간이야!" data-emoji="🌙"><b>잘 시간이야</b><small>꿈나라 출발</small></button>
-        <button class="call-btn" type="button" data-call="come" data-phrase="엄마 아빠에게 와 줄래?" data-emoji="🐾"><b>이리 와</b><small>안아 줄게</small></button>
-        <button class="call-btn" type="button" data-call="clean" data-phrase="장난감 정리하고 도래랑 산책하자!" data-emoji="🧺"><b>정리하자</b><small>장난감 정리</small></button>
-        <button class="call-btn" type="button" data-call="wash" data-phrase="따뜻한 물로 씻고 파자!" data-emoji="🛁"><b>씻자</b><small>따뜻하게 씻고</small></button>
+        <button class="call-btn" type="button" data-call="meal" data-phrase="식탁으로 출동할 시간이야!" data-emoji="🍚"><b data-i18n="parent.call.meal">밥 먹자</b><small data-i18n="parent.call.mealSub">식탁으로 출동!</small></button>
+        <button class="call-btn" type="button" data-call="brush" data-phrase="반짝반짝 양치할 시간이야!" data-emoji="🪥"><b data-i18n="parent.call.brush">양치하자</b><small data-i18n="parent.call.brushSub">이를 반짝반짝</small></button>
+        <button class="call-btn" type="button" data-call="bed" data-phrase="이제 꿈나라로 출발할 시간이야!" data-emoji="🌙"><b data-i18n="parent.call.bed">잘 시간이야</b><small data-i18n="parent.call.bedSub">꿈나라 출발</small></button>
+        <button class="call-btn" type="button" data-call="come" data-phrase="엄마 아빠에게 와 줄래?" data-emoji="🐾"><b data-i18n="parent.call.come">이리 와</b><small data-i18n="parent.call.comeSub">안아 줄게</small></button>
+        <button class="call-btn" type="button" data-call="clean" data-phrase="장난감 정리하고 도래랑 산책하자!" data-emoji="🧺"><b data-i18n="parent.call.clean">정리하자</b><small data-i18n="parent.call.cleanSub">장난감 정리</small></button>
+        <button class="call-btn" type="button" data-call="wash" data-phrase="따뜻한 물로 씻고 파자!" data-emoji="🛁"><b data-i18n="parent.call.wash">씻자</b><small data-i18n="parent.call.washSub">따뜻하게 씻고</small></button>
       </div>
       <div class="sender-row">
-        <span class="label">보내는 사람</span>
+        <span class="label" data-i18n="parent.call.sender">보내는 사람</span>
         <div class="chiprow" id="senderChips">
           <button class="chipbtn on" type="button" data-sender="엄마">엄마</button>
           <button class="chipbtn" type="button" data-sender="아빠">아빠</button>
@@ -746,13 +747,13 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc praise-card">
       <summary>
-        <span class="sa-title">칭찬 도장</span>
+        <span class="sa-title" data-i18n="parent.praise.title">칭찬 도장</span>
         <span class="sa-badge" id="praiseBadge">1개</span>
       </summary>
       <div class="sa-body">
-      <p class="hint">태블릿에 칭찬 도장이 쾅 찍히고 폭죽이 터져요. 보너스 별은 바로 유민이 별이 돼요.</p>
+      <p class="hint" data-i18n-html="parent.praise.hint">태블릿에 칭찬 도장이 쾅 찍히고 폭죽이 터져요. 보너스 별은 바로 유민이 별이 돼요.</p>
       <div class="sender-row" style="border-top:none;margin-top:0;padding-top:0;">
-        <span class="label">보너스 별</span>
+        <span class="label" data-i18n="parent.praise.bonus">보너스 별</span>
         <div class="chiprow" id="praiseBonusChips">
           <button class="chipbtn" type="button" data-bonus-star="0">없음</button>
           <button class="chipbtn on" type="button" data-bonus-star="1">1개</button>
@@ -760,23 +761,23 @@ body.pm-open{overflow:hidden;}
           <button class="chipbtn" type="button" data-bonus-star="5">5개</button>
         </div>
       </div>
-      <button class="praise-stamp-btn" type="button" id="praiseStampBtn" style="margin-top:12px;">칭찬 도장 쾅!</button>
+      <button class="praise-stamp-btn" type="button" id="praiseStampBtn" style="margin-top:12px;" data-i18n="parent.praise.stamp">칭찬 도장 쾅!</button>
       <p class="state" id="praiseState"></p>
       </div>
     </details>
 
     <details class="card sec-acc">
       <summary>
-        <span class="sa-title">목소리 한마디 보내기</span>
+        <span class="sa-title" data-i18n="parent.voice.title">목소리 한마디 보내기</span>
         <span class="sa-badge" id="msgBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint">짧게 녹음해 바로 보내요. 저장하지 않고 한 번만 들려줘요. (최대 5초)</p>
+      <p class="hint" data-i18n-html="parent.voice.hint">짧게 녹음해 바로 보내요. 저장하지 않고 한 번만 들려줘요. (최대 5초)</p>
       <div class="rec-actions">
-        <button class="btn primary" id="recBtn" type="button">녹음</button>
-        <button class="btn" id="recStop" type="button" disabled>중지</button>
-        <button class="btn soft" id="recPlay" type="button" disabled>미리 듣기</button>
-        <button class="btn" id="recSend" type="button" disabled>보내기</button>
+        <button class="btn primary" id="recBtn" type="button" data-i18n="parent.voice.rec">녹음</button>
+        <button class="btn" id="recStop" type="button" disabled data-i18n="parent.voice.stop">중지</button>
+        <button class="btn soft" id="recPlay" type="button" disabled data-i18n="parent.voice.preview">미리 듣기</button>
+        <button class="btn" id="recSend" type="button" disabled data-i18n="parent.voice.send">보내기</button>
       </div>
       <p class="rec-state" id="recState" role="status">아직 녹음하지 않았어요.</p>
       </div>
@@ -787,21 +788,21 @@ body.pm-open{overflow:hidden;}
   <section class="panel" id="panelTime" hidden>
     <details class="card sec-acc" id="sleepCard" open>
       <summary>
-        <span class="sa-title">사용 시간 제한 · 취침</span>
+        <span class="sa-title" data-i18n="parent.time.sleepTitle">사용 시간 제한 · 취침</span>
         <span class="sa-badge" id="sleepBadge">21:00~07:00</span>
       </summary>
       <div class="sa-body">
-      <p class="hint">정한 시간에는 태블릿에 잠금 화면이 떠서 학습·앱 실행이 막혀요. 끝나기 5분·1분 전에 도래가 미리 알려 줘요.</p>
+      <p class="hint" data-i18n-html="parent.time.sleepHint">정한 시간에는 태블릿에 잠금 화면이 떠서 학습·앱 실행이 막혀요. 끝나기 5분·1분 전에 도래가 미리 알려 줘요.</p>
       <div class="row">
-        <div class="label">시간 제한 켜기</div>
+        <div class="label" data-i18n="parent.time.lockOn">시간 제한 켜기</div>
         <button class="toggle" id="lockToggle" type="button" aria-pressed="false" aria-label="사용 시간 제한"><i></i></button>
       </div>
       <div class="row">
-        <div class="label">잠금 시작</div>
+        <div class="label" data-i18n="parent.time.lockStart">잠금 시작</div>
         <input id="lockStart" type="time" style="width:132px;" value="21:00">
       </div>
       <div class="row">
-        <div class="label">잠금 끝</div>
+        <div class="label" data-i18n="parent.time.lockEnd">잠금 끝</div>
         <input id="lockEnd" type="time" style="width:132px;" value="07:00">
       </div>
       <p class="hint" style="margin:6px 0 0;"><b>화면 끄기</b>와 <b>지금 바로 잠금</b>은 위쪽 <b>지금 바로 제어</b>에서 한 번에 할 수 있어요. 둘은 달라요 — 화면 끄기는 학습을 막지 않고 화면만 끄고, 잠금은 학습·앱 실행을 막아요.</p>
@@ -811,11 +812,11 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc" id="volCard">
       <summary>
-        <span class="sa-title">소리 크기 제한</span>
+        <span class="sa-title" data-i18n="parent.time.volTitle">소리 크기 제한</span>
         <span class="sa-badge" id="volBadge">30%</span>
       </summary>
       <div class="sa-body">
-      <p class="hint">태블릿에서 볼륨을 올려도 <b>이 크기를 넘지 않아요.</b> 아이가 유튜브 키즈에서 볼륨 키를 눌러도 1~2초 안에 다시 줄어요.</p>
+      <p class="hint" data-i18n-html="parent.hint.vol">태블릿에서 볼륨을 올려도 <b>이 크기를 넘지 않아요.</b> 아이가 유튜브 키즈에서 볼륨 키를 눌러도 1~2초 안에 다시 줄어요.</p>
       <div class="vol-head">
         <b id="volVal">30%</b>
         <button class="mini" id="volOffBtn" type="button">제한 해제</button>
@@ -828,11 +829,11 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc" id="ytCard">
       <summary>
-        <span class="sa-title">유튜브 키즈</span>
+        <span class="sa-title" data-i18n="parent.time.ytTitle">유튜브 키즈</span>
         <span class="sa-badge" id="ytBadge">20분</span>
       </summary>
       <div class="sa-body">
-      <p class="hint">학습을 마치면 열리는 보상이에요. 바꾼 값은 태블릿이 1분 안에 받아 가요.</p>
+      <p class="hint" data-i18n-html="parent.hint.yt">학습을 마치면 열리는 보상이에요. 바꾼 값은 태블릿이 1분 안에 받아 가요.</p>
       <div class="row">
         <div class="label">한 번에 보는 시간<small>5분 단위로 조절</small></div>
         <div class="stepper">
@@ -871,7 +872,7 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc" id="mapCard">
       <summary>
-        <span class="sa-title">별 지도</span>
+        <span class="sa-title" data-i18n="parent.time.mapTitle">별 지도</span>
         <span class="sa-badge" id="mapBadge">0/14</span>
       </summary>
       <div class="sa-body">
@@ -888,11 +889,11 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc" id="eyeCard">
       <summary>
-        <span class="sa-title">눈 보호 <small>화면 거리 경고</small></span>
+        <span class="sa-title" data-i18n-html="parent.time.eyeTitleHtml">눈 보호 <small>화면 거리 경고</small></span>
         <span class="sa-badge" id="eyeBadge">켜짐</span>
       </summary>
       <div class="sa-body">
-      <p class="hint">태블릿 전면 카메라로 <b>10초에 한 번</b> 얼굴이 얼마나 크게 보이는지만 살펴보고, <b>30cm 안쪽</b>으로 너무 가까워지면 도래가 나와 <b>“너무 가까워요! 한 걸음 뒤로 물러나 볼까요?”</b> 하고 알려 줘요. 사진은 <b>저장하거나 보내지 않고</b> 바로 지워요.</p>
+      <p class="hint" data-i18n-html="parent.hint.eye">태블릿 전면 카메라로 <b>10초에 한 번</b> 얼굴이 얼마나 크게 보이는지만 살펴보고, <b>30cm 안쪽</b>으로 너무 가까워지면 도래가 나와 <b>“너무 가까워요! 한 걸음 뒤로 물러나 볼까요?”</b> 하고 알려 줘요. 사진은 <b>저장하거나 보내지 않고</b> 바로 지워요.</p>
       <div class="row">
         <div class="label">눈 보호 켜기<small>기본 켜짐 · 화면이 꺼져 있거나 취침 시간에는 쉬어요</small></div>
         <button class="toggle" id="eyeToggle" type="button" aria-pressed="true" aria-label="눈 보호"><i></i></button>
@@ -907,11 +908,11 @@ body.pm-open{overflow:hidden;}
   <section class="panel" id="panelWish" hidden>
     <details class="card sec-acc" id="promiseCard" open>
       <summary>
-        <span class="sa-title">약속 쿠폰</span>
+        <span class="sa-title" data-i18n="parent.wish.promiseTitle">약속 쿠폰</span>
         <span class="sa-badge" id="promiseBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint">“별 10개 모으면 아이스크림”처럼 현실 약속을 정해 두면, 유민이 <b>소원 쿠폰</b> 탭에서 진행률을 보며 모아요. 다 모으면 부모님께 알려요.</p>
+      <p class="hint" data-i18n-html="parent.hint.promise">“별 10개 모으면 아이스크림”처럼 현실 약속을 정해 두면, 유민이 <b>소원 쿠폰</b> 탭에서 진행률을 보며 모아요. 다 모으면 부모님께 알려요.</p>
 
       <div id="pList"></div>
 
@@ -950,7 +951,7 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc" id="voiceCard">
       <summary>
-        <span class="sa-title" id="voiceTitle">엄마 · 아빠 목소리</span>
+        <span class="sa-title" id="voiceTitle" data-i18n="parent.wish.voiceTitle">엄마 · 아빠 목소리</span>
         <span class="sa-badge" id="voiceBadge"></span>
       </summary>
       <div class="sa-body">
@@ -988,11 +989,11 @@ body.pm-open{overflow:hidden;}
   <section class="panel" id="panelAcct" hidden>
     <details class="card sec-acc" id="pushCard">
       <summary>
-        <span class="sa-title">잠금화면 알림</span>
+        <span class="sa-title" data-i18n="parent.acct.pushTitle">잠금화면 알림</span>
         <span class="sa-badge" id="pushBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint">유민이가 <b>생활 미션</b>을 끝냈다고 하거나 <b>소원·약속 쿠폰</b>을 열면 이 폰의 잠금화면에 알림이 와요. 아이폰은 <b>홈 화면에 추가한 이 앱</b>에서만 알림이 와요(iOS 16.4 이상).</p>
+      <p class="hint" data-i18n-html="parent.hint.push">유민이가 <b>생활 미션</b>을 끝냈다고 하거나 <b>소원·약속 쿠폰</b>을 열면 이 폰의 잠금화면에 알림이 와요. 아이폰은 <b>홈 화면에 추가한 이 앱</b>에서만 알림이 와요(iOS 16.4 이상).</p>
       <p class="badge-line" id="pushLine">확인 중…</p>
       <div class="btns">
         <button class="btn primary" id="pushToggle" type="button">알림 켜기</button>
@@ -1004,11 +1005,11 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc" id="slotCard">
       <summary>
-        <span class="sa-title">홈 화면 앱 연결</span>
+        <span class="sa-title" data-i18n="parent.acct.slotTitle">홈 화면 앱 연결</span>
         <span class="sa-badge" id="slotBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint">태블릿 홈의 <b>한글 · 수학 · 언어 · 도서관</b> 칸과 <b>유튜브 키즈</b> 보상에 열 앱을 골라요. 태블릿이 보낸 설치 앱 목록에서 고르면 1분 안에 적용돼요.</p>
+      <p class="hint" data-i18n-html="parent.hint.slot">태블릿 홈의 <b>한글 · 수학 · 언어 · 도서관</b> 칸과 <b>유튜브 키즈</b> 보상에 열 앱을 골라요. 태블릿이 보낸 설치 앱 목록에서 고르면 1분 안에 적용돼요.</p>
       <div id="appSlots"></div>
       <p class="state" id="appState"></p>
       </div>
@@ -1016,11 +1017,11 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc" id="updCard">
       <summary>
-        <span class="sa-title">태블릿 앱 업데이트</span>
+        <span class="sa-title" data-i18n="parent.acct.updTitle">태블릿 앱 업데이트</span>
         <span class="sa-badge" id="updBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint">태블릿에 깔린 별별 탐험대 앱 버전을 확인하고, 새 버전이 있으면 태블릿이 직접 내려받아 설치해요. <b>태블릿 자동 업데이트 실행</b>을 누르면 기기 소유자(키오스크) 태블릿은 확인 창 없이 바로 설치하고 앱이 다시 켜져요. (이번 버전은 태블릿에서 한 번만 직접 설치하면 돼요.)</p>
+      <p class="hint" data-i18n-html="parent.hint.upd">태블릿에 깔린 별별 탐험대 앱 버전을 확인하고, 새 버전이 있으면 태블릿이 직접 내려받아 설치해요. <b>태블릿 자동 업데이트 실행</b>을 누르면 기기 소유자(키오스크) 태블릿은 확인 창 없이 바로 설치하고 앱이 다시 켜져요. (이번 버전은 태블릿에서 한 번만 직접 설치하면 돼요.)</p>
       <div class="upd-box">
         <span class="ver" id="updVer">–</span>
         <button class="btn" id="updCheckBtn" type="button">업데이트 확인</button>
@@ -1035,7 +1036,7 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc" id="mgmtCard">
       <summary>
-        <span class="sa-title">태블릿 앱 관리</span>
+        <span class="sa-title" data-i18n="parent.acct.mgmtTitle">태블릿 앱 관리</span>
         <span class="sa-badge" id="mgmtBadge"></span>
       </summary>
       <div class="sa-body">
@@ -1046,7 +1047,7 @@ body.pm-open{overflow:hidden;}
       <p class="badge-line" id="deviceLine"></p>
       <details class="app-mgmt" id="appMgmtBox">
         <summary><b id="appMgmtSummary">설치된 앱 관리</b><small>숨기기 · 제거</small></summary>
-        <p class="hint"><b>숨기기</b>는 아이 화면(홈·앱 서랍)에서만 감추고, <b>제거</b>는 태블릿에서 앱을 지워요.</p>
+        <p class="hint" data-i18n-html="parent.hint.mgmt"><b>숨기기</b>는 아이 화면(홈·앱 서랍)에서만 감추고, <b>제거</b>는 태블릿에서 앱을 지워요.</p>
         <label class="field" style="margin-top:10px;"><span>앱 찾기</span><input id="appMgmtSearch" type="text" placeholder="앱 이름이나 패키지 이름"></label>
         <div id="appMgmtList"></div>
         <p class="state" id="appMgmtState"></p>
@@ -1057,11 +1058,11 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc" id="lockCard">
       <summary>
-        <span class="sa-title">부모님 화면 잠금</span>
+        <span class="sa-title" data-i18n="parent.acct.lockTitle">부모님 화면 잠금</span>
         <span class="sa-badge" id="plockBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint">유민이가 이 폰을 열어 부모님 화면을 건드리지 못하게 <b>Face ID·지문</b> 또는 <b>4자리 PIN</b>으로 잠가요. 잠금은 지금 이 기기(브라우저)에만 걸려요.</p>
+      <p class="hint" data-i18n-html="parent.hint.lock">유민이가 이 폰을 열어 부모님 화면을 건드리지 못하게 <b>Face ID·지문</b> 또는 <b>4자리 PIN</b>으로 잠가요. 잠금은 지금 이 기기(브라우저)에만 걸려요.</p>
       <div class="row">
         <div class="label">화면 잠금<small id="lockSub">꺼져 있어요</small></div>
         <button class="toggle" id="lockEnableToggle" type="button" aria-pressed="false" aria-label="화면 잠금"><i></i></button>
@@ -1086,14 +1087,14 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc" id="roleCard">
       <summary>
-        <span class="sa-title">가족 연결 · 내 역할</span>
+        <span class="sa-title" data-i18n="parent.acct.roleTitle">가족 연결 · 내 역할</span>
         <span class="sa-badge" id="roleBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint">우리 집 태블릿과 같은 기록을 쓰고, 호출·목소리·알림에 <b>내 이름(아빠/엄마)</b>이 자동으로 붙어요.</p>
+      <p class="hint" data-i18n-html="parent.hint.role">우리 집 태블릿과 같은 기록을 쓰고, 호출·목소리·알림에 <b>내 이름(아빠/엄마)</b>이 자동으로 붙어요.</p>
       <p class="acct-who" id="roleWho">아직 연결하지 않았어요</p>
       <div class="sender-row" style="border-top:none;margin-top:0;padding-top:0;">
-        <span class="label">내 역할</span>
+        <span class="label" data-i18n="parent.join.role">내 역할</span>
         <div class="chiprow" id="acctRoleChips">
           <button class="chipbtn" type="button" data-arole="mom">엄마</button>
           <button class="chipbtn" type="button" data-arole="dad">아빠</button>
@@ -1105,15 +1106,23 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc" id="acctCard">
       <summary>
-        <span class="sa-title">계정</span>
+        <span class="sa-title" data-i18n="parent.acct.cardTitle">계정</span>
         <span class="sa-badge" id="acctBadge"></span>
       </summary>
       <div class="sa-body">
       <p class="acct-who" id="acctWho">로그인하지 않았어요</p>
+      <div class="field" id="langRow">
+        <span data-i18n="parent.acct.langTitle">언어 / Language</span>
+        <div class="chiprow" role="group" aria-label="언어">
+          <button class="chipbtn" type="button" data-lang-set="ko">한국어</button>
+          <button class="chipbtn" type="button" data-lang-set="en">English</button>
+        </div>
+        <p class="hint" data-i18n="parent.acct.langHint">부모님 폰 화면의 안내 글자를 한국어와 English 중에서 고를 수 있어요. 유민이 태블릿의 학습 화면은 한국어 그대로예요.</p>
+      </div>
       <div class="btns">
-        <button class="btn soft" id="refreshBtn" type="button">새로고침</button>
-        <button class="btn" id="openPasswordChange" type="button">비밀번호 변경</button>
-        <button class="btn danger" id="logoutBtn" type="button">로그아웃</button>
+        <button class="btn soft" id="refreshBtn" type="button" data-i18n="parent.acct.refresh">새로고침</button>
+        <button class="btn" id="openPasswordChange" type="button" data-i18n="parent.acct.password">비밀번호 변경</button>
+        <button class="btn danger" id="logoutBtn" type="button" data-i18n="common.logout">로그아웃</button>
       </div>
       <div id="passwordChangeBox" class="hide" style="margin-top:10px;">
         <label class="field"><span>새 비밀번호</span><input id="newPassword" type="password" autocomplete="new-password" placeholder="새 비밀번호 8자 이상"></label>
@@ -1132,23 +1141,23 @@ body.pm-open{overflow:hidden;}
   <section class="panel" id="panelReport" hidden>
     <details class="card sec-acc" id="repCard" open>
       <summary>
-        <span class="sa-title">이번 달 사용</span>
+        <span class="sa-title" data-i18n="parent.rep.monthTitle">이번 달 사용</span>
         <span class="sa-badge" id="repMonthBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint">태블릿이 보낸 최근 30일 기록이에요. 10분마다 새로 받아요.</p>
+      <p class="hint" data-i18n-html="parent.hint.report">태블릿이 보낸 최근 30일 기록이에요. 10분마다 새로 받아요.</p>
       <div class="summary-strip" style="grid-template-columns:repeat(3,1fr);margin-top:8px;">
-        <div class="sum"><b id="repMonthTotal">–</b><span>총 사용</span></div>
-        <div class="sum"><b id="repMonthDays">–</b><span>출석일</span></div>
+        <div class="sum"><b id="repMonthTotal">–</b><span data-i18n="parent.rep.total">총 사용</span></div>
+        <div class="sum"><b id="repMonthDays">–</b><span data-i18n="parent.rep.days">출석일</span></div>
         <div class="sum"><b id="repMonthVideo">–</b><span>유튜브</span></div>
       </div>
       <div class="ratbar" id="repRatioBar">
         <i data-k="edu" style="width:0%"></i><i data-k="video" style="width:0%"></i><i data-k="other" style="width:0%"></i>
       </div>
       <p class="legend">
-        <span><i style="background:#4cc47c"></i>교육·학습</span>
-        <span><i style="background:#f4765c"></i>유튜브·영상</span>
-        <span><i style="background:#cfc9e8"></i>기타</span>
+        <span data-i18n-html="parent.rep.edu"><i style="background:#4cc47c"></i>교육·학습</span>
+        <span data-i18n-html="parent.rep.video"><i style="background:#f4765c"></i>유튜브·영상</span>
+        <span data-i18n-html="parent.rep.other"><i style="background:#cfc9e8"></i>기타</span>
       </p>
       <p class="badge-line" id="repRatioLine"></p>
       </div>
@@ -1156,14 +1165,14 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc" id="repDaysCard">
       <summary>
-        <span class="sa-title">날짜별 자세히</span>
+        <span class="sa-title" data-i18n="parent.rep.daysTitle">날짜별 자세히</span>
         <span class="sa-badge" id="repDaysBadge"></span>
       </summary>
       <div class="sa-body">
       <p class="hint" id="repDaysHint">최근 14일 · 어떤 앱을 몇 분 썼는지</p>
       <div id="repDays"></div>
       <div class="btns" style="margin-top:10px;">
-        <button class="btn soft" id="repMoreBtn" type="button">지난 30일 모두 보기</button>
+        <button class="btn soft" id="repMoreBtn" type="button" data-i18n="parent.rep.more">지난 30일 모두 보기</button>
       </div>
       <p class="state" id="repState"></p>
       </div>
@@ -1171,7 +1180,7 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc" id="repMonthsCard">
       <summary>
-        <span class="sa-title">월별</span>
+        <span class="sa-title" data-i18n="parent.rep.monthsTitle">월별</span>
         <span class="sa-badge" id="repMonthsBadge"></span>
       </summary>
       <div class="sa-body">
@@ -1239,13 +1248,13 @@ body.pm-open{overflow:hidden;}
     <div class="ios-handle" aria-hidden="true"></div>
     <div class="ios-head">
       <div class="ios-head-text">
-        <h2 id="iosSheetTitle">설정</h2>
+        <h2 id="iosSheetTitle" data-i18n="common.settings">설정</h2>
         <p id="iosSheetSub"></p>
       </div>
       <button class="ios-x" type="button" data-ios-close aria-label="닫기">✕</button>
     </div>
     <div class="ios-body" id="iosSheetBody"></div>
-    <div class="ios-foot"><button class="btn primary" type="button" data-ios-close>저장하고 닫기</button></div>
+    <div class="ios-foot"><button class="btn primary" type="button" data-ios-close data-i18n="common.saveClose">저장하고 닫기</button></div>
   </div>
 </div>
 
@@ -1256,8 +1265,8 @@ body.pm-open{overflow:hidden;}
     <div class="ios-handle" aria-hidden="true"></div>
     <div class="ios-head">
       <div class="ios-head-text">
-        <h2 id="pmSheetTitle">별별 탐험대 프리미엄</h2>
-        <p id="pmSheetSub">요금제와 준비 중인 기능을 확인해요</p>
+        <h2 id="pmSheetTitle" data-i18n="parent.premium.title">별별 탐험대 프리미엄</h2>
+        <p id="pmSheetSub" data-i18n="parent.premium.sub">요금제와 준비 중인 기능을 확인해요</p>
       </div>
       <button class="ios-x" type="button" data-pm-close aria-label="닫기">✕</button>
     </div>
@@ -1268,7 +1277,7 @@ body.pm-open{overflow:hidden;}
         <div class="pm-cell"><b id="premiumPlanName">FREE</b><span>이용 등급</span></div>
         <div class="pm-cell"><b id="premiumExpiry">—</b><span>이용 기간</span></div>
       </div>
-      <p class="pm-h3">프리미엄 기능 로드맵</p>
+      <p class="pm-h3" data-i18n="parent.premium.roadmap">프리미엄 기능 로드맵</p>
       <div class="pm-list">
         <div class="pm-li"><span>자녀 보호 고급 설정<small>요일별 시간표 · 앱별 제한 · 원격 잠금</small></span><b>준비 중</b></div>
         <div class="pm-li"><span>기기 상태 모니터링<small>배터리 · 저장공간 · 네트워크</small></span><b>준비 중</b></div>
@@ -1340,6 +1349,13 @@ body.pm-open{overflow:hidden;}
   var pending = null;       /* 닫힘 애니메이션이 끝나면 되돌릴 카드 */
   var pendingTimer = null;
 
+  var GROUP_KEYS = {
+    panelCall: 'parent.group.call',
+    panelTime: 'parent.group.time',
+    panelWish: 'parent.group.wish',
+    panelAcct: 'parent.group.acct',
+    panelReport: 'parent.group.report'
+  };
   var TITLES = {
     panelCall: '생활 미션 · 칭찬 · 목소리',
     panelTime: '시간 · 소리 · 영상 · 눈 보호',
@@ -1371,7 +1387,8 @@ body.pm-open{overflow:hidden;}
     if (!b) return;
     if (pending) { clearTimeout(pendingTimer); restore(pending); pending = null; }
     if (open) { restore(open); open = null; }
-    var label = src.getAttribute('data-ios-title') || plainText(src.querySelector('.sa-title')) || '설정';
+    var liveTitle = src.__iosTitleEl ? plainText(src.__iosTitleEl) : '';
+    var label = liveTitle || src.getAttribute('data-ios-title') || plainText(src.querySelector('.sa-title')) || '설정';
     var hint = '';
     var firstHint = null;
     for (var i = 0; i < b.children.length; i++) {
@@ -1429,7 +1446,7 @@ body.pm-open{overflow:hidden;}
     var ico = sum.querySelector('.sa-ico');
     var title = sum.querySelector('.sa-title');
     var badge = sum.querySelector('.sa-badge');
-    if (title) src.setAttribute('data-ios-title', plainText(title));
+    if (title) { src.setAttribute('data-ios-title', plainText(title)); src.__iosTitleEl = title; }
     if (ico) row.appendChild(ico);
     if (title) row.appendChild(title);
     if (badge) row.appendChild(badge);
@@ -1439,6 +1456,7 @@ body.pm-open{overflow:hidden;}
     chev.textContent = '›';
     row.appendChild(chev);
     row.addEventListener('click', function () { openSheet(src); });
+    row.__i18nSrc = src;
     /* 빈 <summary>는 숨은 카드에 남겨 두지 않는다(화살표·안내 문구가 같이 읽히지 않게) */
     if (sum.parentNode) sum.parentNode.removeChild(sum);
     return row;
@@ -1468,6 +1486,7 @@ body.pm-open{overflow:hidden;}
     var head = document.createElement('p');
     head.className = 'ios-title';
     head.textContent = TITLES[panel.id] || '세부 설정';
+    head.setAttribute('data-i18n', GROUP_KEYS[panel.id] || 'parent.group.default');
     cards[0].parentNode.insertBefore(group, cards[0]);
     cards[0].parentNode.insertBefore(head, group);
   }
@@ -1485,6 +1504,17 @@ body.pm-open{overflow:hidden;}
     lockSwitch.click();
   });
 
+  /* 다국어(i18n) 뼈대 · 언어를 바꾸면 목록 줄이 기억한 팝업 제목도 다시 맞춘다 */
+  document.addEventListener('byeor:langchange', function () {
+    var rows = document.querySelectorAll('.ios-row');
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (!r.__i18nSrc) continue;
+      var ttl = r.querySelector('.sa-title');
+      if (ttl) r.__i18nSrc.setAttribute('data-ios-title', String(ttl.textContent || '').replace(/\s+/g, ' ').trim());
+    }
+    if (window.ByeolI18n) { try { window.ByeolI18n.applyI18n(document); window.ByeolI18n.translateDynamic(document.body); } catch (e) {} }
+  });
   /* 지금 잠금 퀵 타일 문구는 설정이 바뀔 때마다 맞춘다 */
   var lockSub = document.getElementById('qtLockSub');
   function syncLockTile() {

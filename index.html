@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f6f6fb">
+<meta name="theme-color" content="#eef7f2">
 <meta name="description" content="유민이를 위한 별별 탐험대 — 한글·수학·영어·그림 24강 커리큘럼 미리보기">
 <title>별별 탐험대 · 유민이</title>
-<link rel="icon" type="image/png" href="assets/app-icon.png?v=20261205-47">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=20261205-47">
-<link rel="manifest" href="manifest.webmanifest?v=20261205-47">
+<link rel="icon" type="image/png" href="assets/app-icon.png?v=20261206-51">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=20261206-51">
+<link rel="manifest" href="manifest.webmanifest?v=20261206-51">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -26,6 +26,9 @@
    ───────────────────────────────────────────────────────── */
 :root{
   --bg:#f5f6fb;
+  /* 2026-12-06 · 태블릿 배경 — 연한 민트 + 파스텔 하늘 톤 (공유받은 가족 보드 사진 톤) */
+  --page-mint:#eef8f3;
+  --page-sky:#e4effb;
   --card:#ffffff;
   --ink:#161823;
   --muted:#6c7185;
@@ -49,7 +52,12 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
-  background:var(--bg);
+  background-color:var(--page-mint);
+  background-image:
+    radial-gradient(1200px 660px at 6% -8%,#dcf3e9 0%,rgba(220,243,233,0) 62%),
+    radial-gradient(1100px 720px at 98% -4%,#d9edfc 0%,rgba(217,237,252,0) 58%),
+    linear-gradient(180deg,#f1faf6 0%,#eaf6f1 46%,var(--page-sky) 100%);
+  background-repeat:no-repeat;
   color:var(--ink);
   font-family:var(--body);
   font-size:15px;
@@ -61,6 +69,9 @@ body{
   /* 고정 탭바 높이(약 53px) + 홈 인디케이터 영역만큼 항상 비워 둔다 */
   padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));
 }
+/* 학습 탭·퀴즈 화면은 예전과 똑같은 바탕을 그대로 쓴다 (유민이 학습 공간 — 배경 변경 제외) */
+body[data-tab="learn"]{background-color:#f5f6fb;background-image:none}
+#quizSheet{background-color:#f5f6fb;background-image:none}
 button{font:inherit;color:inherit;cursor:pointer}
 input{font:inherit}
 h1,h2,h3,p{margin:0}
@@ -1309,9 +1320,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 .top-adult:hover{border-color:#cfe0d9;color:#2f6b57}
 .top-adult:active{transform:scale(.98)}
 /* 앱 서랍은 어른이 자주 찾는 문이라 상단에서도 눈에 띄게 */
-#homeDrawerBtn{border-color:#cfc7f7;background:linear-gradient(135deg,#f2efff,#fbf9ff);color:#4f3fbe}
-#homeDrawerBtn b{font-weight:800}
-#homeDrawerBtn:hover{border-color:#a99cf7;color:#3a2ca8}
+/* 2026-12-06 · 상단바의 '앱 서랍' 버튼은 없앴다 (앱 서랍 기능 자체 제거) */
 
 /* ── 홈 아래: 학습 줄 · 보상 ────────────────────────── */
 .home-foot{display:flex;flex-direction:column;gap:10px}
@@ -1707,6 +1716,19 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 .g-jump-hit{border-color:#cdbcfb !important;box-shadow:0 0 0 3px rgba(140,110,255,.16) !important}
 
 /* ── 보호자: 앱 서랍 (어른이 잠깐 쓰는 전체 앱) ─────── */
+/* 2026-12-06 · 앱 서랍은 없어졌지만 검색·개수 칸 모양은 '설치된 앱 관리'가 같이 씁니다. */
+.am-tools{display:flex;align-items:center;gap:8px;margin-top:10px}
+.am-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:420px;overflow-y:auto;overscroll-behavior:contain}
+.am-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid #ececf6;background:#fff}
+.am-ico{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px;background:#f3f1ff;color:#5b49c9;overflow:hidden}
+.am-ico img{width:100%;height:100%;object-fit:contain}
+.am-name{flex:1 1 auto;min-width:0;font-size:14px;font-weight:700;color:#2a2f45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.am-pkg{display:block;font-size:11px;font-weight:600;color:#8b90a6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.am-del{flex:0 0 auto;border:1px solid #f3c9c8;background:#fff6f6;color:#c0392b;border-radius:11px;padding:7px 11px;font-size:12.5px;font-weight:800}
+.am-del:disabled{opacity:.5}
+.am-empty{margin:10px 0;font-size:13px;color:#8b90a6}
+.sr-now{margin:8px 0 2px;font-size:13.5px;font-weight:800;color:#3d3a57}
+.eye-on-row{margin-top:2px}
 .ad-tools{display:flex;align-items:center;gap:8px;margin-top:12px}
 .ad-search{
   flex:1 1 auto;min-width:0;padding:9px 12px;border-radius:11px;
@@ -2361,15 +2383,15 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   #guardianSheet .g-ios-card{max-width:min(720px,90vw)}
 }
 </style>
-<script src="sync.js?v=20261205-49"></script>
-<script src="i18n.js?v=20261205-49"></script>
+<script src="sync.js?v=20261206-51"></script>
+<script src="i18n.js?v=20261206-51"></script>
 </head>
 <body>
 
 <!-- ══════════════ 처음 시작: 로그인 (카카오 · 구글 · 이메일) ══════════════ -->
 <section class="login" id="loginScreen" aria-label="별별 탐험대 로그인" hidden>
   <div class="lg-card">
-    <img class="lg-mark" src="assets/app-icon.png?v=20261205-47" alt="" aria-hidden="true" decoding="async">
+    <img class="lg-mark" src="assets/app-icon.png?v=20261206-51" alt="" aria-hidden="true" decoding="async">
     <h1 class="lg-title">별별 탐험대</h1>
     <p class="lg-sub">로그인하면 별·진도·쿠폰 기록이<br>다른 기기에서도 그대로 이어져요.</p>
 
@@ -2435,16 +2457,13 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <img class="brand-mark" src="assets/app-icon.png?v=20261205-47" alt="" aria-hidden="true" decoding="async">
+      <img class="brand-mark" src="assets/app-icon.png?v=20261206-51" alt="" aria-hidden="true" decoding="async">
       <span class="brand-text">
         <strong>별별 탐험대</strong>
         <small data-i18n="kid.tagline">배움이 즐거운 작은 우주</small>
       </span>
     </div>
     <div class="top-actions">
-      <button class="top-adult" id="homeDrawerBtn" type="button" aria-label="앱 서랍 열기" data-i18n-aria="kid.drawerAria">
-        <span aria-hidden="true">▦</span><b data-i18n="kid.drawer">앱 서랍</b>
-      </button>
       <button class="top-adult" id="parentBtn" type="button" aria-label="보호자 메뉴 열기" data-i18n-aria="kid.guardianAria">
         <span aria-hidden="true">🔒</span><b data-i18n="kid.guardian">보호자</b>
       </button>
@@ -2972,7 +2991,12 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
           <span class="sa-badge" id="eyeBadge"></span>
         </summary>
         <div class="sa-body">
-          <p class="g-hint" data-i18n-html="kid.guardian.eyeBody"><span class="kid-name">유민이</span>가 화면에 얼굴을 너무 가까이 대면 도래가 나와서 <b>한 걸음 뒤로 물러나 볼까요?</b> 하고 알려 줘요. 1분에 한 번 얼굴이 얼마나 크게 보이는지만 확인하고, 사진은 <b>저장하거나 보내지 않아요</b>. 켜고 끄는 것은 부모님 폰 <b>시간·취침</b> 탭에서 해요.</p>
+          <p class="g-hint" data-i18n-html="kid.guardian.eyeBody"><span class="kid-name">유민이</span>가 화면에 얼굴을 너무 가까이 대면 도래가 나와서 <b>한 걸음 뒤로 물러나 볼까요?</b> 하고 알려 줘요. 1분에 한 번 얼굴이 얼마나 크게 보이는지만 확인하고, 사진은 <b>저장하거나 보내지 않아요</b>. 켜고 끄는 것은 부모님 폰 <b>시간·취침</b> 탭에서도 바꿀 수 있어요.</p>
+          <!-- 2026-12-06 · 태블릿 보호자 설정에서도 바로 켜고 끌 수 있게 (부모님 폰과 양방향) -->
+          <div class="upd-line eye-on-row">
+            <span class="upd-ver">눈 보호 켜기 / 끄기<small id="eyeOnLabel">켜짐</small></span>
+            <button class="btn" id="eyeToggle" type="button" aria-pressed="true">끄기</button>
+          </div>
           <div class="upd-line">
             <span class="upd-ver">지금 상태<small id="eyeStateLabel">확인 중…</small></span>
             <button class="btn" id="eyePermBtn" type="button" data-i18n="kid.guardian.eyeAllow">카메라 허용</button>
@@ -3005,6 +3029,39 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         </summary>
         <div class="sa-body">
           <div id="famSyncCard"></div>
+        </div>
+      </details>
+
+      <!-- 2026-12-06 · 앱 서랍 대신 '설치된 앱 관리 / 삭제' — 보호자가 불필요한 앱을 바로 지운다 -->
+      <details class="card g-card sec-acc" id="appManageCard">
+        <summary>
+          <span class="sa-title" data-i18n="kid.guardian.amTitle">설치된 앱 관리 · 삭제</span>
+          <span class="sa-badge" id="appManageBadge"></span>
+        </summary>
+        <div class="sa-body">
+          <p class="g-hint" data-i18n-html="kid.guardian.amBody">태블릿에 설치된 앱을 보고, 아이가 쓰지 않는 앱은 여기서 바로 지워요. 태블릿 앱에서만 지울 수 있고, 시스템 앱과 별별 탐험대 자신은 목록에 나오지 않아요.</p>
+          <div class="am-tools">
+            <input class="ad-search" id="appManageSearch" type="search" placeholder="앱 이름으로 찾기" aria-label="설치된 앱 검색" data-i18n-placeholder="kid.guardian.amSearch">
+            <span class="ad-count" id="appManageCount"></span>
+          </div>
+          <div class="am-list" id="appManageList"></div>
+          <p class="g-state" id="appManageState" role="status"></p>
+        </div>
+      </details>
+
+      <!-- 2026-12-06 · '모은 별 초기화' — 별만 0으로 (기록·쿠폰·진도는 그대로) -->
+      <details class="card g-card sec-acc" id="starResetCard">
+        <summary>
+          <span class="sa-title" data-i18n="kid.guardian.starResetTitle">모은 별 초기화</span>
+          <span class="sa-badge" id="starResetBadge"></span>
+        </summary>
+        <div class="sa-body">
+          <p class="g-hint" data-i18n-html="kid.guardian.starResetBody">지금 가지고 있는 별과 선물 별, 별 지도에 붙인 별을 <b>0으로</b> 되돌려요. 학습 진도·소원 쿠폰·도감은 그대로 남아요. 누르면 태블릿과 부모님 폰에 함께 적용돼요.</p>
+          <p class="sr-now" id="starResetNow">지금 쓸 수 있는 별: 0개</p>
+          <div class="g-actions">
+            <button class="btn danger" id="starResetBtn" type="button" data-i18n="kid.guardian.starResetGo">모은 별 초기화</button>
+            <span class="g-state" id="starResetState" role="status"></span>
+          </div>
         </div>
       </details>
 
@@ -3051,7 +3108,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       </summary>
       <div class="sa-body">
         <div class="gs-grid">
-          <div class="gs-item"><b id="gsStars">0</b><small>모은 별</small></div>
+          <div class="gs-item"><b id="gsStars">0</b><small>지금 쓸 수 있는 별</small></div>
           <div class="gs-item"><b id="gsPlaced">0/14</b><small>별 지도</small></div>
           <div class="gs-item"><b id="gsToday">0/2</b><small>오늘 모은 별</small></div>
           <div class="gs-item"><b id="gsGift">0</b><small>선물 별</small></div>
@@ -3234,24 +3291,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       </summary>
       <div class="sa-body">
         <div class="req-list" id="guardianRequests"></div>
-      </div>
-    </details>
-    </div>
-
-    <div class="g-panel" id="gPanelDrawer" data-gpanel="drawer" role="tabpanel" aria-labelledby="gTabDrawer" hidden>
-    <details class="card g-card sec-acc" id="appDrawerCard" open>
-      <summary>
-        <span class="sa-title">보호자 앱 서랍</span>
-        <span class="sa-badge" id="drawerBadge"></span>
-      </summary>
-      <div class="sa-body">
-        <p class="g-hint">어른이 잠깐 다른 앱(설정·플레이스토어·브라우저 등)을 써야 할 때, <b>기본 런처로 나가지 않고</b> 여기서 바로 열어요. 위의 '런처 앱 연결'은 <span class="kid-name">유민이</span> 홈 4칸에 넣을 앱을 정하는 곳이고, 이 서랍은 어른이 쓰는 전체 앱 목록이에요.</p>
-        <div class="ad-tools">
-          <input class="ad-search" id="appDrawerSearch" type="search" placeholder="앱 이름으로 찾기 (예: 설정)" aria-label="보호자 앱 서랍 검색">
-          <span class="ad-count" id="appDrawerCount"></span>
-        </div>
-        <div class="ad-grid" id="appDrawerGrid"></div>
-        <p class="ad-note" id="appDrawerNote">앱을 누르면 기본 런처를 거치지 않고 바로 열려요.</p>
       </div>
     </details>
     </div>
@@ -4924,6 +4963,7 @@ var ART_ORDER = [
     placed: 0,      // 지금 판에 붙인 별(판이 완주되면 0으로 돌아간다)
     spent: 0,
     tickets: 0,
+    resetAt: 0,     // 보호자가 '모은 별 초기화'를 누른 시각 — 동기화가 이보다 오래된 별을 되살리지 않게
     dailyCap: CONFIG.defaultDailyCap,   // 퀴즈로 하루에 모을 수 있는 별 수
     daily: { date: '', count: 0 },      // 오늘 퀴즈로 모은 별 수
     coupons: null,
@@ -5274,6 +5314,7 @@ var ART_ORDER = [
         age: state.age, level: state.level,
         lessons: state.lessons, preview: state.preview,
         stars: state.stars, used: state.used, placed: state.placed, spent: state.spent, tickets: state.tickets,
+        resetAt: Number(state.resetAt) || 0,
         storyStars: state.storyStars,
         dailyCap: state.dailyCap, daily: state.daily,
         coupons: state.coupons,
@@ -5333,6 +5374,8 @@ var ART_ORDER = [
       if (s.lessons && typeof s.lessons === 'object') state.lessons = s.lessons;
       state.preview = !!s.preview;
       if (typeof s.stars === 'number') state.stars = Math.max(0, Math.floor(s.stars));
+      /* 2026-12-06 · 보호자가 '모은 별 초기화'를 누른 시각 */
+      if (typeof s.resetAt === 'number' && s.resetAt > 0) state.resetAt = s.resetAt;
       if (s.storyStars && typeof s.storyStars === 'object') {
         var sst = {};
         for (var sk in s.storyStars) {
@@ -6510,17 +6553,24 @@ var ART_ORDER = [
     syncAllowedPackages();
   }
 
-  /* 기기 소유자(키오스크) 모드에서 열 수 있는 앱 목록을 앱에 알려 준다 (일반 모드에서는 앱이 무시) */
+  /* 기기 소유자(키오스크) 모드에서 열 수 있는 앱 목록과,
+     👀 눈 보호를 잴 앱 목록(홈 4칸 + 보상 앱)을 앱에 알려 준다. */
   function syncAllowedPackages() {
     var b = window.YuminLauncherBridge;
-    if (!b || typeof b.updateAllowedPackages !== 'function') return;
+    if (!b) return;
     var pkgs = [];
-    LAUNCH_SLOTS.forEach(function (slot) {
+    LAUNCH_SLOTS.concat([REWARD_SLOT]).forEach(function (slot) {
       var cfg = slotConfig(slot.key);
       if (cfg && cfg.pkg) pkgs.push(String(cfg.pkg));
     });
     if (!pkgs.length) return;
-    try { b.updateAllowedPackages(JSON.stringify(pkgs)); } catch (e) {}
+    if (typeof b.updateAllowedPackages === 'function') {
+      try { b.updateAllowedPackages(JSON.stringify(pkgs)); } catch (e) {}
+    }
+    /* 2026-12-06 · 눈 보호는 이 앱들 앞에서만 잰다(다른 앱 사용 중에 계속 뜨던 문제) */
+    if (typeof b.updateEyePackages === 'function') {
+      try { b.updateEyePackages(JSON.stringify(pkgs)); } catch (e) {}
+    }
   }
 
   var externalStudyStatus = null;
@@ -6672,8 +6722,15 @@ var ART_ORDER = [
       /* 실행 전에 '앱 이용 중'을 먼저 알린다 — WebView 가 멈추기 전에 서버에 남는다 */
       presenceBeforeLaunch(app, 'learn');
       var launched = false;
-      try { launched = bridge.launchApp(cfg.pkg || app, app) !== false; }
-      catch (e) { launched = false; }
+      try {
+        /* v0.9.30: 학습 칸은 '학습 시간 측정'을 켠 다리로 열어야 5분 뒤 별이 들어온다.
+           (예전 launchApp 은 학습 표시 없이 열려 세션이 시작되지 않았다) */
+        if (typeof bridge.launchLearningApp === 'function') {
+          launched = bridge.launchLearningApp(cfg.pkg || app, app) !== false;
+        } else {
+          launched = bridge.launchApp(cfg.pkg || app, app) !== false;
+        }
+      } catch (e) { launched = false; }
       /* 앱이 설치되어 있지 않으면 브리지가 false 를 돌려준다(안드로이드 쪽에서 안내 토스트도 띄운다) */
       if (launched) { toast(app + ' 실행 중...'); return; }
       presenceLaunchFailed();
@@ -7828,9 +7885,11 @@ var ART_ORDER = [
     renderVoices();
     renderLaunchAdmin();
     renderAppDrawer();
+    renderAppManage();
     renderProgressPanel();
     renderCouponAdmin();
     renderGuardianSummary();
+    renderStarResetCard();
     renderWeekFocus();
   }
 
@@ -7848,6 +7907,9 @@ var ART_ORDER = [
   }
 
   /* 학습 관리 탭 머리: 오늘의 기록 요약 */
+  /* 2026-12-06 · 보호자 화면의 별 개수 — '지금 쓸 수 있는 별'(별 지도에 붙일 수 있는 별)을
+     보여 준다. 홈 상단 별 배지(starPill)와 같은 값(availableStars)을 써서 두 곳이 어긋나지 않게 하고,
+     시트를 열 때·동기화될 때마다 다시 계산한다. */
   function renderGuardianSummary() {
     var s = $('gsStars'), p = $('gsPlaced'), t = $('gsToday'), c = $('gsTickets');
     if (s) s.textContent = availableStars();
@@ -7855,6 +7917,19 @@ var ART_ORDER = [
     if (t) t.textContent = dailyUsed() + (state.dailyCap > 0 ? '/' + state.dailyCap : '');
     if ($('gsGift')) $('gsGift').textContent = giftStarsLeft();
     if (c) c.textContent = state.tickets;
+    renderStarResetCard();
+  }
+
+  /* 별 초기화 카드 — 지금 몇 개를 가지고 있는지 함께 보여 준다 */
+  function renderStarResetCard() {
+    var now = $('starResetNow');
+    if (now) {
+      var txt = '지금 쓸 수 있는 별: ' + availableStars() + '개';
+      if (giftStarsLeft() > 0) txt += ' (선물 별 ' + giftStarsLeft() + '개 포함)';
+      txt += ' · 별 지도에 붙인 별: ' + state.placed + ' / ' + CONFIG.stickerGoal;
+      now.textContent = txt;
+    }
+    accBadge('starResetBadge', availableStars() + '개', availableStars() > 0 ? 'on' : 'off');
   }
 
   /* ── 보호자: 쿠폰 목록 관리 ─────────────────────────── */
@@ -10119,16 +10194,14 @@ var ART_ORDER = [
      시간·잠금·별·쿠폰·앱 연결은 부모님 폰(parent.html)에서 바꾼다.
      아래 study/drawer/device 패널은 화면에 보이지 않는 예전 화면으로,
      남아 있는 스크립트(학습 관리·앱 서랍·가족 동기화)가 깨지지 않게 DOM만 둔다. */
-  var GUARDIAN_TABS = ['core', 'study', 'drawer', 'device'];
-  /* 2026-12-03: 기기 설정 카드들이 모두 아코디언(sec-acc)으로 바뀌면서
-     접이식 섬네일은 가족 연결 하나만 남았다(나머지는 카드 자체가 <details>). */
+  var GUARDIAN_TABS = ['core', 'study', 'device'];
   var DEVICE_SECS = ['gSecFam'];
   var guardianTab = 'core';
   var guardianJump = null;   // { tab: 'core' }
 
   function setGuardianTab(name, keepScroll) {
     if (name === 'launch' || name === 'apps') name = 'core';   /* 앱 연결 → 부모님 폰 안내 */
-    if (name === 'study' || name === 'device') name = 'core';
+    if (name === 'study' || name === 'device' || name === 'drawer') name = 'core';
     if (GUARDIAN_TABS.indexOf(name) < 0) name = 'core';
     guardianTab = name;
     var tabs = document.querySelectorAll('.g-tab');
@@ -10162,18 +10235,17 @@ var ART_ORDER = [
 
   function applyGuardianJump(jump) {
     if (!jump) return;
-    var target = jump.tab === 'drawer' ? 'drawer' : 'core';
-    setGuardianTab(target, true);
+    /* 2026-12-06 · 앱 서랍은 없어졌다 — 어떤 길로 들어와도 기기 설정 한 장으로 보낸다 */
+    setGuardianTab('core', true);
     var sheet = $('guardianSheet');
     if (sheet) sheet.scrollTop = 0;
-    if (target === 'drawer') renderAppDrawer();
     if (jump.tab === 'launch' || jump.tab === 'apps') {
       toast('앱 연결은 부모님 폰(parent.html) > 앱·계정에서 바꿔요');
     }
   }
 
   function jumpGuardian(tab, key) {
-    var jump = { tab: tab === 'drawer' ? 'drawer' : 'core' };
+    var jump = { tab: 'core' };
     if (!$('guardianSheet').hidden) { applyGuardianJump(jump); return; }
     enterGuardian('보호자 확인이 필요해요.', jump);
   }
@@ -10186,10 +10258,8 @@ var ART_ORDER = [
     });
   }
 
-  /* 홈의 '앱 서랍'(어른용) 바로가기 — 상단바 버튼 하나로만 연다
-     (v0.9.25: 홈 본문에 중복으로 있던 홈 안 버튼은 없앴습니다) */
-  var homeDrawerBtn = $('homeDrawerBtn');
-  if (homeDrawerBtn) homeDrawerBtn.addEventListener('click', function () { jumpGuardian('drawer'); });
+  /* 2026-12-06 · 상단바 '앱 서랍' 버튼과 어른용 앱 서랍은 없어졌다.
+     아이가 쓸 앱은 홈 4칸에 연결하고, 필요 없는 앱은 '설치된 앱 관리'에서 지운다. */
 
   function openGuardian(jump) {
     resetGuardianDraft();
@@ -10482,7 +10552,7 @@ var ART_ORDER = [
   var pickSearchEl = $('pickSearch');
   if (pickSearchEl) pickSearchEl.addEventListener('input', renderAppPicker);
 
-  /* 보호자 앱 서랍 검색 */
+  /* 보호자 앱 서랍 검색 (앱 서랍은 없어졌지만 예전 화면이 남아 있어도 깨지지 않게) */
   var drawerSearchEl = $('appDrawerSearch');
   if (drawerSearchEl) {
     drawerSearchEl.addEventListener('input', function () {
@@ -10490,6 +10560,141 @@ var ART_ORDER = [
       renderAppDrawer();
     });
   }
+
+  /* ── 보호자: 설치된 앱 관리 / 삭제 (2026-12-06) ────── */
+  var appManageQuery = '';
+  var appManageRemoving = {};
+  var appRemoveArmed = '';
+
+  function amAnchor() {
+    var em = $('appManageState');
+    return em || null;
+  }
+  function amSay(msg, tone) {
+    var el = amAnchor();
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'g-state' + (tone ? ' ' + tone : '');
+  }
+
+  /* 브리지가 주는 시스템 앱 정보까지 반영해 '지울 수 있는 앱'만 남긴다 */
+  function removableApps() {
+    var bridge = bridgeInstalledApps();
+    if (!bridge) return [];
+    var raw = [];
+    try { raw = JSON.parse(bridge.getInstalledApps() || '[]'); } catch (e) { raw = []; }
+    var out = [], seen = {};
+    (raw || []).forEach(function (it) {
+      if (!it || typeof it !== 'object') return;
+      var pkg = String(it.packageName || it.pkg || '').trim();
+      var label = String(it.label || it.name || '').trim();
+      if (!pkg || !label) return;
+      if (pkg === 'com.yumin.launcher' || pkg === 'com.yumin.launcher.debug') return;
+      if (it.system === true) return;              /* 시스템 필수 앱은 지울 수 없다 */
+      if (seen[pkg]) return;
+      seen[pkg] = 1;
+      out.push({ pkg: pkg, label: label });
+    });
+    out.sort(function (a, b) { return koreanCompare(a.label, b.label); });
+    return out;
+  }
+
+  function renderAppManage() {
+    var list = $('appManageList');
+    if (!list) return;
+    var bridge = bridgeInstalledApps();
+    if (!bridge) {
+      list.innerHTML = '';
+      list.appendChild(make('p', 'am-empty', '태블릿 앱에서만 볼 수 있어요. 지금은 웹 미리보기예요.'));
+      if ($('appManageCount')) $('appManageCount').textContent = '';
+      accBadge('appManageBadge', '앱에서만', 'off');
+      return;
+    }
+    var all = removableApps();
+    var q = String(appManageQuery || '').trim().toLowerCase();
+    var rows = all.filter(function (a) {
+      if (!q) return true;
+      return a.label.toLowerCase().indexOf(q) >= 0 || a.pkg.toLowerCase().indexOf(q) >= 0;
+    });
+    if ($('appManageCount')) $('appManageCount').textContent = all.length ? (all.length + '개 앱') : '';
+    accBadge('appManageBadge', all.length ? (all.length + '개') : '없음', all.length ? 'on' : 'off');
+    list.innerHTML = '';
+    if (!rows.length) {
+      list.appendChild(make('p', 'am-empty', all.length ? '그 이름의 앱을 찾지 못했어요.' : '지울 수 있는 앱이 없어요.'));
+      return;
+    }
+    rows.forEach(function (app) {
+      var row = make('div', 'am-row');
+      var ic = make('span', 'am-ico', String(app.label).charAt(0));
+      ic.setAttribute('aria-hidden', 'true');
+      try { fillAppIcon(ic, app.pkg, '12px'); } catch (e) {}
+      row.appendChild(ic);
+      var nm = make('div', 'am-name');
+      nm.appendChild(document.createTextNode(app.label));
+      nm.appendChild(make('span', 'am-pkg', app.pkg));
+      row.appendChild(nm);
+      var del = make('button', 'am-del', appManageRemoving[app.pkg]
+        ? '지우는 중…'
+        : (appRemoveArmed === app.pkg ? '정말 삭제' : '삭제'));
+      del.type = 'button';
+      del.setAttribute('data-pkg', app.pkg);
+      del.setAttribute('aria-label', app.label + ' 삭제');
+      if (appManageRemoving[app.pkg]) del.disabled = true;
+      del.addEventListener('click', function () { requestAppRemoval(app); });
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  /* 2단계 확인 — 한 번 누르면 확인 문구로 바뀌고, 한 번 더 눌러야 지운다 */
+  function requestAppRemoval(app) {
+    if (appRemoveArmed !== app.pkg) {
+      appRemoveArmed = app.pkg;
+      amSay('한 번 더 누르면 ' + app.label + ' 앱을 지워요. 학습 기록에는 영향이 없어요.', 'warn');
+      renderAppManage();
+      return;
+    }
+    appRemoveArmed = '';
+    var bridge = window.YuminLauncherBridge;
+    if (!bridge || typeof bridge.uninstallApp !== 'function') { amSay('태블릿 앱에서만 지울 수 있어요.'); return; }
+    appManageRemoving[app.pkg] = true;
+    renderAppManage();
+    amSay(app.label + ' 삭제를 요청했어요…');
+    var res = null;
+    try { res = updParse(bridge.uninstallApp(app.pkg)); } catch (e) { res = null; }
+    if (res && res.ok === false) {
+      appManageRemoving[app.pkg] = false;
+      renderAppManage();
+      amSay(res.reason === 'device_owner_required'
+        ? '태블릿이 기기 소유자로 설정되어야 앱을 지울 수 있어요.'
+        : ('삭제하지 못했어요 (' + (res.reason || 'unknown') + ')'), 'err');
+    }
+  }
+
+  /* 앱이 삭제되면 안드로이드가 결과를 알려 준다 — 목록을 새로 읽는다 */
+  window.YuminApps = {
+    onUninstallResult: function (raw) {
+      var r = null;
+      try { r = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { r = null; }
+      var pkg = r && r.pkg ? String(r.pkg) : '';
+      var ok = !!(r && r.ok);
+      if (pkg) appManageRemoving[pkg] = false;
+      installedApps = null;                 /* 앱 목록 캐시를 버리고 다시 읽는다 */
+      try { loadInstalledApps(true); } catch (e) {}
+      renderAppManage();
+      try { renderAppPicker(); } catch (e) {}
+      try { renderLaunchAdmin(); } catch (e) {}
+      amSay(ok ? '앱을 지웠어요.' : '앱을 지우지 못했어요.', ok ? 'ok' : 'err');
+      try { toast(ok ? '앱을 지웠어요' : '앱을 지우지 못했어요'); } catch (e) {}
+    }
+  };
+
+  var amSearchEl = $('appManageSearch');
+  if (amSearchEl) amSearchEl.addEventListener('input', function () {
+    appManageQuery = this.value || '';
+    appRemoveArmed = '';
+    renderAppManage();
+  });
 
   /* ── 보호자: 아이 정보 · 난이도 ─────────────────────── */
   var ageChips = $('ageChips').querySelectorAll('[data-age]');
@@ -11217,6 +11422,46 @@ var ART_ORDER = [
     toast('기록을 초기화했어요.');
     closeGuardian();
     showOnboard();
+  });
+
+  /* ── 보호자: '모은 별 초기화' (2026-12-06) ─────────────────
+     별만 0으로 되돌리고, 그 사실을 resetAt 시각으로 남김. 이 시각이 있으면
+     동기화가 빈 지갑을 '예전 기록'으로 착각하지 않고 0을 그대로 서버에 반영해요. */
+  var starResetArmed = false;
+  function starResetDisarm() {
+    starResetArmed = false;
+    var b = $('starResetBtn');
+    if (b) b.textContent = '모은 별 초기화';
+  }
+  var starResetBtn = $('starResetBtn');
+  if (starResetBtn) starResetBtn.addEventListener('click', function () {
+    if (!starResetArmed) {
+      starResetArmed = true;
+      this.textContent = '한 번 더 누르면 별이 0이 돼요';
+      $('starResetState').textContent = '학습 진도·소원 쿠폰은 그대로 남아요.';
+      setTimeout(function () { if (starResetArmed) starResetDisarm(); }, 8000);
+      return;
+    }
+    starResetArmed = false;
+    this.textContent = '모은 별 초기화';
+    var had = availableStars();
+    state.stars = 0;
+    state.used = 0;
+    state.placed = 0;
+    state.spent = 0;
+    state.giftStars = 0;
+    state.daily = { date: todayStr(), count: 0 };
+    state.resetAt = Date.now();          /* 의도적인 초기화 표시 — 동기화 병합에서 이긴다 */
+    saveState();
+    renderAll();
+    renderGuardian();
+    $('starResetState').textContent = had > 0
+      ? ('별 ' + had + '개를 0으로 되돌렸어요. 태블릿과 부모님 폰에 곧 반영돼요.')
+      : '이미 모은 별이 0개였어요.';
+    toast('모은 별을 초기화했어요 (별 0개)');
+    try {
+      if (window.ByeolFamily && typeof ByeolFamily.syncNow === 'function') ByeolFamily.syncNow(true);
+    } catch (e) {}
   });
 
   /* ── 크기 변경 ────────────────────────────────────── */
@@ -12397,6 +12642,8 @@ var ART_ORDER = [
       placed: state.placed,
       spent: state.spent,
       tickets: state.tickets,
+      /* 보호자가 '모은 별 초기화'를 누른 시각 — 이보다 오래된 기록은 별을 되살리지 않는다 */
+      resetAt: Number(state.resetAt) || 0,
       lessons: state.lessons,
       daily: state.daily,
       coupons: couponList(),
@@ -12480,6 +12727,9 @@ var ART_ORDER = [
       }
       if (book.age === 0 || book.age === 1 || book.age === 2) state.age = book.age;
       if (typeof book.stars === 'number') state.stars = Math.max(0, Math.floor(book.stars));
+      if (typeof book.resetAt === 'number' && book.resetAt > 0) {
+        state.resetAt = Math.max(Number(state.resetAt) || 0, book.resetAt);
+      }
       if (typeof book.used === 'number') state.used = Math.max(0, Math.floor(book.used));
       if (typeof book.spent === 'number') state.spent = Math.max(0, Math.floor(book.spent));
       if (typeof book.tickets === 'number') state.tickets = Math.max(0, Math.floor(book.tickets));
@@ -13208,7 +13458,7 @@ var ART_ORDER = [
     }, 2000);
   }
 
-  /* 보호자 화면의 👀 눈 보호 카드 — 지금 상태·카메라 권한 */
+  /* 보호자 화면의 👀 눈 보호 카드 — 지금 상태·켜기/끄기·카메라 권한 */
   function eyeCardRender() {
     var label = $('eyeStateLabel'), btn = $('eyePermBtn'), detail = $('eyeDetail');
     if (!label || !btn) return;
@@ -13218,6 +13468,8 @@ var ART_ORDER = [
       st = (bridge && typeof bridge.eyeProtectionState === 'function')
         ? updParse(bridge.eyeProtectionState()) : null;
     } catch (e) {}
+    /* 2026-12-06 · 태블릿 보호자 설정에서도 바로 켜고 끌 수 있게 */
+    eyeToggleRender(!!(st && st.on !== false) && eyeWanted());
     if (!st) {
       label.textContent = '태블릿 앱에서만 켤 수 있어요';
       btn.hidden = true;
@@ -13240,6 +13492,37 @@ var ART_ORDER = [
       }
     }
   }
+
+  /* 눈 보호 켜기/끄기 버튼의 지금 상태 */
+  function eyeToggleRender(on) {
+    var b = $('eyeToggle');
+    if (!b) return;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.textContent = on ? '끄기' : '켜기';
+    b.setAttribute('data-on', on ? '1' : '0');
+    var l = $('eyeOnLabel');
+    if (l) l.textContent = on ? '켜짐' : '꺼짐';
+  }
+
+  /* 켜기/끄기 → 가족 설정(eyeProtection)에 저장해 부모님 폰과 양방향으로 맞춘다 */
+  function eyeSetOn(want) {
+    want = !!want;
+    var fam = window.ByeolFamily;
+    if (fam && typeof fam.setLocalSettings === 'function') {
+      try { fam.setLocalSettings({ eyeProtection: want }); } catch (e) {}
+    }
+    EYE.applied = Object.assign({}, EYE.applied || {}, { eyeProtection: want });
+    try { eyeReceive(eyeNativePush(true)); } catch (e) {}
+    eyeToggleRender(want);
+    eyeCardRender();
+    try { syncAccBadges(); } catch (e) {}
+    toast(want ? '눈 보호를 켰어요' : '눈 보호를 껐어요');
+  }
+  var eyeToggleBtn = $('eyeToggle');
+  if (eyeToggleBtn) eyeToggleBtn.addEventListener('click', function () {
+    var on = this.getAttribute('aria-pressed') === 'true';
+    eyeSetOn(!on);
+  });
 
   function applySyncSettings(s, extra) {
     if (!s) return;
@@ -13774,7 +14057,14 @@ var ART_ORDER = [
     }
     open = { src: src, body: b, home: b.parentNode };
     bodyEl.appendChild(b);
-    titleEl.textContent = src.getAttribute('data-gios-title') || plainText(src.querySelector('.sa-title')) || '기기 설정';
+    /* 제목은 목록 줄(이미 번역된 글자)에서 지금 값을 읽는다.
+       data-gios-title 은 처음 만들 때의 말(한국어)이라 영어 화면에서 한국어로 남았다. */
+    var liveTitle = '';
+    var rowsNow = document.querySelectorAll('#gPanelCore .g-row');
+    for (var r = 0; r < rowsNow.length; r++) {
+      if (rowsNow[r].__giosCard === src) { liveTitle = plainText(rowsNow[r].querySelector('.sa-title')); break; }
+    }
+    titleEl.textContent = liveTitle || src.getAttribute('data-gios-title') || plainText(src.querySelector('.sa-title')) || '기기 설정';
     if (subEl) subEl.textContent = sub;
     bodyEl.scrollTop = 0;
     modal.hidden = false;

@@ -120,6 +120,12 @@
       'kid.guardian.famTitle': '가족 연결 · 동기화',
       'kid.guardian.famBadge': '부모님 폰과 기록 맞추기',
       'kid.guardian.updTitle': '앱 업데이트',
+      'kid.guardian.amTitle': '설치된 앱 관리 · 삭제',
+      'kid.guardian.amBody': '태블릿에 설치된 앱을 보고, 아이가 쓰지 않는 앱은 여기서 바로 지워요. 태블릿 앱에서만 지울 수 있고, 시스템 앱과 별별 탐험대 자신은 목록에 나오지 않아요.',
+      'kid.guardian.amSearch': '앱 이름으로 찾기',
+      'kid.guardian.starResetTitle': '모은 별 초기화',
+      'kid.guardian.starResetBody': '지금 가지고 있는 별과 선물 별, 별 지도에 붙인 별을 <b>0으로</b> 되돌려요. 학습 진도·소원 쿠폰·도감은 그대로 남아요. 누르면 태블릿과 부모님 폰에 함께 적용돼요.',
+      'kid.guardian.starResetGo': '모은 별 초기화',
       'kid.guardian.updBadge': '확인 중',
       'kid.guardian.updBody': '태블릿에 깔린 앱 버전을 확인하고, 새 버전이 있으면 여기서 바로 내려받아 설치해요. 화면은 웹에서 자동으로 새로 받아요. <b>원격 자동 업데이트</b>는 부모님 폰에서도 실행할 수 있어요.',
       'kid.guardian.updCheck': '앱 업데이트 확인',
@@ -411,6 +417,12 @@
       'kid.guardian.famTitle': 'Family link · Sync',
       'kid.guardian.famBadge': 'Match records with the parent phone',
       'kid.guardian.updTitle': 'App update',
+      'kid.guardian.amTitle': 'Installed apps · Delete',
+      'kid.guardian.amBody': 'See the apps installed on the tablet and delete ones Yumin does not use right here. Deleting works only in the tablet app; system apps and Byeol Explorers itself are not listed.',
+      'kid.guardian.amSearch': 'Search by app name',
+      'kid.guardian.starResetTitle': 'Reset collected stars',
+      'kid.guardian.starResetBody': 'Sets the stars you have, gift stars and stars placed on the star map back to <b>0</b>. Learning progress, wish coupons and the collection stay. It applies to the tablet and the parent phone together.',
+      'kid.guardian.starResetGo': 'Reset collected stars',
       'kid.guardian.updBadge': 'Checking',
       'kid.guardian.updBody': 'Check the app version on this tablet and download a new version right here. The web screen updates itself. <b>Remote auto update</b> can also be started from the parent phone.',
       'kid.guardian.updCheck': 'Check for updates',
@@ -1378,6 +1390,62 @@
     "을 허용해야 시간이 쌓여요.": "must be allowed to record time.",
     "허용하지 않으면 리포트가 비어 있어요.": "Without it the report stays empty.",
     "태블릿이 꺼져 있어요": "The tablet is off",
+
+    /* ── 2026-12-06 · 영어 화면에 남아 있던 한국어 보완 ── */
+    "오늘은 끝": "Done for today",
+    "오늘 유튜브 키즈 시청을 모두 마쳤어요": "All of today’s YouTube Kids time is done",
+    "선물 3개": "Gifts 3",
+    "캡슐 티켓 1장으로 뽑기": "Draw with 1 capsule ticket",
+    "오늘 모은 별": "Stars today",
+    "오늘의 보물상자를 열었어요": "You opened today’s treasure chest",
+    "이번 주 보물상자를 열었어요": "You opened this week’s treasure chest",
+    "생활 출동 미션 1번 하기": "Do 1 daily mission",
+    "도래 쓰다듬기 5번": "Pet Dorae 5 times",
+    "오늘 학습 1강 마치기": "Finish 1 lesson today",
+    "미션 3개를 다 하면 열려요": "Opens when all 3 missions are done",
+    "이번 주 미션 3개를 다 하면 열려요": "Opens when all 3 weekly missions are done",
+    "이번 주 학습 5강": "5 lessons this week",
+    "이번 주 생활 미션 5번": "5 daily missions this week",
+    "이번 주 별 8개 모으기": "Collect 8 stars this week",
+    "완료": "done",
+    /* 눈 보호 켜기/끄기 (태블릿 보호자 설정) */
+    "눈 보호 켜기 / 끄기": "Eye protection on / off",
+    "켜짐": "On",
+    "꺼짐": "Off",
+    "끄기": "Turn off",
+    "켜기": "Turn on",
+    "눈 보호를 켰어요": "Eye protection is on",
+    "눈 보호를 껐어요": "Eye protection is off",
+    "부모님 폰에서 꺼져 있어요": "Turned off on the parent phone",
+    "카메라 권한이 필요해요": "Camera permission needed",
+    "켜짐 · 다른 앱 위에 표시 권한이 없어요": "On · needs permission to show over other apps",
+    "켜짐 · 지금 가까워요": "On · too close right now",
+    "켜짐 · 1분마다 살펴보는 중": "On · checking every minute",
+    /* 설치된 앱 관리 / 삭제 */
+    "삭제": "Delete",
+    "정말 삭제": "Delete now",
+    "지우는 중…": "Deleting…",
+    "앱을 지웠어요.": "The app was deleted.",
+    "앱을 지우지 못했어요.": "Couldn’t delete the app.",
+    "앱을 지웠어요": "The app was deleted",
+    "앱을 지우지 못했어요": "Couldn’t delete the app",
+    "지울 수 있는 앱이 없어요.": "No apps to delete.",
+    "지금은 웹 미리보기예요": "This is the web preview",
+    "태블릿 앱에서 열면 버전을 확인해요": "Open the tablet app to check the version",
+    "그 이름의 앱을 찾지 못했어요.": "No app with that name.",
+    "태블릿 앱에서만 볼 수 있어요. 지금은 웹 미리보기예요.": "Only on the tablet app. This is the web preview.",
+    "태블릿 앱에서만 지울 수 있어요.": "Apps can only be deleted on the tablet app.",
+    "태블릿이 기기 소유자로 설정되어야 앱을 지울 수 있어요.": "The tablet must be set as device owner to delete apps.",
+    /* 모은 별 초기화 */
+    "모은 별 초기화": "Reset collected stars",
+    "한 번 더 누르면 별이 0이 돼요": "Tap again to set stars to 0",
+    "학습 진도·소원 쿠폰은 그대로 남아요.": "Learning progress and wish coupons stay.",
+    /* 가족 연결 끊기 */
+    "연결 끊기": "Disconnect",
+    "정말 끊기": "Disconnect now",
+    "연결을 끊었어요": "Disconnected",
+    "이 태블릿과 연결된 부모님 폰을 모두 끊을까요?": "Disconnect every parent phone linked to this tablet?",
+    "한 번 더 누르면 끊겨요": "Tap again to disconnect",
   };
 
   var MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -1386,6 +1454,46 @@
 
   /* 매번 숫자가 달라지는 문장 — 위에서부터 차례로 맞춰 본다 */
   var PATTERNS_EN = [
+    /* ── 2026-12-06 · 영어 화면에 남아 있던 한국어 문구(숫자가 섞인 것) ── */
+    [/^🎟️? ?캡슐 티켓 (\d+)장으로 뽑기$/, function (m) { return 'Draw with ' + m[1] + ' capsule ticket' + (m[1] === '1' ? '' : 's'); }],
+    [/^오늘 모은 별: (\d+)개 · 🎁 선물 별 (\d+)개$/, function (m) {
+      return 'Stars today: ' + m[1] + ' · 🎁 Gift stars ' + m[2];
+    }],
+    [/^오늘 모은 별: (\d+) \/ (\d+)개 · 🎁 선물 별 (\d+)개$/, function (m) {
+      return 'Stars today: ' + m[1] + ' / ' + m[2] + ' · 🎁 Gift stars ' + m[3];
+    }],
+    [/^⭐ (\d+)개 \(선물 (\d+)개\)$/, function (m) { return '⭐ ' + m[1] + ' (gifts ' + m[2] + ')'; }],
+    [/^⭐ 별을 손가락으로 끌어다 (\d+)번 별자리에 놀아 봐요!$/, function (m) {
+      return '⭐ Drag a star to spot ' + m[1] + ' on the map!';
+    }],
+    [/^이번 주 보물상자를 열었어요 \(티켓 (\d+)장\)$/, function (m) {
+      return 'You opened this week’s treasure chest (' + m[1] + ' tickets)';
+    }],
+    [/^오늘 보물상자를 열었어요 \(티켓 (\d+)장\)$/, function (m) {
+      return 'You opened today’s treasure chest (' + m[1] + ' tickets)';
+    }],
+    [/^(.+) 사용시간을 측정하고 있어요\. 앱을 켜 둔 채로 다른 일을 하면 시간이 쌓이지 않아요\.$/, function (m) {
+      return 'Measuring how long ' + m[1] + ' is used. If you switch to something else with the app still open, that time is not counted.';
+    }],
+    [/^(\d+)분 학습 후 돌아오기$/, function (m) { return 'Come back after ' + m[1] + ' min of learning'; }],
+    [/^선물 (\d+)개$/, function (m) { return 'Gifts ' + m[1]; }],
+    [/^선물 별 (\d+)개$/, function (m) { return 'Gift stars ' + m[1]; }],
+    [/^지금 쓸 수 있는 별: (\d+)개 \(선물 별 (\d+)개 포함\) · 별 지도에 붙인 별: (\d+) \/ (\d+)$/, function (m) {
+      return 'Stars available now: ' + m[1] + ' (incl. ' + m[2] + ' gift stars) · On the star map: ' + m[3] + ' / ' + m[4];
+    }],
+    [/^지금 쓸 수 있는 별: (\d+)개 · 별 지도에 붙인 별: (\d+) \/ (\d+)$/, function (m) {
+      return 'Stars available now: ' + m[1] + ' · On the star map: ' + m[2] + ' / ' + m[3];
+    }],
+    [/^(\d+)개 앱$/, function (m) { return m[1] + ' apps'; }],
+    [/^(.+) 반가워! 탐험을 시작해 볼까\?$/, function (m) {
+      var nm = m[1];
+      if (Object.prototype.hasOwnProperty.call(TEXT_EN, nm)) nm = TEXT_EN[nm];
+      else {
+        var base = nm.replace(/[아야]$/, '');
+        nm = Object.prototype.hasOwnProperty.call(TEXT_EN, base) ? TEXT_EN[base] : base;
+      }
+      return 'Hi ' + nm + '! Shall we start exploring?';
+    }],
     /* 날짜 */
     [/^(\d{1,2})월 (\d{1,2})일 ([일월화수목금토])요일$/, function (m) {
       return DOW_EN[DOW_KO.indexOf(m[3])] + ', ' + MON_EN[Number(m[1]) - 1] + ' ' + Number(m[2]);

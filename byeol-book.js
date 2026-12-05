@@ -784,17 +784,34 @@
   }
 
   function makeMissions() {
-    var board = document.getElementById('panelBoard');
-    if (!board || document.getElementById('bkMissions')) return;
-    var sec = document.createElement('section');
-    sec.className = 'card bk-card bk-missions';
-    sec.id = 'bkMissions';
-    sec.setAttribute('aria-label', '오늘의 미션과 보물상자');
-    board.appendChild(sec);
-    sec.addEventListener('click', function (e) {
-      var btn = e.target && e.target.closest ? e.target.closest('[data-chest]') : null;
-      if (btn) openChest(btn.getAttribute('data-chest'));
-    });
+    /* 2026-12-06 · 오늘의 미션·이번 주 미션은 별 지도 탭 → 홈(메인) 으로 옮겼다.
+       (아이가 홈에서 바로 보고 진행하게) 홈 오른쪽 위젯의 '오늘 모은 별' 바로 아래에 넣는다. */
+    var host = document.getElementById('panelHome');
+    if (!document.getElementById('bkMissions')) {
+      var slot = null;
+      if (host) {
+        slot = host.querySelector('.home-side') || host.querySelector('.home-dash') || host;
+      }
+      if (slot) {
+        var sec = document.createElement('section');
+        sec.className = 'card bk-card bk-missions';
+        sec.id = 'bkMissions';
+        sec.setAttribute('aria-label', '오늘의 미션과 보물상자');
+        var stars = slot.querySelector('#homeStars');
+        if (stars && stars.parentNode === slot) slot.insertBefore(sec, stars.nextSibling);
+        else slot.appendChild(sec);
+        sec.addEventListener('click', function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest('[data-chest]') : null;
+          if (btn) openChest(btn.getAttribute('data-chest'));
+        });
+      }
+    }
+    /* 별 지도 탭에 예전 카드가 남아 있으면(캐시된 화면) 홈으로 옮긴다 */
+    var old = document.getElementById('bkMissions');
+    if (old && host && !host.contains(old)) {
+      var side = host.querySelector('.home-side') || host;
+      side.appendChild(old);
+    }
   }
 
   function makeLife() {
@@ -912,6 +929,25 @@
       + '.bk-chest-go{font-family:var(--display);font-size:12px;color:#b07800;background:#fff3d4;border-radius:99px;padding:4px 9px;flex:0 0 auto}'
       + '.bk-chest-btn:disabled .bk-chest-go{background:#f1eff8;color:#9490ad}'
       + '.bk-chest-btn.is-opened .bk-chest-go{background:#e4f8ee;color:#1f8f5c}'
+      /* 2026-12-06 · 홈으로 옮긴 미션 카드는 홈 위젯 크기에 맞게 조금 더 조밀하게 */
+      + '#panelHome .bk-missions{margin:0;padding:12px 14px 10px;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}'
+      + '#panelHome .bk-missions .bk-head{margin-bottom:8px}'
+      + '#panelHome .bk-missions .bk-head h3{font-size:15.5px}'
+      + '#panelHome .bk-missions .bk-note{display:none}'
+      + '#panelHome .bk-missions .bk-mlist{gap:4px}'
+      + '#panelHome .bk-missions .bk-m{padding:5px 8px;gap:6px;border-radius:11px}'
+      + '#panelHome .bk-missions .bk-m-ico{font-size:14px}'
+      + '#panelHome .bk-missions .bk-m-body b{font-size:11px;line-height:1.2}'
+      + '#panelHome .bk-missions .bk-m-bar{height:3px;margin-top:3px}'
+      + '#panelHome .bk-missions .bk-m-count{font-size:10px}'
+      + '#panelHome .bk-missions .bk-m-check{width:14px;height:14px;font-size:9.5px}'
+      + '#panelHome .bk-missions .bk-weekhead{margin:8px 0 5px}'
+      + '#panelHome .bk-missions .bk-weekhead h4{font-size:12.5px}'
+      + '#panelHome .bk-missions .bk-chest-btn{margin-top:6px;padding:6px 9px;border-radius:12px;gap:8px}'
+      + '#panelHome .bk-missions .bk-chest-ico{font-size:16px}'
+      + '#panelHome .bk-missions .bk-chest-body b{font-size:11px}'
+      + '#panelHome .bk-missions .bk-chest-body small{font-size:9.5px;line-height:1.35}'
+      + '#panelHome .bk-missions .bk-chest-go{font-size:10px;padding:2px 7px}'
       + '@keyframes bkChestPulse{0%,100%{box-shadow:0 0 0 0 #ffd98a44}50%{box-shadow:0 0 0 5px #ffd98a33}}'
       /* 생활 미션 */
       + '.bk-lifegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}'

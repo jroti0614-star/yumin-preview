@@ -1230,6 +1230,23 @@
     return ca.at >= cb.at ? ca : cb;
   }
 
+  /* ── 별 지갑이 비었는지 (새 기기·처음 설치 상태) ───────────────
+     업데이트·재연결 직후에는 로컬 저장본이 비어 있고 t(저장 시각)만 최신이다.
+     그 상태를 '최신'으로 보면 서버의 별 기록을 0으로 덮어쓴다(제보된 별 초기화 버그).
+     그래서 지갑에 활동이 전혀 없는 문서는 최신이어도 지갑 값의 기준으로 쓰지 않는다. */
+  function walletHasActivity(b) {
+    if (!b || typeof b !== 'object') return false;
+    if (num(b.stars, 0) > 0 || num(b.used, 0) > 0 || num(b.placed, 0) > 0) return true;
+    if (num(b.spent, 0) > 0 || num(b.tickets, 0) > 0 || num(b.giftStars, 0) > 0) return true;
+    if (b.lessons && typeof b.lessons === 'object') {
+      for (var k in b.lessons) {
+        if (Object.prototype.hasOwnProperty.call(b.lessons, k)) return true;
+      }
+    }
+    if (b.daily && num(b.daily.count, 0) > 0) return true;
+    return false;
+  }
+
   function mergeBook(local, remote) {
     if (!remote || typeof remote !== 'object') return local;
     if (!local || typeof local !== 'object') return remote;
@@ -1238,6 +1255,20 @@
     var childProfile = mergeChildProfile(local.childProfile, remote.childProfile);
     var garage = mergeGarage(local.garage, remote.garage);
     var dead = mergeDeletedIds(local.requestsDeleted, remote.requestsDeleted);
+    /* ── 별·쿠폰 지갑을 어느 쪽에서 가져올지 (v0.9.30) ────────────
+       ① 보호자가 '모은 별 초기화'를 누른 시각(resetAt)이 상대 문서보다 나중이면
+          그 기기의 0이 정답이다.
+       ② 초기화가 없는데 한쪽 지갑만 완전히 비어 있으면(새 기기·업데이트 직후)
+          비어 있지 않은 쪽을 지킨다 — 빈 지갑이 별을 0으로 덮어쓰지 않게.
+       ③ 그 밖에는 예전처럼 '더 최근 문서'의 지갑을 따른다. */
+    var lReset = num(local.resetAt, 0), rReset = num(remote.resetAt, 0);
+    var wallet = newer;
+    if (lReset > rReset && lReset > rt) wallet = local;
+    else if (rReset > lReset && rReset > lt) wallet = remote;
+    else if (lReset > 0 && lReset >= rReset) wallet = local;
+    else if (rReset > 0 && rReset > lReset) wallet = remote;
+    else if (!walletHasActivity(local) && walletHasActivity(remote)) wallet = remote;
+    else if (!walletHasActivity(remote) && walletHasActivity(local)) wallet = local;
     var book = {
       t: Math.max(lt, rt),
       name: childProfile ? childProfile.name : newer.name,
@@ -1250,16 +1281,16 @@
       /* 별 지갑은 한 기기의 동일 시점 스냅샷으로 병합한다.
          stars/used 또는 giftStars를 기기별 최대값으로 따로 합치면,
          '한 번에 붙이기'로 차감한 잔액이 오래된 기기 값으로 되살아날 수 있다. */
-      stars: num(newer.stars, 0),
-      used: num(newer.used, 0),
-      spent: num(newer.spent, 0),
+      stars: num(wallet.stars, 0),
+      used: num(wallet.used, 0),
+      spent: num(wallet.spent, 0),
       /* 쿠폰(티켓)도 별처럼 더 최근 기기의 값을 따른다. 예전처럼 큰 값을 고르면
          쿠폰을 쓰고 나서 동기화할 때 쓴 쿠폰이 도로 늘어난다(차고 파츠·소원 쿠폰 공짜 구매). */
-      tickets: num(newer.tickets, 0),
-      placed: num(newer.placed, 0),
+      tickets: num(wallet.tickets, 0),
+      placed: num(wallet.placed, 0),
+      giftStars: num(wallet.giftStars, 0),
       lessons: mergeLessons(local.lessons, remote.lessons),
       daily: mergeDaily(local.daily, remote.daily),
-      giftStars: num(newer.giftStars, 0),
       coupons: unionById(local.coupons, remote.coupons),
       requests: mergeRequests(local.requests, remote.requests, dead),
       /* 반려된 소원 쿠폰 돌려주기 기록 — 태블릿이 1회만 더하도록 함께 주고받는다 */
@@ -1271,6 +1302,9 @@
       reward: mergeReward(local.reward, remote.reward)
     };
     if (dead.length) book.requestsDeleted = dead;   /* 부모가 지운 약속·쿠폰 기록(되살아나지 않게) */
+    /* 보호자가 '모은 별 초기화'를 누른 시각 — 다음 병합에서도 초기화가 유지되게 함께 넘긴다 */
+    var resetAt = Math.max(lReset, rReset);
+    if (resetAt > 0) book.resetAt = resetAt;
     if (!book.refunds.length) delete book.refunds;   /* 환불 기록이 없으면 칸을 두지 않는다(쓸데없는 업로드 방지) */
     if (childProfile) book.childProfile = childProfile;   /* 부모님 폰에서 넣은 아이 정보는 태블릿 기본값에 지지 않는다 */
     var collect = mergeCollect(local.book, remote.book);
@@ -1752,6 +1786,36 @@
     }
   }
 
+  /* ── 가족 연결 끊기 (v0.9.30) ───────────────────────────
+     이 태블릿(가족 기록의 주인)에 붙은 부모님 계정과 초대 코드를 지운다.
+     · family_members: 이 family_id 의 구성원 행 삭제 (RLS: 주인 계정 + 'family' 만 허용)
+     · family_invites: 지금까지 만든 6자리 코드 삭제
+     그 뒤 loadFamCode() 가 새 코드를 만들어 다시 연결할 수 있게 한다. */
+  function disconnectFamily() {
+    if (!signedIn()) return Promise.resolve(false);
+    var fid = encodeURIComponent(getFamilyId());
+    return request('DELETE', '/rest/v1/family_members?family_id=eq.' + fid, null, { 'Prefer': 'return=minimal' })
+      .catch(function (e) {
+        /* 구성원이 없거나 지울 행이 없으면 그냥 넘어간다 */
+        if (e && (e.status === 200 || e.status === 204 || e.status === 404)) return null;
+        throw e;
+      })
+      .then(function () {
+        return request('DELETE', '/rest/v1/family_invites?family_id=eq.' + fid, null, { 'Prefer': 'return=minimal' })
+          .catch(function (e) {
+            if (e && (e.status === 200 || e.status === 204 || e.status === 404)) return null;
+            throw e;
+          });
+      })
+      .then(function () {
+        famCode.code = '';
+        famCode.members = [];
+        famCode.err = '';
+        renderFamCode();
+        return loadFamCode();
+      });
+  }
+
   function buildCard() {
     var host = document.getElementById('famSyncCard');
     if (!host || cardBuilt) return null;
@@ -1762,6 +1826,11 @@
       '<div class="fam-code-box"><b id="famCodeVal" data-on="0">－ － － － － －</b><button class="btn soft" id="famCodeCopy" type="button">복사</button></div>',
       '<ul class="fam-members" id="famMemberList"></ul>',
       '<p class="g-hint" id="famCodeState">먼저 이 태블릿에서 로그인하면 코드가 만들어져요.</p>',
+      /* 2026-12-06 · 연결된 부모님 폰을 끊고 새 코드로 다시 연결할 수 있게 */
+      '<div class="g-actions fam-disc">',
+      '  <button class="btn" id="famDisconnect" type="button">연결 끊기</button>',
+      '  <span class="g-state" id="famDiscState" role="status"></span>',
+      '</div>',
       '<div class="fam-sep" aria-hidden="true"></div>',
       '<h3>가족 동기화 · 부모 폰 제어</h3>',
       '<p class="g-hint">처음 화면에서 로그인한 계정이 그대로 가족 동기화 계정이 돼요. 같은 계정으로 부모님 폰에서 <b>parent.html</b> 을 열면 유민이의 별·기록이 하나로 이어지고, 부모님 폰에서 유튜브 시청 시간·잠금을 바꿀 수 있어요. 연결하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>',
@@ -1861,6 +1930,46 @@
     if (now) now.addEventListener('click', function () { now.disabled = true; syncNow(true).then(function () { now.disabled = false; }); });
     var out = document.getElementById('famOut');
     if (out) out.addEventListener('click', function () { logout(); });
+    /* ── 가족 연결 끊기 (v0.9.30) ─────────────────
+       이 태블릿에 연결된 부모님 폰(가족 구성원)과 초대 코드를 지우고 새 코드를 만든다.
+       두 번 눌러야 실행하고, 연결을 끊어도 이 태블릿의 별·기록은 그대로다. */
+    var discArmed = false, discTimer = 0;
+    var discBtn = document.getElementById('famDisconnect');
+    function discSay(msg, kind) {
+      var el = document.getElementById('famDiscState');
+      if (!el) return;
+      el.textContent = msg || '';
+      el.className = 'g-state' + (kind ? ' ' + kind : '');
+    }
+    function discReset() {
+      discArmed = false;
+      if (discTimer) { clearTimeout(discTimer); discTimer = 0; }
+      if (discBtn) discBtn.textContent = '연결 끊기';
+    }
+    if (discBtn) discBtn.addEventListener('click', function () {
+      if (!signedIn()) { discSay('먼저 이 태블릿에서 로그인해 주세요.'); return; }
+      if (!discArmed) {
+        discArmed = true;
+        discBtn.textContent = '한 번 더 누르면 끊겨요';
+        discSay('이 태블릿과 연결된 부모님 폰을 모두 끊을까요? 별·기록은 그대로 남아요.', 'warn');
+        discTimer = setTimeout(discReset, 8000);
+        return;
+      }
+      discReset();
+      discBtn.disabled = true;
+      discSay('연결을 끊는 중…');
+      disconnectFamily().then(function () {
+        discBtn.disabled = false;
+        discSay('연결을 끊었어요. 새 코드로 다시 연결할 수 있어요.', 'ok');
+        notify('가족 연결을 끊었어요');
+      }).catch(function (e) {
+        discBtn.disabled = false;
+        var st = e && e.status;
+        discSay((st === 401 || st === 403)
+          ? '이 계정으로는 끊을 수 없어요. 부모님 폰에서 끊어 주세요.'
+          : '연결을 끊지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.', 'err');
+      });
+    });
     var codeCopy = document.getElementById('famCodeCopy');
     if (codeCopy) codeCopy.addEventListener('click', function () {
       if (!famCode.code) { notify('코드를 아직 만들지 못했어요. 로그인을 확인해 주세요.'); return; }

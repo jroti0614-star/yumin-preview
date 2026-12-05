@@ -2989,14 +2989,8 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <div class="sa-body">
           <p class="g-hint" data-i18n-html="kid.guardian.acctBody">부모님 폰과 <b>같은 계정</b>으로 로그인하면 별·진도·쿠폰이 하나로 이어져요. 로그인하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>
           <p class="acct-who" id="acctWho">로그인하지 않았어요 (이 기기에만 저장 중)</p>
-          <div class="field" id="langRow">
-            <span data-i18n="kid.guardian.langTitle">언어 / Language</span>
-            <div class="chips" role="group" aria-label="언어">
-              <button class="chip" type="button" data-lang-set="ko">한국어</button>
-              <button class="chip" type="button" data-lang-set="en">English</button>
-            </div>
-            <p class="g-hint" data-i18n="kid.guardian.langBody">태블릿에 보이는 안내 글자를 한국어와 English 중에서 고를 수 있어요. 유민이 학습 화면은 한국어 그대로예요.</p>
-          </div>
+          <!-- 2026-12-05 · 계정 팝업 안쪽에 남아 있던 ‘언어 / Language’ 중복 줄을 뺐다.
+               언어는 기기 설정 목록 맨 위 ‘언어 / Language’ 한 곳에서만 고른다. -->
           <div class="acct-btns">
             <button class="btn primary" id="acctLogin" type="button" data-i18n="common.login">로그인</button>
             <button class="btn" id="acctLogout" type="button" hidden data-i18n="common.logout">로그아웃</button>

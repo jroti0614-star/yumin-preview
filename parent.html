@@ -5,21 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f4f1ff">
+<meta name="theme-color" content="#FBFCFF">
 <title>별별 탐험대 · 부모님</title>
 <link rel="icon" type="image/png" href="assets/parent-icon.png?v=20261205-48">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/parent-apple-touch-icon.png?v=20261205-48">
 <link rel="manifest" href="parent-manifest.webmanifest?v=20261205-48">
 <style>
 :root{
-  --bg:#f4f2ff; --card:#ffffff; --ink:#2b2748; --sub:#6f6b8a; --line:#e7e2f6;
+  --bg:#f7f9ff; --card:#ffffff; --ink:#2b2748; --sub:#6f6b8a; --line:#e7e2f6;
   --accent:#6c5ce7; --accent-soft:#eeeaff; --good:#2f8a5b; --warn:#d1495b; --gold:#b3701d;
 }
 *{box-sizing:border-box;}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+html,body{margin:0;padding:0;color:var(--ink);
   font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
   -webkit-text-size-adjust:100%;}
-body{padding:0 0 44px;max-width:600px;margin:0 auto;}
+html{background:#F8FAFF;}
+body{padding:0 0 44px;max-width:600px;margin:0 auto;position:relative;background:transparent;}
+/* ── 2026-12-05 · 부모앱 배경 (web-build 20261205-49) ─────────────────
+   흰 바탕(#FFFFFF~#F8FAFF)에 아주 옅은 라벤더·민트·소프트 스카이가
+   크게 번지듯 깔린다. 화면에 고정(fixed)해 스크롤해도 은은하게 유지되고,
+   흰 카드·퀵 타일·탭 바는 그대로 흰색이라 글자 대비는 변하지 않는다. */
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(62% 44% at 6% -10%, rgba(203,207,255,.46) 0%, rgba(203,207,255,0) 72%),
+    radial-gradient(54% 40% at 100% 0%, rgba(190,242,228,.42) 0%, rgba(190,242,228,0) 70%),
+    radial-gradient(78% 50% at 50% 106%, rgba(193,219,255,.38) 0%, rgba(193,219,255,0) 74%),
+    linear-gradient(180deg,#FFFFFF 0%,#F8FAFF 56%,#FBFBFF 100%);}
+@media (prefers-reduced-transparency: reduce){body::before{background:#F8FAFF;}}
 h1{font-size:19px;margin:0;letter-spacing:-.02em;}
 h3{font-size:14px;margin:0 0 6px;}
 .sub{font-size:13px;color:var(--sub);margin:0;line-height:1.5;}
@@ -100,8 +112,8 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
 /* 탭 바 — 스크롤해도 화면 맨 위에 남는 유일한 고정 영역 */
 .tabs{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
   margin:13px 0 0;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;
-  background:rgba(247,245,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-  border-top:1px solid #ece7fb;border-bottom:1px solid #e7e2f6;box-shadow:0 6px 16px rgba(80,60,170,.05);}
+  background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-top:1px solid #eef0fb;border-bottom:1px solid #e9ecf8;box-shadow:0 6px 18px rgba(88,110,180,.06);}
 .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   min-width:0;border:1px solid transparent;background:transparent;border-radius:14px;
   padding:13px 2px 12px;font-size:clamp(12px,3.15vw,13px);font-weight:800;color:#8b86a6;
@@ -639,19 +651,18 @@ body.ios-open{overflow:hidden;}
   background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.62) 50%,transparent 58%);
   transform:translateX(-145%);animation:pmShine 6.5s cubic-bezier(.45,0,.3,1) infinite;}
 @keyframes pmShine{0%{transform:translateX(-145%)}28%{transform:translateX(145%)}100%{transform:translateX(145%)}}
-/* 작은 반짝임 — 이모지 대신 순수 CSS 4각 별 하나만 은은하게 */
-.premium-chip .pm-glint{flex:0 0 auto;position:relative;z-index:1;width:8px;height:8px;
-  background:linear-gradient(160deg,#fff,#ded5ff 58%,#bbaaf3);
-  clip-path:polygon(50% 0%,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0% 50%,41% 41%);
-  opacity:.85;animation:pmTwinkle 5.6s ease-in-out infinite;}
-@keyframes pmTwinkle{0%,100%{opacity:.45;transform:scale(.86)}45%{opacity:.95;transform:scale(1.06)}}
+/* 라벨 앞 4각 별 — 이모지가 아닌 단색 보라 SVG 한 개 (2026-12-05-49)
+   한국어 '프리미엄'·영어 'Premium' 모두 글자 높이 가운데에 맞춰 정렬한다. */
+.premium-chip .pm-star{flex:0 0 auto;position:relative;z-index:1;display:block;
+  width:13px;height:13px;color:#6b5ae8;transform:translateY(.2px);}
+.premium-chip.on .pm-star{color:#5442d8;}
 .premium-chip .pm-label{position:relative;z-index:1;}
 /* 팝업이 열려 있는 동안은 한 단계만 진하게 */
 .premium-chip.on{background:linear-gradient(135deg,#f7f3ff 0%,#eee6ff 55%,#e2d7ff 100%);
   border-color:#cfc3f5;color:#4b3fc0;
   box-shadow:0 2px 8px rgba(90,70,180,.13),inset 0 1px 0 rgba(255,255,255,.9);}
 .premium-chip.on::after{display:none;}
-@media (prefers-reduced-motion: reduce){.premium-chip::after,.premium-chip .pm-glint{animation:none}}
+@media (prefers-reduced-motion: reduce){.premium-chip::after{animation:none}}
 
 /* ── 프리미엄 바텀시트 내용 — 카드 껍데기 없이 팝업 본문에 바로 담는다 ── */
 body.pm-open{overflow:hidden;}
@@ -671,8 +682,27 @@ body.pm-open{overflow:hidden;}
   background:#f5f3fc;border:1px solid #e9e5f6;border-radius:99px;padding:4px 9px;white-space:nowrap;}
 .pm-btns{display:grid;gap:8px;margin-top:14px;}
 .pm-btns .btn{width:100%;}
+
+/* ── 2026-12-05 · 아이 정보 게이트 (web-build 20261205-49) ───────────────
+   새 계정으로 처음 로그인했을 때만 뜨는 이름·생년월일 시트.
+   닫기 버튼을 두지 않아, 저장하거나 이미 기록이 있을 때만 지나간다. */
+.child-gate .ios-card{max-width:520px;}
+.child-gate .ios-head{padding-bottom:8px;}
+.child-gate .ios-body{padding-bottom:6px;}
+.child-gate .field{margin:10px 0 4px;}
+.child-gate input[type=text]{min-height:50px;}
+.child-gate input[type=text]:focus{outline:none;border-color:#b9aef7;box-shadow:0 0 0 3px rgba(108,92,231,.14);}
+.child-gate .field > span{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:5px;}
+.cg-birth{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;}
+.cg-birth select{width:100%;min-height:48px;padding:12px 8px;border-radius:12px;
+  border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:16px;
+  -webkit-appearance:none;appearance:none;text-align:center;text-align-last:center;}
+.cg-birth select:focus{outline:none;border-color:#b9aef7;box-shadow:0 0 0 3px rgba(108,92,231,.12);}
+.child-gate .hint{font-size:12px;line-height:1.55;color:#8d88a8;margin:12px 0 2px;}
+.child-gate .state{margin-top:6px;min-height:18px;}
+.child-gate .ios-foot .btn{min-height:50px;}
 </style>
-<script src="i18n.js?v=20261205-46"></script>
+<script src="i18n.js?v=20261205-49"></script>
 </head>
 <body class="guest">
 
@@ -687,7 +717,7 @@ body.pm-open{overflow:hidden;}
     </div>
     <!-- v0.9.23 · 6번째 탭(프리미엄)은 머리말 우측 배지로 — 나머지 5탭을 큼직하게
          2026-12-04 · 누르면 탭 이동이 아니라 바텀시트 팝업(#pmModal)으로 열린다 -->
-    <button class="tab premium-chip" type="button" aria-label="프리미엄" aria-haspopup="dialog" aria-expanded="false" aria-controls="pmModal"><span class="pm-glint" aria-hidden="true"></span><span class="pm-label" data-i18n="parent.premium">프리미엄</span></button>
+    <button class="tab premium-chip" type="button" aria-label="프리미엄" aria-haspopup="dialog" aria-expanded="false" aria-controls="pmModal"><svg class="pm-star" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 2c.7 5.6 4.4 9.3 10 10-5.6.7-9.3 4.4-10 10-.7-5.6-4.4-9.3-10-10 5.6-.7 9.3-4.4 10-10Z" fill="currentColor"/></svg><span class="pm-label" data-i18n="parent.premium">프리미엄</span></button>
   </div>
   <div class="summary-strip" id="summaryStrip">
     <div class="sum"><b id="sumStars">–</b><span data-i18n="parent.sumStars">모은 별</span></div>
@@ -1440,6 +1470,34 @@ body.pm-open{overflow:hidden;}
       <p class="state" id="premiumTestState" role="status"></p>
     </div>
     <div class="ios-foot"><button class="btn" type="button" data-pm-close>닫기</button></div>
+  </div>
+</div>
+
+<!-- 2026-12-05 · 신규 로그인 아이 정보 게이트 — 서버·로컬에 기록이 없을 때만 뜬다 (web-build 20261205-49) -->
+<div class="ios-modal child-gate" id="childGateModal" role="dialog" aria-modal="true" aria-labelledby="cgTitle" hidden>
+  <div class="ios-bg" aria-hidden="true"></div>
+  <div class="ios-card">
+    <div class="ios-handle" aria-hidden="true"></div>
+    <div class="ios-head">
+      <div class="ios-head-text">
+        <h2 id="cgTitle" data-i18n="parent.childGate.title">아이 정보를 알려 주세요</h2>
+        <p id="cgSub" data-i18n="parent.childGate.sub">이름과 생년월일은 처음 한 번만 넣으면 돼요.</p>
+      </div>
+    </div>
+    <div class="ios-body">
+      <label class="field" for="cgName"><span data-i18n="parent.childGate.name">아이 이름</span><input id="cgName" type="text" maxlength="10" autocomplete="off" enterkeyhint="next" placeholder="유민" data-i18n-placeholder="parent.childGate.namePh"></label>
+      <div class="field">
+        <span data-i18n="parent.childGate.birth">생년월일</span>
+        <div class="cg-birth">
+          <select id="cgYear" aria-label="태어난 연도" data-i18n-aria="parent.childGate.yearAria"><option value="">년</option></select>
+          <select id="cgMonth" aria-label="태어난 월" data-i18n-aria="parent.childGate.monthAria"><option value="">월</option></select>
+          <select id="cgDay" aria-label="태어난 일" data-i18n-aria="parent.childGate.dayAria"><option value="">일</option></select>
+        </div>
+      </div>
+      <p class="hint" data-i18n="parent.childGate.hint">넣은 정보는 우리 가족 기록에 저장돼 다른 폰에서 로그인해도 다시 묻지 않아요.</p>
+      <p class="state" id="cgState" role="status"></p>
+    </div>
+    <div class="ios-foot"><button class="btn primary" id="cgSave" type="button" data-i18n="parent.childGate.save">저장하고 시작하기</button></div>
   </div>
 </div>
 
@@ -2826,6 +2884,266 @@ body.pm-open{overflow:hidden;}
       });
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     아이 정보 게이트 (2026-12-05 · web-build 20261205-49)
+     · 새 계정으로 처음 로그인했을 때만 아이 이름·생년월일을 받는다.
+     · 이미 기록이 있으면(이 기기 또는 family_state.book) 조용히 지나간다.
+       기록 있음 = childProfile · 유효한 childBirthdate · profileSet(태블릿 시작 마침) 중 하나
+       기본 이름('유민')만 있고 생년월일이 없으면 기록 없음으로 본다.
+     · 저장은 이 기기(localStorage)와 가족 기록(Supabase family_state.book)에 함께 한다.
+       서버가 잠시 안 되면 기기에 먼저 저장해 두고, 다음 동기화 때 한 번 더 올린다.
+     ══════════════════════════════════════════════════════════════ */
+  var CG_KEY = 'byeol-child-profile-v1:';
+  var cgOpen = false;      /* 시트가 떠 있는지 */
+  var cgDone = false;      /* 이번 화면에서 이미 판단했는지 — 10초마다 다시 뜨지 않게 */
+  var cgRetryAt = 0;       /* 서버 저장 재시도 간격(1분) */
+
+  function cgT(key, vars, fallback) {
+    try { if (window.ByeolI18n && window.ByeolI18n.has(key)) return window.ByeolI18n.t(key, vars); } catch (e) {}
+    return fallback;
+  }
+  function cgKey() {
+    var u = sessionUser() || {};
+    var k = String(u.id || u.email || cfg.email || '').trim().toLowerCase();
+    return k ? CG_KEY + k : '';
+  }
+  function cgBirth(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '').trim());
+    if (!m) return '';
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    var t = new Date(y, mo - 1, d);
+    if (t.getFullYear() !== y || t.getMonth() !== mo - 1 || t.getDate() !== d) return '';
+    if (t.getTime() > Date.now()) return '';
+    if (y < 1990) return '';
+    return m[1] + '-' + m[2] + '-' + m[3];
+  }
+  function cgLocal() {
+    var k = cgKey();
+    if (!k) return null;
+    try {
+      var o = JSON.parse(localStorage.getItem(k) || 'null');
+      if (!o || typeof o !== 'object') return null;
+      var name = String(o.name || '').trim().slice(0, 10);
+      var birth = cgBirth(o.birth);
+      if (name && birth) return { name: name, birth: birth, at: num(o.at, 0), pending: !!o.pending };
+    } catch (e) {}
+    return null;
+  }
+  function cgSaveLocal(name, birth, pending) {
+    var k = cgKey();
+    if (!k) return;
+    try { localStorage.setItem(k, JSON.stringify({ name: name, birth: birth, at: Date.now(), pending: !!pending })); } catch (e) {}
+  }
+  /* 가족 기록(family_state.book)에 남아 있는 아이 정보 */
+  function cgServer(src) {
+    var b = src || book;
+    if (!b || typeof b !== 'object') return null;
+    var cp = (b.childProfile && typeof b.childProfile === 'object') ? b.childProfile : null;
+    var name = String((cp && cp.name) || b.name || '').trim().slice(0, 10);
+    var birth = cgBirth(cp ? cp.birth : b.childBirthdate);
+    if (name && birth) return { name: name, birth: birth, at: num(cp && cp.at, 0) };
+    return null;
+  }
+  function cgHasRecord() {
+    if (cgLocal() || cgServer()) return true;
+    /* 생년월일 없이 이름만 있어도, 태블릿에서 처음 시작(이름·생년월일)을 마친 기록이면 지나간다 */
+    if (book && typeof book === 'object' && book.profileSet === true) return true;
+    return false;
+  }
+
+  function fillCgSelects() {
+    var y = $('cgYear'), m = $('cgMonth'), d = $('cgDay');
+    if (!y || !m || !d) return;
+    var keepY = y.value, keepM = m.value, keepD = d.value;
+    var nowY = new Date().getFullYear(), i, o;
+    function reset(sel, ph) {
+      while (sel.options.length) sel.remove(0);
+      o = document.createElement('option'); o.value = ''; o.textContent = ph; sel.appendChild(o);
+    }
+    reset(y, cgT('parent.childGate.year', null, '년'));
+    for (i = nowY; i >= nowY - 18; i--) {
+      o = document.createElement('option'); o.value = String(i);
+      o.textContent = cgT('parent.childGate.yearOpt', { n: i }, i + '년'); y.appendChild(o);
+    }
+    reset(m, cgT('parent.childGate.month', null, '월'));
+    for (i = 1; i <= 12; i++) {
+      o = document.createElement('option'); o.value = String(i);
+      o.textContent = cgT('parent.childGate.monthOpt', { n: i }, i + '월'); m.appendChild(o);
+    }
+    reset(d, cgT('parent.childGate.day', null, '일'));
+    for (i = 1; i <= 31; i++) {
+      o = document.createElement('option'); o.value = String(i);
+      o.textContent = cgT('parent.childGate.dayOpt', { n: i }, i + '일'); d.appendChild(o);
+    }
+    y.value = keepY; m.value = keepM;
+    refreshCgDays(keepD);
+  }
+  function refreshCgDays(keep) {
+    var y = $('cgYear'), m = $('cgMonth'), d = $('cgDay');
+    if (!d) return;
+    var yv = Number(y && y.value), mv = Number(m && m.value);
+    var dim = (yv && mv) ? new Date(yv, mv, 0).getDate() : 31;
+    var want = (keep === undefined) ? d.value : String(keep || '');
+    while (d.options.length > 1) d.remove(1);
+    for (var i = 1; i <= dim; i++) {
+      var o = document.createElement('option'); o.value = String(i);
+      o.textContent = cgT('parent.childGate.dayOpt', { n: i }, i + '일'); d.appendChild(o);
+    }
+    d.value = (Number(want) && Number(want) <= dim) ? String(Number(want)) : '';
+  }
+  function cgPick() {
+    var y = $('cgYear') ? $('cgYear').value : '';
+    var m = $('cgMonth') ? $('cgMonth').value : '';
+    var d = $('cgDay') ? $('cgDay').value : '';
+    if (!y || !m || !d) return '';
+    return y + '-' + p2(Number(m)) + '-' + p2(Number(d));
+  }
+  function cgState(msg, kind) {
+    var el = $('cgState');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'state' + (kind ? ' ' + kind : '');
+  }
+
+  function openChildGate(prefill) {
+    var modal = $('childGateModal');
+    if (!modal || cgOpen) return;
+    fillCgSelects();
+    if ($('cgName')) $('cgName').value = prefill ? prefill.name : '';
+    if (prefill && prefill.birth) {
+      var p = prefill.birth.split('-');
+      if ($('cgYear')) $('cgYear').value = String(Number(p[0]));
+      if ($('cgMonth')) $('cgMonth').value = String(Number(p[1]));
+      refreshCgDays(p[2]);
+    }
+    cgState('');
+    cgOpen = true;
+    modal.hidden = false;
+    document.body.classList.add('pm-open');
+    requestAnimationFrame(function () { modal.classList.add('on'); });
+    setTimeout(function () {
+      var el = $('cgName');
+      if (el && !el.value) { try { el.focus(); } catch (e) {} }
+    }, 280);
+  }
+  function closeChildGate() {
+    var modal = $('childGateModal');
+    if (!modal || !cgOpen) return;
+    cgOpen = false;
+    modal.classList.remove('on');
+    document.body.classList.remove('pm-open');
+    setTimeout(function () { if (!modal.classList.contains('on')) modal.hidden = true; }, 260);
+  }
+
+  /* 아이 정보를 가족 기록에 올린다 — 다른 폰에서 로그인해도 묻지 않게.
+     올리기 직전 서버 book 을 다시 읽어 아이 정보 칸만 바꾼다(별·쿠폰을 덮어쓰지 않게). */
+  function cgPush(name, birth) {
+    if (!cfg.session) return Promise.resolve(false);
+    var next = null;
+    return ensureToken()
+      .then(ensureIdentity)
+      .then(function () {
+        return req('GET', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()) + '&select=book');
+      })
+      .then(function (rows) {
+        var row = rows && rows[0];
+        var base = (row && row.book && typeof row.book === 'object') ? row.book : (book && typeof book === 'object' ? book : {});
+        next = {};
+        for (var k in base) if (Object.prototype.hasOwnProperty.call(base, k)) next[k] = base[k];
+        next.name = name;
+        next.childBirthdate = birth;
+        next.profileSet = true;
+        next.childProfile = { name: name, birth: birth, at: Date.now(), by: 'parent' };
+        if (!row) {
+          next.t = Date.now();
+          return req('POST', '/rest/v1/family_state',
+            { id: getFamilyId(), book: next, settings: settings || {}, settings_updated_at: Date.now() },
+            { 'Prefer': 'return=minimal' });
+        }
+        return req('PATCH', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()),
+          { book: next, book_updated_at: num(next.t, 0), updated_at: new Date().toISOString() },
+          { 'Prefer': 'return=minimal' });
+      })
+      .then(function () {
+        book = next || book;
+        try { renderBook(); renderSummary(); } catch (e) {}
+        return true;
+      })
+      .catch(function () { return false; });
+  }
+
+  /* 서버에 아직 못 올린 아이 정보를 다음 동기화 때 한 번 더 시도 */
+  function cgSyncPending() {
+    var loc = cgLocal();
+    if (!loc || !loc.pending) return;
+    var srv = cgServer();
+    if (srv && srv.name === loc.name && srv.birth === loc.birth) { cgSaveLocal(loc.name, loc.birth, false); return; }
+    if (Date.now() < cgRetryAt) return;
+    cgRetryAt = Date.now() + 60000;
+    cgPush(loc.name, loc.birth).then(function (ok) { if (ok) cgSaveLocal(loc.name, loc.birth, false); });
+  }
+
+  /* 로그인 직후·동기화 직후 불린다. 기록이 없을 때만 한 번 띄운다. */
+  function maybeChildGate() {
+    if (cgOpen || cgDone) return;
+    if (!cfg.session || lockShown) return;
+    if (!memberLoaded) return;
+    if (!member && !isOwnerAccount()) return;   /* 가족 연결 화면이 먼저 */
+    cgDone = true;
+    if (cgHasRecord()) { cgSyncPending(); return; }
+    openChildGate(null);
+  }
+
+  function saveChildGate() {
+    var name = $('cgName') ? $('cgName').value.trim().slice(0, 10) : '';
+    var birth = cgPick();
+    if (!name) {
+      cgState(cgT('parent.childGate.needName', null, '아이 이름을 적어 주세요.'), 'err');
+      try { $('cgName').focus(); } catch (e) {}
+      return;
+    }
+    if (!cgBirth(birth)) {
+      cgState(cgT('parent.childGate.needBirth', null, '생년월일을 끝까지 골라 주세요.'), 'err');
+      return;
+    }
+    var btn = $('cgSave');
+    if (btn) btn.disabled = true;
+    cgState(cgT('parent.childGate.saving', null, '저장하는 중…'));
+    cgSaveLocal(name, birth, true);
+    cgPush(name, birth).then(function (ok) {
+      if (btn) btn.disabled = false;
+      cgSaveLocal(name, birth, !ok);
+      if (!ok) cgRetryAt = Date.now() + 60000;
+      closeChildGate();
+      toast(ok
+        ? cgT('parent.childGate.saved', { name: name }, name + ' 정보를 저장했어요.')
+        : cgT('parent.childGate.savedLocal', null, '이 기기에 저장했어요. 인터넷이 되면 가족 기록에도 올릴게요.'));
+      try { renderBook(); renderSummary(); } catch (e) {}
+    });
+  }
+
+  function resetChildGate() {
+    cgDone = false;
+    cgRetryAt = 0;
+    closeChildGate();
+  }
+
+  (function initChildGate() {
+    if ($('cgSave')) $('cgSave').addEventListener('click', saveChildGate);
+    ['cgYear', 'cgMonth'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.addEventListener('change', function () { refreshCgDays(''); });
+    });
+    if ($('cgName')) $('cgName').addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      try { $('cgMonth').focus(); } catch (e) {}
+    });
+    document.addEventListener('byeor:langchange', function () {
+      if (cgOpen) fillCgSelects();
+    });
+  })();
+
   function finishClaim(r) {
     if (!r || r.id == null || !book || !Array.isArray(book.requests)) return;
     var now = Date.now(), hit = null;
@@ -3718,6 +4036,8 @@ body.pm-open{overflow:hidden;}
           state('아직 태블릿이 동기화하지 않았어요. 태블릿을 켜 두면 이어져요.', 'err');
           renderSummary(); renderBook(); renderPresence(); renderPromises(); renderClaims(); renderSlots();
           busy = false;
+          /* 가족 기록이 아직 없어도 이 계정에 아이 정보가 없으면 한 번 받는다 */
+          try { maybeChildGate(); } catch (e) {}
           return;
         }
         book = row.book || {};
@@ -3733,6 +4053,8 @@ body.pm-open{overflow:hidden;}
         $('syncLine').textContent = '마지막 확인 ' + timeLabel(cfg.lastSync) + ' · 태블릿과 같은 계정으로 보고 있어요';
         if ($('saveState')) state('');
         busy = false;
+        /* 새 계정이면 아이 정보를 한 번 받고, 기기에만 저장된 정보가 있으면 서버로 올린다 */
+        try { maybeChildGate(); cgSyncPending(); } catch (e) {}
       })
       .catch(function (e) {
         busy = false;
@@ -3848,6 +4170,7 @@ body.pm-open{overflow:hidden;}
     book = null;
     member = null;
     busy = false;
+    try { resetChildGate(); } catch (e) {}
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
     clearLockScreen();
     renderLogin();
@@ -3960,6 +4283,7 @@ body.pm-open{overflow:hidden;}
   $('logoutBtn').addEventListener('click', function () {
     setSession(null);
     settings = null; book = null; member = null;
+    try { resetChildGate(); } catch (e) {}
     draft.sender = '엄마';
     applyRoleUI();
     clearLockScreen();

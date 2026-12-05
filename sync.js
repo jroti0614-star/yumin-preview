@@ -1212,19 +1212,38 @@
     return out;
   }
 
+  /* 아이 정보(부모님 폰에서 처음 넣은 이름·생년월일) — 2026-12-05
+     태블릿은 늘 기본 이름('유민')과 빈 생년월일을 들고 있어서, 그대로 병합하면
+     부모님 폰이 넣은 기록이 지워진다. childProfile 은 더 최근 저장을 따로 골라
+     이름·생년월일·처음 시작 완료 여부의 기준으로 쓴다. */
+  function cleanChildProfile(p) {
+    if (!p || typeof p !== 'object') return null;
+    var name = String(p.name || '').trim().slice(0, 10);
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(p.birth || '').trim());
+    if (!name || !m) return null;
+    return { name: name, birth: m[1] + '-' + m[2] + '-' + m[3], at: Math.max(0, Number(p.at) || 0) };
+  }
+  function mergeChildProfile(a, b) {
+    var ca = cleanChildProfile(a), cb = cleanChildProfile(b);
+    if (!ca) return cb;
+    if (!cb) return ca;
+    return ca.at >= cb.at ? ca : cb;
+  }
+
   function mergeBook(local, remote) {
     if (!remote || typeof remote !== 'object') return local;
     if (!local || typeof local !== 'object') return remote;
     var lt = docT(local), rt = docT(remote);
     var newer = lt >= rt ? local : remote;
+    var childProfile = mergeChildProfile(local.childProfile, remote.childProfile);
     var garage = mergeGarage(local.garage, remote.garage);
     var dead = mergeDeletedIds(local.requestsDeleted, remote.requestsDeleted);
     var book = {
       t: Math.max(lt, rt),
-      name: newer.name,
+      name: childProfile ? childProfile.name : newer.name,
       childAge: newer.childAge,
-      childBirthdate: typeof newer.childBirthdate === 'string' ? newer.childBirthdate : '',
-      profileSet: !!newer.profileSet,
+      childBirthdate: childProfile ? childProfile.birth : (typeof newer.childBirthdate === 'string' ? newer.childBirthdate : ''),
+      profileSet: childProfile ? true : !!newer.profileSet,
       age: num(newer.age, 0),
       weeklyFocus: mergeWeeklyFocus(local.weeklyFocus, remote.weeklyFocus),
       todayDone: mergeTodayDone(local.todayDone, remote.todayDone),
@@ -1253,6 +1272,7 @@
     };
     if (dead.length) book.requestsDeleted = dead;   /* 부모가 지운 약속·쿠폰 기록(되살아나지 않게) */
     if (!book.refunds.length) delete book.refunds;   /* 환불 기록이 없으면 칸을 두지 않는다(쓸데없는 업로드 방지) */
+    if (childProfile) book.childProfile = childProfile;   /* 부모님 폰에서 넣은 아이 정보는 태블릿 기본값에 지지 않는다 */
     var collect = mergeCollect(local.book, remote.book);
     if (collect) book.book = collect;   /* 레벨·도감·캡슐뽑기·미션·보물상자 기록 */
     if (garage) book.garage = garage;   /* 차고를 한 번도 안 바꿨으면 키를 아예 넣지 않는다 */

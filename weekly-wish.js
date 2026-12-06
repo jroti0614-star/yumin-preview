@@ -46,7 +46,7 @@
     var picker=document.getElementById('weeklyWishPicker');
     if(!picker){
       picker=document.createElement('section');picker.id='weeklyWishPicker';picker.className='ww-picker';picker.hidden=true;
-      picker.innerHTML='<h3>🌠 이번 주에는 어떤 소원을 이룰까?</h3><p>마음에 드는 카드 하나를 골라보세요!</p><div class="ww-options" id="wwOptions"></div>';
+      picker.innerHTML='<h3>🌠 이번 주에는 어떤 소원을 이룰까?</h3><p>카드가 모두 열리면 마음에 드는 한 장을 누르고, 아래 버튼으로 확정해 주세요.</p><div class="ww-options" id="wwOptions"></div><button type="button" class="ww-confirm" id="wwConfirm" disabled>소원을 선택해 주세요</button>';
       if(board)board.insertBefore(picker,board.firstChild);
     }
     return {goal:goal,picker:picker};
@@ -71,7 +71,9 @@
   function openPicker(candidates){
     var ui=ensureUI(),box=document.getElementById('wwOptions');box.innerHTML='';
     ui.picker.querySelector('h3').textContent='🌠 별의 소원 카드';
-    ui.picker.querySelector('p').textContent='반짝이는 카드를 모두 만나보고, 마음에 드는 한 장을 골라보세요!';
+    ui.picker.querySelector('p').textContent='카드가 모두 열리면 마음에 드는 한 장을 누르고, 아래 버튼으로 확정해 주세요!';
+    var pendingChoice=null,confirmBtn=document.getElementById('wwConfirm');
+    confirmBtn.disabled=true;confirmBtn.textContent='소원을 선택해 주세요';
     candidates.slice(0,3).forEach(function(c,index){
       var b=document.createElement('button');b.type='button';b.className='ww-option';b.setAttribute('aria-label','별별 탐험대 소원 카드 '+(index+1));
       var inner=document.createElement('span');inner.className='ww-card-inner';
@@ -90,16 +92,24 @@
       inner.appendChild(back);inner.appendChild(front);b.appendChild(inner);
       var sparkles=document.createElement('span');sparkles.className='ww-sparkles';sparkles.setAttribute('aria-hidden','true');
       ['✦','✧','✦','✧','✦'].forEach(function(symbol){var star=document.createElement('i');star.textContent=symbol;sparkles.appendChild(star);});b.appendChild(sparkles);
+      b.setAttribute('aria-pressed','false');
       b.addEventListener('click',function(){
         if(b.disabled||!b.classList.contains('is-revealed'))return;
-        Array.prototype.forEach.call(box.children,function(other){other.disabled=true;});
-        var choice={weekKey:currentWeek,id:c.id,title:c.title,emoji:c.emoji||'🌟',detail:c.detail||'',cost:c.cost||'무료',selectedAt:Date.now()};
-        save(choice);selected=choice;renderGoal(choice);
-        ui.goal.classList.remove('ww-flight');void ui.goal.offsetWidth;ui.goal.classList.add('ww-flight');
-        speak('좋아! '+choice.title+' 소원을 골랐구나. 별을 모아 보자!');
+        Array.prototype.forEach.call(box.children,function(other){other.classList.remove('is-picked');other.setAttribute('aria-pressed','false');});
+        b.classList.add('is-picked');b.setAttribute('aria-pressed','true');
+        pendingChoice=c;confirmBtn.disabled=false;confirmBtn.textContent='✨ '+c.title+' 소원으로 결정하기';
       });
       box.appendChild(b);
     });
+    confirmBtn.onclick=function(){
+      if(!pendingChoice)return;
+      var choice={weekKey:currentWeek,id:pendingChoice.id,title:pendingChoice.title,emoji:pendingChoice.emoji||'🌟',detail:pendingChoice.detail||'',cost:pendingChoice.cost||'무료',selectedAt:Date.now()};
+      Array.prototype.forEach.call(box.children,function(other){other.disabled=true;});
+      confirmBtn.disabled=true;confirmBtn.textContent='소원을 정했어요!';
+      save(choice);selected=choice;renderGoal(choice);
+      ui.goal.classList.remove('ww-flight');void ui.goal.offsetWidth;ui.goal.classList.add('ww-flight');
+      speak('좋아! '+choice.title+' 소원을 골랐구나. 별을 모아 보자!');
+    };
     ui.goal.hidden=true;ui.picker.hidden=false;
     var cards=Array.prototype.slice.call(box.children);
     cards.forEach(function(card,index){

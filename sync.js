@@ -45,6 +45,7 @@
     voiceClip: null,          /* 부모가 방금 녹음한 짧은 음성(1회용) */
     voices: null,             /* 저장해 둔 엄마·아빠 목소리 {mom,dad} */
     promises: null,           /* 약속 쿠폰 목표 [{id,emoji,title,need,base,createdAt,doneAt}] */
+    weeklyWish: null,         /* 이번 주 부모가 고른 소원 후보 최대 3개 */
     slots: null,              /* 부모 폰에서 고른 런처 앱 연결 {hangul,math,lang,library,reward} */
     /* v0.9.21 부모관리 4종 */
     maxVolumePct: 0,          /* 부모님이 정한 최대 볼륨 상한(%) — 0 이면 해제 */
@@ -545,6 +546,19 @@
     out.voices = normalizeVoices(s && s.voices);
     out.hiddenApps = normalizeHiddenApps(s && s.hiddenApps);
     out.promises = normalizePromises(s && s.promises);
+    var ww = s && s.weeklyWish;
+    if (ww && typeof ww === 'object') {
+      var wk = String(ww.weekKey || ''), arr = Array.isArray(ww.candidates) ? ww.candidates : [];
+      var clean = [], seenWish = {};
+      for (var wi = 0; wi < arr.length && clean.length < 3; wi++) {
+        var wc = arr[wi]; if (!wc || typeof wc !== 'object') continue;
+        var wid = String(wc.id || '').slice(0,24), wt = String(wc.title || '').slice(0,40);
+        if (!wid || !wt || seenWish[wid]) continue; seenWish[wid] = 1;
+        clean.push({id:wid,title:wt,emoji:String(wc.emoji || '🌟').slice(0,8),
+          detail:String(wc.detail || '').slice(0,80),cost:String(wc.cost || '무료').slice(0,24)});
+      }
+      out.weeklyWish = {weekKey:/^\\d{4}-\\d{2}-\\d{2}$/.test(wk)?wk:'',candidates:clean};
+    } else out.weeklyWish = null;
     out.slots = normalizeSlots(s && s.slots);
     return out;
   }

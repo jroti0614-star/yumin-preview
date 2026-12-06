@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#FBFCFF">
 <title>별별 탐험대 · 부모님</title>
-<link rel="icon" type="image/png" href="assets/parent-icon.png?v=20261206-54">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/parent-apple-touch-icon.png?v=20261206-54">
-<link rel="manifest" href="parent-manifest.webmanifest?v=20261206-54">
+<link rel="icon" type="image/png" href="assets/parent-icon.png?v=20261206-55">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/parent-apple-touch-icon.png?v=20261206-55">
+<link rel="manifest" href="parent-manifest.webmanifest?v=20261206-55">
 <style>
 :root{
   --bg:#f7f9ff; --card:#ffffff; --ink:#2b2748; --sub:#6f6b8a; --line:#e7e2f6;
@@ -754,14 +754,14 @@ body.pm-open{overflow:hidden;}
 .child-gate .state{margin-top:6px;min-height:18px;}
 .child-gate .ios-foot .btn{min-height:50px;}
 </style>
-<script src="i18n.js?v=20261206-54"></script>
+<script src="i18n.js?v=20261206-55"></script>
 </head>
 <body class="guest">
 
 <header class="app-head">
   <div class="head-top">
     <div class="head-brand">
-      <img class="brand-mark" src="assets/parent-icon.png?v=20261206-54" alt="" aria-hidden="true" decoding="async">
+      <img class="brand-mark" src="assets/parent-icon.png?v=20261206-55" alt="" aria-hidden="true" decoding="async">
       <div class="head-title">
         <h1 data-i18n="parent.headTitle">별별 탐험대 · 부모님</h1>
         <span class="who" id="headWho"></span>
@@ -1274,8 +1274,8 @@ body.pm-open{overflow:hidden;}
       </div>
       <p class="badge-line" id="deviceLine"></p>
       <details class="app-mgmt" id="appMgmtBox">
-        <summary><b id="appMgmtSummary">설치된 앱 관리</b><small>숨기기 · 제거</small></summary>
-        <p class="hint" data-i18n-html="parent.hint.mgmt"><b>숨기기</b>는 아이 화면(홈·앱 서랍)에서만 감추고, <b>제거</b>는 태블릿에서 앱을 지워요.</p>
+        <summary><b id="appMgmtSummary">설치된 앱 관리</b><small>숨기기</small></summary>
+        <p class="hint" data-i18n-html="parent.hint.mgmt"><b>숨기기</b>는 아이 화면(홈·앱 서랍)에서만 감춰요. 앱 설치는 태블릿 설정에서 해 주세요.</p>
         <label class="field" style="margin-top:10px;"><span>앱 찾기</span><input id="appMgmtSearch" type="text" placeholder="앱 이름이나 패키지 이름"></label>
         <div id="appMgmtList"></div>
         <p class="state" id="appMgmtState"></p>
@@ -2171,7 +2171,7 @@ body.pm-open{overflow:hidden;}
       remoteLock: false, bonusDate: '', bonusMinutes: 0,
       remoteCommand: null, voiceClip: null, voices: { mom: null, dad: null },
       promises: [], slots: null, syncedAt: 0, pushSubs: [],
-      maxVolumePct: 0, blockInstall: false, hiddenApps: [], uninstallReq: null,
+      maxVolumePct: 0, blockInstall: false, hiddenApps: [],
       eyeProtection: true, tabletBgTheme: 'mint'
     };
     if (!s || typeof s !== 'object') return d;
@@ -2218,13 +2218,6 @@ body.pm-open{overflow:hidden;}
         out.push(pkg);
       }
       return out;
-    })();
-    d.uninstallReq = (function () {
-      var ur = s.uninstallReq;
-      if (!ur || typeof ur !== 'object') return null;
-      var pkg = String(ur.pkg || '').trim().slice(0, 80);
-      if (!pkg) return null;
-      return { id: String(ur.id || '').slice(0, 60) || (pkg + ':' + num(ur.at, 0)), pkg: pkg, at: num(ur.at, 0) };
     })();
     d.syncedAt = num(s.syncedAt, 0);
     d.pushSubs = normalizePushSubs(s.pushSubs);
@@ -3467,9 +3460,9 @@ body.pm-open{overflow:hidden;}
     }
     var parts = [];
     if (dev.isDeviceOwner) {
-      parts.push('기기 소유자(키오스크) — 설치 차단·앱 숨김·제거가 실제로 적용돼요.');
+      parts.push('기기 소유자 — 설치 차단·앱 숨김이 실제로 적용돼요.');
     } else {
-      parts.push('이 태블릿은 기기 소유자로 설정되어 있지 않아 설치 차단·앱 숨김·제거가 실제로는 적용되지 않아요(런처 목록에서만 감춰요).');
+      parts.push('이 태블릿은 기기 소유자로 설정되어 있지 않아 설치 차단·앱 숨김이 실제로는 적용되지 않아요(런처 목록에서만 감춰요).');
     }
     parts.push(usageOk ? '사용 정보 접근 허용됨 — 사용 시간이 쌓여요.' : '사용 정보 접근이 꺼져 있어 사용 시간이 비어 있을 수 있어요.');
     el.className = 'badge-line' + (!dev.isDeviceOwner || !usageOk ? ' warn' : '');
@@ -3539,14 +3532,6 @@ body.pm-open{overflow:hidden;}
       hideBtn.addEventListener('click', function () { toggleHiddenApp(r.pkg, !isHidden); });
       row.appendChild(body);
       row.appendChild(hideBtn);
-      if (!r.missing && r.pkg !== 'com.yumin.launcher' && r.pkg !== 'com.yumin.launcher.debug') {
-        var del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'mini warn';
-        del.textContent = '제거';
-        del.addEventListener('click', function () { removeTabletApp(r.pkg, r.label); });
-        row.appendChild(del);
-      }
       box.appendChild(row);
     });
     if ($('appMgmtState')) {
@@ -3563,22 +3548,6 @@ body.pm-open{overflow:hidden;}
     if (hide && i < 0) list.push(pkg);
     if (!hide && i >= 0) list.splice(i, 1);
     push({ hiddenApps: list }, hide ? '아이 화면에서 감췄어요' : '아이 화면에 다시 보이게 했어요');
-  }
-
-  function removeTabletApp(pkg, label) {
-    if (!settings) return;
-    var dev = book && book.device;
-    if (dev && !dev.isDeviceOwner) {
-      toast('기기 소유자가 아니면 앱을 지울 수 없어요. 숨기기를 써 주세요.');
-      return;
-    }
-    var ok = true;
-    try {
-      ok = window.confirm(label + ' 앱을 태블릿에서 지울까요?\n지우면 다시 설치해야 쓸 수 있어요.');
-    } catch (e) { ok = true; }
-    if (!ok) return;
-    push({ uninstallReq: { id: 'un' + Date.now().toString(36), pkg: pkg, at: Date.now() } },
-      label + ' 제거를 태블릿에 보냈어요');
   }
 
   /* ── v0.9.21 · 생활 미션 확인 (부모 승인) ──────────────

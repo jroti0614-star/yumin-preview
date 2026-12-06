@@ -1084,7 +1084,7 @@ body.pm-open{overflow:hidden;}
 
   <!-- ══════════ 3. 쿠폰 · 목소리 ══════════ -->
   <section class="panel" id="panelWish" hidden>
-    <div class="card sec-acc" id="weeklyWishCard" style="margin-bottom:12px;"><div class="sa-body" style="padding:16px;">
+    <details class="card sec-acc" id="weeklyWishCard" open><summary><span class="sa-title">이번 주 소원</span><span class="sa-badge">최대 3개</span></summary><div class="sa-body" style="padding:16px;">
       <h3>🌠 이번 주 소원 후보</h3><p class="hint">이번 주에 실제로 해줄 수 있는 소원 최대 3개를 골라 주세요. 유민이가 태블릿에서 하나를 직접 선택해요.</p>
       <div id="weeklyWishOptions" class="promise-preset-group" aria-label="주간 소원 후보">
         <button class="promise-preset" type="button" data-weekly-wish="snack">🍦 간식 직접 고르기<small>예상 1,500원 · 편의점에서 하나 고르기</small></button>
@@ -1095,7 +1095,7 @@ body.pm-open{overflow:hidden;}
         <button class="promise-preset" type="button" data-weekly-wish="menu">🍽️ 저녁 메뉴 고르기<small>무료 · 주말 메뉴 직접 선택</small></button>
       </div>
       <p class="hint" id="weeklyWishCount">0 / 3개 선택</p><button class="btn primary" id="weeklyWishSave" type="button" style="width:100%;">이번 주 소원 후보 저장</button><p class="state" id="weeklyWishState" role="status"></p>
-    </div></div>
+    </div></details>
     <details class="card sec-acc" id="promiseCard" open>
       <summary>
         <span class="sa-title" data-i18n="parent.wish.promiseTitle">약속 쿠폰</span>
@@ -2238,7 +2238,7 @@ body.pm-open{overflow:hidden;}
     d.promises = normalizePromises(s.promises);
     d.weeklyWish = (function () {
       var w=s.weeklyWish, out={weekKey:'',candidates:[]}; if(!w||typeof w!=='object')return out;
-      out.weekKey=/^\\d{4}-\\d{2}-\\d{2}$/.test(String(w.weekKey||''))?String(w.weekKey):'';
+            out.weekKey=/^\d{4}-\d{2}-\d{2}$/.test(String(w.weekKey||''))?String(w.weekKey):'';
       var list=Array.isArray(w.candidates)?w.candidates:[],seen={};
       for(var i=0;i<list.length&&out.candidates.length<3;i++){var c=list[i];if(!c||typeof c!=='object')continue;
         var id=String(c.id||'').slice(0,24),title=String(c.title||'').slice(0,40);

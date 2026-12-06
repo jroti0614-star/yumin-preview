@@ -5030,6 +5030,7 @@ var ART_ORDER = [
     childAge: 0,          // 아이 만 나이(살) — 생년월일에서 자동 계산(생년월일을 모를 때만 직접)
     childBirthdate: '',   // 생년월일 'YYYY-MM-DD' — 만 나이·개월·연령대를 여기서 계산한다
     weeklyFocus: null,    // { weekKey:'YYYY-MM-DD'(월요일), subjects:[0,2], manual:bool, t:ms }
+    weeklyWish: null,     // 이번 주 선택한 소원·달성 상태(가족 동기화)
     todayDone: { date: '', subs: {} },   // 오늘 과목별로 마친 학습 수 (추천 카드의 '오늘 완료')
     profileSet: false,  // 처음 시작(이름·생년월일)을 마쳤는지 — 딱 1번만 묻는다
     age: 0,
@@ -5388,7 +5389,7 @@ var ART_ORDER = [
     try {
       window.localStorage.setItem(CONFIG.storageKey, JSON.stringify({
         name: state.name, childAge: state.childAge, childBirthdate: state.childBirthdate,
-        weeklyFocus: state.weeklyFocus, todayDone: state.todayDone,
+        weeklyFocus: state.weeklyFocus, weeklyWish: state.weeklyWish, todayDone: state.todayDone,
         profileSet: state.profileSet,
         age: state.age, level: state.level,
         lessons: state.lessons, preview: state.preview,
@@ -5422,6 +5423,7 @@ var ART_ORDER = [
       if (typeof s.name === 'string' && s.name.trim()) state.name = s.name.trim();
       if (typeof s.childAge === 'number') state.childAge = Math.max(0, Math.floor(s.childAge));
       if (typeof s.childBirthdate === 'string' && parseYmd(s.childBirthdate)) state.childBirthdate = s.childBirthdate;
+      if (s.weeklyWish && typeof s.weeklyWish === 'object' && typeof s.weeklyWish.weekKey === 'string' && typeof s.weeklyWish.title === 'string') state.weeklyWish = s.weeklyWish;
       if (s.weeklyFocus && typeof s.weeklyFocus === 'object') {
         var wfs = cleanFocusSubjects(s.weeklyFocus.subjects);
         if (typeof s.weeklyFocus.weekKey === 'string' && wfs.length === 2) {
@@ -12542,6 +12544,7 @@ var ART_ORDER = [
       childBirthdate: state.childBirthdate || '',
       profileSet: state.profileSet,
       age: state.age,
+      weeklyWish: state.weeklyWish || undefined,
       weeklyFocus: (function () {
         var w = weeklyFocus();
         return { weekKey: w.weekKey, subjects: w.subjects.slice(), manual: !!w.manual, t: w.t || 0 };
@@ -12639,6 +12642,7 @@ var ART_ORDER = [
         }
         state.todayDone = { date: book.todayDone.date, subs: tsubs };
       }
+      if (book.weeklyWish && typeof book.weeklyWish === 'object' && typeof book.weeklyWish.weekKey === 'string') state.weeklyWish = book.weeklyWish;
       if (book.age === 0 || book.age === 1 || book.age === 2) state.age = book.age;
       if (typeof book.stars === 'number') state.stars = Math.max(0, Math.floor(book.stars));
       if (typeof book.resetAt === 'number' && book.resetAt > 0) {
@@ -13561,6 +13565,10 @@ var ART_ORDER = [
     } finally { applyingRemote = false; }
   }
 
+  window.ByeolWeeklyWishState = {
+    get: function(){ return state.weeklyWish || null; },
+    set: function(value){ state.weeklyWish = value || null; saveState(); renderAll(); }
+  };
   window.ByeolFamilyApp = {
     getBook: syncSnapshot,
     applyBook: applySyncBook,

@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#FBFCFF">
 <title>별별 탐험대 · 부모님</title>
-<link rel="icon" type="image/png" href="assets/parent-icon.png?v=20261206-52">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/parent-apple-touch-icon.png?v=20261206-52">
-<link rel="manifest" href="parent-manifest.webmanifest?v=20261206-52">
+<link rel="icon" type="image/png" href="assets/parent-icon.png?v=20261206-53">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/parent-apple-touch-icon.png?v=20261206-53">
+<link rel="manifest" href="parent-manifest.webmanifest?v=20261206-53">
 <style>
 :root{
   --bg:#f7f9ff; --card:#ffffff; --ink:#2b2748; --sub:#6f6b8a; --line:#e7e2f6;
@@ -32,6 +32,41 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
     radial-gradient(78% 50% at 50% 106%, rgba(193,219,255,.38) 0%, rgba(193,219,255,0) 74%),
     linear-gradient(180deg,#FFFFFF 0%,#F8FAFF 56%,#FBFBFF 100%);}
 @media (prefers-reduced-transparency: reduce){body::before{background:#F8FAFF;}}
+/* ── 2026-12-06 · 부모님 앱 배경색 고르기 ──────────────────────────
+   html[data-pbg="..."] 값만 바꾸면 위(white_pastel 기본) 그라데이션 색만 바뀌다.
+   카드·탭 바는 그대로 흰색이라 글자 대비는 변하지 않는다. */
+html[data-pbg="mint"] body::before{background:
+  radial-gradient(62% 44% at 6% -10%, rgba(168,231,208,.44) 0%, rgba(168,231,208,0) 72%),
+  radial-gradient(54% 40% at 100% 0%, rgba(186,236,222,.38) 0%, rgba(186,236,222,0) 70%),
+  radial-gradient(78% 50% at 50% 106%, rgba(170,220,245,.34) 0%, rgba(170,220,245,0) 74%),
+  linear-gradient(180deg,#FFFFFF 0%,#F4FBF8 56%,#F7FDFB 100%);}
+html[data-pbg="sky"] body::before{background:
+  radial-gradient(62% 44% at 6% -10%, rgba(178,212,250,.46) 0%, rgba(178,212,250,0) 72%),
+  radial-gradient(54% 40% at 100% 0%, rgba(198,228,255,.40) 0%, rgba(198,228,255,0) 70%),
+  radial-gradient(78% 50% at 50% 106%, rgba(170,200,245,.34) 0%, rgba(170,200,245,0) 74%),
+  linear-gradient(180deg,#FFFFFF 0%,#F3F8FF 56%,#F7FAFF 100%);}
+html[data-pbg="lavender"] body::before{background:
+  radial-gradient(62% 44% at 6% -10%, rgba(203,196,248,.46) 0%, rgba(203,196,248,0) 72%),
+  radial-gradient(54% 40% at 100% 0%, rgba(224,204,250,.36) 0%, rgba(224,204,250,0) 70%),
+  radial-gradient(78% 50% at 50% 106%, rgba(196,206,255,.34) 0%, rgba(196,206,255,0) 74%),
+  linear-gradient(180deg,#FFFFFF 0%,#F8F5FF 56%,#FBF9FF 100%);}
+html[data-pbg="cream"] body::before{background:
+  radial-gradient(62% 44% at 6% -10%, rgba(250,232,178,.48) 0%, rgba(250,232,178,0) 72%),
+  radial-gradient(54% 40% at 100% 0%, rgba(253,238,196,.42) 0%, rgba(253,238,196,0) 70%),
+  radial-gradient(78% 50% at 50% 106%, rgba(240,226,190,.34) 0%, rgba(240,226,190,0) 74%),
+  linear-gradient(180deg,#FFFFFF 0%,#FEFBF1 56%,#FFFDF7 100%);}
+html[data-pbg="peach"] body::before{background:
+  radial-gradient(62% 44% at 6% -10%, rgba(255,214,192,.46) 0%, rgba(255,214,192,0) 72%),
+  radial-gradient(54% 40% at 100% 0%, rgba(255,222,214,.40) 0%, rgba(255,222,214,0) 70%),
+  radial-gradient(78% 50% at 50% 106%, rgba(255,214,200,.32) 0%, rgba(255,214,200,0) 74%),
+  linear-gradient(180deg,#FFFFFF 0%,#FFF7F2 56%,#FFFBF8 100%);}
+@media (prefers-reduced-transparency: reduce){
+  html[data-pbg="mint"] body::before{background:#F4FBF8;}
+  html[data-pbg="sky"] body::before{background:#F3F8FF;}
+  html[data-pbg="lavender"] body::before{background:#F8F5FF;}
+  html[data-pbg="cream"] body::before{background:#FEFBF1;}
+  html[data-pbg="peach"] body::before{background:#FFF7F2;}
+}
 h1{font-size:19px;margin:0;letter-spacing:-.02em;}
 h3{font-size:14px;margin:0 0 6px;}
 .sub{font-size:13px;color:var(--sub);margin:0;line-height:1.5;}
@@ -518,6 +553,23 @@ main{padding:16px 16px 0;}
 .sec-acc .sa-badge[data-tone="off"]{background:#f5f4f9;border-color:#e6e3f0;color:#7c7796;}
 .sec-acc .sa-badge[data-tone="warn"]{background:#fff6e6;border-color:#f0dfae;color:#a5761b;}
 .sec-acc .sa-body{padding:2px 16px 16px;}
+/* ── 2026-12-06 · 배경색 스와치 (태블릿 원격 · 부모님 앱 자체) ── */
+.bg-sw{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 2px;}
+.bg-sw-btn{flex:0 0 auto;width:62px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:2px 0 0;border:0;background:none;font:inherit;font-size:11.5px;font-weight:600;
+  color:var(--sub);line-height:1.2;text-align:center;}
+.bg-sw-btn i{display:block;width:40px;height:40px;border-radius:50%;background:#fff;
+  border:2px solid #fff;box-shadow:0 0 0 1px var(--line),0 5px 12px -7px rgba(40,30,90,.4);
+  transition:transform .15s ease,box-shadow .15s ease;}
+.bg-sw-btn:active i{transform:scale(.94)}
+.bg-sw-btn[aria-pressed="true"]{color:var(--ink);font-weight:800;}
+.bg-sw-btn[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--accent),0 6px 14px -7px rgba(108,92,231,.6);}
+.bg-sw-btn[data-tab-bg="mint"] i,.bg-sw-btn[data-pbg-set="mint"] i{background:linear-gradient(135deg,#d5f0e4,#d7e9fd);}
+.bg-sw-btn[data-tab-bg="sky"] i,.bg-sw-btn[data-pbg-set="sky"] i{background:linear-gradient(135deg,#d6eaff,#cfe0ff);}
+.bg-sw-btn[data-tab-bg="lavender"] i,.bg-sw-btn[data-pbg-set="lavender"] i{background:linear-gradient(135deg,#ece0fb,#e2dcfb);}
+.bg-sw-btn[data-tab-bg="cream"] i,.bg-sw-btn[data-pbg-set="cream"] i{background:linear-gradient(135deg,#fdf0c4,#fdeed0);}
+.bg-sw-btn[data-tab-bg="peach"] i,.bg-sw-btn[data-pbg-set="peach"] i{background:linear-gradient(135deg,#ffe0cf,#ffdcd6);}
+.bg-sw-btn[data-pbg-set="white_pastel"] i{background:linear-gradient(135deg,#ffffff,#eef0ff);}
 .sec-acc .sa-body>p.hint:first-child{margin-top:8px;}
 /* 카드 안 작은 접힘 목록 — 새 약속 만들기 */
 .inner-acc{margin:12px 0 2px;border:1px solid var(--line);border-radius:15px;background:#fffdf8;overflow:hidden;}
@@ -702,14 +754,14 @@ body.pm-open{overflow:hidden;}
 .child-gate .state{margin-top:6px;min-height:18px;}
 .child-gate .ios-foot .btn{min-height:50px;}
 </style>
-<script src="i18n.js?v=20261206-52"></script>
+<script src="i18n.js?v=20261206-53"></script>
 </head>
 <body class="guest">
 
 <header class="app-head">
   <div class="head-top">
     <div class="head-brand">
-      <img class="brand-mark" src="assets/parent-icon.png?v=20261206-52" alt="" aria-hidden="true" decoding="async">
+      <img class="brand-mark" src="assets/parent-icon.png?v=20261206-53" alt="" aria-hidden="true" decoding="async">
       <div class="head-title">
         <h1 data-i18n="parent.headTitle">별별 탐험대 · 부모님</h1>
         <span class="who" id="headWho"></span>
@@ -1121,6 +1173,45 @@ body.pm-open{overflow:hidden;}
           <button class="chipbtn" type="button" data-lang-set="en">English</button>
         </div>
       </div>
+      </div>
+    </details>
+
+    <!-- 2026-12-06 · 태블릿 배경색(원격) · 부모님 앱 배경색(이 폰) -->
+    <details class="card sec-acc" id="tabBgCard">
+      <summary>
+        <span class="sa-title" data-i18n="parent.acct.tabBgTitle">태블릿 배경색</span>
+        <span class="sa-badge" id="tabBgBadge"></span>
+      </summary>
+      <div class="sa-body">
+      <p class="hint" data-i18n="parent.acct.tabBgHint">태블릿 바탕색을 여기서 바꿔요. 색 동그라미를 누르면 태블릿이 1분 안에 새 배경으로 바뀌고, 태블릿 보호자 설정에서도 같은 색을 고를 수 있어요. 유민이 학습 화면은 그대로예요.</p>
+      <div class="bg-sw" id="tabBgSw" role="group" aria-label="태블릿 배경색">
+        <button class="bg-sw-btn" type="button" data-tab-bg="mint" aria-pressed="true"><i aria-hidden="true"></i><span data-i18n="parent.bg.mint">민트</span></button>
+        <button class="bg-sw-btn" type="button" data-tab-bg="sky" aria-pressed="false"><i aria-hidden="true"></i><span data-i18n="parent.bg.sky">하늘</span></button>
+        <button class="bg-sw-btn" type="button" data-tab-bg="lavender" aria-pressed="false"><i aria-hidden="true"></i><span data-i18n="parent.bg.lavender">라벤더</span></button>
+        <button class="bg-sw-btn" type="button" data-tab-bg="cream" aria-pressed="false"><i aria-hidden="true"></i><span data-i18n="parent.bg.cream">크림</span></button>
+        <button class="bg-sw-btn" type="button" data-tab-bg="peach" aria-pressed="false"><i aria-hidden="true"></i><span data-i18n="parent.bg.peach">피치</span></button>
+        <button class="bg-sw-btn" type="button" data-tab-bg="white" aria-pressed="false"><i aria-hidden="true"></i><span data-i18n="parent.bg.white">화이트</span></button>
+      </div>
+      <p class="state" id="tabBgState" role="status"></p>
+      </div>
+    </details>
+
+    <details class="card sec-acc" id="pbgCard">
+      <summary>
+        <span class="sa-title" data-i18n="parent.acct.pbgTitle">부모님 앱 배경색</span>
+        <span class="sa-badge" id="pbgBadge"></span>
+      </summary>
+      <div class="sa-body">
+      <p class="hint" data-i18n="parent.acct.pbgHint">이 폰의 부모님 화면 바탕색만 따로 골라요. 태블릿 배경과는 상관없고, 이 폰에만 저장돼요.</p>
+      <div class="bg-sw" id="pbgSw" role="group" aria-label="부모님 앱 배경색">
+        <button class="bg-sw-btn" type="button" data-pbg-set="white_pastel" aria-pressed="true"><i aria-hidden="true"></i><span data-i18n="parent.bg.white_pastel">화이트 파스텔</span></button>
+        <button class="bg-sw-btn" type="button" data-pbg-set="mint" aria-pressed="false"><i aria-hidden="true"></i><span data-i18n="parent.bg.mint">민트</span></button>
+        <button class="bg-sw-btn" type="button" data-pbg-set="sky" aria-pressed="false"><i aria-hidden="true"></i><span data-i18n="parent.bg.sky">하늘</span></button>
+        <button class="bg-sw-btn" type="button" data-pbg-set="lavender" aria-pressed="false"><i aria-hidden="true"></i><span data-i18n="parent.bg.lavender">라벤더</span></button>
+        <button class="bg-sw-btn" type="button" data-pbg-set="cream" aria-pressed="false"><i aria-hidden="true"></i><span data-i18n="parent.bg.cream">크림</span></button>
+        <button class="bg-sw-btn" type="button" data-pbg-set="peach" aria-pressed="false"><i aria-hidden="true"></i><span data-i18n="parent.bg.peach">피치</span></button>
+      </div>
+      <p class="state" id="pbgState" role="status"></p>
       </div>
     </details>
 
@@ -1807,6 +1898,11 @@ body.pm-open{overflow:hidden;}
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   function clamp(n, a, b) { return Math.min(b, Math.max(a, Math.round(n))); }
   function num(v, d) { return typeof v === 'number' && isFinite(v) ? v : d; }
+  /* 2026-12-06: 배경색 목록 — 태블릿(index.html html[data-bg])과 부모님 앱(html[data-pbg]) */
+  var BG_THEME_OK = { mint: 1, sky: 1, lavender: 1, cream: 1, peach: 1, white: 1 };
+  var PBG_THEME_OK = { white_pastel: 1, mint: 1, sky: 1, lavender: 1, cream: 1, peach: 1 };
+  var PBG_KEY = 'byeol-parent-bg-v1';
+  var PBG_META = { white_pastel: '#FBFCFF', mint: '#F4FBF8', sky: '#F3F8FF', lavender: '#F8F5FF', cream: '#FEFBF1', peach: '#FFF7F2' };
   /* 아코디언 헤더 오른쪽 상태 배지 — 펼치지 않아도 지금 상태가 보이게 */
   function setAccBadge(id, text, tone) {
     var el = $(id);
@@ -2076,7 +2172,7 @@ body.pm-open{overflow:hidden;}
       remoteCommand: null, voiceClip: null, voices: { mom: null, dad: null },
       promises: [], slots: null, syncedAt: 0, pushSubs: [],
       maxVolumePct: 0, blockInstall: false, hiddenApps: [], uninstallReq: null,
-      eyeProtection: true
+      eyeProtection: true, tabletBgTheme: 'mint'
     };
     if (!s || typeof s !== 'object') return d;
     d.ytMinutes = clamp(num(s.ytMinutes, 20), 5, 180);
@@ -2109,6 +2205,8 @@ body.pm-open{overflow:hidden;}
     d.blockInstall = !!s.blockInstall;
     /* v0.9.24: 👀 눈 보호(화면 거리 경고) — 기본 켜짐, false 일 때만 끔 */
     d.eyeProtection = s.eyeProtection !== false;
+    /* 2026-12-06: 태블릿 배경색 — 목록 안의 값만 받는다 (기본 mint) */
+    d.tabletBgTheme = BG_THEME_OK[s.tabletBgTheme] ? s.tabletBgTheme : d.tabletBgTheme;
     d.hiddenApps = (function () {
       var out = [], seen = {};
       var list = s.hiddenApps;
@@ -2504,6 +2602,55 @@ body.pm-open{overflow:hidden;}
       (e.near ? ' · 지금 가까워요' : '');
   }
 
+  /* ── 2026-12-06 · 배경색 고르기 ───────────────────────
+     · 태블릿 배경색: settings.tabletBgTheme 으로 서버(family_state)에 저장 → 태블릿이 1분 안에 받는다
+     · 부모님 앱 배경색: 이 폰의 localStorage 에만 저장 (태블릿과 무관) */
+  function bgLabel(k) {
+    var fb = { white_pastel: '화이트 파스텔', mint: '민트', sky: '하늘', lavender: '라벤더', cream: '크림', peach: '피치', white: '화이트' };
+    try { if (window.ByeolI18n && typeof window.ByeolI18n.t === 'function') return window.ByeolI18n.t('parent.bg.' + k); } catch (e) {}
+    return fb[k] || k;
+  }
+  function ptxt(key, fb) {
+    try { if (window.ByeolI18n && typeof window.ByeolI18n.t === 'function') return window.ByeolI18n.t(key); } catch (e) {}
+    return fb;
+  }
+  function parentBgNow() {
+    var k = '';
+    try { k = localStorage.getItem(PBG_KEY) || ''; } catch (e) {}
+    return PBG_THEME_OK[k] ? k : 'white_pastel';
+  }
+  function applyParentBg(k, opts) {
+    var name = PBG_THEME_OK[k] ? k : 'white_pastel';
+    document.documentElement.setAttribute('data-pbg', name);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', PBG_META[name] || '#FBFCFF');
+    if (!opts || opts.save !== false) { try { localStorage.setItem(PBG_KEY, name); } catch (e) {} }
+    renderBgPickers();
+    return name;
+  }
+  var bgNotice = { tab: '', pbg: '' };
+  function bgNoticeRender() {
+    var a = $('tabBgState');
+    if (a) a.textContent = bgNotice.tab && bgNotice.tab.indexOf('parent.') === 0 ? ptxt(bgNotice.tab, '') : (bgNotice.tab || '');
+    var c = $('pbgState');
+    if (c) c.textContent = bgNotice.pbg && bgNotice.pbg.indexOf('parent.') === 0 ? ptxt(bgNotice.pbg, '') : (bgNotice.pbg || '');
+  }
+
+  function renderBgPickers() {
+    var tcur = (settings && BG_THEME_OK[settings.tabletBgTheme]) ? settings.tabletBgTheme : 'mint';
+    var list = document.querySelectorAll('[data-tab-bg]');
+    for (var i = 0; i < list.length; i++) {
+      list[i].setAttribute('aria-pressed', list[i].getAttribute('data-tab-bg') === tcur ? 'true' : 'false');
+    }
+    if ($('tabBgBadge')) $('tabBgBadge').textContent = bgLabel(tcur);
+    var pcur = parentBgNow();
+    var plist = document.querySelectorAll('[data-pbg-set]');
+    for (var j = 0; j < plist.length; j++) {
+      plist[j].setAttribute('aria-pressed', plist[j].getAttribute('data-pbg-set') === pcur ? 'true' : 'false');
+    }
+    if ($('pbgBadge')) $('pbgBadge').textContent = bgLabel(pcur);
+  }
+
   function render() {
     if (!settings) return;
     setToggle($('lockToggle'), !!settings.lockOn);
@@ -2553,6 +2700,7 @@ body.pm-open{overflow:hidden;}
       settings.eyeProtection !== false ? 'on' : 'off');
     setAccBadge('mgmtBadge', settings.blockInstall ? '설치 차단' : '설치 허용',
       settings.blockInstall ? 'on' : 'off');
+    renderBgPickers();
   }
 
   /* ── 목소리 ───────────────────────────────────────────── */
@@ -5457,6 +5605,38 @@ body.pm-open{overflow:hidden;}
       if (away >= RELOCK_MS) showLock('다시 잠갔어요. 잠금을 풀어 주세요.');
     });
   }
+
+  /* ── 2026-12-06 · 배경색 고르기 연결 ─────────────────── */
+  var tabBgSw = $('tabBgSw');
+  if (tabBgSw) tabBgSw.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== tabBgSw && !(t.getAttribute && t.getAttribute('data-tab-bg'))) t = t.parentNode;
+    if (!t || t === tabBgSw) return;
+    var k = t.getAttribute('data-tab-bg');
+    if (!BG_THEME_OK[k]) return;
+    var st = $('tabBgState');
+    if (!settings) { bgNotice.tab = 'parent.acct.tabBgNoFam'; bgNoticeRender(); return; }
+    if (settings.tabletBgTheme === k) return;
+    if (st) st.textContent = '저장하는 중…';
+    push({ tabletBgTheme: k }, bgLabel(k) + ' 배경').then(function (ok) {
+      bgNotice.tab = ok === false ? 'parent.acct.bgFailed' : 'parent.acct.tabBgSaved';
+      bgNoticeRender();
+    });
+  });
+  var pbgSw = $('pbgSw');
+  if (pbgSw) pbgSw.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== pbgSw && !(t.getAttribute && t.getAttribute('data-pbg-set'))) t = t.parentNode;
+    if (!t || t === pbgSw) return;
+    var k = t.getAttribute('data-pbg-set');
+    if (!PBG_THEME_OK[k] || k === parentBgNow()) return;
+    applyParentBg(k);
+    bgNotice.pbg = 'parent.acct.pbgSaved';
+    bgNoticeRender();
+  });
+  document.addEventListener('byeor:langchange', function () { renderBgPickers(); bgNoticeRender(); });
+  applyParentBg(parentBgNow(), { save: false });
+  renderBgPickers();
 
   /* ── 시작 ─────────────────────────────────────────────── */
   if (cfg.email) $('email').value = cfg.email;

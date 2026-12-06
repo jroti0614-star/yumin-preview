@@ -22,6 +22,8 @@
   var FAMILY_OWNER_EMAIL = 'thskek11@naver.com';
   var POLL_MS = 10000;
   var PUSH_DELAY = 1500;
+  /* 2026-12-06: 태블릿 배경색으로 고를 수 있는 값 (index.html 의 html[data-bg] 와 같다) */
+  var BG_THEME_OK = { mint: 1, sky: 1, lavender: 1, cream: 1, peach: 1, white: 1 };
 
   var DEFAULTS = {
     ytMinutes: 20,          /* 유튜브 키즈 한 번에 보는 시간(분) */
@@ -34,6 +36,8 @@
     remoteLock: false,      /* 부모가 지금 잠금 */
     /* v0.9.24: 👀 눈 보호(화면 거리 경고) — 기본 켜짐 */
     eyeProtection: true,
+    /* 2026-12-06: 태블릿 배경색 — 보호자 설정·부모님 폰에서 고른 파스텔 테마 */
+    tabletBgTheme: 'mint',
     screenOffAt: 0,         /* 부모가 보낸 '화면 끄기' 시각(epoch ms) — 2분 안의 새 값만 1회 처리 */
     bonusDate: '',          /* 오늘만 연장한 날짜 */
     bonusMinutes: 0,        /* 오늘만 연장한 시간(분) */
@@ -502,6 +506,8 @@
       out.lockEnd = /^\d\d:\d\d$/.test(s.lockEnd) ? s.lockEnd : out.lockEnd;
       out.remoteLock = !!s.remoteLock;
       out.eyeProtection = s.eyeProtection !== false;   /* v0.9.24 기본 켜짐 */
+      /* 2026-12-06: 태블릿 배경색은 목록 안의 값만 받는다 */
+      out.tabletBgTheme = BG_THEME_OK[s.tabletBgTheme] ? s.tabletBgTheme : out.tabletBgTheme;
       out.screenOffAt = Math.max(0, Math.round(num(s.screenOffAt, 0)));
       out.bonusDate = typeof s.bonusDate === 'string' ? s.bonusDate : '';
       out.bonusMinutes = Math.min(240, Math.max(0, Math.round(num(s.bonusMinutes, 0))));

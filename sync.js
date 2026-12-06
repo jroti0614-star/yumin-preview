@@ -787,7 +787,8 @@
      같은 모양으로 만들어야 JSON 비교가 같아서 괜한 업로드가 생기지 않는다. */
   /* 2026-12-01: 차고에 탑승 대원(crew)·차고 배경(scene)·경찰차 진화(police)가 붙어
      기기 사이 동기화에서도 그대로 따라가도록 종류를 늘렸다. */
-  var GARAGE_TYPES = ['police', 'paint', 'wheels', 'decal', 'light', 'accessory', 'crew', 'scene'];
+  /* 2026-12-06: 차체(frame)·도색(paint) 분리, 스티커(decal) 제거, 장비 두 칸(accRoof·accRear) */
+  var GARAGE_TYPES = ['police', 'frame', 'paint', 'wheels', 'light', 'accRoof', 'accRear', 'crew', 'scene'];
   function cleanGarage(g) {
     if (!g || typeof g !== 'object') return null;
     var t = num(g.t, 0);

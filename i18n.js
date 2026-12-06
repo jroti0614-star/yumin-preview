@@ -701,6 +701,135 @@
   };
 
 
+
+  /* ── 차고 · 조립식 파츠(차체·도색·입체 장비) ───────────────────
+     2026-12-06 차고를 '차체 + 색상 + 장비 + 바퀴' 조립식으로 바꾸면서
+     부품 이름과 안내 문구를 한/영으로 함께 넣는다. */
+  var GARAGE_PARTS = {
+    'police.patrol':  ['1단계 순찰차', 'Step 1 patrol car'],
+    'police.special': ['2단계 특수 경찰차', 'Step 2 special police car'],
+    'police.ladder':  ['3단계 사다리 구조차', 'Step 3 ladder truck'],
+    'police.robot':   ['4단계 변신 로봇', 'Step 4 robot mode'],
+    'frame.patrol':   ['순찰차', 'Patrol car'],
+    'frame.swat':     ['특공 순찰차', 'SWAT patrol car'],
+    'frame.highway':  ['고속도로 순찰차', 'Highway patrol car'],
+    'frame.armor':    ['경찰 장갑차', 'Police armored car'],
+    'frame.heli':     ['경찰 헬기', 'Police helicopter'],
+    'paint.blue':     ['파랑', 'Blue'],
+    'paint.red':      ['빨강', 'Red'],
+    'paint.yellow':   ['노랑', 'Yellow'],
+    'paint.mint':     ['민트', 'Mint'],
+    'paint.black':    ['검정', 'Black'],
+    'paint.white':    ['하양', 'White'],
+    'paint.purple':   ['보라', 'Purple'],
+    'paint.pink':     ['분홍', 'Pink'],
+    'wheels.none':    ['바퀴 빼기', 'No wheels'],
+    'wheels.standard':['기본 바퀴', 'Standard wheels'],
+    'wheels.sport':   ['스포츠 바퀴', 'Sport wheels'],
+    'wheels.offroad': ['험로 바퀴', 'Off-road wheels'],
+    'wheels.swat':    ['특공 험로 바퀴', 'SWAT off-road wheels'],
+    'wheels.thunder': ['번개 휠', 'Lightning wheels'],
+    'wheels.turbo':   ['경찰 본부 터보 바퀴', 'HQ turbo wheels'],
+    'wheels.monster': ['몬스터 트럭 바퀴', 'Monster truck wheels'],
+    'wheels.neon':    ['네온 바퀴', 'Neon wheels'],
+    'wheels.gold':    ['골드 바퀴', 'Gold wheels'],
+    'light.none':     ['경광등 빼기', 'No siren'],
+    'light.redblue':  ['빨강·파랑 경광등', 'Red and blue siren'],
+    'light.gold':     ['황금 경광등', 'Golden siren'],
+    'light.rainbow':  ['무지개 경광등', 'Rainbow siren'],
+    'light.flash':    ['빨강·파랑 고속 플래시', 'Fast red and blue flash'],
+    'light.star':     ['황금 별빛 사이렌', 'Golden starlight siren'],
+    'light.laser':    ['경찰 특공 레이저 경광등', 'Tactical laser siren'],
+    'accRoof.none':   ['지붕 비우기', 'Clear the roof'],
+    'accRoof.cargo':  ['구조 장비 상자', 'Rescue gear box'],
+    'accRoof.cannon': ['물대포', 'Water cannon'],
+    'accRoof.rotor':  ['지붕 프로펠러', 'Roof propeller'],
+    'accRear.none':   ['뒤 비우기', 'Clear the rear'],
+    'accRear.spoiler':['레이싱 스포일러', 'Racing spoiler'],
+    'accRear.antenna':['통신 안테나', 'Radio antenna'],
+    'accRear.rocket': ['로켓 부스터', 'Rocket booster'],
+    'crew.none':      ['대원 쉬기', 'Crew rests'],
+    'crew.dorae':     ['도래', 'Dorae'],
+    'crew.robot':     ['꼬마 변신 로봇', 'Little robot'],
+    'crew.block':     ['네모 블록 친구', 'Block friend'],
+    'crew.fairy':     ['반짝 별 요정', 'Star fairy'],
+    'crew.cop':       ['경찰관 도래', 'Officer Dorae'],
+    'crew.lulu':      ['순찰 고양이 루루', 'Patrol cat Lulu'],
+    'crew.bbobbo':    ['경찰 로봇 삐뽀', 'Police robot Bbobbo'],
+    'scene.base':     ['별빛 차고', 'Starlight garage'],
+    'scene.police':   ['경찰 본부 기지', 'Police HQ base'],
+    'scene.road':     ['동네 도로', 'Neighborhood road'],
+    'scene.forest':   ['초록 숲', 'Green forest'],
+    'scene.ocean':    ['푸른 바다', 'Blue ocean'],
+    'scene.night':    ['밤하늘 별길', 'Night sky road'],
+    'scene.hq':       ['별별 경찰 본부', 'Byeolbyeol police HQ'],
+    'scene.nightcity':['심야 순찰 도시', 'Midnight patrol city'],
+    'scene.space':    ['우주 경찰 기지', 'Space police base']
+  };
+  var GARAGE_UI = {
+    'kid.garage.sub':        ['차체를 고르고, 색을 칠하고, 큰 장비를 붙여 보세요', 'Pick a body, paint it, then snap on big gear'],
+    'kid.garage.dragHint':   ['부품을 손가락으로 끌어다 차에 놓으면 착! 하고 붙어요. 차에 붙은 부품을 바깥으로 끌거나 ×를 누르면 떨어져요.',
+                              'Drag a part onto the car and it snaps on. Drag a part off the car or press × to take it off.'],
+    'kid.garage.morphHint':  ['레벨이 오르면 변신 자동차가 열려요. 한 번 열린 차는 계속 탈 수 있어요. 색·바퀴·장비는 \'차고 꾸미기\'에서 붙여요.',
+                              'Transforming cars unlock as your level goes up. Once opened, a car stays open. Colors, wheels and gear are attached in Decorate garage.'],
+    'kid.garage.catFrame':   ['차체', 'Body'],
+    'kid.garage.catPaint':   ['색상', 'Color'],
+    'kid.garage.catWheels':  ['바퀴', 'Wheels'],
+    'kid.garage.catLight':   ['경광등', 'Siren'],
+    'kid.garage.catGear':    ['장비', 'Gear'],
+    'kid.garage.catCrew':    ['대원', 'Crew'],
+    'kid.garage.catScene':   ['배경', 'Scene'],
+    'kid.garage.model.special': ['2단계 · 특수 경찰차', 'Step 2 · Special police car'],
+    'kid.garage.model.ladder':  ['3단계 · 사다리 구조차', 'Step 3 · Ladder truck'],
+    'kid.garage.model.robot':   ['4단계 · 변신 로봇', 'Step 4 · Robot mode'],
+    'kid.garage.couponCount': ['소원 쿠폰 {n}장', 'Wish coupons ×{n}'],
+    'kid.garage.unlockAt':   ['Lv.{lv} 달성 시 열림', 'Unlocks at Lv.{lv}'],
+    'kid.garage.slotRoof':   ['지붕', 'Roof'],
+    'kid.garage.slotRear':   ['뒤', 'Rear'],
+    'kid.garage.backToPatrol': ['🚓 순찰차로 돌아가 부품 붙이기', '🚓 Back to the patrol car to add parts'],
+    'kid.garage.pickPart':   ['부품을 골라 차에 붙여 보세요', 'Pick a part to put on your car'],
+    'kid.garage.applyPart':  ['{name} 장착하기', 'Put on {name}'],
+    'kid.garage.buyPart':    ['쿠폰 {n}장으로 구매하고 붙이기', 'Buy with {n} tickets and put on'],
+    'kid.garage.attached':   ['{name}을(를) 붙였어요.', '{name} is on.'],
+    'kid.garage.backPatrolMsg':  ['1단계 순찰차로 돌아왔어요.', 'Back to the step 1 patrol car.'],
+    'kid.garage.backPatrolMsg2': ['1단계 순찰차로 돌아왔어요. 부품을 골라 붙여 보세요.', 'Back to the step 1 patrol car. Pick a part and put it on.'],
+    'kid.garage.morphDone':  ['{name}로 변신했어요!', 'You transformed into {name}!'],
+    'kid.garage.morphLockMsg': ['Lv.{lv} 달성 시 {name}이(가) 열려요! 별을 모아 레벨을 올려 봐요!', 'Reach Lv.{lv} to unlock {name}! Collect stars to level up!'],
+    'kid.garage.lockMsg':    ['Lv.{lv} 달성 시 {name}이(가) 열려요. 별을 모아 레벨을 올려 봐요!', 'Reach Lv.{lv} to unlock {name}. Collect stars to level up!'],
+    'kid.garage.needCoupon': ['쿠폰이 {n}장 필요해요. 지금은 {have}장이 있어요.', 'It needs {n} tickets. You have {have}.'],
+    'kid.garage.previewMsg': ['미리보기예요. 쿠폰 {n}장으로 붙일 수 있어요.', 'This is a preview. You can put it on with {n} tickets.'],
+    'kid.garage.alreadyOn':  ['{name}은(는) 이미 붙어 있어요.', '{name} is already on.'],
+    'kid.garage.previewCancel': ['미리보기를 취소했어요.', 'Preview cancelled.'],
+    'kid.garage.detached':   ['뗐어요. 다른 파츠로 바꿔 붙일 수 있어요.', 'Took it off. You can put on a different part.'],
+    'kid.garage.noCoupon':   ['쿠폰이 모자라요.', 'Not enough tickets.'],
+    'kid.garage.got':        ['{name}을(를) 얻어서 내 차에 붙였어요!', 'You got {name} and put it on your car!'],
+    'kid.garage.noneBadge':  ['없음', 'None'],
+    'kid.garage.onBadge':    ['장착', 'On'],
+    'kid.garage.ownBadge':   ['보유', 'Owned'],
+    'kid.garage.lvShort':    ['Lv.{lv}', 'Lv.{lv}'],
+    'kid.garage.previewBadge': ['미리보기', 'Preview'],
+    'kid.garage.morphCar':   ['변신 자동차', 'Transforming car'],
+    'kid.garage.morphOnlyPatrol': ['차체·바퀴·장비는 1단계 순찰차에서 붙이고 뗄 수 있어요.', 'Body, wheels and gear are attached on the step 1 patrol car.'],
+    'kid.garage.morphGoBack': ['순찰차로 바꾸기 ›', 'Switch to the patrol car ›'],
+    'kid.garage.noSlotTitle': ['{name}에는 {what} 자리가 없어요', '{name} has no place for {what}'],
+    'kid.garage.noSlotBody': ['차체에서 다른 차를 골라 보세요.', 'Pick another car in Body.'],
+    'kid.garage.pickFrame':  ['차체에서 차 고르기 ›', 'Pick a car in Body ›'],
+    'kid.garage.wheels':     ['바퀴', 'wheels'],
+    'kid.garage.light':      ['경광등', 'siren'],
+    'kid.garage.accessory':  ['장비', 'gear'],
+    'kid.garage.resetMsg':   ['처음 상태로 돌아왔어요.', 'Back to the start.'],
+    'kid.garage.click':      ['착! ', 'Click! ']
+  };
+  /* 차고 화면 문구는 2026-12-06 개편에 맞춰 새 문장으로 바꾼다(예전 문장 덮어쓰기) */
+  Object.keys(GARAGE_UI).forEach(function (k) {
+    DICT.ko[k] = GARAGE_UI[k][0];
+    DICT.en[k] = GARAGE_UI[k][1];
+  });
+  Object.keys(GARAGE_PARTS).forEach(function (k) {
+    DICT.ko['kid.garage.p.' + k] = GARAGE_PARTS[k][0];
+    DICT.en['kid.garage.p.' + k] = GARAGE_PARTS[k][1];
+  });
+
   /* ── 부모님 폰 카드 안내문(원문 HTML 그대로) ───────────────── */
   var HINTS = {
     ko: {

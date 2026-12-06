@@ -705,7 +705,7 @@
   function inFilter(it, f) {
     if (f === 'all') return true;
     if (f === 'crew') return it.type === 'crew';
-    if (f === 'parts') return ['paint', 'wheels', 'decal', 'light', 'accessory'].indexOf(it.type) >= 0;
+    if (f === 'parts') return ['frame', 'paint', 'wheels', 'light', 'accRoof', 'accRear'].indexOf(it.type) >= 0;
     if (f === 'police') return it.type === 'police' || it.type === 'scene';
     if (f === 'bonus') return it.type === 'figure' || it.type === 'badge';
     return true;

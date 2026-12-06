@@ -1446,6 +1446,24 @@
     "연결을 끊었어요": "Disconnected",
     "이 태블릿과 연결된 부모님 폰을 모두 끊을까요?": "Disconnect every parent phone linked to this tablet?",
     "한 번 더 누르면 끊겨요": "Tap again to disconnect",
+    "연결을 끊었어요. 태블릿의 새 코드로 다시 연결할 수 있어요.": "Disconnected. You can link again with the tablet’s new code.",
+    "연결을 끊었어요": "Disconnected",
+    "연결을 끊는 중…": "Disconnecting…",
+    "이 폰을 우리 집 태블릿 가족 연결에서 끊을까요? 태블릿의 별·기록은 그대로 남아요.": "Unlink this phone from the family connection? The tablet’s stars and records stay.",
+    "이 태블릿과 연결된 부모님 폰을 모두 끊을까요? 별·기록은 그대로 남아요.": "Disconnect every parent phone linked to this tablet? Stars and records stay.",
+    "연결을 끊지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.": "Couldn’t disconnect. Check the internet and tap again.",
+    "연결된 가족이 없어요.": "No linked family.",
+    "먼저 로그인해 주세요.": "Please sign in first.",
+    "이 계정으로는 끊을 수 없어요. 부모님 폰에서 끊어 주세요.": "This account can’t disconnect. Please disconnect on the parent phone.",
+    "먼저 이 태블릿에서 로그인해 주세요.": "Please sign in on this tablet first.",
+    "별·선물 별·별 지도에 붙인 별을 0으로 · 학습 진도와 쿠폰은 그대로": "Stars, gift stars and placed stars to 0 · learning progress and coupons stay",
+    "별·선물 별·별 지도에 붙인 별을 0으로 되돌려요. 학습 진도와 쿠폰은 그대로예요.": "This sets stars, gift stars and placed stars to 0. Learning progress and coupons stay.",
+    "초기화하는 중…": "Resetting…",
+    "모은 별을 0으로 되돌렸어요. 태블릿에도 곧 반영돼요.": "Stars are back to 0. The tablet will reflect it shortly.",
+    "모은 별을 초기화했어요": "Collected stars reset",
+    "초기화하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.": "Couldn’t reset. Check the internet and tap again.",
+    "별 11개를 0으로 되돌렸어요. 태블릿과 부모님 폰에 곧 반영돼요.": "Stars reset to 0. The tablet and parent phone will reflect it shortly.",
+    "이미 모은 별이 0개였어요.": "Collected stars were already 0.",
   };
 
   var MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -1463,7 +1481,7 @@
       return 'Stars today: ' + m[1] + ' / ' + m[2] + ' · 🎁 Gift stars ' + m[3];
     }],
     [/^⭐ (\d+)개 \(선물 (\d+)개\)$/, function (m) { return '⭐ ' + m[1] + ' (gifts ' + m[2] + ')'; }],
-    [/^⭐ 별을 손가락으로 끌어다 (\d+)번 별자리에 놀아 봐요!$/, function (m) {
+    [/^⭐ 별을 손가락으로 끌어다 (\d+)번 별자리에 놓아 봐요!$/, function (m) {
       return '⭐ Drag a star to spot ' + m[1] + ' on the map!';
     }],
     [/^이번 주 보물상자를 열었어요 \(티켓 (\d+)장\)$/, function (m) {
@@ -1494,6 +1512,14 @@
       }
       return 'Hi ' + nm + '! Shall we start exploring?';
     }],
+    [/^별 (\d+)개를 0으로 되돌렸어요\. 태블릿과 부모님 폰에 곧 반영돼요\.$/, function (m) {
+      return 'Reset ' + m[1] + ' stars to 0. The tablet and parent phone will reflect it shortly.';
+    }],
+    [/^한 번 더 누르면 (.+) 앱을 지워요\. 학습 기록에는 영향이 없어요\.$/, function (m) {
+      return 'Tap again to delete ' + m[1] + '. Learning records are not affected.';
+    }],
+    [/^(.+) 삭제를 요청했어요…$/, function (m) { return 'Asked to delete ' + m[1] + '…'; }],
+    [/^삭제하지 못했어요 \((.+)\)$/, function (m) { return 'Couldn’t delete (' + m[1] + ')'; }],
     /* 날짜 */
     [/^(\d{1,2})월 (\d{1,2})일 ([일월화수목금토])요일$/, function (m) {
       return DOW_EN[DOW_KO.indexOf(m[3])] + ', ' + MON_EN[Number(m[1]) - 1] + ' ' + Number(m[2]);

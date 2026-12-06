@@ -55,7 +55,7 @@
     document.getElementById('weeklyWishGoalTitle').textContent=choice.emoji+' 이번 주 소원: '+choice.title;
     var count=document.getElementById('boardCount');
     var progress=count?String(count.textContent||'').trim():'0 / 14칸';
-    document.getElementById('weeklyWishGoalProgress').textContent='별 지도 '+progress+' · 소원을 향해 출동!';
+    document.getElementById('weeklyWishGoalProgress').textContent=choice.completedAt?'소원 달성! 부모님과 약속을 이뤄 봐요 🎉':'별 지도 '+progress+' · 소원을 향해 출동!';
   }
   function openPicker(candidates){
     var ui=ensureUI(),box=document.getElementById('wwOptions');box.innerHTML='';
@@ -100,5 +100,9 @@
     document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});
     setInterval(refresh,3000);
   }
+  window.ByeolWeeklyWish = {
+    onBoardComplete:function(){if(!selected)return false;selected.completedAt=Date.now();save(selected);renderGoal(selected);return true;},
+    current:function(){return selected;}
+  };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

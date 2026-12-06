@@ -557,7 +557,7 @@
         clean.push({id:wid,title:wt,emoji:String(wc.emoji || '🌟').slice(0,8),
           detail:String(wc.detail || '').slice(0,80),cost:String(wc.cost || '무료').slice(0,24)});
       }
-      out.weeklyWish = {weekKey:/^\\d{4}-\\d{2}-\\d{2}$/.test(wk)?wk:'',candidates:clean};
+            out.weeklyWish = {weekKey:/^\d{4}-\d{2}-\d{2}$/.test(wk)?wk:'',candidates:clean};
     } else out.weeklyWish = null;
     out.slots = normalizeSlots(s && s.slots);
     return out;

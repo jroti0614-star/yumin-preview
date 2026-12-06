@@ -1,11 +1,11 @@
 {
-  "versionCode": 39,
-  "versionName": "0.9.30",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.30-debug.apk",
-  "sha256": "16d75dedd1673d779f8bc8e76f69a821797c7fa55aa0fea2229abe7f32168fba",
-  "sizeBytes": 18996289,
-  "publishedAt": "2026-12-06T09:02:00+09:00",
-  "notes": "👀 눈 보호가 '별별 탐험대 + 연결한 학습 앱 + 보상 앱' 앞에서만 동작해요(다른 앱을 쓸 때는 쉼). 태블릿 보호자 설정에서 눈 보호를 바로 켜고 끌 수 있고, 부모님 폰 설정과 함께 맞춰져요. 외부 학습 앱 5분 보상은 이제 학습 칸에서 열면 확실히 시간이 쌓여요. 앱 서랍은 없애고 보호자 설정에 '설치된 앱 관리 · 삭제'를 넣었어요. 별이 저절로 0이 되던 버그를 고쳤고, 보호자가 '모은 별 초기화'를 직접 누를 수 있어요. 오늘의·이번 주 미션은 홈에서 바로 보여요. 배경은 연한 민트·파스텔 하늘 톤으로 바꿨어요. · versionCode 39 / versionName 0.9.30",
+  "versionCode": 40,
+  "versionName": "0.9.31",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.31-debug.apk",
+  "sha256": "40bea2c2a7194d6f93348f456fa9e6129a45b2006e0452102876a53df3b9485e",
+  "sizeBytes": 18995221,
+  "publishedAt": "2026-12-06T11:58:57+09:00",
+  "notes": "보호자 · 기기 설정에서 '설치된 앱 관리 · 삭제'와 '화면 고정'을 없앴어요. 홈은 위쪽에 큰 시계 배너, 오른쪽에 레벨 → 오늘 모은 별 → 미션 순서로 정리했고 도래가 시계 배너 위를 걸어요. 차고는 '차고 꾸미기'와 '변신 자동차' 두 화면으로 나눴어요. 배경색 6가지가 화면 전체에 더 선명하게 적용돼요. 눈 보호 안내는 한 걸음만 물러나도 바로 닫혀요. · versionCode 40 / versionName 0.9.31",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.30-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.31-debug.apk"
 }

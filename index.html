@@ -1010,6 +1010,14 @@ h1,h2,h3,p{margin:0}
 .map-node.next .mn-star{opacity:.6;color:#ffe27a}
 .map-node.hot{transform:translate(-50%,-50%) scale(1.2);border-color:#fff;box-shadow:0 0 24px rgba(255,255,255,.85)}
 .map-node.pop{animation:nodePop .4s ease}
+  .star-flight{position:fixed;z-index:1000000;left:0;top:0;width:42px;height:42px;display:grid;place-items:center;pointer-events:none;font-size:34px;line-height:1;filter:drop-shadow(0 0 8px rgba(255,218,91,.95));will-change:left,top,transform,opacity}
+  .star-flight::after{content:'✦';position:absolute;right:-7px;top:-7px;color:#fff4a8;font-size:15px;animation:starFlightTwinkle .38s ease-in-out infinite alternate}
+  .map-node.star-land{animation:starLandPop .58s cubic-bezier(.2,1.5,.4,1) both}
+  #starPill.star-arrive{animation:starArrivePop .52s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes starFlightTwinkle{from{opacity:.35;transform:scale(.7) rotate(0)}to{opacity:1;transform:scale(1.25) rotate(35deg)}}
+  @keyframes starLandPop{0%{transform:translate(-50%,-50%) scale(.55);filter:brightness(1.8)}65%{transform:translate(-50%,-50%) scale(1.35);filter:brightness(1.5)}100%{transform:translate(-50%,-50%) scale(1);filter:brightness(1)}}
+  @keyframes starArrivePop{0%{transform:scale(1)}45%{transform:scale(1.24)}100%{transform:scale(1)}}
+  @media(prefers-reduced-motion:reduce){.star-flight,.map-node.star-land,#starPill.star-arrive{animation:none!important;transition:none!important}}
 @keyframes nodePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,216,107,.5)}50%{box-shadow:0 0 0 11px rgba(255,216,107,0)}}
 @keyframes nodePop{0%{transform:translate(-50%,-50%) scale(.55)}60%{transform:translate(-50%,-50%) scale(1.25)}100%{transform:translate(-50%,-50%) scale(1)}}
 .map-moon{position:absolute;right:5%;top:7%;font-size:22px;opacity:.9}
@@ -5685,12 +5693,45 @@ var ART_ORDER = [
     if (fromGift > 0) state.giftStars = Math.max(0, giftStarsLeft() - fromGift);
     return { quiz: fromQuiz, gift: fromGift };
   }
+  /* 별이 획득 위치에서 별 표시기 또는 지도 칸까지 날아가는 공통 연출 */
+  function flyStarBetween(fromRect, toEl, onDone) {
+    if (!toEl || !toEl.getBoundingClientRect) { if (onDone) onDone(); return; }
+    var to = toEl.getBoundingClientRect();
+    if (!to.width || !to.height || document.hidden || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      if (onDone) onDone(); return;
+    }
+    var from = fromRect || { left:window.innerWidth/2-20, top:window.innerHeight/2-20, width:40, height:40 };
+    var x1=from.left+(from.width||0)/2, y1=from.top+(from.height||0)/2;
+    var x2=to.left+to.width/2, y2=to.top+to.height/2;
+    var flyer=document.createElement('div');
+    flyer.className='star-flight'; flyer.setAttribute('aria-hidden','true'); flyer.textContent='⭐';
+    flyer.style.left=x1+'px'; flyer.style.top=y1+'px'; document.body.appendChild(flyer);
+    var finish=function(){ if(flyer.parentNode) flyer.parentNode.removeChild(flyer); if(onDone) onDone(); };
+    if(typeof flyer.animate==='function'){
+      var anim=flyer.animate([
+        {left:x1+'px',top:y1+'px',transform:'translate(-50%,-50%) scale(.55) rotate(-18deg)',opacity:0},
+        {left:(x1+(x2-x1)*.42)+'px',top:(y1+(y2-y1)*.42-34)+'px',transform:'translate(-50%,-50%) scale(1.25) rotate(18deg)',opacity:1,offset:.48},
+        {left:x2+'px',top:y2+'px',transform:'translate(-50%,-50%) scale(.82) rotate(0deg)',opacity:1}
+      ],{duration:820,easing:'cubic-bezier(.2,.72,.25,1)',fill:'forwards'});
+      anim.onfinish=finish; anim.oncancel=finish;
+    }else finish();
+  }
+  function animateEarnedStar(){
+    var pill=$('starPill'); if(!pill) return;
+    var center={left:window.innerWidth/2-20,top:window.innerHeight/2-20,width:40,height:40};
+    flyStarBetween(center,pill,function(){
+      pill.classList.remove('star-arrive'); void pill.offsetWidth; pill.classList.add('star-arrive');
+      setTimeout(function(){pill.classList.remove('star-arrive');},560);
+    });
+  }
+
   /* 퀴즈로 별 하나 모으기 — 하루 dailyCap 개까지만 쌓인다(강 완료는 계속 된다) */
   function addEarnedStar() {
     if (state.daily.date !== todayStr()) { state.daily.date = todayStr(); state.daily.count = 0; }
     if (state.dailyCap > 0 && state.daily.count >= state.dailyCap) return false;
     state.stars += 1;
     state.daily.count += 1;
+    setTimeout(animateEarnedStar, 80);
     bookEvent('star');
     return true;
   }
@@ -7452,23 +7493,32 @@ var ART_ORDER = [
       : '14칸을 다 채우면 소원 쿠폰 1장을 받아요 (퀴즈로 모은 별·선물 받은 별 모두 붙일 수 있어요)';
   }
 
+  var MAP_STAR_FLIGHT = false;
   function placeAt(nodeNo) {
-    if (sleepGuard()) return false;      /* 잠금 중에는 별을 붙이지 않는다(별 소모 없음) */
-    var idx = nodeNo - 1;
-    if (idx < state.placed) { toast('이미 붙인 별이에요!'); return false; }
-    var need = idx - state.placed + 1;
-    if (availableStars() < need) {
-      toast('별이 모자라요! 퀴즈로 별을 모아요 ⭐');
-      speak('별이 모자라요. 퀴즈로 별을 모아 봐요!');
-      return false;
-    }
-    state.placed = Math.min(CONFIG.stickerGoal, idx + 1);
-    useStarsForPlace(need);              /* 붙인 별은 영구 소모 · 선물 별도 함께 쓴다 */
-    bookEvent('board');                  /* 미션 기록: 별 지도에 별 붙이기 */
-    saveState();
-    renderAll();
-    speak('쏙! ' + (idx + 1) + '번 별자리에 붙었어요!');
-    checkMapComplete();
+    if (MAP_STAR_FLIGHT) return false;
+    if (sleepGuard()) return false;
+    var idx=nodeNo-1;
+    if(idx<state.placed){toast('이미 붙인 별이에요!');return false;}
+    var need=idx-state.placed+1;
+    if(availableStars()<need){toast('별이 모자라요! 퀴즈로 별을 모아요 ⭐');speak('별이 모자라요. 퀴즈로 별을 모아 봐요!');return false;}
+    var target=document.querySelector('#mapNodes .map-node[data-node="'+nodeNo+'"]');
+    var source=document.querySelector('#starTray .star-chip');
+    var fromRect=source?source.getBoundingClientRect():null;
+    var commit=function(){
+      state.placed=Math.min(CONFIG.stickerGoal,idx+1);
+      useStarsForPlace(need);
+      bookEvent('board');
+      saveState();
+      renderAll();
+      var landed=document.querySelector('#mapNodes .map-node[data-node="'+nodeNo+'"]');
+      if(landed){landed.classList.add('star-land');setTimeout(function(){landed.classList.remove('star-land');},650);}
+      speak('쏙! '+(idx+1)+'번 별자리에 붙었어요!');
+      checkMapComplete();
+    };
+    if(target&&fromRect){
+      MAP_STAR_FLIGHT=true;
+      flyStarBetween(fromRect,target,function(){MAP_STAR_FLIGHT=false;commit();});
+    }else commit();
     return true;
   }
 
@@ -13553,6 +13603,7 @@ var ART_ORDER = [
     if (got) {
       saveState();
       renderAll();
+      setTimeout(animateEarnedStar, 120);
       toast('⭐ 별별 구조대 별 ' + got + '개를 받았어요!');
     }
     return got;

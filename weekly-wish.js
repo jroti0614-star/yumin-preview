@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   var KEY='byeol-weekly-wish-choice-v1';
-  var selected=null, currentWeek='';
+  var selected=null, currentWeek='', pickerShown=false;
   function weekKey(){
     var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);
     return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -10,10 +10,12 @@
   function settings(){
     try{return window.ByeolFamily&&typeof window.ByeolFamily.settings==='function'?window.ByeolFamily.settings():null;}catch(e){return null;}
   }
+  function isChoice(x){return !!(x&&typeof x==='object'&&x.weekKey===currentWeek&&typeof x.title==='string'&&x.title&&Number(x.selectedAt||0)>0);}
   function load(){
-    try{var shared=window.ByeolWeeklyWishState&&window.ByeolWeeklyWishState.get();if(shared&&shared.weekKey===currentWeek)return shared;}catch(e){}
-    try{var x=JSON.parse(localStorage.getItem(KEY)||'null');return x&&x.weekKey===currentWeek?x:null;}catch(e){return null;}
+    try{var shared=window.ByeolWeeklyWishState&&window.ByeolWeeklyWishState.get();if(isChoice(shared))return shared;}catch(e){}
+    try{var x=JSON.parse(localStorage.getItem(KEY)||'null');return isChoice(x)?x:null;}catch(e){return null;}
   }
+  function isBoardOpen(){return document.body.getAttribute('data-tab')==='board'||!!document.querySelector('.tabbar .tab.on[data-tab="board"]');}
   function save(x){try{localStorage.setItem(KEY,JSON.stringify(x));}catch(e){}try{if(window.ByeolWeeklyWishState&&window.ByeolWeeklyWishState.set)window.ByeolWeeklyWishState.set(x);}catch(e){}}
   function speak(text){
     try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.92;window.speechSynthesis.speak(u);}catch(e){}
@@ -81,8 +83,7 @@
     if(!wish||wish.weekKey!==currentWeek||!Array.isArray(wish.candidates)||!wish.candidates.length)return;
     if(!selected)selected=load();
     if(selected){renderGoal(selected);return;}
-    var tab=document.querySelector('.tabbar .tab.on');
-    if(tab&&tab.getAttribute('data-tab')==='board')openPicker(wish.candidates);
+    if(isBoardOpen()&&!pickerShown){pickerShown=true;openPicker(wish.candidates);}
   }
   function refresh(){
     if(currentWeek!==weekKey()){currentWeek=weekKey();selected=load();}
@@ -93,7 +94,7 @@
     currentWeek=weekKey();selected=load();ensureUI();if(selected)renderGoal(selected);
     document.addEventListener('click',function(e){
       var t=e.target.closest&&e.target.closest('.tabbar .tab[data-tab="board"]');
-      if(t)setTimeout(refresh,100);
+      if(t){pickerShown=false;setTimeout(refresh,180);}
     });
     var count=document.getElementById('boardCount');
     if(count&&window.MutationObserver)new MutationObserver(function(){if(selected)renderGoal(selected);}).observe(count,{childList:true,characterData:true,subtree:true});

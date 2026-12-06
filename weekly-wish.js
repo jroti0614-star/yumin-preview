@@ -76,7 +76,6 @@
       '.ww-card-front b{z-index:1;display:block;font-size:clamp(15px,1.6vw,23px);line-height:1.32;color:#fffdf5;text-shadow:0 2px 6px rgba(40,25,70,.55);word-break:keep-all}'+
       '.ww-card-front small{z-index:1;display:block;margin-top:clamp(6px,.8vw,10px);font-size:clamp(11px,1.05vw,15px);line-height:1.4;color:#fff8e5;text-shadow:0 1px 4px rgba(40,25,70,.55);word-break:keep-all}'+
       '.ww-card-front .ww-card-number{position:absolute;top:clamp(10px,1.2vw,16px);left:0;right:0;margin:0;font-size:clamp(9px,.9vw,12px);letter-spacing:2px;color:rgba(255,255,255,.85)}'+
-      '.ww-cost{white-space:nowrap}'+
       '.ww-option.is-revealed{filter:drop-shadow(0 0 10px rgba(255,215,117,.8))}'+
       '.ww-option:disabled{cursor:default}'+
       '.ww-option.is-auto-revealing{z-index:3;animation:wwCardLift .9s ease both}'+
@@ -89,26 +88,30 @@
       '.ww-flight{animation:wwFly .7s cubic-bezier(.2,.8,.2,1) both}@keyframes wwFly{0%{transform:translateY(18px) scale(.8);opacity:0}65%{transform:translateY(-5px) scale(1.06);opacity:1}100%{transform:none;opacity:1}}'+
       /* ── 좁은 화면: 카드를 세로로 쌓고 가로형 큰 카드로 ── */
       '@media(max-width:600px){'+
-        '.ww-dialog{padding:20px 14px 18px;border-radius:22px;max-height:calc(100% - 2px)}'+
-        '.ww-dialog h3{padding:0 30px;font-size:19px}'+
-        '.ww-lead{margin:6px 0 14px;font-size:12.5px;padding:0 4px}'+
-        '.ww-options{grid-template-columns:1fr;gap:11px;perspective:none}'+
-        '.ww-option{height:116px;border-radius:18px;box-shadow:0 8px 18px rgba(39,27,86,.2)}'+
-        '.ww-card-inner{transition-duration:.6s}'+
-        '.ww-card-face{border-radius:18px;flex-direction:row;justify-content:flex-start;padding:12px 16px;text-align:left}'+
-        '.ww-card-front{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art title" "art detail";align-content:center;align-items:center;column-gap:14px;row-gap:3px}'+
-        '.ww-card-front:before{inset:6px;border-radius:13px}'+
-        '.ww-card-art{grid-area:art;width:70px;height:70px;margin:0;font-size:38px;align-self:center}'+
-        '.ww-card-front b{grid-area:title;font-size:18px;line-height:1.25;align-self:end}'+
-        '.ww-card-front small{grid-area:detail;margin:0;font-size:12.5px;line-height:1.35;align-self:start}'+
+        /* 타로카드처럼 3장을 항상 가로로 나란히 — 팝업은 좌우 여백을 최소화해 화면을 꽉 쓴다 */
+        '.ww-modal{padding:5px}'+
+        '.ww-dialog{width:calc(100vw - 10px);padding:15px 9px 14px;border-radius:20px;max-height:calc(100% - 4px)}'+
+        '.ww-dialog h3{padding:0 28px;font-size:17.5px}'+
+        '.ww-lead{margin:5px 0 11px;font-size:11.5px;padding:0 2px;line-height:1.4}'+
+        '.ww-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;perspective:900px}'+
+        '.ww-option{height:min(232px,58vw);border-radius:14px;box-shadow:0 7px 15px rgba(39,27,86,.22)}'+
+        '.ww-card-inner{transition-duration:.64s}'+
+        '.ww-card-face{border-radius:14px;padding:8px 4px 10px}'+
+        '.ww-card-front:before{inset:5px;border-radius:10px}'+
+        '.ww-card-front:after{border-radius:14px}'+
+        '.ww-card-art{width:46px;height:46px;margin:0 auto 7px;font-size:24px}'+
+        '.ww-card-front b{font-size:12.4px;line-height:1.3;letter-spacing:-.2px}'+
+        '.ww-card-front small{margin-top:5px;font-size:9.4px;line-height:1.35}'+
         '.ww-card-front .ww-card-number{display:none}'+
-        '.ww-card-back{justify-content:space-between;padding:0 18px;gap:10px}'+
-        '.ww-card-back:before,.ww-card-back:after{display:none}'+
-        '.ww-card-logo{flex-direction:row;gap:11px;padding:0;align-items:center}'+
-        '.ww-card-logo-mark{width:46px;height:46px;font-size:24px}'+
-        '.ww-card-logo strong{font-size:15px}'+
+        '.ww-card-back:before{top:9%;font-size:9px;letter-spacing:1.5px}'+
+        '.ww-card-back:after{bottom:9%;font-size:9px;letter-spacing:1.5px}'+
+        '.ww-card-logo{gap:5px;padding:6px 2px}'+
+        '.ww-card-logo-mark{width:36px;height:36px;font-size:19px}'+
+        '.ww-card-logo strong{font-size:10.5px;letter-spacing:.4px}'+
         '.ww-card-logo small{display:none}'+
-        '.ww-tip{font-size:11px;margin-top:12px}'+
+        '.ww-tip{font-size:10.5px;margin-top:10px}'+
+        '.ww-option.is-picked::before{top:-8px;right:-5px;width:24px;height:24px;font-size:13px}'+
+        '.ww-option.is-picked::after{inset:-4px;border-width:2.5px;border-radius:18px}'+
         '.ww-banner{flex-wrap:wrap;row-gap:9px;padding:11px 12px}'+
         '.ww-banner b{flex:1 1 100%;order:1;font-size:12.5px}'+
         '.ww-banner .ww-banner-icon{order:0}'+
@@ -119,7 +122,7 @@
         '.ww-goal small{font-size:10.5px}'+
         '.ww-reset{padding:7px 9px;font-size:10.5px;white-space:nowrap}'+
       '}'+
-      '@media(max-width:380px){.ww-card-art{width:54px;height:54px;font-size:29px}.ww-card-front b{font-size:15.5px}}';
+      '@media(max-width:380px){.ww-card-art{width:40px;height:40px;font-size:21px}.ww-card-front b{font-size:11.4px}.ww-card-front small{font-size:8.8px}}';
     document.head.appendChild(st);
   }
   function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
@@ -207,9 +210,7 @@
     var number=el('small','ww-card-number','WISH CARD 0'+(index+1));
     var art=el('span','ww-card-art',c.emoji||'🌟');
     var title=el('b',null,c.title);
-    var detail=el('small',null,null);
-    detail.appendChild(document.createTextNode((c.detail||'별빛으로 이루는 작은 소원')+' · '));
-    var cost=el('span','ww-cost',c.cost||'무료');detail.appendChild(cost);
+    var detail=el('small',null,c.detail||'별빛으로 이루는 작은 소원');   /* 금액(예상 1,500원·무료)은 카드에 쓰지 않는다 */
     front.appendChild(number);front.appendChild(art);front.appendChild(title);front.appendChild(detail);
     inner.appendChild(back);inner.appendChild(front);b.appendChild(inner);
     var sparkles=el('span','ww-sparkles');sparkles.setAttribute('aria-hidden','true');
@@ -233,7 +234,7 @@
     Array.prototype.forEach.call(box.children,function(other){other.disabled=true;other.classList.remove('is-picked');other.setAttribute('aria-pressed','false');});
     card.classList.add('is-picked','is-revealed');card.setAttribute('aria-pressed','true');
     speak('좋아! '+c.title+' 소원으로 정했어!');
-    var choice={weekKey:currentWeek,id:c.id,title:c.title,emoji:c.emoji||'🌟',detail:c.detail||'',cost:c.cost||'무료',selectedAt:Date.now()};
+    var choice={weekKey:currentWeek,id:c.id,title:c.title,emoji:c.emoji||'🌟',detail:c.detail||'',selectedAt:Date.now()};
     save(choice);selected=choice;pickerShown=false;          /* 로컬·가족 동기화에 바로 저장 */
     window.setTimeout(function(){
       picking=false;

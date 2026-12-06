@@ -1092,12 +1092,12 @@ body.pm-open{overflow:hidden;}
     <details class="card sec-acc" id="weeklyWishCard" open><summary><span class="sa-title">이번 주 소원</span><span class="sa-badge">최대 3개</span></summary><div class="sa-body" style="padding:16px;">
       <h3>🌠 이번 주 소원 후보</h3><p class="hint">이번 주에 실제로 해줄 수 있는 소원 최대 3개를 골라 주세요. 유민이가 태블릿에서 하나를 직접 선택해요.</p>
       <div id="weeklyWishOptions" class="promise-preset-group" aria-label="주간 소원 후보">
-        <button class="promise-preset" type="button" data-weekly-wish="snack">🍦 간식 직접 고르기<small>예상 1,500원 · 편의점에서 하나 고르기</small></button>
-        <button class="promise-preset" type="button" data-weekly-wish="tent">⛺ 이불 텐트 놀이<small>무료 · 거실에서 함께 놀기</small></button>
-        <button class="promise-preset" type="button" data-weekly-wish="book">📚 그림책 더 읽기<small>무료 · 자기 전 책 3권</small></button>
-        <button class="promise-preset" type="button" data-weekly-wish="park">🛝 놀이터 더 놀기<small>무료 · 주말에 30분 더</small></button>
-        <button class="promise-preset" type="button" data-weekly-wish="game">🎲 가족 보드게임<small>무료 · 함께 게임 한 판</small></button>
-        <button class="promise-preset" type="button" data-weekly-wish="menu">🍽️ 저녁 메뉴 고르기<small>무료 · 주말 메뉴 직접 선택</small></button>
+        <button class="promise-preset" type="button" data-weekly-wish="snack">🍦 간식 직접 고르기<small>편의점에서 하나 고르기</small></button>
+        <button class="promise-preset" type="button" data-weekly-wish="tent">⛺ 이불 텐트 놀이<small>거실에서 함께 놀기</small></button>
+        <button class="promise-preset" type="button" data-weekly-wish="book">📚 그림책 더 읽기<small>자기 전 책 3권</small></button>
+        <button class="promise-preset" type="button" data-weekly-wish="park">🛝 놀이터 더 놀기<small>주말에 30분 더</small></button>
+        <button class="promise-preset" type="button" data-weekly-wish="game">🎲 가족 보드게임<small>함께 게임 한 판</small></button>
+        <button class="promise-preset" type="button" data-weekly-wish="menu">🍽️ 저녁 메뉴 고르기<small>주말 메뉴 직접 선택</small></button>
       </div>
       <p class="hint" id="weeklyWishCount">0 / 3개 선택</p><button class="btn primary" id="weeklyWishSave" type="button" style="width:100%;">이번 주 소원 후보 저장</button><p class="hint" id="weeklyWishChildStatus">유민이가 아직 소원을 선택하지 않았어요.</p><p class="state" id="weeklyWishState" role="status"></p>
     </div></details>
@@ -2248,7 +2248,7 @@ body.pm-open{overflow:hidden;}
       for(var i=0;i<list.length&&out.candidates.length<3;i++){var c=list[i];if(!c||typeof c!=='object')continue;
         var id=String(c.id||'').slice(0,24),title=String(c.title||'').slice(0,40);
         if(!id||!title||seen[id])continue;seen[id]=1;
-        out.candidates.push({id:id,title:title,emoji:String(c.emoji||'🌟').slice(0,8),detail:String(c.detail||'').slice(0,80),cost:String(c.cost||'무료').slice(0,24)});
+        out.candidates.push({id:id,title:title,emoji:String(c.emoji||'🌟').slice(0,8),detail:String(c.detail||'').slice(0,80)});   /* 금액(cost)은 쓰지 않는다 */
       } return out;
     })();
     d.slots = normalizeSlots(s.slots);
@@ -5209,12 +5209,12 @@ body.pm-open{overflow:hidden;}
 
   /* ── 주간 소원 후보 ────────────────────────────────────── */
   var WEEKLY_WISH_PRESETS=[
-    {id:'snack',title:'간식 직접 고르기',emoji:'🍦',detail:'편의점에서 간식 하나 직접 고르기',cost:'예상 1,500원'},
-    {id:'tent',title:'이불 텐트 놀이',emoji:'⛺',detail:'거실에 이불 텐트를 만들고 함께 놀기',cost:'무료'},
-    {id:'book',title:'그림책 더 읽기',emoji:'📚',detail:'자기 전에 그림책 3권 더 읽기',cost:'무료'},
-    {id:'park',title:'놀이터 더 놀기',emoji:'🛝',detail:'주말에 놀이터에서 30분 더 놀기',cost:'무료'},
-    {id:'game',title:'가족 보드게임',emoji:'🎲',detail:'부모님과 보드게임 한 판 하기',cost:'무료'},
-    {id:'menu',title:'저녁 메뉴 고르기',emoji:'🍽️',detail:'주말 저녁 메뉴 직접 정하기',cost:'무료'}
+    {id:'snack',title:'간식 직접 고르기',emoji:'🍦',detail:'편의점에서 간식 하나 직접 고르기'},
+    {id:'tent',title:'이불 텐트 놀이',emoji:'⛺',detail:'거실에 이불 텐트를 만들고 함께 놀기'},
+    {id:'book',title:'그림책 더 읽기',emoji:'📚',detail:'자기 전에 그림책 3권 더 읽기'},
+    {id:'park',title:'놀이터 더 놀기',emoji:'🛝',detail:'주말에 놀이터에서 30분 더 놀기'},
+    {id:'game',title:'가족 보드게임',emoji:'🎲',detail:'부모님과 보드게임 한 판 하기'},
+    {id:'menu',title:'저녁 메뉴 고르기',emoji:'🍽️',detail:'주말 저녁 메뉴 직접 정하기'}
   ];
   var weeklyWishDraft=[];
   /* 서버에 저장된 후보를 초안으로 불러온 시점을 기억한다.

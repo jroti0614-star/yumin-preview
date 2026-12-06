@@ -244,6 +244,14 @@ main{padding:16px 16px 0;}
 .vr-btns .btn{flex:1;min-width:86px;font-size:12.5px;padding:9px 10px;}
 
 /* ── 약속 쿠폰 ────────────────────────────────────── */
+.promise-guide{border:1px solid #f0dfb7;border-radius:15px;padding:13px;background:linear-gradient(145deg,#fffdf5,#fff9eb);margin:8px 0 12px;}
+.promise-guide-title{font-size:13px;font-weight:900;color:#8a641e;margin-bottom:5px;}
+.promise-guide-copy{font-size:12px;line-height:1.6;color:#796b50;}
+.promise-guide-copy b{color:#5f4b2b;}
+.promise-preset-group{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;}
+.promise-preset{border:1px solid #eadfca;background:#fff;border-radius:999px;padding:8px 10px;font-size:11.5px;font-weight:750;color:#62563f;line-height:1.35;}
+.promise-preset:active{background:#fff0c7;border-color:#e7c56f;transform:scale(.98);}
+.promise-preset small{display:block;font-size:10px;font-weight:600;color:#9a8763;margin-top:2px;}
 .promise-form{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fffdf8;margin:10px 0 4px;}
 .promise-row{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid #f3e3c8;border-radius:14px;background:#fff;margin-top:9px;}
 .promise-row .pbody{flex:1 1 auto;min-width:0;}
@@ -1089,6 +1097,24 @@ body.pm-open{overflow:hidden;}
       <details class="inner-acc" id="promiseFormBox">
         <summary>새 약속 만들기</summary>
         <div class="ia-body">
+      <div class="promise-guide">
+        <div class="promise-guide-title">🎁 별별 탐험대 · 주간 소원 쿠폰 TIP</div>
+        <div class="promise-guide-copy">
+          한 주 동안 기다린 보상은 <b>부모님 부담은 작고 아이에게는 특별한 경험</b>이면 좋아요.
+          비싼 선물보다 평소보다 조금 더 누리는 시간, 함께하는 놀이처럼 오래 기억될 약속을 골라 보세요.
+          아래 추천을 누르면 이름과 필요 별이 자동으로 입력돼요. 별 개수는 가족 상황에 맞게 바꿀 수 있어요.
+        </div>
+        <div class="promise-preset-group" aria-label="주간 소원 쿠폰 추천">
+          <button class="promise-preset" type="button" data-preset-title="📚 자기 전 그림책 3권 더" data-preset-stars="7" data-preset-emoji="📚">📚 그림책 3권 더<small>시간·특권 · 별 7개</small></button>
+          <button class="promise-preset" type="button" data-preset-title="⛺ 거실 이불 텐트 놀이" data-preset-stars="10" data-preset-emoji="⛺">⛺ 이불 텐트 놀이<small>시간·특권 · 별 10개</small></button>
+          <button class="promise-preset" type="button" data-preset-title="📺 유튜브 키즈 30분 더" data-preset-stars="10" data-preset-emoji="📺">📺 영상 30분 더<small>시간·특권 · 별 10개</small></button>
+          <button class="promise-preset" type="button" data-preset-title="🍦 편의점 간식 1개 고르기" data-preset-stars="10" data-preset-emoji="🍦">🍦 간식 1개 고르기<small>소소한 간식 · 별 10개</small></button>
+          <button class="promise-preset" type="button" data-preset-title="🍽️ 주말 저녁 메뉴 정하기" data-preset-stars="14" data-preset-emoji="🍽️">🍽️ 저녁 메뉴 정하기<small>소소한 간식·선택 · 별 14개</small></button>
+          <button class="promise-preset" type="button" data-preset-title="🚒 경찰차·소방차 구경 가기" data-preset-stars="20" data-preset-emoji="🚒">🚒 경찰차·소방차 구경<small>주말 특별 외출 · 별 20개</small></button>
+          <button class="promise-preset" type="button" data-preset-title="🛝 놀이터에서 30분 더 놀기" data-preset-stars="14" data-preset-emoji="🛝">🛝 놀이터 30분 더<small>주말 특별 외출 · 별 14개</small></button>
+          <button class="promise-preset" type="button" data-preset-title="🚗 미니카·스티커 1개 고르기" data-preset-stars="20" data-preset-emoji="🚗">🚗 작은 선물 고르기<small>작은 장난감 · 별 20개</small></button>
+        </div>
+      </div>
       <div class="promise-form">
         <label class="field" style="margin-top:4px;"><span>약속 이름</span><input id="pTitle" type="text" maxlength="24" placeholder="예) 아이스크림 먹기"></label>
         <div class="row" style="border-top:none;padding-top:4px;">
@@ -5154,6 +5180,24 @@ body.pm-open{overflow:hidden;}
   });
 
   /* ── 약속 쿠폰 ────────────────────────────────────────── */
+  function applyPromisePreset(title, stars, emoji) {
+    $('pTitle').value = title;
+    draft.need = clamp(Number(stars) || 10, 1, 50);
+    draft.emoji = emoji || '⭐';
+    $('pNeedVal').textContent = draft.need + '개';
+    $('promiseState').textContent = '추천 약속을 골랐어요. 가족 일정에 맞게 이름과 별 개수를 바꿔도 돼요.';
+    $('promiseState').className = 'state';
+  }
+  var promisePresets = document.querySelectorAll('[data-preset-title]');
+  for (var pp = 0; pp < promisePresets.length; pp++) {
+    promisePresets[pp].addEventListener('click', function () {
+      applyPromisePreset(
+        this.getAttribute('data-preset-title'),
+        this.getAttribute('data-preset-stars'),
+        this.getAttribute('data-preset-emoji')
+      );
+    });
+  }
   var pSteps = document.querySelectorAll('[data-pstep]');
   for (var pst = 0; pst < pSteps.length; pst++) {
     pSteps[pst].addEventListener('click', function () {

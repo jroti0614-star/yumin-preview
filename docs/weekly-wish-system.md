@@ -110,3 +110,13 @@
 - 동기화: `mergeBook()` 의 `weeklyWish` 병합이 `completedAt · selectedAt · clearedAt` 중 가장 최근 시각을 가진 쪽을 따른다. `loadState()`·`applySyncBook()` 도 `clearedAt` 형태를 유지한다.
 - 검증: 부모앱 10항목·아이앱 14항목(선택/확정/초기화/서버의 예전 선택이 초기화를 덮지 않음/새로고침 유지)을 헤드리스 브라우저로 통과했고, 콘솔 오류는 0건이었다.
 
+
+## 12. 가운데 큰 팝업 · 원클릭 선택 · 앞뒷면 겹침 수정 (2026-12-07 · 웹 빌드 20261207-59)
+
+사용자가 아이폰 실기기 캡처로 세 가지를 요청했다 — 앞·뒷면 글씨가 겹쳐 보임, 별 지도 본문 안의 작은 카드, 확정 버튼을 한 번 더 눌러야 함.
+
+- **앞뒷면 겹침(iOS WebKit)**: `.ww-card-face` 에 `-webkit-backface-visibility:hidden` 을 두는 것만으로는 아이폰에서 뒷면 글씨가 비쳤다. 뒤집히기 전(`:not(.is-revealed)`)에는 앞면을 `opacity:0; visibility:hidden; pointer-events:none`, 뒤집힌 뒤에는 뒷면을 같은 값으로 잠갔다. `backface-visibility` 와 무관하게 칠해지지 않도록 한 겹 더 두른 것이며, 전환 시간(.26s)과 지연을 겹침 없이 맞췄다(뒷면은 .06s 에 사라지고 앞면은 .38s 에 나타남).
+- **가운데 큰 팝업**: 인라인 섹션을 버리고 `position:fixed` 전체 화면(반투명 + 블러) 위 `min(960px,100%)` 다이얼로그로 띄운다. 태블릿은 3열 카드(높이 `clamp(300px,40vh,420px)`), 600px 이하는 카드를 세로로 쌓고 아이콘 왼쪽·글씨 오른쪽의 가로형 카드(높이 116px)로 바꿔 390px 폭에서도 글씨가 찌그러지지 않는다. 우측 상단 `×`·바깥 클릭·Esc 로 닫을 수 있다.
+- **닫았을 때**: 별 지도 카드 맨 위에 `이번 주 소원 카드를 골라 주세요` 배너(+) 버튼이 남아 다시 연다. 팝업을 닫은 동안 3초 주기 refresh 가 다시 열지 않도록 `pickerShown` 을 세운다.
+- **원클릭 선택**: 확정 버튼(`.ww-confirm`)을 없앴다. 열린 카드를 한 번 누르면 `is-picked` 연출 뒤 0.62초 만에 팝업이 닫히고 목표 카드가 뜨며, `selectedAt` 이 로컬·`ByeolWeeklyWishState`·가족 동기화에 바로 저장된다. 아직 안 열린 카드를 누르면 그 카드만 먼저 열린다(두 번째 누름에 확정).
+- 검증: 헤드리스 Chromium 390×844·1280×800·800×1280 에서 팝업 크기/열·닫힘, 앞뒷면 `opacity`·`visibility`·`backface-visibility` 계산값(뒤집힘 전 앞면 opacity 0·visibility hidden, 뒤집힌 뒤 뒷면 opacity 0·visibility hidden), 한 번 클릭 확정·`selectedAt` 저장, `다시 고르기` 시 `clearedAt` 동기화, 배너 재열기를 확인했고 콘솔 오류는 0건이었다. iOS WebKit 실기기 확인은 사용자 몫으로 남는다.

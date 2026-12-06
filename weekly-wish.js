@@ -1,8 +1,8 @@
-/* 별별 탐험대 · 주간 소원 카드 선택 + 테스트 초기화 */
+/* 별별 탐험대 · 주간 소원 카드 선택(가운데 큰 팝업 · 원클릭 확정) + 테스트 초기화 */
 (function(){
   'use strict';
   var KEY='byeol-weekly-wish-choice-v1';
-  var selected=null, currentWeek='', pickerShown=false, openToken=0;
+  var selected=null, currentWeek='', pickerShown=false, openToken=0, picking=false, lastCandidates=null;
 
   function weekKey(){
     var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);
@@ -27,42 +27,160 @@
   function ensureStyle(){
     if(document.getElementById('weeklyWishStyle'))return;
     var st=document.createElement('style');st.id='weeklyWishStyle';st.textContent=
+      /* ── 목표 카드 ───────────────────────────── */
       '.ww-goal{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:12px 14px;border:1.5px solid #e8dcff;border-radius:18px;background:linear-gradient(120deg,#fff8dc,#f5f0ff);box-shadow:0 6px 18px rgba(90,70,160,.08)}'+
       '.ww-goal .ww-icon{font-size:30px}.ww-goal-main{flex:1;min-width:0}.ww-goal strong{display:block;font-size:14px;color:#493c83}.ww-goal small{display:block;margin-top:3px;font-size:11px;color:#82799f}'+
-      '.ww-picker{margin:0 0 14px;padding:17px 13px 18px;border:1.5px solid #e7defb;border-radius:22px;background:radial-gradient(ellipse at 50% -20%,#fff8d9 0,#f5efff 48%,#eee8ff 100%);box-shadow:0 8px 24px rgba(74,53,132,.12);overflow:hidden}.ww-picker[hidden],.ww-goal[hidden]{display:none}.ww-picker h3{margin:0;color:#493c83;font-size:17px;text-align:center}.ww-picker p{margin:6px 0 15px;color:#82799f;font-size:11px;text-align:center}.ww-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2vw,14px);perspective:1100px}.ww-option{position:relative;display:block;min-width:0;height:clamp(190px,29vw,270px);padding:0;border:0;border-radius:17px;background:transparent;color:#40385e;perspective:1000px;box-shadow:0 9px 18px rgba(39,27,86,.2);transition:transform .2s,filter .2s;overflow:visible}.ww-option:active{transform:translateY(2px) scale(.98)}.ww-card-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .78s cubic-bezier(.2,.75,.2,1)}.ww-option.is-revealed .ww-card-inner{transform:rotateY(180deg)}.ww-card-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border-radius:17px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.ww-card-back{border:2px solid #e9c879;background:radial-gradient(ellipse at 50% 38%,#51408c 0,#29204f 62%,#17132f 100%);color:#f9e7a7;box-shadow:inset 0 0 0 4px rgba(247,218,143,.18),inset 0 0 24px rgba(8,5,28,.7)}.ww-card-back:before{content:"✦   ·     ✧    ·   ✦";position:absolute;top:13%;left:0;right:0;text-align:center;color:#f7df9d;font-size:13px;letter-spacing:3px;opacity:.9}.ww-card-back:after{content:"✧       ✦       ✧";position:absolute;bottom:13%;left:0;right:0;text-align:center;color:#f7df9d;font-size:13px;letter-spacing:3px}.ww-card-logo{z-index:1;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px;text-shadow:0 2px 9px #100b2c}.ww-card-logo-mark{display:grid;place-items:center;width:52px;height:52px;border:1.5px solid #f2d58b;border-radius:50%;background:radial-gradient(circle,#7562b3,#34265f);font-size:28px;box-shadow:0 0 18px rgba(255,222,139,.35)}.ww-card-logo strong{font-size:clamp(12px,2vw,17px);letter-spacing:1px;color:#ffedbd;word-break:keep-all}.ww-card-logo small{font-size:9px;letter-spacing:2px;color:#d9c58f}.ww-card-front{transform:rotateY(180deg);border:2px solid #f2d58b;padding:10px 7px 12px;color:#fff;text-align:center;box-shadow:inset 0 0 0 4px rgba(255,255,255,.2)}.ww-card-front:before{content:"";position:absolute;inset:6px;border:1px solid rgba(255,255,255,.5);border-radius:11px;pointer-events:none}.ww-card-front.scene-snack{background:radial-gradient(circle at 50% 36%,#ffe6a6 0,#e89a91 34%,#754d89 100%)}.ww-card-front.scene-play{background:radial-gradient(circle at 50% 32%,#fff0a8 0,#8bc9a9 37%,#315f77 100%)}.ww-card-front.scene-family{background:radial-gradient(circle at 50% 32%,#fff0c7 0,#d79bb0 40%,#65528f 100%)}.ww-card-front.scene-story{background:radial-gradient(circle at 50% 32%,#fff1b5 0,#9d9bd5 40%,#47518b 100%)}.ww-card-front.scene-default{background:radial-gradient(circle at 50% 32%,#fff0b2 0,#9b8bd0 40%,#4c477f 100%)}.ww-card-art{z-index:1;display:grid;place-items:center;width:clamp(54px,9vw,88px);height:clamp(54px,9vw,88px);margin:0 auto 9px;border:1px solid rgba(255,255,255,.65);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,.18));font-size:clamp(30px,5vw,49px);box-shadow:0 0 22px rgba(255,238,179,.65)}.ww-card-front b{z-index:1;display:block;font-size:clamp(11px,1.8vw,15px);line-height:1.35;color:#fffdf5;text-shadow:0 2px 5px rgba(40,25,70,.5);word-break:keep-all}.ww-card-front small{z-index:1;display:block;margin-top:6px;font-size:9px;color:#fff8e5;text-shadow:0 1px 4px rgba(40,25,70,.5);word-break:keep-all}.ww-card-front .ww-card-number{position:absolute;top:12px;left:0;right:0;font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.85)}.ww-option.is-revealed{filter:drop-shadow(0 0 9px rgba(255,215,117,.85))}.ww-option:disabled{cursor:default}.ww-option.is-auto-revealing{z-index:3;animation:wwCardLift .9s ease both}.ww-sparkles{position:absolute;z-index:5;inset:-12px;pointer-events:none;opacity:0}.ww-sparkles i{position:absolute;color:#fff3ad;font-style:normal;font-size:18px;text-shadow:0 0 8px #fff,0 0 16px #ffd45e;animation:wwSparkle .9s ease-out both}.ww-sparkles i:nth-child(1){left:8%;top:22%;animation-delay:0s}.ww-sparkles i:nth-child(2){right:7%;top:34%;font-size:23px;animation-delay:.08s}.ww-sparkles i:nth-child(3){left:20%;bottom:15%;font-size:14px;animation-delay:.16s}.ww-sparkles i:nth-child(4){right:17%;bottom:12%;font-size:16px;animation-delay:.22s}.ww-sparkles i:nth-child(5){left:47%;top:4%;font-size:13px;animation-delay:.12s}.ww-option.is-revealed .ww-sparkles{opacity:1}@keyframes wwSparkle{0%{transform:scale(.2) rotate(0);opacity:0}35%{transform:scale(1.25) rotate(80deg);opacity:1}100%{transform:translateY(-16px) scale(.35) rotate(160deg);opacity:0}}@keyframes wwCardLift{0%{transform:translateY(7px) scale(.97)}45%{transform:translateY(-7px) scale(1.035)}100%{transform:none}}.ww-reset{flex:0 0 auto;border:1px solid #ded5f6;border-radius:11px;background:#fff;color:#65559c;padding:8px 10px;font-size:11px;font-weight:700}.ww-reset:active{background:#f1edff}.ww-flight{animation:wwFly .7s cubic-bezier(.2,.8,.2,1) both}@keyframes wwFly{0%{transform:translateY(18px) scale(.8);opacity:0}65%{transform:translateY(-5px) scale(1.06);opacity:1}100%{transform:none;opacity:1}}'+
-      '.ww-option.is-picked{transform:translateY(-4px) scale(1.03);filter:drop-shadow(0 12px 20px rgba(120,85,20,.45)) drop-shadow(0 0 16px rgba(255,214,128,.85))}'+
-      '.ww-option.is-picked::after{content:"";position:absolute;inset:-5px;border:2.5px solid #f3c95b;border-radius:22px;box-shadow:0 0 18px rgba(255,205,90,.75),inset 0 0 12px rgba(255,232,160,.55);pointer-events:none}'+
-      '.ww-option.is-picked::before{content:"✓";position:absolute;z-index:6;top:-9px;right:-6px;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:linear-gradient(140deg,#8a6ad8,#c79a2c);color:#fffdf3;font-size:15px;font-weight:900;box-shadow:0 3px 9px rgba(60,40,120,.45)}'+
+      '.ww-goal[hidden],.ww-banner[hidden]{display:none}'+
+      /* ── 별 지도 상단 다시 열기 배너 ───────────── */
+      '.ww-banner{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border:1.5px solid #e8dcff;border-radius:18px;background:linear-gradient(120deg,#fffbe6,#f2ecff);box-shadow:0 6px 18px rgba(90,70,160,.1)}'+
+      '.ww-banner .ww-banner-icon{font-size:26px;line-height:1}.ww-banner b{flex:1;min-width:0;font-size:13px;line-height:1.35;color:#493c83}'+
+      '.ww-banner button{flex:0 0 auto;border:0;border-radius:13px;padding:11px 15px;background:linear-gradient(100deg,#6c4fc6,#9b6fe0);color:#fffdf7;font-size:12.5px;font-weight:800;box-shadow:0 6px 14px rgba(90,60,160,.3)}'+
+      '.ww-banner button:active{transform:translateY(1px) scale(.99)}'+
+      /* ── 가운데 큰 팝업(모달) ──────────────────── */
+      'body.ww-lock{overflow:hidden}'+
+      '.ww-modal{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:clamp(10px,2.4vw,30px);background:rgba(20,16,44,.62);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);overflow-y:auto;-webkit-overflow-scrolling:touch}'+
+      '.ww-modal[hidden]{display:none}'+
+      '.ww-dialog{position:relative;width:min(960px,100%);max-height:calc(100% - 6px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:clamp(20px,2.8vw,34px) clamp(14px,2.4vw,30px) clamp(20px,2.6vw,30px);border:2px solid rgba(255,255,255,.9);border-radius:clamp(20px,2.4vw,32px);background:radial-gradient(ellipse at 50% -12%,#fff7cd 0,#f7f0ff 54%,#ebe4ff 100%);box-shadow:0 34px 80px -26px rgba(24,16,60,.7);animation:wwPop .28s cubic-bezier(.2,.9,.3,1.04) both}'+
+      '@keyframes wwPop{from{opacity:0;transform:translateY(16px) scale(.965)}to{opacity:1;transform:none}}'+
+      '.ww-dialog h3{margin:0;padding:0 34px;text-align:center;color:#493c83;font-size:clamp(19px,2.1vw,27px);line-height:1.3}'+
+      '.ww-lead{margin:8px 0 clamp(14px,1.8vw,22px);text-align:center;color:#7c719c;font-size:clamp(12px,1.35vw,15.5px);line-height:1.45;word-break:keep-all}'+
+      '.ww-close{position:absolute;z-index:4;top:clamp(9px,1.2vw,14px);right:clamp(9px,1.2vw,14px);display:grid;place-items:center;width:clamp(34px,3vw,42px);height:clamp(34px,3vw,42px);padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#6a5a9c;font-size:23px;line-height:1;box-shadow:0 4px 12px rgba(70,50,130,.18)}'+
+      '.ww-close:active{background:#efe9ff}'+
+      '.ww-tip{margin:clamp(12px,1.6vw,18px) 0 0;text-align:center;color:#8a80a8;font-size:clamp(11px,1.15vw,13px);line-height:1.4;word-break:keep-all}'+
+      /* ── 카드 그리드 ───────────────────────────── */
+      '.ww-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.7vw,22px);perspective:1400px}'+
+      '.ww-option{position:relative;display:block;min-width:0;height:clamp(300px,40vh,420px);padding:0;border:0;border-radius:clamp(16px,1.5vw,22px);background:transparent;color:#40385e;perspective:1200px;box-shadow:0 12px 24px rgba(39,27,86,.24);transition:transform .2s,filter .2s;overflow:visible;-webkit-tap-highlight-color:transparent}'+
+      '.ww-option:active{transform:translateY(2px) scale(.985)}'+
+      '.ww-card-inner{position:absolute;inset:0;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transition:transform .78s cubic-bezier(.2,.75,.2,1)}'+
+      '.ww-option.is-revealed .ww-card-inner{transform:rotateY(180deg)}'+
+      /* 앞뒷면: backface-visibility + opacity/visibility 이중 잠금(iOS WebKit 에서 뒷면 글씨가 비치는 문제) */
+      '.ww-card-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border-radius:clamp(16px,1.5vw,22px);-webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-transform:translateZ(0);transform:translateZ(0)}'+
+      '.ww-card-back{border:2px solid #e9c879;background:radial-gradient(ellipse at 50% 38%,#51408c 0,#29204f 62%,#17132f 100%);color:#f9e7a7;box-shadow:inset 0 0 0 4px rgba(247,218,143,.18),inset 0 0 24px rgba(8,5,28,.7);opacity:1;visibility:visible;transition:opacity .26s ease .1s,visibility 0s linear .1s}'+
+      '.ww-card-front{transform:rotateY(180deg);border:2px solid #f2d58b;padding:clamp(10px,1.2vw,18px);color:#fff;text-align:center;box-shadow:inset 0 0 0 4px rgba(255,255,255,.2);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .26s ease .34s,visibility 0s linear .34s}'+
+      '.ww-option.is-revealed .ww-card-back{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .26s ease .06s,visibility 0s linear .06s}'+
+      '.ww-option.is-revealed .ww-card-front{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .26s ease .38s,visibility 0s linear .38s}'+
+      '.ww-card-back:before{content:"✦   ·     ✧    ·   ✦";position:absolute;top:13%;left:0;right:0;text-align:center;color:#f7df9d;font-size:13px;letter-spacing:3px;opacity:.9}'+
+      '.ww-card-back:after{content:"✧       ✦       ✧";position:absolute;bottom:13%;left:0;right:0;text-align:center;color:#f7df9d;font-size:13px;letter-spacing:3px}'+
+      '.ww-card-logo{z-index:1;display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px 4px;text-shadow:0 2px 9px #100b2c}'+
+      '.ww-card-logo-mark{display:grid;place-items:center;width:clamp(56px,5.4vw,80px);height:clamp(56px,5.4vw,80px);border:1.5px solid #f2d58b;border-radius:50%;background:radial-gradient(circle,#7562b3,#34265f);font-size:clamp(28px,2.9vw,42px);box-shadow:0 0 18px rgba(255,222,139,.35)}'+
+      '.ww-card-logo strong{font-size:clamp(14px,1.5vw,21px);letter-spacing:1px;color:#ffedbd;word-break:keep-all}'+
+      '.ww-card-logo small{font-size:clamp(9px,.85vw,12px);letter-spacing:2px;color:#d9c58f}'+
+      '.ww-card-front:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(24,16,48,0) 30%,rgba(24,16,48,.2) 58%,rgba(24,16,48,.32) 100%);pointer-events:none;z-index:0}'+
+      '.ww-card-front:before{content:"";position:absolute;inset:7px;border:1px solid rgba(255,255,255,.5);border-radius:calc(clamp(16px,1.5vw,22px) - 5px);pointer-events:none}'+
+      '.ww-card-front.scene-snack{background:radial-gradient(circle at 50% 36%,#ffe6a6 0,#e89a91 34%,#754d89 100%)}'+
+      '.ww-card-front.scene-play{background:radial-gradient(circle at 50% 32%,#fff0a8 0,#8bc9a9 37%,#315f77 100%)}'+
+      '.ww-card-front.scene-family{background:radial-gradient(circle at 50% 32%,#fff0c7 0,#d79bb0 40%,#65528f 100%)}'+
+      '.ww-card-front.scene-story{background:radial-gradient(circle at 50% 32%,#fff1b5 0,#9d9bd5 40%,#47518b 100%)}'+
+      '.ww-card-front.scene-default{background:radial-gradient(circle at 50% 32%,#fff0b2 0,#9b8bd0 40%,#4c477f 100%)}'+
+      '.ww-card-art{z-index:1;display:grid;place-items:center;width:clamp(76px,8vw,112px);height:clamp(76px,8vw,112px);margin:0 auto clamp(10px,1.3vw,18px);border:1px solid rgba(255,255,255,.65);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,.18));font-size:clamp(40px,4.4vw,62px);box-shadow:0 0 22px rgba(255,238,179,.65)}'+
+      '.ww-card-front b{z-index:1;display:block;font-size:clamp(15px,1.6vw,23px);line-height:1.32;color:#fffdf5;text-shadow:0 2px 6px rgba(40,25,70,.55);word-break:keep-all}'+
+      '.ww-card-front small{z-index:1;display:block;margin-top:clamp(6px,.8vw,10px);font-size:clamp(11px,1.05vw,15px);line-height:1.4;color:#fff8e5;text-shadow:0 1px 4px rgba(40,25,70,.55);word-break:keep-all}'+
+      '.ww-card-front .ww-card-number{position:absolute;top:clamp(10px,1.2vw,16px);left:0;right:0;margin:0;font-size:clamp(9px,.9vw,12px);letter-spacing:2px;color:rgba(255,255,255,.85)}'+
+      '.ww-cost{white-space:nowrap}'+
+      '.ww-option.is-revealed{filter:drop-shadow(0 0 10px rgba(255,215,117,.8))}'+
+      '.ww-option:disabled{cursor:default}'+
+      '.ww-option.is-auto-revealing{z-index:3;animation:wwCardLift .9s ease both}'+
+      '.ww-sparkles{position:absolute;z-index:5;inset:-12px;pointer-events:none;opacity:0}.ww-sparkles i{position:absolute;color:#fff3ad;font-style:normal;font-size:19px;text-shadow:0 0 8px #fff,0 0 16px #ffd45e;animation:wwSparkle .9s ease-out both}.ww-sparkles i:nth-child(1){left:8%;top:22%;animation-delay:0s}.ww-sparkles i:nth-child(2){right:7%;top:34%;font-size:24px;animation-delay:.08s}.ww-sparkles i:nth-child(3){left:20%;bottom:15%;font-size:15px;animation-delay:.16s}.ww-sparkles i:nth-child(4){right:17%;bottom:12%;font-size:17px;animation-delay:.22s}.ww-sparkles i:nth-child(5){left:47%;top:4%;font-size:14px;animation-delay:.12s}.ww-option.is-revealed .ww-sparkles{opacity:1}@keyframes wwSparkle{0%{transform:scale(.2) rotate(0);opacity:0}35%{transform:scale(1.25) rotate(80deg);opacity:1}100%{transform:translateY(-16px) scale(.35) rotate(160deg);opacity:0}}@keyframes wwCardLift{0%{transform:translateY(7px) scale(.97)}45%{transform:translateY(-7px) scale(1.035)}100%{transform:none}}'+
+      '.ww-option.is-picked{transform:translateY(-4px) scale(1.03);filter:drop-shadow(0 12px 20px rgba(120,85,20,.45)) drop-shadow(0 0 18px rgba(255,214,128,.9))}'+
+      '.ww-option.is-picked::after{content:"";position:absolute;inset:-5px;border:3px solid #f3c95b;border-radius:calc(clamp(16px,1.5vw,22px) + 5px);box-shadow:0 0 20px rgba(255,205,90,.8),inset 0 0 14px rgba(255,232,160,.6);pointer-events:none}'+
+      '.ww-option.is-picked::before{content:"✓";position:absolute;z-index:6;top:-10px;right:-7px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(140deg,#8a6ad8,#c79a2c);color:#fffdf3;font-size:16px;font-weight:900;box-shadow:0 3px 9px rgba(60,40,120,.45)}'+
       '.ww-option.is-picked .ww-card-front{border-color:#ffe6a2}'+
-      '.ww-confirm{display:block;width:100%;margin:15px 0 2px;padding:14px 16px;border:0;border-radius:16px;background:linear-gradient(100deg,#6c4fc6 0,#8f63d6 45%,#b58fd9 63%,#b8860b 100%);color:#fffaf0;font-size:14px;font-weight:800;letter-spacing:.2px;line-height:1.35;box-shadow:0 8px 20px rgba(90,60,160,.3);transition:transform .15s ease,box-shadow .2s ease}'+
-      '.ww-confirm:active:not(:disabled){transform:translateY(1px) scale(.99);box-shadow:0 4px 12px rgba(90,60,160,.26)}'+
-      '.ww-confirm:disabled{background:#e7e2f3;color:#a49dbc;box-shadow:none;cursor:default}'+
-      '@media(max-width:420px){.ww-option{height:190px}.ww-card-logo-mark{width:42px;height:42px;font-size:23px}.ww-picker{padding-left:9px;padding-right:9px}}';
+      '.ww-reset{flex:0 0 auto;border:1px solid #ded5f6;border-radius:11px;background:#fff;color:#65559c;padding:8px 10px;font-size:11px;font-weight:700}.ww-reset:active{background:#f1edff}'+
+      '.ww-flight{animation:wwFly .7s cubic-bezier(.2,.8,.2,1) both}@keyframes wwFly{0%{transform:translateY(18px) scale(.8);opacity:0}65%{transform:translateY(-5px) scale(1.06);opacity:1}100%{transform:none;opacity:1}}'+
+      /* ── 좁은 화면: 카드를 세로로 쌓고 가로형 큰 카드로 ── */
+      '@media(max-width:600px){'+
+        '.ww-dialog{padding:20px 14px 18px;border-radius:22px;max-height:calc(100% - 2px)}'+
+        '.ww-dialog h3{padding:0 30px;font-size:19px}'+
+        '.ww-lead{margin:6px 0 14px;font-size:12.5px;padding:0 4px}'+
+        '.ww-options{grid-template-columns:1fr;gap:11px;perspective:none}'+
+        '.ww-option{height:116px;border-radius:18px;box-shadow:0 8px 18px rgba(39,27,86,.2)}'+
+        '.ww-card-inner{transition-duration:.6s}'+
+        '.ww-card-face{border-radius:18px;flex-direction:row;justify-content:flex-start;padding:12px 16px;text-align:left}'+
+        '.ww-card-front{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art title" "art detail";align-content:center;align-items:center;column-gap:14px;row-gap:3px}'+
+        '.ww-card-front:before{inset:6px;border-radius:13px}'+
+        '.ww-card-art{grid-area:art;width:70px;height:70px;margin:0;font-size:38px;align-self:center}'+
+        '.ww-card-front b{grid-area:title;font-size:18px;line-height:1.25;align-self:end}'+
+        '.ww-card-front small{grid-area:detail;margin:0;font-size:12.5px;line-height:1.35;align-self:start}'+
+        '.ww-card-front .ww-card-number{display:none}'+
+        '.ww-card-back{justify-content:space-between;padding:0 18px;gap:10px}'+
+        '.ww-card-back:before,.ww-card-back:after{display:none}'+
+        '.ww-card-logo{flex-direction:row;gap:11px;padding:0;align-items:center}'+
+        '.ww-card-logo-mark{width:46px;height:46px;font-size:24px}'+
+        '.ww-card-logo strong{font-size:15px}'+
+        '.ww-card-logo small{display:none}'+
+        '.ww-tip{font-size:11px;margin-top:12px}'+
+        '.ww-banner{flex-wrap:wrap;row-gap:9px;padding:11px 12px}'+
+        '.ww-banner b{flex:1 1 100%;order:1;font-size:12.5px}'+
+        '.ww-banner .ww-banner-icon{order:0}'+
+        '.ww-banner button{order:2;width:100%;padding:12px 10px;font-size:13px}'+
+        '.ww-goal{gap:9px;padding:11px 12px}'+
+        '.ww-goal .ww-icon{font-size:22px}'+
+        '.ww-goal strong{font-size:13.5px;line-height:1.3}'+
+        '.ww-goal small{font-size:10.5px}'+
+        '.ww-reset{padding:7px 9px;font-size:10.5px;white-space:nowrap}'+
+      '}'+
+      '@media(max-width:380px){.ww-card-art{width:54px;height:54px;font-size:29px}.ww-card-front b{font-size:15.5px}}';
     document.head.appendChild(st);
   }
+  function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
   function ensureUI(){
     ensureStyle();
     var map=document.getElementById('starMap');
     var board=document.querySelector('.board-card')||(map&&map.parentNode);
     var goal=document.getElementById('weeklyWishGoal');
     if(!goal){
-      goal=document.createElement('div');goal.id='weeklyWishGoal';goal.className='ww-goal';goal.hidden=true;
+      goal=el('div','ww-goal');goal.id='weeklyWishGoal';goal.hidden=true;
       goal.innerHTML='<span class="ww-icon" aria-hidden="true">🌠</span><span class="ww-goal-main"><strong id="weeklyWishGoalTitle">이번 주 소원</strong><small id="weeklyWishGoalProgress">별을 모아 소원을 이루자!</small></span><button type="button" class="ww-reset" id="weeklyWishReset">다시 고르기</button>';
       if(board)board.insertBefore(goal,board.firstChild);
       goal.querySelector('#weeklyWishReset').addEventListener('click',resetChoice);
     }
-    var picker=document.getElementById('weeklyWishPicker');
-    if(!picker){
-      picker=document.createElement('section');picker.id='weeklyWishPicker';picker.className='ww-picker';picker.hidden=true;
-      picker.innerHTML='<h3>🌠 이번 주에는 어떤 소원을 이룰까?</h3><p>카드가 모두 열리면 마음에 드는 한 장을 누르고, 아래 버튼으로 확정해 주세요.</p><div class="ww-options" id="wwOptions"></div><button type="button" class="ww-confirm" id="wwConfirm" disabled>소원을 선택해 주세요</button>';
-      if(board)board.insertBefore(picker,board.firstChild);
+    var banner=document.getElementById('weeklyWishBanner');
+    if(!banner){
+      banner=el('div','ww-banner');banner.id='weeklyWishBanner';banner.hidden=true;
+      banner.innerHTML='<span class="ww-banner-icon" aria-hidden="true">🌠</span><b>이번 주 소원 카드를 골라 주세요</b><button type="button" id="weeklyWishOpen">이번 주 소원 카드 고르기</button>';
+      if(board)board.insertBefore(banner,goal.nextSibling);
+      banner.querySelector('#weeklyWishOpen').addEventListener('click',function(){
+        var cfg=settings(),wish=cfg&&cfg.weeklyWish;
+        var list=lastCandidates||(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates)?wish.candidates:null);
+        if(list&&list.length)openPicker(list);else alert('부모 앱에 이번 주 소원 후보가 저장되어 있지 않아요.');
+      });
     }
-    return {goal:goal,picker:picker};
+    var modal=document.getElementById('weeklyWishModal');
+    if(!modal){
+      modal=el('div','ww-modal');modal.id='weeklyWishModal';modal.hidden=true;
+      modal.innerHTML='<div class="ww-dialog" id="weeklyWishDialog" role="dialog" aria-modal="true" aria-labelledby="weeklyWishTitle" tabindex="-1">'+
+        '<button type="button" class="ww-close" id="weeklyWishClose" aria-label="닫기">×</button>'+
+        '<h3 id="weeklyWishTitle">🌠 별의 소원 카드</h3>'+
+        '<p class="ww-lead" id="weeklyWishLead">마음에 드는 카드를 누르면 이번 주 소원으로 바로 정해져요!</p>'+
+        '<div class="ww-options" id="wwOptions"></div>'+
+        '<p class="ww-tip">카드는 저절로 열려요 · 열린 카드를 한 번 누르면 바로 결정!</p>'+
+        '</div>';
+      document.body.appendChild(modal);
+      modal.querySelector('#weeklyWishClose').addEventListener('click',function(){closePicker();});
+      modal.addEventListener('click',function(e){if(e.target===modal)closePicker();});
+      document.addEventListener('keydown',function(e){
+        if(e.key==='Escape'&&!modal.hidden){e.preventDefault();closePicker();}
+      });
+    }
+    return {goal:goal,banner:banner,modal:modal,dialog:document.getElementById('weeklyWishDialog')};
+  }
+  function closePicker(){
+    var ui=ensureUI();
+    openToken++;                       /* 열려 있던 자동 뒤집기 타이머를 멈춘다 */
+    ui.modal.hidden=true;
+    document.body.classList.remove('ww-lock');
+    if(!selected&&isBoardOpen()){ui.banner.hidden=false;}
+    pickerShown=true;                  /* 확인 없이 닫았을 때 3초마다 다시 열지 않는다 */
   }
   function renderGoal(choice){
     var ui=ensureUI();
-    if(!choice){ui.goal.hidden=true;return;}
-    ui.goal.hidden=false;ui.picker.hidden=true;
+    if(!choice){
+      ui.goal.hidden=true;
+      ui.banner.hidden=!(ui.modal.hidden&&isBoardOpen());
+      return;
+    }
+    ui.goal.hidden=false;ui.modal.hidden=true;ui.banner.hidden=true;
+    document.body.classList.remove('ww-lock');
     document.getElementById('weeklyWishGoalTitle').textContent=(choice.emoji||'🌟')+' 이번 주 소원: '+choice.title;
     var count=document.getElementById('boardCount');
     var progress=count?String(count.textContent||'').trim():'0 / 14칸';
@@ -76,57 +194,76 @@
     if(/책|그림책|동화|읽/.test(t))return 'story';
     return 'default';
   }
+  function buildCard(c,index){
+    var b=el('button','ww-option');b.type='button';b.setAttribute('aria-label','별별 탐험대 소원 카드 '+(index+1));
+    var inner=el('span','ww-card-inner');
+    var back=el('span','ww-card-face ww-card-back');
+    var logo=el('span','ww-card-logo');
+    var mark=el('span','ww-card-logo-mark','✦');
+    var brand=el('strong',null,'별별 탐험대');
+    var subbrand=el('small',null,'STAR EXPLORERS');
+    logo.appendChild(mark);logo.appendChild(brand);logo.appendChild(subbrand);back.appendChild(logo);
+    var front=el('span','ww-card-face ww-card-front scene-'+sceneFor(c));
+    var number=el('small','ww-card-number','WISH CARD 0'+(index+1));
+    var art=el('span','ww-card-art',c.emoji||'🌟');
+    var title=el('b',null,c.title);
+    var detail=el('small',null,null);
+    detail.appendChild(document.createTextNode((c.detail||'별빛으로 이루는 작은 소원')+' · '));
+    var cost=el('span','ww-cost',c.cost||'무료');detail.appendChild(cost);
+    front.appendChild(number);front.appendChild(art);front.appendChild(title);front.appendChild(detail);
+    inner.appendChild(back);inner.appendChild(front);b.appendChild(inner);
+    var sparkles=el('span','ww-sparkles');sparkles.setAttribute('aria-hidden','true');
+    ['✦','✧','✦','✧','✦'].forEach(function(symbol){var star=el('i',null,symbol);sparkles.appendChild(star);});
+    b.appendChild(sparkles);
+    b.setAttribute('aria-pressed','false');
+    b.__wishCandidate=c;
+    return b;
+  }
+  /* 카드를 한 번 누르면: 아직 안 열렸으면 먼저 열고, 열려 있으면 그 소원으로 바로 확정 */
+  function tapCard(card,c){
+    if(picking||card.disabled)return;
+    if(!card.classList.contains('is-revealed')){
+      card.classList.add('is-revealed');
+      if(isBoardOpen())speak('카드를 열었어! 한 번 더 누르면 이 소원으로 정해져.');
+      return;
+    }
+    picking=true;
+    var ui=ensureUI(),box=document.getElementById('wwOptions');
+    openToken++;                                   /* 자동 뒤집기 타이머 정지 */
+    Array.prototype.forEach.call(box.children,function(other){other.disabled=true;other.classList.remove('is-picked');other.setAttribute('aria-pressed','false');});
+    card.classList.add('is-picked','is-revealed');card.setAttribute('aria-pressed','true');
+    speak('좋아! '+c.title+' 소원으로 정했어!');
+    var choice={weekKey:currentWeek,id:c.id,title:c.title,emoji:c.emoji||'🌟',detail:c.detail||'',cost:c.cost||'무료',selectedAt:Date.now()};
+    save(choice);selected=choice;pickerShown=false;          /* 로컬·가족 동기화에 바로 저장 */
+    window.setTimeout(function(){
+      picking=false;
+      renderGoal(choice);
+      var goal=ui.goal;goal.classList.remove('ww-flight');void goal.offsetWidth;goal.classList.add('ww-flight');
+    },620);
+  }
   function openPicker(candidates){
     var token=++openToken;   /* 카드를 다시 열거나 탭을 옮기면 이전 자동 뒤집기 타이머는 무효가 된다 */
-    var ui=ensureUI(),box=document.getElementById('wwOptions');box.innerHTML='';
-    ui.picker.querySelector('h3').textContent='🌠 별의 소원 카드';
-    ui.picker.querySelector('p').textContent='카드가 모두 열리면 마음에 드는 한 장을 누르고, 아래 버튼으로 확정해 주세요!';
-    var pendingChoice=null,confirmBtn=document.getElementById('wwConfirm');
-    confirmBtn.disabled=true;confirmBtn.textContent='소원을 선택해 주세요';
-    candidates.slice(0,3).forEach(function(c,index){
-      var b=document.createElement('button');b.type='button';b.className='ww-option';b.setAttribute('aria-label','별별 탐험대 소원 카드 '+(index+1));
-      var inner=document.createElement('span');inner.className='ww-card-inner';
-      var back=document.createElement('span');back.className='ww-card-face ww-card-back';
-      var logo=document.createElement('span');logo.className='ww-card-logo';
-      var mark=document.createElement('span');mark.className='ww-card-logo-mark';mark.textContent='✦';
-      var brand=document.createElement('strong');brand.textContent='별별 탐험대';
-      var subbrand=document.createElement('small');subbrand.textContent='STAR EXPLORERS';
-      logo.appendChild(mark);logo.appendChild(brand);logo.appendChild(subbrand);back.appendChild(logo);
-      var front=document.createElement('span');front.className='ww-card-face ww-card-front scene-'+sceneFor(c);
-      var number=document.createElement('small');number.className='ww-card-number';number.textContent='WISH CARD 0'+(index+1);
-      var art=document.createElement('span');art.className='ww-card-art';art.textContent=c.emoji||'🌟';
-      var title=document.createElement('b');title.textContent=c.title;
-      var detail=document.createElement('small');detail.textContent=(c.detail||'별빛으로 이루는 작은 소원')+' · '+(c.cost||'무료');
-      front.appendChild(number);front.appendChild(art);front.appendChild(title);front.appendChild(detail);
-      inner.appendChild(back);inner.appendChild(front);b.appendChild(inner);
-      var sparkles=document.createElement('span');sparkles.className='ww-sparkles';sparkles.setAttribute('aria-hidden','true');
-      ['✦','✧','✦','✧','✦'].forEach(function(symbol){var star=document.createElement('i');star.textContent=symbol;sparkles.appendChild(star);});b.appendChild(sparkles);
-      b.setAttribute('aria-pressed','false');
-      b.addEventListener('click',function(){
-        if(b.disabled||!b.classList.contains('is-revealed'))return;
-        Array.prototype.forEach.call(box.children,function(other){other.classList.remove('is-picked');other.setAttribute('aria-pressed','false');});
-        b.classList.add('is-picked');b.setAttribute('aria-pressed','true');
-        pendingChoice=c;confirmBtn.disabled=false;confirmBtn.textContent='✨ '+c.title+' 소원으로 결정하기';
-      });
-      box.appendChild(b);
+    var ui=ensureUI(),box=document.getElementById('wwOptions');
+    lastCandidates=candidates.slice(0,3);
+    pickerShown=true;          /* 3초마다 도는 refresh 가 같은 카드를 새로 열지 않게 */
+    box.innerHTML='';
+    ui.modal.hidden=false;ui.banner.hidden=true;ui.goal.hidden=true;
+    document.body.classList.add('ww-lock');
+    var lead=document.getElementById('weeklyWishLead');
+    if(lead)lead.textContent='마음에 드는 카드를 누르면 이번 주 소원으로 바로 정해져요!';
+    lastCandidates.forEach(function(c,index){box.appendChild(buildCard(c,index));});
+    Array.prototype.forEach.call(box.children,function(card){
+      card.addEventListener('click',function(){tapCard(card,card.__wishCandidate);});
     });
-    confirmBtn.onclick=function(){
-      if(!pendingChoice)return;
-      var choice={weekKey:currentWeek,id:pendingChoice.id,title:pendingChoice.title,emoji:pendingChoice.emoji||'🌟',detail:pendingChoice.detail||'',cost:pendingChoice.cost||'무료',selectedAt:Date.now()};
-      Array.prototype.forEach.call(box.children,function(other){other.disabled=true;});
-      confirmBtn.disabled=true;confirmBtn.textContent='소원을 정했어요!';
-      save(choice);selected=choice;renderGoal(choice);
-      ui.goal.classList.remove('ww-flight');void ui.goal.offsetWidth;ui.goal.classList.add('ww-flight');
-      speak('좋아! '+choice.title+' 소원을 골랐구나. 별을 모아 보자!');
-    };
-    ui.goal.hidden=true;ui.picker.hidden=false;
+    var dlg=ui.dialog;
+    if(dlg)window.setTimeout(function(){try{dlg.scrollTop=0;dlg.focus({preventScroll:true});}catch(e){}},30);
     var cards=Array.prototype.slice.call(box.children);
     cards.forEach(function(card,index){
       window.setTimeout(function(){
         if(token!==openToken)return;                 /* 더 새로운 카드 세트가 열렸다 */
         if(!document.body.contains(card))return;     /* 이미 치워진 카드 */
         if(card.disabled)return;                     /* 이미 소원을 확정했다 */
-        if(ui.picker.hidden)return;                  /* 고르기 화면이 닫혔다 */
+        if(ui.modal.hidden)return;                   /* 팝업이 닫혔다 */
         var speakNow=isBoardOpen();                  /* 다른 탭에 있으면 소리 없이 열어 둔다 */
         card.classList.add('is-auto-revealing','is-revealed');
         if(speakNow)speak(index===0?'첫 번째 별빛 카드가 열립니다!':index===1?'두 번째 별빛 카드!':'마지막 별빛 카드!');
@@ -141,19 +278,23 @@
     var cleared={weekKey:currentWeek,clearedAt:Date.now()};
     openToken++;   /* 열려 있던 카드의 자동 뒤집기 타이머를 멈춘다 */
     selected=null;save(cleared);pickerShown=false;
-    var ui=ensureUI();ui.goal.hidden=true;ui.picker.hidden=true;
+    var ui=ensureUI();ui.goal.hidden=true;ui.banner.hidden=true;
     var cfg=settings(),wish=cfg&&cfg.weeklyWish;
     if(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates)&&wish.candidates.length){pickerShown=true;openPicker(wish.candidates);}
     else alert('부모 앱에 이번 주 소원 후보가 저장되어 있지 않아요.');
   }
   function maybePrompt(){
+    if(picking)return;
     var cfg=settings(),wish=cfg&&cfg.weeklyWish;
     if(!wish||wish.weekKey!==currentWeek||!Array.isArray(wish.candidates)||!wish.candidates.length)return;
     if(!selected)selected=load();
     if(selected){renderGoal(selected);return;}
-    if(isBoardOpen()&&!pickerShown){openPicker(wish.candidates);pickerShown=true;}
+    if(!isBoardOpen())return;
+    if(!pickerShown){openPicker(wish.candidates);pickerShown=true;}   /* 별 지도에 들어오면 가운데 큰 팝업으로 */
+    else {var ui=ensureUI();ui.banner.hidden=!ui.modal.hidden;}       /* 닫았으면 배너로 다시 열 수 있게 */
   }
   function refresh(){
+    if(picking)return;
     if(currentWeek!==weekKey()){currentWeek=weekKey();selected=load();pickerShown=false;}
     if(selected)renderGoal(selected);
     maybePrompt();
@@ -161,8 +302,15 @@
   function start(){
     currentWeek=weekKey();selected=load();ensureUI();if(selected)renderGoal(selected);
     document.addEventListener('click',function(e){
-      var t=e.target.closest&&e.target.closest('.tabbar .tab[data-tab="board"]');
-      if(t){pickerShown=false;setTimeout(refresh,180);}
+      var t=e.target.closest&&e.target.closest('.tabbar .tab');
+      if(!t)return;
+      var name=t.getAttribute('data-tab');
+      var ui=ensureUI();
+      if(name==='board'){
+        pickerShown=false;
+        window.setTimeout(function(){
+          if(!selected&&ui.modal.hidden){var cfg=settings(),wish=cfg&&cfg.weeklyWish;if(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates)&&wish.candidates.length)openPicker(wish.candidates);else if(!selected)ui.banner.hidden=false;}        },180);
+      }else if(!ui.modal.hidden){closePicker();ui.banner.hidden=true;}
     });
     var count=document.getElementById('boardCount');
     if(count&&window.MutationObserver)new MutationObserver(function(){if(selected)renderGoal(selected);}).observe(count,{childList:true,characterData:true,subtree:true});
@@ -173,6 +321,7 @@
   window.ByeolWeeklyWish={
     onBoardComplete:function(){if(!selected)return false;selected.completedAt=Date.now();save(selected);renderGoal(selected);return true;},
     current:function(){return selected;},
+    open:function(){var cfg=settings(),wish=cfg&&cfg.weeklyWish;if(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates)&&wish.candidates.length)openPicker(wish.candidates);},
     reset:resetChoice
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();

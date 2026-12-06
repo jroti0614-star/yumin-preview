@@ -2204,7 +2204,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   #panelHome{display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 154px);min-height:520px}
   #panelHome .v2-homecar{flex:0 0 auto;margin:0}
   /* 상단 전폭 시계 배너 — 날짜 · 큰 시간 · 격려 문구가 가로로 이어진다 */
-  #panelHome .home-welcome-wide{flex:0 0 auto;display:flex;align-items:center;gap:22px;padding:12px 22px;border-radius:22px}
+  #panelHome .home-welcome-wide{flex:0 0 auto;display:flex;align-items:flex-start;gap:22px;padding:12px 22px 74px;border-radius:22px}
   #panelHome .home-welcome-wide .hw-body{display:flex;align-items:center;gap:20px;flex:1 1 auto;min-width:0;flex-wrap:wrap}
   #panelHome .home-welcome-wide .hw-date{min-width:0;white-space:nowrap}
   #panelHome .home-welcome-wide .hw-clock{line-height:1}
@@ -2272,6 +2272,9 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 .dorae-yard{position:relative;pointer-events:none;z-index:2}
 .dorae-yard.as-strip{height:92px;margin:0 2px 10px}
 .dorae-yard.in-card{position:absolute;right:78px;bottom:4px;width:44%;height:100px;margin:0}
+/* 2026-12-06 · 시계 배너(전폭) 아래쪽 가로 트랙을 도래가 걷는다 */
+#homeWelcome{position:relative;overflow:hidden}
+.dorae-yard.on-clock{position:absolute;left:14px;right:14px;bottom:2px;width:auto;height:62px;margin:0}
 .dorae-walker{position:absolute;left:0;bottom:0;width:80px;height:100%;padding:0;border:0;background:none;
   pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   z-index:1;will-change:transform}
@@ -13733,18 +13736,20 @@ var ART_ORDER = [
     return true;
   }
 
-  /* 태블릿: 출동 차량 카드의 빈 오른쪽 바닥에서 걷고, 좁은 화면: 카드 아래 마당에서 걷는다 */
+  /* 태블릿: 상단 전폭 시계 배너의 아래쪽 트랙에서 걷고, 좁은 화면: 카드 아래 마당에서 걷는다.
+     (2026-12-06 · 옛 '나의 출동 차량' 카드가 없어져 시계 배너 위를 걷도록 옮겼다) */
   function place() {
     if (!yard) return;
-    var card = document.getElementById('v2HomeCar');
+    var clock = document.getElementById('homeWelcome');
     var wide = false;
     try { wide = window.matchMedia('(min-width:760px)').matches; } catch (e) {}
-    if (wide && card) {
-      if (yard.parentNode !== card) card.appendChild(yard);
-      yard.className = 'dorae-yard in-card';
+    var clockVisible = clock && clock.offsetParent !== null;
+    if (wide && clockVisible) {
+      if (yard.parentNode !== clock) clock.appendChild(yard);
+      yard.className = 'dorae-yard on-clock';
       mode = 'card';
     } else {
-      var base = card && card.parentNode ? card : document.querySelector('#panelHome .home-dash');
+      var base = document.querySelector('#panelHome .home-dash');
       if (base && base.parentNode && base.nextSibling !== yard) base.parentNode.insertBefore(yard, base.nextSibling);
       yard.className = 'dorae-yard as-strip';
       mode = 'strip';

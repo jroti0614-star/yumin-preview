@@ -5738,13 +5738,20 @@ var ART_ORDER = [
 
   function checkMapComplete() {
     if (state.placed < CONFIG.stickerGoal) return false;
-    state.tickets += 1;
+    var wishDone = false;
+    try { wishDone = !!(window.ByeolWeeklyWish && window.ByeolWeeklyWish.onBoardComplete()); } catch (e) {}
+    if (!wishDone) state.tickets += 1;
     state.placed = 0;
     saveState();
     renderAll();
     setTimeout(function () {
-      showCelebrate('🎟️', '별 지도 완주!', '14칸을 다 채워 소원 쿠폰 1장을 받았어요! 새 별 지도를 시작해요.', true);
-      speak('와! 별 지도를 다 채웠어요! 소원 쿠폰 한 장을 받았어요!');
+      if (wishDone) {
+        showCelebrate('🌠', '이번 주 소원 달성!', '별 14개를 모두 모았어요! 부모님과 함께 소원을 이뤄 봐요!', true);
+        speak('축하해요! 이번 주 소원을 달성했어요! 부모님과 함께 소원을 이뤄 봐요!');
+      } else {
+        showCelebrate('🎟️', '별 지도 완주!', '14칸을 다 채워 소원 쿠폰 1장을 받았어요! 새 별 지도를 시작해요.', true);
+        speak('와! 별 지도를 다 채웠어요! 소원 쿠폰 한 장을 받았어요!');
+      }
     }, 500);
     return true;
   }

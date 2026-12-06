@@ -1320,7 +1320,8 @@
          이미 받아 null이 된 선물을 예전 서버 값으로 되살리지 않는다(선물이 계속 주던 버그). */
       gift: newer.gift !== undefined ? (newer.gift || null) : null,
       lastGiftAt: Math.max(num(local.lastGiftAt, 0), num(remote.lastGiftAt, 0)),
-      reward: mergeReward(local.reward, remote.reward)
+      reward: mergeReward(local.reward, remote.reward),
+      weeklyWish: (function(){ var a=local.weeklyWish,b=remote.weeklyWish; if(!a)return b||null; if(!b)return a; return (Number(b.completedAt||b.selectedAt||0)>Number(a.completedAt||a.selectedAt||0))?b:a; })()
     };
     if (dead.length) book.requestsDeleted = dead;   /* 부모가 지운 약속·쿠폰 기록(되살아나지 않게) */
     /* 보호자가 '모은 별 초기화'를 누른 시각 — 다음 병합에서도 초기화가 유지되게 함께 넘긴다 */

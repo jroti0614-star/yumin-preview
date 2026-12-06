@@ -1,11 +1,11 @@
 {
-  "versionCode": 38,
-  "versionName": "0.9.29",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.29-debug.apk",
-  "sha256": "ee59093a72e48c178d7385c95e4d93c09dcac522850852f986e876858f5b5707",
-  "sizeBytes": 18975597,
-  "publishedAt": "2026-12-05T10:30:00+09:00",
-  "notes": "🎨 앱 아이콘을 새 로고(별똥별 궤적 · 강아지, 딥네이비)로 바꿨어요. 태블릿 홈 화면·앱 서랍의 아이콘과 부모님 폰 아이콘이 같은 그림으로 맞춰져요. 배경은 아이콘과 같은 딥네이비라 동그라미·둥근 사각형 어떤 모양으로 잘려도 별똥별과 강아지가 다 보여요. 부모님 앱은 홈 화면에 추가하면 새 아이콘과 함께 앱처럼 열려요. · versionCode 38 / versionName 0.9.29",
+  "versionCode": 39,
+  "versionName": "0.9.30",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.30-debug.apk",
+  "sha256": "16d75dedd1673d779f8bc8e76f69a821797c7fa55aa0fea2229abe7f32168fba",
+  "sizeBytes": 18996289,
+  "publishedAt": "2026-12-06T09:02:00+09:00",
+  "notes": "👀 눈 보호가 '별별 탐험대 + 연결한 학습 앱 + 보상 앱' 앞에서만 동작해요(다른 앱을 쓸 때는 쉼). 태블릿 보호자 설정에서 눈 보호를 바로 켜고 끌 수 있고, 부모님 폰 설정과 함께 맞춰져요. 외부 학습 앱 5분 보상은 이제 학습 칸에서 열면 확실히 시간이 쌓여요. 앱 서랍은 없애고 보호자 설정에 '설치된 앱 관리 · 삭제'를 넣었어요. 별이 저절로 0이 되던 버그를 고쳤고, 보호자가 '모은 별 초기화'를 직접 누를 수 있어요. 오늘의·이번 주 미션은 홈에서 바로 보여요. 배경은 연한 민트·파스텔 하늘 톤으로 바꿨어요. · versionCode 39 / versionName 0.9.30",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.29-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.30-debug.apk"
 }

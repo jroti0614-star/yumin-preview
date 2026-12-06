@@ -210,6 +210,20 @@
       .v2-empty{color:#8c87a1;font-size:12px;padding:10px 0}
 
       /* ── 홈 미니카 카드 ─────────────────────────── */
+      /* 2026-12-06 · 차고 서브탭(꾸미기 / 변신 자동차) */
+      .v2-subtabs{display:flex;gap:8px;margin:0 0 14px;padding:4px;border-radius:16px;background:#ffffffb8;border:1px solid #e6e0f7;width:100%}
+      .v2-subtab{flex:1 1 0;border:0;background:transparent;border-radius:12px;padding:10px 8px;font-family:var(--display);font-size:14px;color:#6b6488;cursor:pointer}
+      .v2-subtab.on{background:#6a4bf5;color:#fff;box-shadow:0 6px 16px #6a4bf533}
+      .v2-morph{width:100%}
+      .v2-morph-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+      .v2-morph-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px 12px;border-radius:20px;border:2px solid #e9e4f7;background:linear-gradient(180deg,#fff,#fbf9ff);cursor:pointer;text-align:center}
+      .v2-morph-card.on{border-color:#7d6cf0;background:linear-gradient(180deg,#f4f0ff,#fff);box-shadow:0 6px 18px #7d6cf026}
+      .v2-morph-card.locked{opacity:.62}
+      .v2-morph-art{display:block;width:100%;height:120px;border-radius:14px;overflow:hidden;background:#f6f4ff;display:flex;align-items:center;justify-content:center}
+      .v2-morph-art img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+      .v2-morph-card b{font-size:13.5px;color:#3b3560;line-height:1.2}
+      .v2-morph-state{font-size:11.5px;font-weight:800;color:#6a4bf5;background:#f1ecff;border-radius:99px;padding:3px 9px}
+      .v2-morph-card.on .v2-morph-state{background:#e7f8ef;color:#1e7a4d}
       .v2-homecar{display:flex;align-items:center;gap:14px;padding:10px 16px;margin:0 0 14px;border:1px solid #dfe7fb;border-radius:20px;background:linear-gradient(120deg,#eef5ff,#fff8e9);cursor:pointer;text-align:left;width:100%;color:#302b55}
       .v2-homecar-art{flex:0 0 clamp(120px,26%,230px);min-width:0}
       .v2-homecar-art .v2-mini{width:100%}
@@ -867,6 +881,8 @@
     var cats = document.getElementById('v2Cats');
     if (!list || !cats) return;
     var tab = extra.garageTab && CAT_LABEL[extra.garageTab] ? extra.garageTab : 'paint';
+    /* '진화'는 '변신 자동차' 화면으로 옮겼다 — 꾸미기 탭에서는 보여 주지 않는다 */
+    if (tab === 'police') tab = 'paint';
     var stageEl = document.getElementById('v2Stage');
     if (stageEl) stageEl.setAttribute('data-cat', tab);
     ensureCar();
@@ -875,7 +891,7 @@
     var list_ = carOptions()[tab] || [];
     var sig = tab + '|' + (s.police || 'patrol') + '|' + extra.car.owned.join(',') + '|' + JSON.stringify(s) + '|' + (p ? p.type + ':' + p.value : '') + '|' + ticketBalance() + '|lv' + levelNow();
     if (cats.dataset.sig !== tab) {
-      cats.innerHTML = CAT_ORDER.map(function(cat){
+      cats.innerHTML = CAT_ORDER.filter(function(cat){ return cat !== 'police'; }).map(function(cat){
         return '<button type="button" class="v2-cat' + (cat === tab ? ' on' : '') + '" data-cat="' + cat + '"><span aria-hidden="true">' + CAT_ICON[cat] + '</span>' + CAT_LABEL[cat] + '</button>';
       }).join('');
       cats.dataset.sig = tab;
@@ -1035,6 +1051,55 @@
     document.addEventListener('pointercancel', onPointerCancel);
   }
 
+  /* ── 변신 자동차 화면 (2026-12-06) ───────────────────
+     진화(순찰차 → 특수 경찰차 → 변신 로봇)만 모아 보여 준다.
+     꾸미기(색·바퀴·스티커·경광등·장비·대원·배경)와 섞이지 않게 별도 화면이다. */
+  var garageSub = 'deco';
+  function morphCards() {
+    var s = equippedCar();
+    var cur = s.police || 'patrol';
+    return carOptions().police.map(function (it) {
+      var owned = isCarItemOwned('police', it) || it.id === 'patrol';
+      var locked = isLevelLocked('police', it);
+      var on = cur === it.id;
+      var T = function (k, fb, v) {
+        try { if (window.ByeolI18n && typeof window.ByeolI18n.t === 'function') return ByeolI18n.t(k, v); } catch (e) {}
+        return fb;
+      };
+      var state = on ? T('kid.garage.morphUsing', '사용 중')
+        : (locked ? T('kid.garage.morphFrom', 'Lv.' + it.unlockLevel + '부터', { lv: it.unlockLevel })
+          : (owned ? T('kid.garage.morphDo', '변신하기')
+            : '🎟️ ' + it.price + T('kid.garage.morphTickets', '장')));
+      return '<button type="button" class="v2-morph-card' + (on ? ' on' : '') + (locked ? ' locked' : '') + '"'
+        + ' data-morph="' + it.id + '"' + (on ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>'
+        + '<span class="v2-morph-art"><img src="' + thumb('police', it.id) + '" alt=""></span>'
+        + '<b>' + esc(it.label) + '</b>'
+        + '<span class="v2-morph-state">' + state + '</span>'
+        + '</button>';
+    }).join('');
+  }
+  function renderMorph() {
+    var list = document.getElementById('v2MorphList');
+    if (!list) return;
+    var html = morphCards();
+    if (list.innerHTML !== html) list.innerHTML = html;
+  }
+  function setGarageSub(name) {
+    garageSub = name === 'morph' ? 'morph' : 'deco';
+    var tabs = document.querySelectorAll('#v2SubTabs .v2-subtab');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-v2sub') === garageSub;
+      tabs[i].classList.toggle('on', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    var panes = document.querySelectorAll('#panelExplore [data-v2pane]');
+    for (var k = 0; k < panes.length; k++) {
+      panes[k].hidden = panes[k].getAttribute('data-v2pane') !== garageSub;
+    }
+    if (garageSub === 'morph') renderMorph();
+    else renderParts(true);
+  }
+
   function bindGarage() {
     var stage = document.getElementById('v2Stage');
     var list = document.getElementById('v2PartList');
@@ -1088,6 +1153,25 @@
         extra.garageTab = b.getAttribute('data-cat');
         saveExtra();
         renderParts(true);
+      });
+    }
+    var subTabs = document.getElementById('v2SubTabs');
+    if (subTabs && !subTabs.dataset.bound) {
+      subTabs.dataset.bound = '1';
+      subTabs.addEventListener('click', function (e) {
+        var b = e.target.closest('.v2-subtab');
+        if (!b) return;
+        setGarageSub(b.getAttribute('data-v2sub'));
+      });
+    }
+    var morphList = document.getElementById('v2MorphList');
+    if (morphList && !morphList.dataset.bound) {
+      morphList.dataset.bound = '1';
+      morphList.addEventListener('click', function (e) {
+        var card = e.target.closest('.v2-morph-card');
+        if (!card) return;
+        attachPart('police', card.getAttribute('data-morph'));
+        renderMorph();
       });
     }
     var snd = document.getElementById('v2Sound');
@@ -1250,7 +1334,16 @@
           <div><h2 data-i18n="kid.garage.title">🚓 나만의 차고</h2><p data-i18n="kid.garage.sub">부품 그림을 차에 톡 붙이고, 밖으로 끌어서 떼 보세요</p></div>
           <div class="v2-garage-tools"><strong class="v2-coupon" id="v2CouponBalance">🎟️ 소원 쿠폰 0장</strong><button type="button" class="v2-snd" id="v2Sound" aria-label="소리 켜기/끄기">🔊</button></div>
         </div>
-        <div class="v2-bench">
+        <!-- 2026-12-06 · 차고를 두 화면으로: 꾸미기(순찰차 파츠) · 변신 자동차(진화 차량) -->
+        <div class="v2-subtabs" id="v2SubTabs" role="tablist" aria-label="차고 화면">
+          <button type="button" class="v2-subtab on" data-v2sub="deco" role="tab" aria-selected="true" data-i18n="kid.garage.decoTab">차고 꾸미기</button>
+          <button type="button" class="v2-subtab" data-v2sub="morph" role="tab" aria-selected="false" data-i18n="kid.garage.morphTab">변신 자동차</button>
+        </div>
+        <div class="v2-morph" id="v2MorphPane" data-v2pane="morph" hidden>
+          <div class="v2-morph-list" id="v2MorphList"></div>
+          <p class="v2-hint" data-i18n="kid.garage.morphHint">변신 자동차를 고르면 차가 그 모습으로 바뀌어요. 색·바퀴·경광등은 '차고 꾸미기'에서 붙여요.</p>
+        </div>
+        <div class="v2-bench" data-v2pane="deco">
           <div class="v2-stage-col">
             <div class="v2-stage-wrap"><div class="v2-stage" id="v2Stage">${stageMarkup()}</div></div>
             <div class="v2-car-actions">
@@ -1301,6 +1394,7 @@
     ensureCar();
     renderCar();
     renderLevelChip();
+    if (garageSub === 'morph') renderMorph();
   }
 
   /* 차고 상단: 지금 레벨·칭호와 다음 칭호까지 남은 별

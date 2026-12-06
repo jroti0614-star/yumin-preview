@@ -142,6 +142,13 @@
       'kid.garage.sub': '부품 그림을 차에 톡 붙이고, 밖으로 끌어서 떼 보세요',
       'kid.garage.open': '차고 열기 ›',
       'kid.garage.desc': '내 차를 꾸며 보세요!',
+      'kid.garage.decoTab': '차고 꾸미기',
+      'kid.garage.morphTab': '변신 자동차',
+      'kid.garage.morphHint': '변신 자동차를 고르면 차가 그 모습으로 바뀌어요. 색·바퀴·경광등은 \'차고 꾸미기\'에서 붙여요.',
+      'kid.garage.morphUsing': '사용 중',
+      'kid.garage.morphDo': '변신하기',
+      'kid.garage.morphFrom': 'Lv.{lv}부터',
+      'kid.garage.morphTickets': '장',
 
       /* 부모님 폰 */
       'parent.headTitle': '별별 탐험대 · 부모님',
@@ -460,6 +467,13 @@
       'kid.garage.sub': 'Tap a part picture to put it on the car, or drag it out to take it off',
       'kid.garage.open': 'Open garage ›',
       'kid.garage.desc': 'Decorate your own car!',
+      'kid.garage.decoTab': 'Decorate garage',
+      'kid.garage.morphTab': 'Transforming cars',
+      'kid.garage.morphHint': 'Pick a transforming car and the car changes to it. Colors, wheels and lights are attached in Decorate garage.',
+      'kid.garage.morphUsing': 'In use',
+      'kid.garage.morphDo': 'Transform',
+      'kid.garage.morphFrom': 'From Lv.{lv}',
+      'kid.garage.morphTickets': ' tickets',
 
       /* parent phone */
       'parent.headTitle': 'Byeol Explorers · Parents',

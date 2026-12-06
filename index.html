@@ -2203,11 +2203,19 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 @media (min-width:900px){
   #panelHome{display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 154px);min-height:520px}
   #panelHome .v2-homecar{flex:0 0 auto;margin:0}
+  /* 상단 전폭 시계 배너 — 날짜 · 큰 시간 · 격려 문구가 가로로 이어진다 */
+  #panelHome .home-welcome-wide{flex:0 0 auto;display:flex;align-items:center;gap:22px;padding:12px 22px;border-radius:22px}
+  #panelHome .home-welcome-wide .hw-body{display:flex;align-items:center;gap:20px;flex:1 1 auto;min-width:0;flex-wrap:wrap}
+  #panelHome .home-welcome-wide .hw-date{min-width:0;white-space:nowrap}
+  #panelHome .home-welcome-wide .hw-clock{line-height:1}
+  #panelHome .home-welcome-wide .hw-greet{margin:0;min-width:0;flex:1 1 240px;font-size:clamp(13px,1.6vh,17px);line-height:1.4}
   #panelHome .home-dash{flex:1 1 auto;height:auto;min-height:0}
-  #panelHome .home-side{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
-  #panelHome .home-side::-webkit-scrollbar{display:none}
+  #panelHome .home-side{display:flex;flex-direction:column;gap:10px;overflow:hidden}
   #panelHome .home-side>*{flex:0 0 auto;min-height:auto;align-self:stretch}
-  #panelHome .home-side>.home-cheer{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+  #panelHome .home-side>.bk-level{margin:0}
+  #panelHome .home-side .bk-lv-next{display:none}
+  #panelHome #bkMissions{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  #panelHome .home-side>.home-cheer{display:none}
   #panelHome .home-foot{margin-top:0}
   #panelHome .home-foot .home-reward{flex:1 1 100%;margin-top:0}
   /* 레벨 줄은 한 줄로 줄여서 학습 앱 타일에 높이를 내준다 */
@@ -2560,6 +2568,16 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       <span class="gift-go">받기</span>
     </button>
 
+    <!-- 2026-12-06 · 시계 위젯은 상단 전폭 배너로 (옛 출동 차량 자리) -->
+    <section class="card home-welcome home-welcome-wide" id="homeWelcome">
+      <div class="hw-art" id="homeArt" aria-hidden="true">☀</div>
+      <div class="hw-body">
+        <span class="hw-date" id="homeDate">오늘</span>
+        <span class="hw-clock" id="homeClockBig" aria-hidden="true">--:--</span>
+        <p class="hw-greet" id="homeGreet">아침 햇살이 반짝! 오늘도 신나게 시작해 볼까?</p>
+      </div>
+    </section>
+
     <!-- 태블릿(넓은 화면)에서는 좌우 2단 대시보드, 좁은 화면에서는 위아래 1단 -->
     <div class="home-dash">
 
@@ -2603,15 +2621,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       </div>
 
       <aside class="home-side" aria-label="오늘의 위젯">
-
-        <section class="card home-welcome" id="homeWelcome">
-          <div class="hw-art" id="homeArt" aria-hidden="true">☀</div>
-          <div class="hw-body">
-            <span class="hw-date" id="homeDate">오늘</span>
-            <span class="hw-clock" id="homeClockBig" aria-hidden="true">--:--</span>
-            <p class="hw-greet" id="homeGreet">오늘도 신나게 시작해 볼까?</p>
-          </div>
-        </section>
 
         <section class="card home-stars" id="homeStars">
           <div class="hs-head">

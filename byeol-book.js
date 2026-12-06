@@ -779,9 +779,10 @@
   }
   function makeLevelStrip() {
     var home = document.getElementById('panelHome');
-    var main = home && home.querySelector('.home-main');
-    if (main && !main.querySelector('[data-bk-level="home"]')) {
-      main.insertBefore(levelStripEl('home'), main.firstChild);
+    var side = home && home.querySelector('.home-side');
+    if (side && !home.querySelector('[data-bk-level="home"]')) {
+      /* 2026-12-06 · 오른쪽 열 맨 위: 레벨 바 → 오늘 모은 별 → 오늘의 미션 → 이번 주 미션 */
+      side.insertBefore(levelStripEl('home'), side.firstChild);
     }
     var garage = document.querySelector('#panelExplore .v2-garage') || document.getElementById('panelExplore');
     if (garage && !garage.querySelector('[data-bk-level="garage"]')) {

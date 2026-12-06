@@ -1094,7 +1094,7 @@ body.pm-open{overflow:hidden;}
         <button class="promise-preset" type="button" data-weekly-wish="game">🎲 가족 보드게임<small>무료 · 함께 게임 한 판</small></button>
         <button class="promise-preset" type="button" data-weekly-wish="menu">🍽️ 저녁 메뉴 고르기<small>무료 · 주말 메뉴 직접 선택</small></button>
       </div>
-      <p class="hint" id="weeklyWishCount">0 / 3개 선택</p><button class="btn primary" id="weeklyWishSave" type="button" style="width:100%;">이번 주 소원 후보 저장</button><p class="state" id="weeklyWishState" role="status"></p>
+      <p class="hint" id="weeklyWishCount">0 / 3개 선택</p><button class="btn primary" id="weeklyWishSave" type="button" style="width:100%;">이번 주 소원 후보 저장</button><p class="hint" id="weeklyWishChildStatus">유민이가 아직 소원을 선택하지 않았어요.</p><p class="state" id="weeklyWishState" role="status"></p>
     </div></details>
     <details class="card sec-acc" id="promiseCard" open>
       <summary>
@@ -5220,6 +5220,10 @@ body.pm-open{overflow:hidden;}
     if($('weeklyWishCount'))$('weeklyWishCount').textContent=weeklyWishDraft.length+' / 3개 선택';
     if($('weeklyWishSave'))$('weeklyWishSave').disabled=!weeklyWishDraft.length;
     if($('weeklyWishState')&&saved&&saved.weekKey===currentWishWeekKey()&&saved.candidates.length)$('weeklyWishState').textContent='이번 주 후보 '+saved.candidates.length+'개가 태블릿에 전달돼요.';
+    var childWish=book&&book.weeklyWish;
+    if($('weeklyWishChildStatus'))$('weeklyWishChildStatus').textContent=childWish&&childWish.weekKey===currentWishWeekKey()
+      ? (childWish.completedAt?'🎉 유민이가 "'+childWish.title+'" 소원을 달성했어요. 약속을 이행해 주세요.':'⭐ 유민이가 "'+childWish.title+'" 소원을 선택했어요.')
+      : '유민이가 아직 소원을 선택하지 않았어요.';
   }
   $('weeklyWishOptions').addEventListener('click',function(ev){
     var btn=ev.target.closest('[data-weekly-wish]');if(!btn)return;var id=btn.getAttribute('data-weekly-wish'),at=weeklyWishDraft.indexOf(id);

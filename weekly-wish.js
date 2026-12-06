@@ -11,9 +11,10 @@
     try{return window.ByeolFamily&&typeof window.ByeolFamily.settings==='function'?window.ByeolFamily.settings():null;}catch(e){return null;}
   }
   function load(){
+    try{var shared=window.ByeolWeeklyWishState&&window.ByeolWeeklyWishState.get();if(shared&&shared.weekKey===currentWeek)return shared;}catch(e){}
     try{var x=JSON.parse(localStorage.getItem(KEY)||'null');return x&&x.weekKey===currentWeek?x:null;}catch(e){return null;}
   }
-  function save(x){try{localStorage.setItem(KEY,JSON.stringify(x));}catch(e){}}
+  function save(x){try{localStorage.setItem(KEY,JSON.stringify(x));}catch(e){}try{if(window.ByeolWeeklyWishState&&window.ByeolWeeklyWishState.set)window.ByeolWeeklyWishState.set(x);}catch(e){}}
   function speak(text){
     try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.92;window.speechSynthesis.speak(u);}catch(e){}
   }

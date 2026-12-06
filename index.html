@@ -5423,7 +5423,8 @@ var ART_ORDER = [
       if (typeof s.name === 'string' && s.name.trim()) state.name = s.name.trim();
       if (typeof s.childAge === 'number') state.childAge = Math.max(0, Math.floor(s.childAge));
       if (typeof s.childBirthdate === 'string' && parseYmd(s.childBirthdate)) state.childBirthdate = s.childBirthdate;
-      if (s.weeklyWish && typeof s.weeklyWish === 'object' && typeof s.weeklyWish.weekKey === 'string' && typeof s.weeklyWish.title === 'string') state.weeklyWish = s.weeklyWish;
+      if (s.weeklyWish && typeof s.weeklyWish === 'object' && typeof s.weeklyWish.weekKey === 'string'
+        && (typeof s.weeklyWish.title === 'string' || Number(s.weeklyWish.clearedAt || 0) > 0)) state.weeklyWish = s.weeklyWish;
       if (s.weeklyFocus && typeof s.weeklyFocus === 'object') {
         var wfs = cleanFocusSubjects(s.weeklyFocus.subjects);
         if (typeof s.weeklyFocus.weekKey === 'string' && wfs.length === 2) {
@@ -12642,7 +12643,8 @@ var ART_ORDER = [
         }
         state.todayDone = { date: book.todayDone.date, subs: tsubs };
       }
-      if (book.weeklyWish && typeof book.weeklyWish === 'object' && typeof book.weeklyWish.weekKey === 'string') state.weeklyWish = book.weeklyWish;
+      if (book.weeklyWish && typeof book.weeklyWish === 'object' && typeof book.weeklyWish.weekKey === 'string'
+        && (typeof book.weeklyWish.title === 'string' || Number(book.weeklyWish.clearedAt || 0) > 0)) state.weeklyWish = book.weeklyWish;
       if (book.age === 0 || book.age === 1 || book.age === 2) state.age = book.age;
       if (typeof book.stars === 'number') state.stars = Math.max(0, Math.floor(book.stars));
       if (typeof book.resetAt === 'number' && book.resetAt > 0) {
@@ -14211,6 +14213,6 @@ document.addEventListener('byeor:langchange', function () {
   try { if (window.__byeolLangRefresh) window.__byeolLangRefresh(); } catch (e) {}
 });
 </script>
-  <script src="weekly-wish.js?v=20261206-3"></script>
+  <script src="weekly-wish.js?v=20261207-1"></script>
 </body>
 </html>

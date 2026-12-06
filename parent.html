@@ -252,6 +252,11 @@ main{padding:16px 16px 0;}
 .promise-preset{border:1px solid #eadfca;background:#fff;border-radius:999px;padding:8px 10px;font-size:11.5px;font-weight:750;color:#62563f;line-height:1.35;}
 .promise-preset:active{background:#fff0c7;border-color:#e7c56f;transform:scale(.98);}
 .promise-preset small{display:block;font-size:10px;font-weight:600;color:#9a8763;margin-top:2px;}
+/* 이번 주 소원 후보를 골랐을 때 — 눌러도 표시가 안 되던 문제 (web-build 20261207-58) */
+.promise-preset.on{position:relative;background:#fff3cc;border-color:#d9a428;color:#5a3d00;box-shadow:0 5px 14px rgba(189,140,32,.28),inset 0 0 0 1.5px rgba(217,164,40,.45);font-weight:800;}
+.promise-preset.on:active{background:#ffeab3;border-color:#c9951f;transform:scale(.98);}
+.promise-preset.on small{color:#8a6a1f;font-weight:700;}
+.promise-preset.on::after{content:'✓';position:absolute;top:-7px;right:-5px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:linear-gradient(140deg,#b8860b,#e0b345);color:#fffdf3;font-size:11px;font-weight:900;line-height:1;box-shadow:0 2px 6px rgba(120,84,10,.35);}
 .promise-form{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fffdf8;margin:10px 0 4px;}
 .promise-row{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid #f3e3c8;border-radius:14px;background:#fff;margin-top:9px;}
 .promise-row .pbody{flex:1 1 auto;min-width:0;}
@@ -5212,16 +5217,40 @@ body.pm-open{overflow:hidden;}
     {id:'menu',title:'저녁 메뉴 고르기',emoji:'🍽️',detail:'주말 저녁 메뉴 직접 정하기',cost:'무료'}
   ];
   var weeklyWishDraft=[];
+  /* 서버에 저장된 후보를 초안으로 불러온 시점을 기억한다.
+     예전에는 weeklyWishDraft가 비었는지만 봤기 때문에, 후보를 전부 해제하려고
+     마지막 1개를 끄는 순간 저장된 후보가 다시 살아났다.
+     이제는 '그 주차에 저장된 후보 목록'이 바뀔 때만 새로 불러온다. */
+  var weeklyWishLoadedWeek='', weeklyWishLoadedSig='';
   function currentWishWeekKey(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function weeklyWishSavedSig(saved,wk){
+    if(!saved||saved.weekKey!==wk||!Array.isArray(saved.candidates)||!saved.candidates.length)return '';
+    return saved.candidates.map(function(c){return String(c&&c.id||'');}).filter(Boolean).join(',');
+  }
   function renderWeeklyWish(){
     var box=$('weeklyWishOptions');if(!box)return;var saved=settings&&settings.weeklyWish;
-    if(!weeklyWishDraft.length&&saved&&saved.weekKey===currentWishWeekKey())weeklyWishDraft=saved.candidates.map(function(c){return c.id;});
+    var wk=currentWishWeekKey(), sig=weeklyWishSavedSig(saved,wk);
+    if(weeklyWishLoadedWeek!==wk||(sig&&sig!==weeklyWishLoadedSig)){
+      weeklyWishLoadedWeek=wk;weeklyWishLoadedSig=sig;
+      weeklyWishDraft=sig?sig.split(','):[];
+    }
     box.querySelectorAll('[data-weekly-wish]').forEach(function(btn){var id=btn.getAttribute('data-weekly-wish'),on=weeklyWishDraft.indexOf(id)>=0;btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on?'true':'false');});
     if($('weeklyWishCount'))$('weeklyWishCount').textContent=weeklyWishDraft.length+' / 3개 선택';
     if($('weeklyWishSave'))$('weeklyWishSave').disabled=!weeklyWishDraft.length;
-    if($('weeklyWishState')&&saved&&saved.weekKey===currentWishWeekKey()&&saved.candidates.length)$('weeklyWishState').textContent='이번 주 후보 '+saved.candidates.length+'개가 태블릿에 전달돼요.';
+    if($('weeklyWishState')){
+      var draftSig=weeklyWishDraft.join(',');
+      if(!weeklyWishDraft.length){
+        $('weeklyWishState').textContent=sig
+          ? '후보를 모두 해제했어요. 아직 저장하지 않아서 이전에 저장한 '+sig.split(',').length+'개 후보가 그대로 태블릿에 전달돼요. 새 후보를 골라 저장해 주세요.'
+          : '아직 고른 후보가 없어요. 소원 후보를 1~3개 골라 주세요.';
+      }else if(sig&&sig===draftSig){
+        $('weeklyWishState').textContent='이번 주 후보 '+weeklyWishDraft.length+'개가 태블릿에 전달돼요.';
+      }else{
+        $('weeklyWishState').textContent='아직 저장하지 않았어요. 아래 저장 버튼을 누르면 이번 주 후보 '+weeklyWishDraft.length+'개가 태블릿에 전달돼요.';
+      }
+    }
     var childWish=book&&book.weeklyWish;
-    if($('weeklyWishChildStatus'))$('weeklyWishChildStatus').textContent=childWish&&childWish.weekKey===currentWishWeekKey()
+    if($('weeklyWishChildStatus'))$('weeklyWishChildStatus').textContent=(childWish&&childWish.weekKey===wk&&typeof childWish.title==='string'&&childWish.title&&!childWish.clearedAt)
       ? (childWish.completedAt?'🎉 유민이가 "'+childWish.title+'" 소원을 달성했어요. 약속을 이행해 주세요.':'⭐ 유민이가 "'+childWish.title+'" 소원을 선택했어요.')
       : '유민이가 아직 소원을 선택하지 않았어요.';
   }

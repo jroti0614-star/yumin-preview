@@ -1321,7 +1321,14 @@
       gift: newer.gift !== undefined ? (newer.gift || null) : null,
       lastGiftAt: Math.max(num(local.lastGiftAt, 0), num(remote.lastGiftAt, 0)),
       reward: mergeReward(local.reward, remote.reward),
-      weeklyWish: (function(){ var a=local.weeklyWish,b=remote.weeklyWish; if(!a)return b||null; if(!b)return a; return (Number(b.completedAt||b.selectedAt||0)>Number(a.completedAt||a.selectedAt||0))?b:a; })()
+      weeklyWish: (function(){
+        var a=local.weeklyWish,b=remote.weeklyWish;
+        if(!a)return b||null; if(!b)return a;
+        /* 선택(selectedAt)·달성(completedAt)·초기화(clearedAt) 중 가장 최근 시각을 가진 쪽이 이긴다.
+           이게 없으면 태블릿에서 '다시 고르기'로 지운 선택을 서버의 예전 선택이 덮어쓴다. */
+        function wwAt(x){return Math.max(Number(x.completedAt||0),Number(x.selectedAt||0),Number(x.clearedAt||0));}
+        return wwAt(b)>wwAt(a)?b:a;
+      })()
     };
     if (dead.length) book.requestsDeleted = dead;   /* 부모가 지운 약속·쿠폰 기록(되살아나지 않게) */
     /* 보호자가 '모은 별 초기화'를 누른 시각 — 다음 병합에서도 초기화가 유지되게 함께 넘긴다 */

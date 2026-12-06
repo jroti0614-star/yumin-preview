@@ -11,7 +11,7 @@
    ══════════════════════════════════════════════════════════════ */
 
 var SCOPE = self.registration ? self.registration.scope : './';
-var ICON = new URL('assets/parent-icon.png?v=20261206-53', SCOPE).href;
+var ICON = new URL('assets/parent-icon.png?v=20261206-54', SCOPE).href;
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();

@@ -1151,18 +1151,16 @@
     return '<div class="v2-mini v2-stage" data-scene="' + esc(s.scene || 'base') + '" aria-hidden="true">' + out + '</div>';
   }
   function makeHomeCarCard() {
-    if (document.getElementById('v2HomeCar')) return;
-    var home = document.getElementById('panelHome'), dash = home && home.querySelector('.home-dash');
-    if (!dash) return;
-    var card = document.createElement('button');
-    card.type = 'button'; card.id = 'v2HomeCar'; card.className = 'v2-homecar';
-    card.innerHTML = '<span class="v2-homecar-art" id="v2HomeCarArt"></span><span class="v2-homecar-copy"><strong>🚨 나의 출동 차량</strong><small id="v2HomeCarDesc">내 차를 꾸며 보세요!</small></span><span class="v2-homecar-go" data-i18n="kid.garage.open">차고 열기 ›</span>';
-    dash.parentNode.insertBefore(card, dash);
-    if (window.ByeolI18n) { try { ByeolI18n.applyI18n(card); } catch (e) {} }
-    card.addEventListener('click', function(){ clickTab('explore'); });
+    /* 2026-12-06 · 홈의 '나의 출동 차량' 큰 배너는 없앴다(차량·도래는 차고 탭에 있다).
+       홈에서 시계·레벨이 위로 올라와 한 화면에 들어오도록 카드를 만들지 않는다. */
+    var old = document.getElementById('v2HomeCar');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
   }
   /* 홈 런처 배경 테마: 차고에서 고른 배경을 홈 화면 뒤에 옅게 깐다 */
   function renderHomeScene() {
+    /* 2026-12-06 · 홈 배경에 차고 장면 그림을 깔지 않는다.
+       (보호자가 고른 배경색이 그대로 보이도록 홈 배경은 body 색만 쓴다) */
+    return;
     var home = document.getElementById('panelHome');
     if (!home) return;
     var el = document.getElementById('v2HomeBg');
@@ -1250,7 +1248,7 @@
       <div class="v2-garage">
         <div class="v2-garage-head">
           <div><h2 data-i18n="kid.garage.title">🚓 나만의 차고</h2><p data-i18n="kid.garage.sub">부품 그림을 차에 톡 붙이고, 밖으로 끌어서 떼 보세요</p></div>
-          <div class="v2-garage-tools"><strong class="v2-lv" id="v2LevelChip" hidden></strong><strong class="v2-coupon" id="v2CouponBalance">🎟️ 소원 쿠폰 0장</strong><button type="button" class="v2-snd" id="v2Sound" aria-label="소리 켜기/끄기">🔊</button></div>
+          <div class="v2-garage-tools"><strong class="v2-coupon" id="v2CouponBalance">🎟️ 소원 쿠폰 0장</strong><button type="button" class="v2-snd" id="v2Sound" aria-label="소리 켜기/끄기">🔊</button></div>
         </div>
         <div class="v2-bench">
           <div class="v2-stage-col">
@@ -1305,7 +1303,9 @@
     renderLevelChip();
   }
 
-  /* 차고 상단: 지금 레벨·칭호와 다음 칭호까지 남은 별 */
+  /* 차고 상단: 지금 레벨·칭호와 다음 칭호까지 남은 별
+     2026-12-06 · 레벨은 차고 맨 위의 긴 레벨 줄(data-bk-level="garage")이 보여 주므로
+     헤더의 작은 레벨 칩은 없앴다(중복). */
   function renderLevelChip() {
     var el = document.getElementById('v2LevelChip');
     if (!el) return;

@@ -237,30 +237,31 @@
     } finally { rendering = false; }
   }
 
-  /* 홈 상단: Lv.·칭호·다음 칭호까지 별 */
+  /* 홈·차고 상단: Lv.·칭호·다음 칭호까지 별
+     같은 줄을 두 곳(홈 위쪽, 차고 위쪽)에 두므로 id 대신 data-bk-level 로 찾아 함께 갱신한다. */
   function renderLevel() {
     var info = levelInfo();
-    var box = document.getElementById('bkLevelHome');
-    if (box) {
-      var sig = [info.lv, info.xp, info.pct, info.remain].join('|');
-      if (box.dataset.sig !== sig) {
-        box.dataset.sig = sig;
-        var em = document.getElementById('bkLvEmoji');
-        var bd = document.getElementById('bkLvBadge');
-        var tt = document.getElementById('bkLvTitle');
-        var xp = document.getElementById('bkLvXp');
-        var bar = document.getElementById('bkLvBar');
-        var nx = document.getElementById('bkLvNext');
-        if (em) em.textContent = info.emoji;
-        if (bd) bd.textContent = 'Lv.' + info.lv;
-        if (tt) tt.textContent = info.title;
-        if (xp) xp.textContent = '⭐ ' + info.xp + (info.next ? ' / ' + info.next.need : '');
-        if (bar) bar.style.width = info.pct + '%';
-        if (nx) {
-          nx.textContent = info.next
-            ? '다음 칭호 ‘' + info.next.title + '’까지 별 ' + info.remain + '개'
-            : '최고 칭호예요! 정말 대단해요 🎉';
-        }
+    var sig = [info.lv, info.xp, info.pct, info.remain].join('|');
+    var boxes = document.querySelectorAll('[data-bk-level]');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      if (box.dataset.sig === sig) continue;
+      box.dataset.sig = sig;
+      var em = box.querySelector('.bk-lv-emoji');
+      var bd = box.querySelector('.bk-lv-badge');
+      var tt = box.querySelector('.bk-lv-title');
+      var xp = box.querySelector('.bk-lv-xp');
+      var bar = box.querySelector('.bk-lv-bar > i');
+      var nx = box.querySelector('.bk-lv-next');
+      if (em) em.textContent = info.emoji;
+      if (bd) bd.textContent = 'Lv.' + info.lv;
+      if (tt) tt.textContent = info.title;
+      if (xp) xp.textContent = '⭐ ' + info.xp + (info.next ? ' / ' + info.next.need : '');
+      if (bar) bar.style.width = info.pct + '%';
+      if (nx) {
+        nx.textContent = info.next
+          ? '다음 칭호 ‘' + info.next.title + '’까지 별 ' + info.remain + '개'
+          : '최고 칭호예요! 정말 대단해요 🎉';
       }
     }
     var chip = document.getElementById('bkLvChip');
@@ -755,32 +756,54 @@
   }
 
   /* ── 화면에 자리 만들기 ───────────────────────────── */
+  /* 레벨 줄 하나를 만든다 — 홈은 왼쪽 위, 차고는 화면 폭을 꽉 채우는 긴 줄.
+     '도감' 버튼은 이 줄에서 뺐다(차고 헤더의 작은 도감 버튼으로 옮김). */
+  function levelStripEl(where) {
+    var strip = document.createElement('section');
+    strip.className = 'bk-level' + (where === 'garage' ? ' bk-level-wide' : ' bk-level-home');
+    strip.setAttribute('data-bk-level', where);
+    strip.setAttribute('aria-label', '내 레벨과 칭호');
+    strip.innerHTML = '<span class="bk-lv-emoji" aria-hidden="true">🌱</span>'
+      + '<div class="bk-lv-body">'
+      + '<div class="bk-lv-top"><b class="bk-lv-badge">Lv.1</b>'
+      + '<strong class="bk-lv-title">반짝 새싹</strong>'
+      + '<span class="bk-lv-xp">⭐ 0 / 3</span></div>'
+      + '<div class="bk-lv-bar" aria-hidden="true"><i></i></div>'
+      + '<p class="bk-lv-next">별을 모아 칭호를 올려 봐요!</p>'
+      + '</div>';
+    return strip;
+  }
+  function openBookFromGarage() {
+    var bk = document.getElementById('bkBook');
+    if (bk && bk.scrollIntoView) { try { bk.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { bk.scrollIntoView(); } }
+  }
   function makeLevelStrip() {
     var home = document.getElementById('panelHome');
-    if (!home || document.getElementById('bkLevelHome')) return;
-    var strip = document.createElement('section');
-    strip.className = 'bk-level';
-    strip.id = 'bkLevelHome';
-    strip.setAttribute('aria-label', '내 레벨과 칭호');
-    strip.innerHTML = '<span class="bk-lv-emoji" id="bkLvEmoji" aria-hidden="true">🌱</span>'
-      + '<div class="bk-lv-body">'
-      + '<div class="bk-lv-top"><b class="bk-lv-badge" id="bkLvBadge">Lv.1</b>'
-      + '<strong class="bk-lv-title" id="bkLvTitle">반짝 새싹</strong>'
-      + '<span class="bk-lv-xp" id="bkLvXp">⭐ 0 / 3</span></div>'
-      + '<div class="bk-lv-bar" aria-hidden="true"><i id="bkLvBar"></i></div>'
-      + '<p class="bk-lv-next" id="bkLvNext">별을 모아 칭호를 올려 봐요!</p>'
-      + '</div>'
-      + '<button type="button" class="bk-lv-go" id="bkLvGo">도감 ›</button>';
-    var anchor = home.querySelector('#v2HomeCar') || home.querySelector('.home-dash');
-    if (anchor) home.insertBefore(strip, anchor); else home.appendChild(strip);
-    strip.querySelector('#bkLvGo').addEventListener('click', function () {
-      /* 도감은 차고 탭으로 옮겼다 (v0.9.21) — 차고 탭을 열고 도감 카드로 내려간다 */
-      var garageTab = document.querySelector('.tabbar .tab[data-tab="explore"]') ||
-        document.querySelector('.tab[data-tab="explore"]');
-      if (garageTab) { try { garageTab.click(); } catch (e) {} }
-      else { try { br().tab('shop'); } catch (e) {} }
-      window.setTimeout(function () { try { br().scrollTo('bkBook'); } catch (e) {} }, 460);
-    });
+    var main = home && home.querySelector('.home-main');
+    if (main && !main.querySelector('[data-bk-level="home"]')) {
+      main.insertBefore(levelStripEl('home'), main.firstChild);
+    }
+    var garage = document.querySelector('#panelExplore .v2-garage') || document.getElementById('panelExplore');
+    if (garage && !garage.querySelector('[data-bk-level="garage"]')) {
+      var wide = levelStripEl('garage');
+      garage.insertBefore(wide, garage.firstChild);
+    } else if (!garage && !makeLevelStrip.retried) {
+      /* 차고 화면(#panelExplore)은 byeol-v2.js 가 늦게 만들 수 있다 — 한 번만 다시 시도한다 */
+      makeLevelStrip.retried = true;
+      window.setTimeout(makeLevelStrip, 600);
+    }
+    /* 차고 헤더 오른쪽에 작은 '도감' 버튼 — 누르면 차고 안 도감으로 내려간다 */
+    var tools = document.querySelector('#panelExplore .v2-garage-tools');
+    if (tools && !document.getElementById('v2BookBtn')) {
+      var go = document.createElement('button');
+      go.type = 'button';
+      go.id = 'v2BookBtn';
+      go.className = 'v2-book-btn';
+      go.textContent = '도감 ›';
+      go.setAttribute('aria-label', '별별 도감 열기');
+      go.addEventListener('click', openBookFromGarage);
+      tools.insertBefore(go, tools.firstChild);
+    }
   }
 
   function makeMissions() {
@@ -903,6 +926,17 @@
       + '.bk-lv-next{margin:0;font-size:11.5px;color:#77719a}'
       + '.bk-lv-go{flex:0 0 auto;border:1px solid #d9d1f7;background:#fff;color:#5b4bd6;font-family:var(--display);font-size:12.5px;border-radius:12px;padding:8px 11px;cursor:pointer}'
       + '.bk-lv-go:active{transform:scale(.97)}'
+      /* 차고 위쪽: 화면 폭을 꽉 채우는 긴 레벨 줄 */
+      + '.bk-level-wide{width:100%;margin:0 0 16px;padding:14px 20px;gap:16px;border-radius:22px}'
+      + '.bk-level-wide .bk-lv-emoji{font-size:34px;width:54px;height:54px;border-radius:18px}'
+      + '.bk-level-wide .bk-lv-title{font-size:19px}'
+      + '.bk-level-wide .bk-lv-badge{font-size:13.5px;padding:3px 11px}'
+      + '.bk-level-wide .bk-lv-xp{font-size:13px}'
+      + '.bk-level-wide .bk-lv-bar{height:10px;margin:9px 0 5px}'
+      + '.bk-level-wide .bk-lv-next{font-size:12.5px}'
+      /* 차고 헤더의 작은 도감 버튼 */
+      + '.v2-book-btn{flex:0 0 auto;border:1px solid #d9d1f7;background:#fff;color:#5b4bd6;font-family:var(--display);font-size:12px;border-radius:12px;padding:7px 11px;cursor:pointer}'
+      + '.v2-book-btn:active{transform:scale(.97)}'
       /* 미션 */
       + '.bk-mlist{display:flex;flex-direction:column;gap:7px}'
       + '.bk-m{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:14px;background:#f8f7fd;border:1px solid #efeafa}'

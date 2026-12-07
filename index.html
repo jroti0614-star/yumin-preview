@@ -2487,8 +2487,8 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   #guardianSheet .g-ios-card{max-width:min(720px,90vw)}
 }
 </style>
-<script src="sync.js?v=20261207-62"></script>
-<script src="i18n.js?v=20261206-56"></script>
+<script src="sync.js?v=20261207-63"></script>
+<script src="i18n.js?v=20261207-63"></script>
 </head>
 <body>
 
@@ -2786,7 +2786,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <h2>🤝 우리 집 약속 쿠폰</h2>
         <span class="promise-count" id="promiseCount">0개</span>
       </div>
-      <p class="hint" style="margin-top:4px;">부모님과 정한 별 목표야. 별을 모으면 약속을 열 수 있어!</p>
+      <p class="hint" style="margin-top:4px;">부모님과 정한 소원 쿠폰 목표야. 소원 쿠폰을 모으면 약속을 열 수 있어!</p>
       <div class="promise-list" id="promiseList"></div>
     </div>
 
@@ -5353,7 +5353,7 @@ var ART_ORDER = [
       seen[id] = 1;
       out.push({
         id: id,
-        kind: r.kind === 'promise' ? 'promise' : 'coupon',
+        kind: (r.kind === 'promise' || r.kind === 'wish') ? r.kind : 'coupon',
         tickets: Math.min(99, Math.max(0, Math.floor(Number(r.tickets) || 0))),
         name: String(r.name || '').slice(0, 40),
         at: Math.max(0, Number(r.at) || 0)
@@ -5382,11 +5382,16 @@ var ART_ORDER = [
       have[String(r.id)] = 1;
       done.push(String(r.id));
       applied++;
-      if (r.kind === 'promise') {
-        refundNotices.push('부모님이 약속 쿠폰을 반려했어요. 다음에 다시 알려 보자!');
-      } else if (r.tickets > 0) {
+      if (r.tickets > 0) {
         state.tickets = Math.max(0, Math.floor(Number(state.tickets) || 0)) + r.tickets;
         tickets += r.tickets;
+      }
+      if (r.kind === 'promise') {
+        refundNotices.push(r.tickets > 0
+          ? '부모님이 약속 쿠폰을 반려했어요. 소원 쿠폰 ' + r.tickets + '장을 돌려받았어요!'
+          : '부모님이 약속 쿠폰을 반려했어요. 다음에 다시 알려 보자!');
+      } else if (r.kind === 'wish') {
+        refundNotices.push('부모님이 이번 주 소원을 반려했어요.');
       }
     });
     state.refundsDone = done.slice(-200);
@@ -5752,24 +5757,58 @@ var ART_ORDER = [
     return true;
   }
 
+  /* 이번 주 소원 카드가 '소원 쿠폰 1장 받기' 카드인지 */
+  function weeklyWishIsTicket(w) {
+    return !!(w && (w.kind === 'wish-ticket' || w.isTicketCard));
+  }
+  /* 일반 소원 카드를 골랐을 때 — 소원 쿠폰을 쓰지 않고 그 소원을 부모님께 바로 전한다.
+     부모 앱 '아이가 연 약속'에 뜨고, 부모님이 완료/반려할 수 있다. */
+  function grantWeeklyWish(wish) {
+    if (!wish || !wish.title) return false;
+    if (!Array.isArray(state.requests)) state.requests = [];
+    var now = Date.now(), cid = 'weekly-wish:' + String(wish.id || '').slice(0, 24);
+    state.requests.unshift({
+      id: 'ww' + now, kind: 'wish', promiseId: '', couponId: cid,
+      name: '이번 주 소원 · ' + String(wish.title).slice(0, 28),
+      emoji: wish.emoji || '🌟', tickets: 0, cost: 0, time: now, state: 'wait'
+    });
+    if (state.requests.length > 20) state.requests.length = 20;
+    try { if (window.ByeolFamily && ByeolFamily.markDirty) ByeolFamily.markDirty(); } catch (e) {}
+    try {
+      if (window.ByeolFamily && typeof ByeolFamily.notifyParent === 'function') {
+        ByeolFamily.notifyParent('coupon', {
+          title: '🎉 이번 주 소원을 이뤘어요',
+          body: '유민이가 "' + String(wish.title || '').slice(0, 30) + '" 소원을 이뤘어요. 확인해 주세요!'
+        });
+      }
+    } catch (e) {}
+    return true;
+  }
   function checkMapComplete() {
     if (state.placed < CONFIG.stickerGoal) return false;
-    /* 별 지도를 완주하면 소원 쿠폰 1장 — 이번 주 소원을 골랐든 안 골랐든 항상 받는다.
-       이번 주 소원이 정해져 있으면 이 쿠폰은 그 소원 전용으로 배정된다(쿠폰함에서 그 소원만 열린다). */
-    state.tickets += 1;
+    /* 별 지도 14칸 완주 보상 — 고른 이번 주 소원 카드에 따라 갈린다.
+       · '소원 쿠폰 1장 받기' 카드(또는 카드를 고르지 않음) → 소원 쿠폰 1장
+       · 일반 소원 카드 → 소원 쿠폰은 쌓지 않고 그 소원이 바로 이뤄져 부모님께 전달된다 */
     var wishNow = weeklyWishChoice();
-    var wishOpen = false;
-    try { wishOpen = !!(window.ByeolWeeklyWish && window.ByeolWeeklyWish.onBoardComplete()); } catch (e) {}
+    var outcome = 'ticket';
+    try {
+      if (window.ByeolWeeklyWish && typeof window.ByeolWeeklyWish.onBoardComplete === 'function') {
+        outcome = window.ByeolWeeklyWish.onBoardComplete() || 'ticket';
+      }
+    } catch (e) {}
+    var wishGranted = false;
+    if (outcome === 'wish' && wishNow && !weeklyWishIsTicket(wishNow)) wishGranted = grantWeeklyWish(wishNow);
+    if (!wishGranted) state.tickets += 1;
     state.placed = 0;
     saveState();
     renderAll();
     setTimeout(function () {
-      if (wishOpen && wishNow && weeklyWishLocked(wishNow)) {
-        showCelebrate('🎟️', '별 지도 완주!', '별 지도를 다 채워 소원 쿠폰 1장을 받았어요! 이번 주 소원은 이미 열었으니 남은 쿠폰은 다음 주에 써요.', true);
-        speak('와! 별 지도를 다 채웠어요! 소원 쿠폰 한 장을 받았어요!');
-      } else if (wishOpen) {
-        showCelebrate('🎟️', '별 지도 완주!', '별 지도를 다 채워 소원 쿠폰 1장을 받았어요! 소원 쿠폰함에서 이번 주 소원을 열어 봐요!', true);
-        speak('와! 별 지도를 다 채웠어요! 소원 쿠폰 한 장을 받았어요! 소원 쿠폰함에서 이번 주 소원을 열어 봐요!');
+      if (wishGranted) {
+        showCelebrate('🎉', '이번 주 소원 달성!', '별 지도를 다 채워 "' + String(wishNow.title || '') + '" 소원을 부모님께 전했어요!', true);
+        speak('와! 별 지도를 다 채웠어요! 이번 주 소원을 부모님께 전했어요!');
+      } else if (wishNow && weeklyWishIsTicket(wishNow)) {
+        showCelebrate('🎟️', '별 지도 완주!', '별 지도를 다 채워 소원 쿠폰 1장을 받았어요! 소원 쿠폰함에서 원하는 소원을 골라 보세요!', true);
+        speak('와! 별 지도를 다 채웠어요! 소원 쿠폰 한 장을 받았어요! 소원 쿠폰함에서 원하는 소원을 골라 보세요!');
       } else {
         showCelebrate('🎟️', '별 지도 완주!', '14칸을 다 채워 소원 쿠폰 1장을 받았어요! 새 별 지도를 시작해요.', true);
         speak('와! 별 지도를 다 채웠어요! 소원 쿠폰 한 장을 받았어요!');
@@ -7660,9 +7699,10 @@ var ART_ORDER = [
      별 상점
      ══════════════════════════════════════════════════════ */
   /* ══════════════════════════════════════════════════════
-     🤝 약속 쿠폰 — 부모님이 정한 '별 N개 = 현실 약속'
+     🤝 약속 쿠폰 — 부모님이 정한 '소원 쿠폰 N장 = 현실 약속'
      부모님 폰(parent.html)이 settings.promises 에 목표를 적고,
-     아이는 별을 모아 달성하면 여기서 부모님께 알린다.
+     아이는 가진 소원 쿠폰으로 약속을 열어 부모님께 알린다.
+     (2026-12-07 이전에 만든 약속은 '별 N개' 목표라 장수로 바꿔 읽는다)
      ══════════════════════════════════════════════════════ */
   function famPromises() {
     var c = famCfg();
@@ -7671,18 +7711,32 @@ var ART_ORDER = [
       return p && typeof p.id === 'string' && typeof p.title === 'string' && p.title;
     }).slice(0, 8);
   }
+  /* 필요한 소원 쿠폰 장수 — 새 기록은 needTickets, 옛 별 목표(need)는 장수로 자연 변환 */
+  function promiseNeed(p) {
+    var n = Number(p && p.needTickets);
+    if (!(n > 0)) { var old = Number(p && p.need) || 0; n = old >= 20 ? 2 : 1; }
+    return Math.max(1, Math.min(10, Math.floor(n)));
+  }
   function promiseProgress(p) {
-    var need = Math.max(1, Math.floor(Number(p.need) || 10));
-    var base = Math.max(0, Math.floor(Number(p.base) || 0));
-    var cur = Math.max(0, Math.floor(state.stars || 0) - base);
-    var done = cur >= need;
-    return { cur: Math.min(cur, need), need: need, pct: Math.min(100, Math.round(cur / need * 100)), done: done, left: Math.max(0, need - cur) };
+    var need = promiseNeed(p);
+    var bal = Math.max(0, Math.floor(Number(state.tickets) || 0));
+    var cur = Math.min(bal, need);
+    var done = bal >= need;
+    return { cur: cur, need: need, pct: Math.min(100, Math.round(cur / need * 100)), done: done, left: Math.max(0, need - cur) };
   }
   function promiseClaimed(p) {
     /* 이번 목표(지난 사용 도장 이후)에 이미 부모님께 알렸는지 */
     var since = Number(p.doneAt) || 0;
     return (state.requests || []).some(function (r) {
       return r && r.kind === 'promise' && r.promiseId === p.id && Number(r.time || 0) >= since;
+    });
+  }
+  /* 부모님이 아직 확인하지 않은 '알림' 요청 — 카드에 '알렸어요'로 보여 준다 */
+  function promisePending(p) {
+    var since = Number(p.doneAt) || 0;
+    return (state.requests || []).some(function (r) {
+      return r && r.kind === 'promise' && r.promiseId === p.id && Number(r.time || 0) >= since
+        && !Number(r.doneAt) && r.state !== 'ok' && r.state !== 'no';
     });
   }
   function renderPromises() {
@@ -7693,40 +7747,43 @@ var ART_ORDER = [
     if (count) count.textContent = list.length ? list.length + '개' : '없어요';
     box.innerHTML = '';
     if (!list.length) {
-      box.appendChild(make('p', 'promise-empty', '아직 약속 쿠폰이 없어요. 부모님 폰에서 별 목표를 정해 주시면 여기에 보여요!'));
+      box.appendChild(make('p', 'promise-empty', '아직 약속 쿠폰이 없어요. 부모님 폰에서 소원 쿠폰 목표를 정해 주시면 여기에 보여요!'));
       return;
     }
     list.forEach(function (p) {
       var pr = promiseProgress(p);
       var paid = !!Number(p.doneAt);
-      var card = make('div', 'promise' + (pr.done ? ' done' : ''));
+      var pending = promisePending(p);
+      var card = make('div', 'promise' + (pr.done || pending ? ' done' : ''));
       card.setAttribute('data-promise', p.id);
       var em = make('div', 'promise-emoji', p.emoji || '🎁');
       em.setAttribute('aria-hidden', 'true');
       var body = make('div', 'promise-body');
       body.appendChild(make('div', 'promise-title', String(p.title).slice(0, 40)));
-      body.appendChild(make('div', 'promise-sub',
-        pr.done
-          ? (paid ? '부모님이 받으셨어요! 다음 약속을 시작해요' : '별 ' + pr.need + '개를 다 모았어! 부모님께 알려 봐')
-          : '별 ' + pr.need + '개 중 ' + pr.cur + '개 · ' + pr.left + '개 더 모으면 돼요'));
+      var subText;
+      if (pending) subText = '부모님께 알렸어요 · 확인을 기다려요';
+      else if (pr.done) subText = paid ? '부모님이 받으셨어요! 다음 약속을 시작해요' : '소원 쿠폰 ' + pr.need + '장을 다 모았어! 부모님께 알려 봐';
+      else if (paid) subText = '지난번 약속은 받았어요 · 소원 쿠폰 ' + pr.cur + ' / ' + pr.need + '장 (' + pr.left + '장 더)';
+      else subText = '소원 쿠폰 ' + pr.need + '장 중 ' + pr.cur + '장 · ' + pr.left + '장 더 모으면 돼요';
+      body.appendChild(make('div', 'promise-sub', subText));
       var track = make('div', 'promise-track');
       var fill = make('div', 'promise-fill');
       fill.style.width = pr.pct + '%';
       track.appendChild(fill);
       body.appendChild(track);
       var act = make('div', 'promise-act');
-      if (pr.done && paid) {
+      if (pending) {
+        act.appendChild(make('span', 'promise-flag wait', '알렸어요 ✓'));
+      } else if (pr.done && paid) {
         act.appendChild(make('span', 'promise-flag', '✔ 받음'));
       } else if (pr.done) {
-        var claimed = promiseClaimed(p);
         var btn = make('button', 'promise-btn');
         btn.type = 'button';
-        btn.textContent = claimed ? '알렸어요 ✓' : '부모님께 알리기';
-        btn.disabled = claimed;
-        if (!claimed) btn.addEventListener('click', function () { claimPromise(p, btn); });
+        btn.textContent = '부모님께 알리기';
+        btn.addEventListener('click', function () { claimPromise(p, btn); });
         act.appendChild(btn);
       } else {
-        act.appendChild(make('span', 'promise-flag wait', pr.cur + ' / ' + pr.need));
+        act.appendChild(make('span', 'promise-flag wait', pr.cur + ' / ' + pr.need + '장'));
       }
       card.appendChild(em);
       card.appendChild(body);
@@ -7738,11 +7795,19 @@ var ART_ORDER = [
     if (!p || !p.id) return;
     if (!Array.isArray(state.requests)) state.requests = [];
     if (promiseClaimed(p)) { toast('이미 부모님께 알렸어요'); return; }
+    var need = promiseNeed(p);
+    var bal = Math.max(0, Math.floor(Number(state.tickets) || 0));
+    if (bal < need) {
+      toast('소원 쿠폰이 ' + (need - bal) + '장 더 필요해요!');
+      speak('소원 쿠폰을 모아서 약속을 열어 봐요!');
+      return;
+    }
+    state.tickets = bal - need;
     var now = Date.now();
     state.requests.unshift({
       id: 'pr' + now, kind: 'promise', promiseId: String(p.id).slice(0, 40),
       name: String(p.title).slice(0, 40), emoji: p.emoji || '🎁',
-      tickets: 0, cost: 0, time: now, state: 'wait'
+      tickets: need, cost: need, time: now, state: 'wait'
     });
     if (state.requests.length > 20) state.requests.length = 20;
     saveState();
@@ -7750,50 +7815,31 @@ var ART_ORDER = [
     renderPromises();
     if (btn) { btn.textContent = '알렸어요 ✓'; btn.disabled = true; }
     burstFx({ from: btn || $('promiseList'), count: 16 });
-    toast('📣 부모님께 약속 쿠폰을 알렸어요!');
-    speak('약속을 다 지켰어요! 부모님께 알려 드렸어요.');
+    toast('📣 부모님께 약속 쿠폰을 알렸어요! 소원 쿠폰 ' + need + '장을 썼어요.');
+    speak('약속을 열었어요! 부모님께 알려 드렸어요.');
     try { if (window.ByeolFamily && ByeolFamily.markDirty) ByeolFamily.markDirty(); } catch (e) {}
     try {
       if (window.ByeolFamily && typeof ByeolFamily.notifyParent === 'function') {
         ByeolFamily.notifyParent('promise', {
-          title: '🤝 약속 쿠폰을 다 채웠어요',
-          body: '유민이가 "' + String(p.title || '').slice(0, 30) + '" 약속을 지켰어요. 확인해 주세요!'
+          title: '🤝 약속 쿠폰을 열었어요',
+          body: '유민이가 "' + String(p.title || '').slice(0, 30) + '" 약속을 소원 쿠폰 ' + need + '장으로 열었어요. 확인해 주세요!'
         });
       }
     } catch (e) {}
   }
 
   /* ── 이번 주 소원 ─────────────────────────────────────
-     부모님이 올린 후보 중 아이가 고른 이번 주 소원. 이 소원이 정해져 있는 동안에는
-     별 지도 완주로 받은 소원 쿠폰이 이 소원 전용으로 배정되어, 쿠폰함에서는 이 쿠폰만 열 수 있다.
-     (다른 소원 쿠폰으로 티켓이 쌓이거나 새지 않게 일반 쿠폰은 잠시 감춘다) */
+     부모님이 올린 후보 2개 + '소원 쿠폰 1장 받기' 카드로 3장을 만들고, 아이가 하나를 고른다.
+     · 소원 쿠폰 카드를 고르면 별 지도 완주 때 소원 쿠폰 1장을 받아 쿠폰함에서 원하는 소원을 고른다.
+     · 일반 소원 카드를 고르면 완주 때 쿠폰 없이 그 소원이 바로 이뤄져 부모님께 전달된다. */
   function weeklyWishChoice() {
     var w = null;
     try { if (window.ByeolWeeklyWish && typeof window.ByeolWeeklyWish.current === 'function') w = window.ByeolWeeklyWish.current(); } catch (e) {}
     if (!w || typeof w !== 'object') w = state.weeklyWish;
     if (!w || typeof w !== 'object') return null;
-    if (String(w.weekKey || '') !== weekKeyOf(new Date())) return null;   /* 지난주에 고른 소원은 이번 주 쿠폰이 아니다 */
+    if (String(w.weekKey || '') !== weekKeyOf(new Date())) return null;   /* 지난주에 고른 소원은 이번 주 것이 아니다 */
     if (w.clearedAt || typeof w.title !== 'string' || !w.title) return null;
     return w;
-  }
-  function weeklyWishRedeemed(w) { return !!w && Number(w.redeemedAt || w.completedAt) > 0; }
-  /* 이번 주에 이번 주 소원 쿠폰을 이미 부모님께 보냈는지 — 다시 고르기로 새로 골라도 중복 발급을 막는다 */
-  function weeklyWishClaimedThisWeek() {
-    var start = weekStart(new Date()).getTime();
-    return (state.requests || []).some(function (r) {
-      return r && r.kind === 'coupon' && String(r.couponId || '').indexOf('weekly-wish:') === 0 && Number(r.time || 0) >= start;
-    });
-  }
-  /* 부모님이 이번 주 소원 쿠폰을 반려했는지 — 반려하면 쿠폰 1장을 돌려받아 다시 열 수 있다 */
-  function weeklyWishRejected(w) {
-    var at = Number(w && (w.redeemedAt || w.completedAt)) || 0;
-    if (!at) return false;
-    return (state.refunds || []).some(function (r) {
-      return r && String(r.name || '').indexOf('이번 주 소원 쿠폰') === 0 && Number(r.at || 0) >= at;
-    });
-  }
-  function weeklyWishLocked(w) {
-    return !!w && (weeklyWishRedeemed(w) || weeklyWishClaimedThisWeek()) && !weeklyWishRejected(w);
   }
 
   function renderShop() {
@@ -7801,26 +7847,15 @@ var ART_ORDER = [
     $('shopStars').innerHTML = '소원 쿠폰 <b>' + state.tickets + '</b>장';
     var list = $('shopList');
     list.innerHTML = '';
-    var wish = weeklyWishChoice();
-    if (wish) {
-      /* 이번 주 소원이 정해져 있는 동안은 그 소원 쿠폰만 배정·사용한다 */
-      list.appendChild(weeklyWishCouponCard(wish));
-      var note = make('p', 'wish-lock-note');
-      note.textContent = weeklyWishLocked(wish)
-        ? '이번 주 소원 쿠폰은 부모님께 전달했어요. 다른 소원 쿠폰은 다음 주에 열 수 있어요.'
-        : (weeklyWishRejected(wish)
-          ? '부모님이 이번 주 소원 쿠폰을 반려했어요. 쿠폰 1장을 돌려받았으니 다시 열어 볼 수 있어요!'
-          : '이번 주에는 이번 주 소원 쿠폰만 열 수 있어요. 다른 소원 쿠폰은 다음 주에 열 수 있어요.');
-      list.appendChild(note);
-    } else {
-      couponList().forEach(function (item) { list.appendChild(generalCouponCard(item)); });
-    }
+    /* 이번 주 소원이 정해져 있어도 쿠폰함은 그대로 — 가진 소원 쿠폰으로
+       '우리 집 약속 쿠폰'이나 일반 소원 쿠폰 중 원하는 것을 직접 골라 연다. */
+    couponList().forEach(function (item) { list.appendChild(generalCouponCard(item)); });
     /* 아이 화면에서는 "내가 보낸 요청" 목록을 감춘다(부모님 폰에서 확인해요).
        기록은 state.requests 에 그대로 쌓여 가족 동기화로 부모님께 전달된다. */
     var box = $('shopRequests');
     if (box) {
       box.innerHTML = '';
-      if (!state.requests.length) box.appendChild(make('p', 'hint', '아직 연 쿠폰이 없어요. 별을 모아 쿠폰을 열어 보세요!'));
+      if (!state.requests.length) box.appendChild(make('p', 'hint', '아직 연 쿠폰이 없어요. 별 지도를 완주해 소원 쿠폰을 모아 보세요!'));
       else state.requests.forEach(function (r) { box.appendChild(requestRow(r, false)); });
     }
   }
@@ -7850,86 +7885,6 @@ var ART_ORDER = [
     stamp.setAttribute('aria-hidden', 'true');
     card.appendChild(stamp);
     return card;
-  }
-
-  /* 이번 주 소원 쿠폰 — 오늘 고른 그 소원의 이모지·제목·설명을 그대로 담는다 */
-  function weeklyWishCouponCard(wish) {
-    var done = weeklyWishLocked(wish);
-    var card = make('div', 'coupon wish-coupon' + (done ? ' done' : ''));
-    card.setAttribute('data-coupon', 'weekly-wish');
-    var em = make('div', 'cp-emoji', wish.emoji || '🌠');
-    em.setAttribute('aria-hidden', 'true');
-    var body = make('div', 'cp-body');
-    body.appendChild(make('span', 'wish-badge', '이번 주 소원 쿠폰'));
-    body.appendChild(make('b', 'cp-name', String(wish.title || '')));
-    if (wish.detail) body.appendChild(make('small', 'wish-detail', String(wish.detail)));
-    var costLine = make('small', 'cp-cost');
-    costLine.innerHTML = done ? '이번 주 소원 쿠폰은 이미 열었어요'
-      : ('1장 필요 · 지금 ' + state.tickets + '장');
-    body.appendChild(costLine);
-    var tk = make('span', 'cp-dots-wrap');
-    tk.innerHTML = ticketIcons(1, (done || state.tickets >= 1) ? 1 : 0);
-    body.appendChild(tk);
-    var btn = make('button', 'cp-btn');
-    btn.type = 'button';
-    btn.textContent = done ? '열었어요 ✓' : (state.tickets >= 1 ? '소원 열기' : '1장 필요');
-    btn.disabled = done || state.tickets < 1;
-    btn.addEventListener('click', function () { issueWeeklyWish(wish, card); });
-    card.appendChild(em);
-    card.appendChild(body);
-    card.appendChild(btn);
-    var stamp = make('span', 'cp-stamp', '발급!');
-    stamp.setAttribute('aria-hidden', 'true');
-    card.appendChild(stamp);
-    return card;
-  }
-
-  /* 이번 주 소원 쿠폰 열기 — 소원 쿠폰 1장을 쓰고 부모님께 요청(claims)을 보낸다.
-     weekly-wish.js 에도 사용 완료 시각을 남겨 목표 카드 문구가 바뀐다. */
-  function issueWeeklyWish(wish, card) {
-    if (weeklyWishLocked(wish)) {
-      toast('이번 주 소원 쿠폰은 이미 부모님께 전달했어요');
-      return;
-    }
-    if (state.tickets < 1) {
-      toast('소원 쿠폰이 1장 더 필요해요!');
-      speak('별 지도를 완주해서 소원 쿠폰을 모아 봐요!');
-      return;
-    }
-    state.tickets -= 1;
-    var now = Date.now();
-    state.requests.unshift({
-      id: 'w' + now, couponId: 'weekly-wish:' + String(wish.id || ''), kind: 'coupon',
-      name: '이번 주 소원 쿠폰 · ' + String(wish.title || '').slice(0, 28),
-      emoji: wish.emoji || '🌠', tickets: 1, cost: 1, time: now, state: 'wait'
-    });
-    if (state.requests.length > 20) state.requests.length = 20;
-    try {
-      if (window.ByeolWeeklyWish && typeof window.ByeolWeeklyWish.redeem === 'function') window.ByeolWeeklyWish.redeem(now);
-      else if (state.weeklyWish) { state.weeklyWish.redeemedAt = now; state.weeklyWish.completedAt = now; }
-    } catch (e) {}
-    saveState();
-    renderAll();
-    var fresh = document.querySelector('#shopList .coupon.wish-coupon');
-    if (fresh) {
-      fresh.classList.add('stamped');
-      setTimeout(function () { fresh.classList.remove('stamped'); }, 2400);
-    }
-    /* 소원 쿠폰이 발급된 순간 팡 터지는 축하 이펙트 */
-    burstFx({ from: fresh || card, count: 18 });
-    fxRibbons(8);
-    toast('✨ 이번 주 소원 쿠폰 발급!');
-    speak('이번 주 소원 쿠폰이 발급됐어요!');
-    setTimeout(function () { toast('💌 엄마·아빠에게 전달됨'); }, 1200);
-    /* 부모님 폰 잠금화면 알림 */
-    try {
-      if (window.ByeolFamily && typeof ByeolFamily.notifyParent === 'function') {
-        ByeolFamily.notifyParent('coupon', {
-          title: '🎟️ 이번 주 소원 쿠폰을 열었어요',
-          body: '유민이가 "' + String(wish.title || '').slice(0, 30) + '" 소원을 열었어요. 확인해 주세요!'
-        });
-      }
-    } catch (e) {}
   }
 
   function issueCoupon(item, card) {
@@ -7973,7 +7928,10 @@ var ART_ORDER = [
     row.appendChild(make('span', 'emoji', req.emoji || '🎁'));
     var grow = make('div', 'grow');
     var isPromise = req.kind === 'promise';
-    grow.appendChild(make('div', null, req.name + (isPromise ? ' · 약속 쿠폰' : ' · 쿠폰 ' + (req.tickets || 1) + '장')));
+    var tag = isPromise
+      ? (' · 약속 쿠폰' + (req.tickets ? ' ' + req.tickets + '장' : ''))
+      : (req.kind === 'wish' ? ' · 이번 주 소원' : ' · 쿠폰 ' + (req.tickets || 1) + '장');
+    grow.appendChild(make('div', null, req.name + tag));
     grow.appendChild(make('small', null, timeLabel(req.time)));
     row.appendChild(grow);
     if (withActions && req.state === 'wait') {
@@ -13717,7 +13675,14 @@ var ART_ORDER = [
 
   window.ByeolWeeklyWishState = {
     get: function(){ return state.weeklyWish || null; },
-    set: function(value){ state.weeklyWish = value || null; saveState(); renderAll(); }
+    set: function(value){
+      state.weeklyWish = value || null;
+      saveState();
+      renderAll();
+      /* 별 지도가 이미 다 차 있는데 이제 소원 카드를 골랐다면 고른 카드의 보상이 바로 적용되게 한다
+         (고른 카드가 selected 에 들어간 뒤에 돌도록 다음 차례로 미룬다) */
+      if (state.placed >= CONFIG.stickerGoal) setTimeout(function () { try { checkMapComplete(); } catch (e) {} }, 0);
+    }
   };
   window.ByeolFamilyApp = {
     getBook: syncSnapshot,
@@ -14361,6 +14326,6 @@ document.addEventListener('byeor:langchange', function () {
   try { if (window.__byeolLangRefresh) window.__byeolLangRefresh(); } catch (e) {}
 });
 </script>
-  <script src="weekly-wish.js?v=20261207-5"></script>
+  <script src="weekly-wish.js?v=20261207-63"></script>
 </body>
 </html>

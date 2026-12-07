@@ -44,7 +44,7 @@
     remoteCommand: null,     /* 부모 폰에서 보낸 1회성 호출 */
     voiceClip: null,          /* 부모가 방금 녹음한 짧은 음성(1회용) */
     voices: null,             /* 저장해 둔 엄마·아빠 목소리 {mom,dad} */
-    promises: null,           /* 약속 쿠폰 목표 [{id,emoji,title,need,base,createdAt,doneAt}] */
+    promises: null,           /* 약속 쿠폰 목표 [{id,emoji,title,needTickets,createdAt,doneAt}] — 필요한 소원 쿠폰 장수 */
     weeklyWish: null,         /* 이번 주 부모가 고른 소원 후보 최대 3개 */
     slots: null,              /* 부모 폰에서 고른 런처 앱 연결 {hangul,math,lang,library,reward} */
     /* v0.9.21 부모관리 4종 */
@@ -76,6 +76,12 @@
     }
     return out;
   }
+  /* 필요한 소원 쿠폰 장수 — 새 기록은 p.needTickets, 예전 별 목표(p.need)는 장수로 바꾼다 */
+  function promiseNeedTickets(p) {
+    var n = num(p && p.needTickets, 0);
+    if (n <= 0) { var old = num(p && p.need, 0); n = old >= 20 ? 2 : 1; }
+    return Math.min(10, Math.max(1, Math.round(n)));
+  }
   function normalizePromises(list) {
     if (!Array.isArray(list)) return [];
     var out = [], seen = {};
@@ -90,8 +96,7 @@
         id: id,
         emoji: String(p.emoji || '🎁').slice(0, 12),
         title: title,
-        need: Math.min(50, Math.max(1, Math.round(num(p.need, 10)))),
-        base: Math.max(0, Math.round(num(p.base, 0))),
+        needTickets: promiseNeedTickets(p),
         createdAt: num(p.createdAt, 0),
         doneAt: num(p.doneAt, 0),
         doneCount: Math.min(99, Math.max(0, Math.round(num(p.doneCount, 0))))
@@ -693,7 +698,7 @@
         seen[id] = 1;
         out.push({
           id: id,
-          kind: r.kind === 'promise' ? 'promise' : 'coupon',
+          kind: (r.kind === 'promise' || r.kind === 'wish') ? r.kind : 'coupon',
           tickets: Math.min(99, Math.max(0, Math.round(num(r.tickets, 0)))),
           name: String(r.name || '').slice(0, 40),
           at: Math.max(0, num(r.at, 0))
@@ -1326,7 +1331,7 @@
         if(!a)return b||null; if(!b)return a;
         /* 선택(selectedAt)·달성(completedAt)·초기화(clearedAt) 중 가장 최근 시각을 가진 쪽이 이긴다.
            이게 없으면 태블릿에서 '다시 고르기'로 지운 선택을 서버의 예전 선택이 덮어쓴다. */
-        function wwAt(x){return Math.max(Number(x.completedAt||0),Number(x.redeemedAt||0),Number(x.ticketAt||0),Number(x.selectedAt||0),Number(x.clearedAt||0));}
+        function wwAt(x){return Math.max(Number(x.wishDoneAt||0),Number(x.completedAt||0),Number(x.redeemedAt||0),Number(x.ticketAt||0),Number(x.selectedAt||0),Number(x.clearedAt||0));}
         return wwAt(b)>wwAt(a)?b:a;
       })()
     };

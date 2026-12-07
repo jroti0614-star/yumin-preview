@@ -842,7 +842,7 @@
       "parent.hint.vol": "태블릿에서 볼륨을 올려도 <b>이 크기를 넘지 않아요.</b> 아이가 유튜브 키즈에서 볼륨 키를 눌러도 1~2초 안에 다시 줄어요.",
       "parent.hint.yt": "학습을 마치면 열리는 보상이에요. 바꾼 값은 태블릿이 1분 안에 받아 가요.",
       "parent.hint.eye": "태블릿 전면 카메라로 <b>1분에 한 번</b> 얼굴이 얼마나 크게 보이는지만 살펴보고, <b>30cm 안쪽</b>으로 너무 가까워지면 도래가 나와 <b>“너무 가까워요! 한 걸음 뒤로 물러나 볼까요?”</b> 하고 알려 줘요. 사진은 <b>저장하거나 보내지 않고</b> 바로 지워요.",
-      "parent.hint.promise": "“별 10개 모으면 아이스크림”처럼 현실 약속을 정해 두면, 유민이 <b>소원 쿠폰</b> 탭에서 진행률을 보며 모아요. 다 모으면 부모님께 알려요.",
+      "parent.hint.promise": "“소원 쿠폰 1장 모으면 아이스크림”처럼 현실 약속을 정해 두면, 유민이 <b>소원 쿠폰</b> 탭에서 가진 쿠폰으로 약속을 열어요. 열면 이 화면 ‘아이가 연 약속’에 바로 떠요.",
       "parent.hint.report": "태블릿이 보낸 최근 30일 기록이에요. 10분마다 새로 받아요.",
     },
     en: {
@@ -855,7 +855,7 @@
       "parent.hint.vol": "Even if the volume is raised on the tablet, <b>it will not go above this level.</b> If your child presses the volume key in YouTube Kids, it drops back within 1–2 seconds.",
       "parent.hint.yt": "This is the reward that opens after finishing learning. The tablet picks up a changed value within a minute.",
       "parent.hint.eye": "The tablet’s front camera checks <b>once every 10 seconds</b> only how large the face looks, and when the face comes closer than <b>30 cm</b> Dorae appears and says <b>“Too close! Shall we step back one step?”</b>. Photos are <b>not saved or sent</b> and are deleted right away.",
-      "parent.hint.promise": "Set a real-life promise such as “10 stars for ice cream” and Yumin collects stars while watching the progress in the <b>Wish coupons</b> tab. When it is complete, she can tell you.",
+      "parent.hint.promise": "Set a real-life promise such as “one wish coupon for ice cream” and Yumin opens it with her wish coupons in the <b>Wish coupons</b> tab. It appears right away under ‘Promises opened’ here.",
       "parent.hint.report": "These are the last 30 days of records sent by the tablet. They refresh every 10 minutes.",
     }
   };
@@ -1208,8 +1208,15 @@
     "을 받아요 (오늘 1장 · 이번 주 2장)": " (1 today · 2 this week)",
     "🤝 우리 집 약속 쿠폰": "🤝 Our promise coupons",
     "없어요": "None",
-    "부모님과 정한 별 목표야. 별을 모으면 약속을 열 수 있어!": "These are star goals set with your parents. Collect stars to open a promise!",
-    "아직 약속 쿠폰이 없어요. 부모님 폰에서 별 목표를 정해 주시면 여기에 보여요!": "No promise coupons yet. When a parent sets a star goal on their phone, it shows up here!",
+    "부모님과 정한 소원 쿠폰 목표야. 소원 쿠폰을 모으면 약속을 열 수 있어!": "These are wish-coupon goals set with your parents. Collect wish coupons to open a promise!",
+    "아직 약속 쿠폰이 없어요. 부모님 폰에서 소원 쿠폰 목표를 정해 주시면 여기에 보여요!": "No promise coupons yet. When a parent sets a wish-coupon goal on their phone, it shows up here!",
+    "부모님께 알렸어요 · 확인을 기다려요": "Sent to your parents · waiting for their OK",
+    "부모님께 알리기": "Tell your parents",
+    "소원 쿠폰 1장 받기": "Get 1 wish coupon",
+    "유민이가 이만큼의 소원 쿠폰을 모으면 약속을 열 수 있어요": "Yumin can open this promise once she has this many wish coupons",
+    "소원 쿠폰이 부족해요": "Not enough wish coupons",
+    "이번 주 소원": "This week’s wish",
+    "이번 주 소원 후보": "This week’s wish choices",
     "가진 소원 쿠폰": "Wish coupons you have",
     "소원 쿠폰": "Wish coupons",
     "장": "",
@@ -1644,6 +1651,28 @@
 
   /* 매번 숫자가 달라지는 문장 — 위에서부터 차례로 맞춰 본다 */
   var PATTERNS_EN = [
+    /* ── 2026-12-07 · 약속 쿠폰을 '소원 쿠폰 장수' 기준으로 바꾼 문구 ── */
+    [/^소원 쿠폰 (\d+)장 중 (\d+)장 · (\d+)장 더 모으면 돼요$/, function (m) {
+      return 'Wish coupons ' + m[2] + ' / ' + m[1] + ' · ' + m[3] + ' more to go';
+    }],
+    [/^소원 쿠폰 (\d+)장을 다 모았어! 부모님께 알려 봐$/, function (m) {
+      return 'You have all ' + m[1] + ' wish coupons! Tell your parents';
+    }],
+    [/^(\d+) \/ (\d+)장$/, function (m) { return m[1] + ' / ' + m[2] + ' coupons'; }],
+    [/^소원 쿠폰 (\d+)장 필요$/, function (m) { return 'Need ' + m[1] + ' wish coupons'; }],
+    [/^📣 부모님께 약속 쿠폰을 알렸어요! 소원 쿠폰 (\d+)장을 썼어요\.$/, function (m) {
+      return '📣 Told your parents about the promise! Used ' + m[1] + ' wish coupons.';
+    }],
+    [/^소원 쿠폰 (\d+) \/ (\d+)장 · (\d+)장 남음$/, function (m) {
+      return 'Wish coupons ' + m[1] + ' / ' + m[2] + ' · ' + m[3] + ' to go';
+    }],
+    [/^받음 · 지난번에 소원 쿠폰 (\d+)장으로 열었어요$/, function (m) {
+      return 'Done · opened last time with ' + m[1] + ' wish coupons';
+    }],
+    [/^지금 열 수 있어요 · 유민이가 소원 쿠폰 (\d+)장을 모았어요$/, function (m) {
+      return 'Ready now · Yumin has ' + m[1] + ' wish coupons';
+    }],
+    [/^소원 쿠폰 (\d+)장이 더 필요해요!$/, function (m) { return 'You need ' + m[1] + ' more wish coupons!'; }],
     /* ── 2026-12-06 · 영어 화면에 남아 있던 한국어 문구(숫자가 섞인 것) ── */
     [/^🎟️? ?캡슐 티켓 (\d+)장으로 뽑기$/, function (m) { return 'Draw with ' + m[1] + ' capsule ticket' + (m[1] === '1' ? '' : 's'); }],
     [/^오늘 모은 별: (\d+)개 · 🎁 선물 별 (\d+)개$/, function (m) {

@@ -767,7 +767,7 @@ body.pm-open{overflow:hidden;}
 .child-gate .state{margin-top:6px;min-height:18px;}
 .child-gate .ios-foot .btn{min-height:50px;}
 </style>
-<script src="i18n.js?v=20261206-56"></script>
+<script src="i18n.js?v=20261207-63"></script>
 </head>
 <body class="guest">
 
@@ -1089,8 +1089,9 @@ body.pm-open{overflow:hidden;}
 
   <!-- ══════════ 3. 쿠폰 · 목소리 ══════════ -->
   <section class="panel" id="panelWish" hidden>
-    <details class="card sec-acc" id="weeklyWishCard" open><summary><span class="sa-title">이번 주 소원</span><span class="sa-badge">최대 3개</span></summary><div class="sa-body" style="padding:16px;">
-      <h3>🌠 이번 주 소원 후보</h3><p class="hint">이번 주에 실제로 해줄 수 있는 소원 최대 3개를 골라 주세요. 유민이가 태블릿에서 하나를 직접 선택해요.</p>
+    <details class="card sec-acc" id="weeklyWishCard" open><summary><span class="sa-title">이번 주 소원</span><span class="sa-badge">2개 + 쿠폰 1장</span></summary><div class="sa-body" style="padding:16px;">
+      <h3>🌠 이번 주 소원 후보</h3><p class="hint">이번 주에 실제로 해줄 수 있는 소원 <b>2개</b>를 골라 주세요. 유민이 태블릿에는 고른 2개와 함께 <b>🎟️ 소원 쿠폰 1장 받기</b> 카드가 한 장 더 나와, 3장 중 하나를 직접 골라요.</p>
+      <p class="hint" style="margin-top:6px;">· 일반 소원 카드를 고르면 별 지도 14칸을 완주했을 때 그 소원이 바로 이뤄져요.<br>· 소원 쿠폰 카드를 고르면 완주 때 소원 쿠폰 1장을 받아, 쿠폰함에서 원하는 소원을 직접 골라요.</p>
       <div id="weeklyWishOptions" class="promise-preset-group" aria-label="주간 소원 후보">
         <button class="promise-preset" type="button" data-weekly-wish="snack">🍦 간식 직접 고르기<small>편의점에서 하나 고르기</small></button>
         <button class="promise-preset" type="button" data-weekly-wish="tent">⛺ 이불 텐트 놀이<small>거실에서 함께 놀기</small></button>
@@ -1099,7 +1100,7 @@ body.pm-open{overflow:hidden;}
         <button class="promise-preset" type="button" data-weekly-wish="game">🎲 가족 보드게임<small>함께 게임 한 판</small></button>
         <button class="promise-preset" type="button" data-weekly-wish="menu">🍽️ 저녁 메뉴 고르기<small>주말 메뉴 직접 선택</small></button>
       </div>
-      <p class="hint" id="weeklyWishCount">0 / 3개 선택</p><button class="btn primary" id="weeklyWishSave" type="button" style="width:100%;">이번 주 소원 후보 저장</button><p class="hint" id="weeklyWishChildStatus">유민이가 아직 소원을 선택하지 않았어요.</p><p class="state" id="weeklyWishState" role="status"></p>
+      <p class="hint" id="weeklyWishCount">0 / 2개 선택</p><button class="btn primary" id="weeklyWishSave" type="button" style="width:100%;">이번 주 소원 후보 저장</button><p class="hint" id="weeklyWishChildStatus">유민이가 아직 소원을 선택하지 않았어요.</p><p class="state" id="weeklyWishState" role="status"></p>
     </div></details>
     <details class="card sec-acc" id="promiseCard" open>
       <summary>
@@ -1107,7 +1108,7 @@ body.pm-open{overflow:hidden;}
         <span class="sa-badge" id="promiseBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint" data-i18n-html="parent.hint.promise">“별 10개 모으면 아이스크림”처럼 현실 약속을 정해 두면, 유민이 <b>소원 쿠폰</b> 탭에서 진행률을 보며 모아요. 다 모으면 부모님께 알려요.</p>
+      <p class="hint" data-i18n-html="parent.hint.promise">“소원 쿠폰 1장 모으면 아이스크림”처럼 현실 약속을 정해 두면, 유민이 <b>소원 쿠폰</b> 탭에서 가진 쿠폰으로 약속을 열어요. 열면 이 화면 ‘아이가 연 약속’에 바로 떠요.</p>
 
       <div id="pList"></div>
 
@@ -1119,26 +1120,26 @@ body.pm-open{overflow:hidden;}
         <div class="promise-guide-copy">
           한 주 동안 기다린 보상은 <b>부모님 부담은 작고 아이에게는 특별한 경험</b>이면 좋아요.
           비싼 선물보다 평소보다 조금 더 누리는 시간, 함께하는 놀이처럼 오래 기억될 약속을 골라 보세요.
-          아래 추천을 누르면 이름과 필요 별이 자동으로 입력돼요. 별 개수는 가족 상황에 맞게 바꿀 수 있어요.
+          아래 추천을 누르면 이름과 필요한 소원 쿠폰 장수가 자동으로 입력돼요. 소원 쿠폰은 별 지도 14칸을 완주할 때 1장씩 생겨요.
         </div>
         <div class="promise-preset-group" aria-label="주간 소원 쿠폰 추천">
-          <button class="promise-preset" type="button" data-preset-title="📚 자기 전 그림책 3권 더" data-preset-stars="7" data-preset-emoji="📚">📚 그림책 3권 더<small>시간·특권 · 별 7개</small></button>
-          <button class="promise-preset" type="button" data-preset-title="⛺ 거실 이불 텐트 놀이" data-preset-stars="10" data-preset-emoji="⛺">⛺ 이불 텐트 놀이<small>시간·특권 · 별 10개</small></button>
-          <button class="promise-preset" type="button" data-preset-title="📺 유튜브 키즈 30분 더" data-preset-stars="10" data-preset-emoji="📺">📺 영상 30분 더<small>시간·특권 · 별 10개</small></button>
-          <button class="promise-preset" type="button" data-preset-title="🍦 편의점 간식 1개 고르기" data-preset-stars="10" data-preset-emoji="🍦">🍦 간식 1개 고르기<small>소소한 간식 · 별 10개</small></button>
-          <button class="promise-preset" type="button" data-preset-title="🍽️ 주말 저녁 메뉴 정하기" data-preset-stars="14" data-preset-emoji="🍽️">🍽️ 저녁 메뉴 정하기<small>소소한 간식·선택 · 별 14개</small></button>
-          <button class="promise-preset" type="button" data-preset-title="🚒 경찰차·소방차 구경 가기" data-preset-stars="20" data-preset-emoji="🚒">🚒 경찰차·소방차 구경<small>주말 특별 외출 · 별 20개</small></button>
-          <button class="promise-preset" type="button" data-preset-title="🛝 놀이터에서 30분 더 놀기" data-preset-stars="14" data-preset-emoji="🛝">🛝 놀이터 30분 더<small>주말 특별 외출 · 별 14개</small></button>
-          <button class="promise-preset" type="button" data-preset-title="🚗 미니카·스티커 1개 고르기" data-preset-stars="20" data-preset-emoji="🚗">🚗 작은 선물 고르기<small>작은 장난감 · 별 20개</small></button>
+          <button class="promise-preset" type="button" data-preset-title="📚 자기 전 그림책 3권 더" data-preset-tickets="1" data-preset-emoji="📚">📚 그림책 3권 더<small>시간·특권 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="⛺ 거실 이불 텐트 놀이" data-preset-tickets="1" data-preset-emoji="⛺">⛺ 이불 텐트 놀이<small>시간·특권 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="📺 유튜브 키즈 30분 더" data-preset-tickets="1" data-preset-emoji="📺">📺 영상 30분 더<small>시간·특권 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="🍦 편의점 간식 1개 고르기" data-preset-tickets="1" data-preset-emoji="🍦">🍦 간식 1개 고르기<small>소소한 간식 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="🍽️ 주말 저녁 메뉴 정하기" data-preset-tickets="1" data-preset-emoji="🍽️">🍽️ 저녁 메뉴 정하기<small>소소한 선택 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="🚒 경찰차·소방차 구경 가기" data-preset-tickets="2" data-preset-emoji="🚒">🚒 경찰차·소방차 구경<small>주말 특별 외출 · 소원 쿠폰 2장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="🛝 놀이터에서 30분 더 놀기" data-preset-tickets="1" data-preset-emoji="🛝">🛝 놀이터 30분 더<small>주말 특별 외출 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="🚗 미니카·스티커 1개 고르기" data-preset-tickets="2" data-preset-emoji="🚗">🚗 작은 선물 고르기<small>작은 장난감 · 소원 쿠폰 2장</small></button>
         </div>
       </div>
       <div class="promise-form">
         <label class="field" style="margin-top:4px;"><span>약속 이름</span><input id="pTitle" type="text" maxlength="24" placeholder="예) 아이스크림 먹기"></label>
         <div class="row" style="border-top:none;padding-top:4px;">
-          <div class="label">필요한 별<small>지금부터 이만큼 더 모으면 돼요</small></div>
+          <div class="label">필요한 소원 쿠폰<small>유민이가 이만큼의 소원 쿠폰을 모으면 약속을 열 수 있어요</small></div>
           <div class="stepper">
             <button class="rnd" type="button" data-pstep="-1">−</button>
-            <b id="pNeedVal">10개</b>
+            <b id="pNeedVal">1장</b>
             <button class="rnd" type="button" data-pstep="1">+</button>
           </div>
         </div>
@@ -1934,7 +1935,7 @@ body.pm-open{overflow:hidden;}
   /* 내 가족 연결 — family_members 에 저장된 {familyId, role, displayName}. 아빠·엄마는 각자 자기 계정으로 연결한다. */
   var member = null;
   var memberLoaded = false;   /* 로그인 후 가족 연결 확인을 마쳤는지 — 확인 전에 연결 화면이 번쩍이지 않게 */
-  var draft = { emoji: '🍦', need: 10, sender: '엄마', praiseStars: 1 };
+  var draft = { emoji: '🍦', needTickets: 1, sender: '엄마', praiseStars: 1 };
 
   function $(id) { return document.getElementById(id); }
   function p2(n) { return n < 10 ? '0' + n : '' + n; }
@@ -2175,6 +2176,12 @@ body.pm-open{overflow:hidden;}
     if (v && typeof v === 'object') { out.mom = cleanClip(v.mom); out.dad = cleanClip(v.dad); }
     return out;
   }
+  /* 약속 쿠폰의 '필요한 소원 쿠폰 장수' — 새 기록은 p.needTickets, 예전 별 목표(p.need)는 장수로 바꾼다 */
+  function promiseNeedTickets(p) {
+    var n = num(p && p.needTickets, 0);
+    if (n <= 0) { var old = num(p && p.need, 0); n = old >= 20 ? 2 : 1; }
+    return Math.min(10, Math.max(1, Math.round(n)));
+  }
   function normalizePromises(list) {
     if (!Array.isArray(list)) return [];
     var out = [], seen = {};
@@ -2186,8 +2193,7 @@ body.pm-open{overflow:hidden;}
       seen[id] = 1;
       out.push({
         id: id, emoji: String(p.emoji || '🎁').slice(0, 12), title: title,
-        need: Math.min(50, Math.max(1, Math.round(num(p.need, 10)))),
-        base: Math.max(0, Math.round(num(p.base, 0))),
+        needTickets: promiseNeedTickets(p),
         createdAt: num(p.createdAt, 0), doneAt: num(p.doneAt, 0),
         doneCount: Math.min(99, Math.max(0, Math.round(num(p.doneCount, 0))))
       });
@@ -2871,11 +2877,13 @@ body.pm-open{overflow:hidden;}
       box.innerHTML = '<p class="hint" style="margin:8px 0 0;">아직 정한 약속이 없어요. 아래 새 약속 만들기에서 첫 약속을 만들어 주세요.</p>';
       return;
     }
-    var stars = num(book && book.stars, 0);
+    var bal = Math.max(0, Math.floor(num(book && book.tickets, 0)));
     list.forEach(function (p) {
-      var cur = Math.max(0, stars - p.base);
-      var done = cur >= p.need;
+      var need = promiseNeedTickets(p);
+      var cur = Math.min(bal, need);
+      var done = bal >= need;
       var paid = !!p.doneAt;
+      var pending = promiseClaimPending(p);
       var row = document.createElement('div');
       row.className = 'promise-row';
       var body = document.createElement('div');
@@ -2884,19 +2892,21 @@ body.pm-open{overflow:hidden;}
       t.className = 'ptitle'; t.textContent = p.title;
       var sub = document.createElement('div');
       sub.className = 'psub';
-      sub.textContent = paid
-        ? '받음 · 지난번에 ' + p.need + '개를 채워 사용했어요' + (done ? '' : ' · 다음 목표까지 ' + (p.need - cur) + '개')
-        : (done ? '달성! 유민이가 부모님께 알릴 수 있어요' : '별 ' + Math.min(cur, p.need) + ' / ' + p.need + ' · ' + (p.need - cur) + '개 남음');
+      sub.textContent = pending
+        ? '유민이가 알렸어요 · 아래 ‘아이가 연 약속’에서 확인해 주세요'
+        : (paid
+          ? '받음 · 지난번에 소원 쿠폰 ' + need + '장으로 열었어요' + (done ? '' : ' · 다음까지 ' + (need - cur) + '장')
+          : (done ? '지금 열 수 있어요 · 유민이가 소원 쿠폰 ' + need + '장을 모았어요' : '소원 쿠폰 ' + cur + ' / ' + need + '장 · ' + (need - cur) + '장 남음'));
       var track = document.createElement('div');
       track.className = 'ptrack';
       var fill = document.createElement('div');
-      fill.className = 'pfill' + (done ? ' done' : '');
-      fill.style.width = Math.min(100, Math.round(Math.min(cur, p.need) / p.need * 100)) + '%';
+      fill.className = 'pfill' + (done || pending ? ' done' : '');
+      fill.style.width = Math.min(100, Math.round(cur / need * 100)) + '%';
       track.appendChild(fill);
       body.appendChild(t); body.appendChild(sub); body.appendChild(track);
       var act = document.createElement('div');
       act.className = 'pact';
-      if (done) {
+      if (pending || done) {
         var okBtn = document.createElement('button');
         okBtn.type = 'button'; okBtn.className = 'mini ok'; okBtn.textContent = '사용 완료';
         okBtn.addEventListener('click', function () { finishPromise(p.id); });
@@ -2911,6 +2921,20 @@ body.pm-open{overflow:hidden;}
     });
   }
 
+  /* 이 약속에 대해 유민이가 아직 확인받지 않은 요청을 보냈는지 */
+  function promiseClaimPending(p) {
+    var reqs = (book && Array.isArray(book.requests)) ? book.requests : [];
+    var since = num(p && p.doneAt, 0);
+    for (var i = 0; i < reqs.length; i++) {
+      var r = reqs[i];
+      if (!r || r.kind !== 'promise' || r.promiseId !== p.id) continue;
+      if (num(r.time, 0) < since) continue;
+      if (num(r.doneAt, 0) > 0 || r.state === 'ok' || r.state === 'no') continue;
+      return r;
+    }
+    return null;
+  }
+
   function renderClaims() {
     var box = $('pClaims');
     if (!box) return;
@@ -2918,7 +2942,7 @@ body.pm-open{overflow:hidden;}
     var promises = settings ? settings.promises : [];
     var dead = claimDeletedSet();
     var reqs = (book && Array.isArray(book.requests)) ? book.requests.filter(function (r) {
-      return r && (r.kind === 'promise' || r.kind === 'coupon') && !dead[String(r.id)];
+      return r && (r.kind === 'promise' || r.kind === 'coupon' || r.kind === 'wish') && !dead[String(r.id)];
     }) : [];
     var pending = [], done = [];
     reqs.forEach(function (r) { (claimDone(r, promises) ? done : pending).push(r); });
@@ -2990,9 +3014,11 @@ body.pm-open{overflow:hidden;}
     grow.className = 'grow';
     var name = document.createElement('div');
     var rawName = String(r.name || '쿠폰');
-    name.textContent = rawName + ((rawName.indexOf('쿠폰') >= 0) ? '' : (r.kind === 'promise' ? ' · 약속 쿠폰' : ' · 소원 쿠폰'));
+    var kindTag = r.kind === 'promise' ? ' · 약속 쿠폰' : (r.kind === 'wish' ? ' · 이번 주 소원' : ' · 소원 쿠폰');
+    name.textContent = rawName + ((rawName.indexOf('쿠폰') >= 0) ? '' : kindTag);
     var small = document.createElement('small');
-    small.textContent = timeLabel(r.time) + (r.kind === 'promise' ? '' : ' · 쿠폰 ' + (r.tickets || 1) + '장');
+    var ticketNote = num(r.tickets, 0) > 0 ? ' · 쿠폰 ' + r.tickets + '장' : '';
+    small.textContent = timeLabel(r.time) + ticketNote;
     grow.appendChild(name); grow.appendChild(small);
     row.appendChild(grow);
     if (done) {
@@ -3050,11 +3076,14 @@ body.pm-open{overflow:hidden;}
     if (!r || r.id == null || !book || !Array.isArray(book.requests)) return;
     var id = String(r.id);
     var name = String(r.name || '쿠폰');
-    var isCoupon = r.kind !== 'promise';
-    var n = isCoupon ? Math.max(1, Math.floor(num(r.tickets, 1))) : 0;
+    var isCoupon = r.kind === 'coupon';
+    var isWish = r.kind === 'wish';
+    var n = isWish ? 0 : Math.max(0, Math.floor(num(r.tickets, 0)));
     var ask = isCoupon
       ? '"' + name + '" 소원 쿠폰을 반려할까요?\n\n유민이에게 쿠폰 ' + n + '장을 돌려주고, 다시 열어 볼 수 있게 해요.'
-      : '"' + name + '" 약속 쿠폰을 반려할까요?\n\n유민이가 다시 부모님께 알릴 수 있어요. 모은 별은 그대로예요.';
+      : (isWish
+        ? '"' + name + '" 이번 주 소원을 반려할까요?\n\n유민이 기록에서 지워져요. 소원 쿠폰은 쓰지 않았어요.'
+        : '"' + name + '" 약속 쿠폰을 반려할까요?\n\n유민이에게 소원 쿠폰 ' + n + '장을 돌려주고, 다시 알릴 수 있게 해요.');
     var ok = true;
     try { ok = window.confirm(ask); } catch (e) { ok = true; }
     if (!ok) return;
@@ -3074,16 +3103,16 @@ body.pm-open{overflow:hidden;}
     var dup = refunds.some(function (x) { return x && String(x.id) === id; });
     if (!dup) {
       refunds.push({
-        id: id, kind: isCoupon ? 'coupon' : 'promise', tickets: n,
+        id: id, kind: isCoupon ? 'coupon' : (isWish ? 'wish' : 'promise'), tickets: n,
         name: name.slice(0, 40), at: Date.now(), by: '부모님'
       });
       book.refunds = refunds.slice(-60);
     }
     renderClaims();
     renderSummary();
-    pushBook(isCoupon
+    pushBook(isCoupon || (!isWish && n > 0)
       ? '"' + name + '" 반려 · 태블릿에 쿠폰 ' + n + '장을 돌려줘요'
-      : '"' + name + '" 반려 · 유민이가 다시 알릴 수 있어요');
+      : (isWish ? '"' + name + '" 반려 · 유민이 기록에서 지웠어요' : '"' + name + '" 반려 · 유민이가 다시 알릴 수 있어요'));
   }
 
   /* 한 건 지우기 — book.requests 에서 빼고 id 를 requestsDeleted 에 남겨 둔다.
@@ -3109,7 +3138,7 @@ body.pm-open{overflow:hidden;}
     var promises = settings ? settings.promises : [];
     var dead = claimDeletedSet(), kill = {}, n = 0;
     book.requests.forEach(function (r) {
-      if (!r || (r.kind !== 'promise' && r.kind !== 'coupon') || dead[String(r.id)]) return;
+      if (!r || (r.kind !== 'promise' && r.kind !== 'coupon' && r.kind !== 'wish') || dead[String(r.id)]) return;
       if (!claimDone(r, promises)) return;
       kill[String(r.id)] = 1; n++;
     });
@@ -3417,7 +3446,7 @@ body.pm-open{overflow:hidden;}
     hit.doneAt = now;
     hit.state = 'ok';
     renderClaims();
-    pushBook('소원 쿠폰을 사용 완료로 정리했어요');
+    pushBook(hit.kind === 'wish' ? '이번 주 소원을 사용 완료로 정리했어요' : '소원 쿠폰을 사용 완료로 정리했어요');
   }
 
   var SLOTS = [
@@ -5235,48 +5264,56 @@ body.pm-open{overflow:hidden;}
       weeklyWishDraft=sig?sig.split(','):[];
     }
     box.querySelectorAll('[data-weekly-wish]').forEach(function(btn){var id=btn.getAttribute('data-weekly-wish'),on=weeklyWishDraft.indexOf(id)>=0;btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on?'true':'false');});
-    if($('weeklyWishCount'))$('weeklyWishCount').textContent=weeklyWishDraft.length+' / 3개 선택';
-    if($('weeklyWishSave'))$('weeklyWishSave').disabled=!weeklyWishDraft.length;
+    if($('weeklyWishCount'))$('weeklyWishCount').textContent=weeklyWishDraft.length+' / 2개 선택';
+    if($('weeklyWishSave'))$('weeklyWishSave').disabled=weeklyWishDraft.length!==2;
     if($('weeklyWishState')){
       var draftSig=weeklyWishDraft.join(',');
       if(!weeklyWishDraft.length){
         $('weeklyWishState').textContent=sig
           ? '후보를 모두 해제했어요. 아직 저장하지 않아서 이전에 저장한 '+sig.split(',').length+'개 후보가 그대로 태블릿에 전달돼요. 새 후보를 골라 저장해 주세요.'
-          : '아직 고른 후보가 없어요. 소원 후보를 1~3개 골라 주세요.';
+          : '아직 고른 후보가 없어요. 소원 후보를 2개 골라 주세요.';
+      }else if(weeklyWishDraft.length<2){
+        $('weeklyWishState').textContent='소원 후보를 2개 골라 주세요. (지금 '+weeklyWishDraft.length+'개)';
       }else if(sig&&sig===draftSig){
-        $('weeklyWishState').textContent='이번 주 후보 '+weeklyWishDraft.length+'개가 태블릿에 전달돼요.';
+        $('weeklyWishState').textContent='이번 주 후보 '+weeklyWishDraft.length+'개 + 소원 쿠폰 카드 1장이 태블릿에 전달돼요.';
       }else{
-        $('weeklyWishState').textContent='아직 저장하지 않았어요. 아래 저장 버튼을 누르면 이번 주 후보 '+weeklyWishDraft.length+'개가 태블릿에 전달돼요.';
+        $('weeklyWishState').textContent='아직 저장하지 않았어요. 아래 저장 버튼을 누르면 이번 주 후보 '+weeklyWishDraft.length+'개 + 소원 쿠폰 카드 1장이 태블릿에 전달돼요.';
       }
     }
     var childWish=book&&book.weeklyWish;
     if($('weeklyWishChildStatus')){
       var cwOk=!!(childWish&&childWish.weekKey===wk&&typeof childWish.title==='string'&&childWish.title&&!childWish.clearedAt);
-      var cwDone=cwOk&&Number(childWish.redeemedAt||childWish.completedAt)>0;
+      var cwTicket=!!(cwOk&&(childWish.kind==='wish-ticket'||childWish.isTicketCard));
+      var cwTicketAt=!!(cwTicket&&Number(childWish.ticketAt)>0);
+      var cwDone=cwOk&&!cwTicket&&Number(childWish.wishDoneAt||childWish.redeemedAt||childWish.completedAt)>0;
       $('weeklyWishChildStatus').textContent=!cwOk
         ? '유민이가 아직 소원을 선택하지 않았어요.'
-        : (cwDone
-          ? '🎟️ 유민이가 "'+childWish.title+'" 소원 쿠폰을 열었어요. 아래 ‘아이가 연 약속’에서 확인하고 약속을 이뤄 주세요.'
-          : '⭐ 유민이가 "'+childWish.title+'" 소원을 골랐어요. 별 지도를 완주하면 이 소원 쿠폰을 열 수 있어요.');
+        : (cwTicket
+          ? (cwTicketAt
+            ? '🎟️ 유민이가 소원 쿠폰 1장을 받았어요. 소원 쿠폰함에서 원하는 소원을 고르면 아래 ‘아이가 연 약속’에 떠요.'
+            : '⭐ 유민이가 "소원 쿠폰 1장 받기" 카드를 골랐어요. 별 지도를 완주하면 소원 쿠폰 1장이 생겨요.')
+          : (cwDone
+            ? '🎉 유민이가 "'+childWish.title+'" 소원을 이뤘어요. 아래 ‘아이가 연 약속’에서 확인하고 약속을 이뤄 주세요.'
+            : '⭐ 유민이가 "'+childWish.title+'" 소원을 골랐어요. 별 지도를 완주하면 이 소원이 바로 이뤄져요.'));
     }
   }
   $('weeklyWishOptions').addEventListener('click',function(ev){
     var btn=ev.target.closest('[data-weekly-wish]');if(!btn)return;var id=btn.getAttribute('data-weekly-wish'),at=weeklyWishDraft.indexOf(id);
-    if(at>=0)weeklyWishDraft.splice(at,1);else if(weeklyWishDraft.length>=3){$('weeklyWishState').textContent='소원 후보는 최대 3개까지 선택할 수 있어요.';return;}else weeklyWishDraft.push(id);
+    if(at>=0)weeklyWishDraft.splice(at,1);else if(weeklyWishDraft.length>=2){$('weeklyWishState').textContent='소원 후보는 2개까지 고를 수 있어요. 하나를 빼고 다른 소원을 골라 주세요.';return;}else weeklyWishDraft.push(id);
     renderWeeklyWish();
   });
   $('weeklyWishSave').addEventListener('click',function(){
-    if(!settings||!weeklyWishDraft.length)return;
+    if(!settings||weeklyWishDraft.length!==2){$('weeklyWishState').textContent='이번 주 소원 후보를 2개 골라 주세요.';return;}
     var candidates=weeklyWishDraft.map(function(id){return WEEKLY_WISH_PRESETS.filter(function(x){return x.id===id;})[0];}).filter(Boolean);
     push({weeklyWish:{weekKey:currentWishWeekKey(),candidates:candidates}},'이번 주 소원 후보를 저장했어요. 태블릿에 전달됩니다.');
   });
   /* ── 약속 쿠폰 ────────────────────────────────────────── */
-  function applyPromisePreset(title, stars, emoji) {
+  function applyPromisePreset(title, tickets, emoji) {
     $('pTitle').value = title;
-    draft.need = clamp(Number(stars) || 10, 1, 50);
+    draft.needTickets = clamp(Number(tickets) || 1, 1, 10);
     draft.emoji = emoji || '⭐';
-    $('pNeedVal').textContent = draft.need + '개';
-    $('promiseState').textContent = '추천 약속을 골랐어요. 가족 일정에 맞게 이름과 별 개수를 바꿔도 돼요.';
+    $('pNeedVal').textContent = draft.needTickets + '장';
+    $('promiseState').textContent = '추천 약속을 골랐어요. 가족 일정에 맞게 이름과 필요한 소원 쿠폰 장수를 바꿔도 돼요.';
     $('promiseState').className = 'state';
   }
   var promisePresets = document.querySelectorAll('[data-preset-title]');
@@ -5284,7 +5321,7 @@ body.pm-open{overflow:hidden;}
     promisePresets[pp].addEventListener('click', function () {
       applyPromisePreset(
         this.getAttribute('data-preset-title'),
-        this.getAttribute('data-preset-stars'),
+        this.getAttribute('data-preset-tickets'),
         this.getAttribute('data-preset-emoji')
       );
     });
@@ -5292,20 +5329,19 @@ body.pm-open{overflow:hidden;}
   var pSteps = document.querySelectorAll('[data-pstep]');
   for (var pst = 0; pst < pSteps.length; pst++) {
     pSteps[pst].addEventListener('click', function () {
-      draft.need = clamp(draft.need + Number(this.getAttribute('data-pstep')), 1, 50);
-      $('pNeedVal').textContent = draft.need + '개';
+      draft.needTickets = clamp(draft.needTickets + Number(this.getAttribute('data-pstep')), 1, 10);
+      $('pNeedVal').textContent = draft.needTickets + '장';
     });
   }
   $('pAdd').addEventListener('click', function () {
     if (!settings) { toast('먼저 로그인해 주세요'); return; }
     var title = ($('pTitle').value || '').trim();
     if (!title) { $('promiseState').textContent = '약속 이름을 적어 주세요.'; $('promiseState').className = 'state err'; return; }
-    var stars = num(book && book.stars, 0);
     var list = (settings.promises || []).slice();
     if (list.length >= 8) { $('promiseState').textContent = '약속은 8개까지 정할 수 있어요.'; return; }
     list.push({
       id: 'p' + Date.now().toString(36), emoji: draft.emoji, title: title.slice(0, 40),
-      need: draft.need, base: stars, createdAt: Date.now(), doneAt: 0, doneCount: 0
+      needTickets: clamp(Math.round(draft.needTickets), 1, 10), createdAt: Date.now(), doneAt: 0, doneCount: 0
     });
     var btn = this;
     btn.disabled = true;
@@ -5326,10 +5362,9 @@ body.pm-open{overflow:hidden;}
 
   function finishPromise(id) {
     if (!settings) return;
-    var stars = num(book && book.stars, 0);
     var list = (settings.promises || []).map(function (p) {
       if (p.id !== id) return p;
-      return Object.assign({}, p, { doneAt: Date.now(), doneCount: (p.doneCount || 0) + 1, base: stars });
+      return Object.assign({}, p, { doneAt: Date.now(), doneCount: (p.doneCount || 0) + 1 });
     });
     push({ promises: list }, '약속을 사용 완료로 정리했어요');
   }

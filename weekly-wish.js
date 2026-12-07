@@ -12,6 +12,34 @@
     try{return window.ByeolFamily&&typeof window.ByeolFamily.settings==='function'?window.ByeolFamily.settings():null;}catch(e){return null;}
   }
   function isChoice(x){return !!(x&&typeof x==='object'&&x.weekKey===currentWeek&&typeof x.title==='string'&&x.title&&Number(x.selectedAt||0)>0&&!x.clearedAt);}
+  /* ── 이번 주 소원 카드 3장 = 부모님이 고른 일반 소원 2장 + '소원 쿠폰 1장 받기' 1장 ──
+     · 일반 소원 카드를 고르면 별 지도 14칸 완주 때 소원 쿠폰이 쌓이지 않고 그 소원이 바로 이뤄진다.
+     · 소원 쿠폰 카드를 고르면 완주 때 소원 쿠폰 1장이 발급되어 쿠폰함에서 원하는 소원을 고른다. */
+  var TICKET_CARD={id:'wish-ticket',kind:'wish-ticket',isTicketCard:true,emoji:'🎟️',
+    title:'소원 쿠폰 1장 받기',detail:'별 지도를 다 채우면 소원 쿠폰함에서 원하는 소원을 고를 수 있어요!'};
+  function weekSeed(text){
+    var h=2166136261,i;text=String(text||'');
+    for(i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}
+    return h>>>0;
+  }
+  /* 3장의 자리(순서)는 주마다 정해지되, 같은 주 안에서는 다시 열어도 그대로다 */
+  function buildDeck(cands){
+    var general=[],seen={};
+    (Array.isArray(cands)?cands:[]).forEach(function(c){
+      if(!c||typeof c!=='object'||!c.id||!c.title)return;
+      if(c.kind==='wish-ticket'||c.isTicketCard||c.id===TICKET_CARD.id)return;
+      if(seen[c.id])return;seen[c.id]=1;
+      if(general.length>=2)return;
+      general.push({id:String(c.id),kind:'wish',emoji:c.emoji||'🌟',title:String(c.title),detail:c.detail||''});
+    });
+    var deck=general.concat([{id:TICKET_CARD.id,kind:TICKET_CARD.kind,isTicketCard:true,emoji:TICKET_CARD.emoji,title:TICKET_CARD.title,detail:TICKET_CARD.detail}]);
+    var seed=weekSeed(currentWeek+'|'+deck.map(function(c){return c.id;}).join(','));
+    for(var i=deck.length-1;i>0;i--){
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      var j=seed%(i+1),t=deck[i];deck[i]=deck[j];deck[j]=t;
+    }
+    return deck;
+  }
   function load(){
     try{var shared=window.ByeolWeeklyWishState&&window.ByeolWeeklyWishState.get();if(isChoice(shared))return shared;}catch(e){}
     try{var x=JSON.parse(localStorage.getItem(KEY)||'null');return isChoice(x)?x:null;}catch(e){return null;}
@@ -205,13 +233,23 @@
     document.getElementById('weeklyWishGoalTitle').textContent=(choice.emoji||'🌟')+' 이번 주 소원: '+choice.title;
     var count=document.getElementById('boardCount');
     var progress=count?String(count.textContent||'').trim():'0 / 14칸';
-    /* 목표 카드 문구: ① 별 지도 진행 → ② 완주로 소원 쿠폰을 받음 → ③ 쿠폰함에서 이번 주 소원 쿠폰을 엶 */
-    var doneAt=Number(choice.redeemedAt||choice.completedAt)||0, ticketAt=Number(choice.ticketAt)||0;
-    document.getElementById('weeklyWishGoalProgress').textContent=doneAt
-      ? '이번 주 소원 쿠폰을 열었어요! 부모님과 약속을 이뤄 봐요 🎉'
-      : (ticketAt
-        ? '소원 쿠폰 1장을 받았어요! 소원 쿠폰함에서 이번 주 소원을 열어 봐요 🎟️'
-        : '별 지도 '+progress+' · 소원을 향해 출동!');
+    /* 목표 카드 문구
+       · 소원 쿠폰 카드: 별 지도 진행 → 완주로 소원 쿠폰 1장 → 쿠폰함에서 원하는 소원을 고름
+       · 일반 소원 카드: 별 지도 진행 → 완주하면 그 소원이 바로 이뤄져 부모님께 전달됨 */
+    var isTicket=choice.kind==='wish-ticket'||!!choice.isTicketCard;
+    var ticketAt=Number(choice.ticketAt)||0;
+    var wishDoneAt=Number(choice.wishDoneAt||choice.completedAt||choice.redeemedAt)||0;
+    var text;
+    if(isTicket){
+      text=ticketAt
+        ? '소원 쿠폰 1장을 받았어요! 소원 쿠폰함에서 원하는 소원을 골라 보세요 🎟️'
+        : '별 지도 '+progress+' · 다 채우면 소원 쿠폰 1장을 받아요!';
+    }else{
+      text=wishDoneAt
+        ? '이번 주 소원을 이뤘어요! 부모님이 확인해 주세요 🎉'
+        : '별 지도 '+progress+' · 다 채우면 이 소원이 바로 이뤄져요!';
+    }
+    document.getElementById('weeklyWishGoalProgress').textContent=text;
   }
   function sceneFor(c){
     var t=(String(c.title||'')+' '+String(c.detail||'')).toLowerCase();
@@ -255,7 +293,9 @@
     Array.prototype.forEach.call(box.children,function(other){other.disabled=true;other.classList.remove('is-picked');other.setAttribute('aria-pressed','false');});
     card.classList.add('is-picked','is-revealed');card.setAttribute('aria-pressed','true');
     speak('좋아! '+c.title+' 소원으로 정했어!');
-    var choice={weekKey:currentWeek,id:c.id,title:c.title,emoji:c.emoji||'🌟',detail:c.detail||'',selectedAt:Date.now()};
+    var choice={weekKey:currentWeek,id:c.id,kind:(c.kind==='wish-ticket'||c.isTicketCard)?'wish-ticket':'wish',
+      title:c.title,emoji:c.emoji||'🌟',detail:c.detail||'',selectedAt:Date.now()};
+    if(choice.kind==='wish-ticket')choice.isTicketCard=true;
     save(choice);selected=choice;pickerShown=false;          /* 로컬·가족 동기화에 바로 저장 */
     window.setTimeout(function(){
       picking=false;
@@ -267,7 +307,7 @@
   function openPicker(candidates){
     var token=++openToken;   /* 카드를 다시 열거나 탭을 옮기면 이전 자동 뒤집기 타이머는 무효가 된다 */
     var ui=ensureUI(),box=document.getElementById('wwOptions');
-    lastCandidates=candidates.slice(0,3);
+    lastCandidates=buildDeck(candidates);
     pickerShown=true;          /* 3초마다 도는 refresh 가 같은 카드를 새로 열지 않게 */
     box.innerHTML='';
     clearRevealTimers();
@@ -351,17 +391,27 @@
     setInterval(refresh,3000);
   }
   window.ByeolWeeklyWish={
-    /* 별 지도를 완주했다는 표시(소원 쿠폰 1장 받음)만 남긴다.
-       이번 주 소원은 쿠폰함에서 '이번 주 소원 쿠폰'을 열어야 부모님께 전달되므로,
-       여기서 바로 완료(completedAt)로 만들지 않는다. */
+    /* 별 지도 14칸 완주 — 고른 카드에 따라 보상이 다르다.
+       · '소원 쿠폰 1장 받기' 카드 : 'ticket' → index.html 이 소원 쿠폰 1장을 준다
+       · 일반 소원 카드        : 'wish'   → index.html 이 그 소원을 부모님께 바로 전한다(쿠폰은 쌓이지 않는다)
+       아직 아무 카드도 고르지 않았거나 이번 주 소원을 이미 이뤘으면 'ticket'(지도 완주 보상은 소원 쿠폰). */
     onBoardComplete:function(){
-      if(!selected)return false;
-      if(!Number(selected.redeemedAt||selected.completedAt)&&!Number(selected.ticketAt)){
-        selected.ticketAt=Date.now();save(selected);renderGoal(selected);
+      if(!selected)return 'ticket';
+      var isTicket=selected.kind==='wish-ticket'||!!selected.isTicketCard;
+      var now=Date.now();
+      if(isTicket){
+        if(!Number(selected.ticketAt)){selected.ticketAt=now;save(selected);renderGoal(selected);}
+        return 'ticket';
       }
-      return true;
+      if(!Number(selected.wishDoneAt)){
+        selected.wishDoneAt=now;
+        selected.completedAt=now;            /* 부모 앱·가족 동기화가 읽는 완료 시각 */
+        save(selected);renderGoal(selected);
+        return 'wish';
+      }
+      return 'ticket';                       /* 같은 주에 지도를 한 번 더 완주하면 소원 쿠폰 */
     },
-    /* 소원 쿠폰함에서 이번 주 소원 쿠폰을 열었을 때(index.html issueWeeklyWish 가 부름) */
+    /* 소원 쿠폰함에서 이번 주 소원 쿠폰을 열었을 때(옛 흐름 호환) */
     redeem:function(at){
       if(!selected)return null;
       var now=Number(at)||Date.now();
@@ -372,6 +422,7 @@
       return selected;
     },
     current:function(){return selected;},
+    isTicketChoice:function(x){return !!(x&&(x.kind==='wish-ticket'||x.isTicketCard));},
     open:function(){var cfg=settings(),wish=cfg&&cfg.weeklyWish;if(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates)&&wish.candidates.length)openPicker(wish.candidates);},
     reset:resetChoice
   };

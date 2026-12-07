@@ -158,3 +158,57 @@
 - **검증**: 헤드리스 Chromium iPhone 390×844(터치)·태블릿 1280×800 + 부모 앱 390×844 에서 57항목 통과 — 소원 선택 → 쿠폰함에 이번 주 소원 쿠폰만(일반 쿠폰 감춤) → 완주로 티켓 +1 → 1장으로 열기(차감·claims 등록·`redeemedAt`) → 새로고침 유지 → 부모 앱 표시·완료 처리·doneAt 전송, 소원 없는 주의 일반 쿠폰 동작, 반려 뒤 재열기. 콘솔 오류 0건.
 - 스크린샷: `downloads/wish-ticket-M-1-goal.png` · `wish-ticket-M-2-shop-locked.png` · `wish-ticket-M-3-board-complete.png` · `wish-ticket-M-4-shop-ready.png` · `wish-ticket-M-5-redeemed.png` · `wish-ticket-T-*.png` · `wish-ticket-nowish-1-shop.png` · `wish-ticket-R-1-rejected.png` · `wish-ticket-parent-*.png`.
 - iOS WebKit 실기기(아이폰) 확인은 사용자 몫으로 남는다.
+
+## 15. 소원 카드 3장(일반 2 + 쿠폰 1) · 약속 쿠폰의 소원 쿠폰 장수 기준 (2026-12-07 · 웹 빌드 20261207-63)
+
+사용자가 부모 앱 캡처의 `약속 쿠폰 - 필요한 별 10개`를 보고 **"필요 쿠폰은 별이 아니라 쿠폰으로 가야되는거 아냐?"** 라고 정하고, 이어서 **"소원 주마다 발급할때 3장 선택하게 하고 1,2장은 일반 소원 1장은 소원쿠폰으로 발급소원"**, **"소원선택 지도 생성 완료시 보상/ 소원선택시 소원쿠폰발급 발급시 내 소원 선택 해서 부모에게 요청"**, **"소원 고르기 중에 소원쿠폰을 배정해놓자고 다른소원 완려하면 안쌓이게"** 로 전체 흐름을 확정했다.
+
+### 15-1. 이번 주 소원 카드 3장
+
+- 부모 앱에서 고르는 일반 소원 후보는 **2개**로 바꿨다(칸: `0 / 2개 선택`, 저장은 정확히 2개일 때만). 예전에 3개가 저장돼 있으면 앞의 2개를 쓴다.
+- 아이 태블릿의 카드 덱은 `buildDeck()` 이 만든다 — **부모 후보 2장 + `소원 쿠폰 1장 받기` 카드 1장**(`kind:'wish-ticket'`, `isTicketCard:true`, 🎟️, `별 지도를 다 채우면 소원 쿠폰함에서 원하는 소원을 고를 수 있어요!`).
+- 3장의 자리는 **주마다 정해지되 같은 주 안에서는 고정**이다(주차 키로 만든 시드 셔플). 카드를 닫았다 다시 열어도 순서가 같고, 카드가 매번 같은 자리에 오지 않는다.
+- 선택 기록에 `kind:'wish'`(일반 소원) 또는 `kind:'wish-ticket'`(소원 쿠폰 카드)을 남긴다.
+
+### 15-2. 별 지도 14칸 완주 보상 분기 (`checkMapComplete`)
+
+| 고른 카드 | 완주 보상 |
+|---|---|
+| 🎟️ 소원 쿠폰 1장 받기 | `state.tickets += 1` → 소원 쿠폰함에서 원하는 소원을 직접 고른다 |
+| 일반 소원 | **소원 쿠폰을 쌓지 않는다.** 그 소원이 바로 이뤄져 `state.requests` 에 `kind:'wish'`(쿠폰 0장)로 등록되고 부모 앱 `아이가 연 약속` 에 뜬다 |
+| 고르지 않음 / 이번 주 소원을 이미 이룸 | 소원 쿠폰 1장(같은 주에 지도를 한 번 더 완주해도 소원 쿠폰) |
+
+- `ByeolWeeklyWish.onBoardComplete()` 가 `'ticket'` / `'wish'` 를 돌려주고, 일반 소원일 때는 `wishDoneAt`·`completedAt` 을 한 번만 찍는다(두 번째 완주부터는 소원 쿠폰).
+- 별 지도가 이미 다 차 있는데 그때 소원 카드를 고르면 `ByeolWeeklyWishState.set()` 이 다음 차례에 `checkMapComplete()` 를 불러 고른 카드의 보상이 바로 적용된다.
+- 완주 축하 문구: 일반 소원이면 `🎉 이번 주 소원 달성! 별 지도를 다 채워 "<제목>" 소원을 부모님께 전했어요!`, 쿠폰 카드면 `🎟️ 별 지도 완주! … 소원 쿠폰함에서 원하는 소원을 골라 보세요!`.
+
+### 15-3. 소원 쿠폰함 — 잠금 제거
+
+- 20261207-62 의 "이번 주 소원이 있으면 일반 소원 쿠폰 5종 숨김"과 `이번 주 소원 쿠폰` 카드(`issueWeeklyWish`)를 없앴다.
+- 쿠폰함은 언제나 **일반 소원 쿠폰 5종**을 보여 주고, 그 위의 **우리 집 약속 쿠폰**과 함께 가진 소원 쿠폰으로 원하는 소원을 직접 고른다. 0장이면 버튼이 `1장 필요`로 잠긴다.
+- 약속 쿠폰을 열면 필요한 장수만큼 `state.tickets` 에서 차감하고 `kind:'promise'`(tickets=장수) 요청을 등록한다. 부모가 반려하면 `book.refunds` 로 그 장수를 돌려받는다.
+
+### 15-4. 약속 쿠폰 = 필요한 소원 쿠폰(장)
+
+- 부모 앱 폼: `필요한 별` → **`필요한 소원 쿠폰`**, 스테퍼 단위 **1장**, 최소 1장·최대 10장, 기본 1장. 추천 프리셋도 `소원 쿠폰 1장`(그림책·텐트·영상·간식·저녁 메뉴·놀이터), `소원 쿠폰 2장`(경찰차·소방차 구경, 작은 선물).
+- 데이터: `promises[].needTickets`(1~10). 예전 기록의 `need`(별 개수)는 `need >= 20 ? 2 : 1` 로 장수로 바꿔 읽는다(`promiseNeedTickets()` — parent.html·index.html·sync.js 세 곳). `base`(별 기준점)는 쓰지 않는다.
+- 아이 앱 진행률: 보유 `state.tickets` 기준 `소원 쿠폰 N장 중 M장 · K장 더 모으면 돼요`, 다 모으면 `부모님께 알리기`.
+- 부모 앱 목록: `소원 쿠폰 M / N장 · K장 남음`, 아이가 알렸으면 `유민이가 알렸어요 · 아래 '아이가 연 약속'에서 확인해 주세요`.
+- 요청 종류가 세 가지(`promise`·`coupon`·`wish`)가 되어 부모 앱 `아이가 연 약속` 필터·표시·완료·반려·일괄 삭제에 `wish` 를 더했고, 반려 환불은 약속 쿠폰도 차감한 장수를 돌려준다(`refunds` kind `promise`/`wish`).
+- 다국어: `parent.hint.promise`·아이 약속 카드 안내·새 진행 문구를 영어로 옮기고, 숫자가 섞인 문장은 `PATTERNS_EN` 에 추가했다.
+
+### 15-5. 검증
+
+헤드리스 Chromium(iPhone 390×844 터치 · 태블릿 1280×800)과 부모 앱 390×844 에서 **60항목 통과, 콘솔/페이지 오류 0건**:
+
+1. 카드 3장(일반 2 + 소원 쿠폰 1), 다시 열어도 같은 순서
+2. 일반 소원 선택 → 완주 시 티켓 증가 없음 + `kind:'wish'` 요청 + `wishDoneAt` + 목표 카드 문구
+3. 소원 쿠폰 카드 → 완주 시 티켓 +1, 요청 없음, 축하 문구가 쿠폰함 안내
+4. 이번 주 소원이 있어도 일반 소원 쿠폰 5종 표시, 2장으로 약속·일반 쿠폰을 각각 열기, 0장이면 잠김
+5. 부모 앱 약속 쿠폰(1장/2장) 표시·프리셋·2개+쿠폰1장 안내, 약속 반려 시 1장 환불, 이번 주 소원 완료 처리
+6. 옛 `need=10` 기록의 1장 변환, 새 약속이 `needTickets` 로 저장
+7. 부모가 반려한 약속 쿠폰의 1장을 아이가 돌려받음(`refundsDone`)
+8. 영어 화면 문구(`Wish coupons`, `Collect wish coupons to open a promise!`)
+
+스크린샷: `downloads/promise-ticket-M-1-deck.png` · `promise-ticket-M-2-general-done.png` · `promise-ticket-T-1-deck.png` · `promise-ticket-T-2-general-done.png` · `promise-ticket-C-1-ticket-granted.png` · `promise-ticket-S-1-shop.png` · `promise-ticket-S-2-shop-opened.png` · `promise-ticket-parent-1-promises.png` · `promise-ticket-parent-2-done.png` · `promise-ticket-en-kid.png`.
+- iOS WebKit 실기기(아이폰) 확인은 사용자 몫으로 남는다.

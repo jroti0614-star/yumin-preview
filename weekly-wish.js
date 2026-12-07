@@ -205,7 +205,13 @@
     document.getElementById('weeklyWishGoalTitle').textContent=(choice.emoji||'🌟')+' 이번 주 소원: '+choice.title;
     var count=document.getElementById('boardCount');
     var progress=count?String(count.textContent||'').trim():'0 / 14칸';
-    document.getElementById('weeklyWishGoalProgress').textContent=choice.completedAt?'소원 달성! 부모님과 약속을 이뤄 봐요 🎉':'별 지도 '+progress+' · 소원을 향해 출동!';
+    /* 목표 카드 문구: ① 별 지도 진행 → ② 완주로 소원 쿠폰을 받음 → ③ 쿠폰함에서 이번 주 소원 쿠폰을 엶 */
+    var doneAt=Number(choice.redeemedAt||choice.completedAt)||0, ticketAt=Number(choice.ticketAt)||0;
+    document.getElementById('weeklyWishGoalProgress').textContent=doneAt
+      ? '이번 주 소원 쿠폰을 열었어요! 부모님과 약속을 이뤄 봐요 🎉'
+      : (ticketAt
+        ? '소원 쿠폰 1장을 받았어요! 소원 쿠폰함에서 이번 주 소원을 열어 봐요 🎟️'
+        : '별 지도 '+progress+' · 소원을 향해 출동!');
   }
   function sceneFor(c){
     var t=(String(c.title||'')+' '+String(c.detail||'')).toLowerCase();
@@ -345,7 +351,26 @@
     setInterval(refresh,3000);
   }
   window.ByeolWeeklyWish={
-    onBoardComplete:function(){if(!selected)return false;selected.completedAt=Date.now();save(selected);renderGoal(selected);return true;},
+    /* 별 지도를 완주했다는 표시(소원 쿠폰 1장 받음)만 남긴다.
+       이번 주 소원은 쿠폰함에서 '이번 주 소원 쿠폰'을 열어야 부모님께 전달되므로,
+       여기서 바로 완료(completedAt)로 만들지 않는다. */
+    onBoardComplete:function(){
+      if(!selected)return false;
+      if(!Number(selected.redeemedAt||selected.completedAt)&&!Number(selected.ticketAt)){
+        selected.ticketAt=Date.now();save(selected);renderGoal(selected);
+      }
+      return true;
+    },
+    /* 소원 쿠폰함에서 이번 주 소원 쿠폰을 열었을 때(index.html issueWeeklyWish 가 부름) */
+    redeem:function(at){
+      if(!selected)return null;
+      var now=Number(at)||Date.now();
+      selected.redeemedAt=now;
+      selected.completedAt=now;             /* 부모 앱·가족 동기화가 읽는 완료 시각 */
+      if(!Number(selected.ticketAt))selected.ticketAt=now;
+      save(selected);renderGoal(selected);
+      return selected;
+    },
     current:function(){return selected;},
     open:function(){var cfg=settings(),wish=cfg&&cfg.weeklyWish;if(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates)&&wish.candidates.length)openPicker(wish.candidates);},
     reset:resetChoice

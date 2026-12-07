@@ -5250,9 +5250,15 @@ body.pm-open{overflow:hidden;}
       }
     }
     var childWish=book&&book.weeklyWish;
-    if($('weeklyWishChildStatus'))$('weeklyWishChildStatus').textContent=(childWish&&childWish.weekKey===wk&&typeof childWish.title==='string'&&childWish.title&&!childWish.clearedAt)
-      ? (childWish.completedAt?'🎉 유민이가 "'+childWish.title+'" 소원을 달성했어요. 약속을 이행해 주세요.':'⭐ 유민이가 "'+childWish.title+'" 소원을 선택했어요.')
-      : '유민이가 아직 소원을 선택하지 않았어요.';
+    if($('weeklyWishChildStatus')){
+      var cwOk=!!(childWish&&childWish.weekKey===wk&&typeof childWish.title==='string'&&childWish.title&&!childWish.clearedAt);
+      var cwDone=cwOk&&Number(childWish.redeemedAt||childWish.completedAt)>0;
+      $('weeklyWishChildStatus').textContent=!cwOk
+        ? '유민이가 아직 소원을 선택하지 않았어요.'
+        : (cwDone
+          ? '🎟️ 유민이가 "'+childWish.title+'" 소원 쿠폰을 열었어요. 아래 ‘아이가 연 약속’에서 확인하고 약속을 이뤄 주세요.'
+          : '⭐ 유민이가 "'+childWish.title+'" 소원을 골랐어요. 별 지도를 완주하면 이 소원 쿠폰을 열 수 있어요.');
+    }
   }
   $('weeklyWishOptions').addEventListener('click',function(ev){
     var btn=ev.target.closest('[data-weekly-wish]');if(!btn)return;var id=btn.getAttribute('data-weekly-wish'),at=weeklyWishDraft.indexOf(id);

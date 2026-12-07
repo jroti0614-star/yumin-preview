@@ -1326,7 +1326,7 @@
         if(!a)return b||null; if(!b)return a;
         /* 선택(selectedAt)·달성(completedAt)·초기화(clearedAt) 중 가장 최근 시각을 가진 쪽이 이긴다.
            이게 없으면 태블릿에서 '다시 고르기'로 지운 선택을 서버의 예전 선택이 덮어쓴다. */
-        function wwAt(x){return Math.max(Number(x.completedAt||0),Number(x.selectedAt||0),Number(x.clearedAt||0));}
+        function wwAt(x){return Math.max(Number(x.completedAt||0),Number(x.redeemedAt||0),Number(x.ticketAt||0),Number(x.selectedAt||0),Number(x.clearedAt||0));}
         return wwAt(b)>wwAt(a)?b:a;
       })()
     };

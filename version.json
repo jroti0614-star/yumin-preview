@@ -1,11 +1,11 @@
 {
-  "versionCode": 43,
+  "versionCode": 44,
   "versionName": "0.9.33",
   "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.33-debug.apk",
-  "sha256": "4a4e8b1d67936e5dfe88a90a6f0156867404400f9925282f149001c979ef7cc7",
-  "sizeBytes": 23563615,
-  "publishedAt": "2026-12-08T08:20:00+09:00",
-  "notes": "차고 유리창을 전부 투명한 유리로 바꿨어요. 앞유리·옆유리·뒷유리 너머로 차고 배경이 그대로 비치고, 창문 안쪽에 남아 있던 얼룩·테두리도 깨끗하게 정리했어요. 대원(도래·로봇…)은 차체 뒤에 앉아서 창틀 모양 그대로 자연스럽게 잘리고, 어떤 곡선 창문에서도 네모로 잘리지 않아요. 바퀴도 휠 살 사이 구멍이 뚫려서 차고 바닥이 비쳐 보여요. · versionCode 43 / versionName 0.9.33 (웹 20261208-02)",
+  "sha256": "de45d320aaeff22eff475ddfd24174e14e58983e1ffc1a9ef134ecd9736cab37",
+  "sizeBytes": 23564203,
+  "publishedAt": "2026-12-08T08:50:00+09:00",
+  "notes": "차고에서 경광등이 지붕 한가운데에 반듯하게 앉았어요. 비스듬히 기울어 있던 경광등을 차종마다 지붕에서 가장 평평한 자리 한가운데로 옮기고 수평으로 맞췄어요 — 소방차·픽업은 운전석 지붕 위, 나머지는 루프 한가운데. 바퀴도 휠하우스(바퀴집) 정중앙에 다시 앉혀서 공중에 뜬 느낌을 없앴어요. 지붕 장비를 같이 달면 경광등과 겹치지 않게 뒤로 비켜 앉고(지붕이 짧은 스포츠카·고속도로차는 장비가 경광등 뒤로 살짝 가려져요), 프로펠러처럼 넓은 장비는 지붕 밖으로 떠 보이지 않게 지붕 안으로 당겼어요. · versionCode 44 / versionName 0.9.33 (웹 20261208-03)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
   "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.33-debug.apk"
 }

@@ -1,11 +1,11 @@
 {
-  "versionCode": 42,
+  "versionCode": 43,
   "versionName": "0.9.33",
   "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.33-debug.apk",
-  "sha256": "ff5163d76045c3ec9eeca854d638e1bcd80eaaf224c4b7f3ea04629d2ceba000",
-  "sizeBytes": 22357551,
-  "publishedAt": "2026-12-08T07:40:00+09:00",
-  "notes": "차고 차체를 3D 게임 토이 모델로 다시 만들었어요. 11가지 차(순찰차·특공 밴·고속도로 순찰차·스포츠카·오프로드 SUV·경찰 장갑차·소방차·구급차·순찰 버스·픽업 트럭·우주 탐사차)를 8가지 색으로 고를 수 있고, 어떤 차에 어떤 바퀴·경광등·지붕 장비·대원을 붙여도 딱 맞게 붙어요. 바퀴·경광등이 안 붙은 순수 차체라 파츠가 전부 따로 붙습니다. 보호자 화면 오른쪽 위 별 배지는 없앴고, 부모님 폰에서 '태블릿 화면 잠금'을 켜면 취침 잠금처럼 전체 화면으로 바로 잠겨요. 유튜브 키즈 같은 다른 앱을 쓰는 중에도 잠금·화면 끄기·유민이 부르기가 바로 닿습니다. · versionCode 42 / versionName 0.9.33",
+  "sha256": "4a4e8b1d67936e5dfe88a90a6f0156867404400f9925282f149001c979ef7cc7",
+  "sizeBytes": 23563615,
+  "publishedAt": "2026-12-08T08:20:00+09:00",
+  "notes": "차고 유리창을 전부 투명한 유리로 바꿨어요. 앞유리·옆유리·뒷유리 너머로 차고 배경이 그대로 비치고, 창문 안쪽에 남아 있던 얼룩·테두리도 깨끗하게 정리했어요. 대원(도래·로봇…)은 차체 뒤에 앉아서 창틀 모양 그대로 자연스럽게 잘리고, 어떤 곡선 창문에서도 네모로 잘리지 않아요. 바퀴도 휠 살 사이 구멍이 뚫려서 차고 바닥이 비쳐 보여요. · versionCode 43 / versionName 0.9.33 (웹 20261208-02)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
   "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.33-debug.apk"
 }

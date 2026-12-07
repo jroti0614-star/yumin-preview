@@ -25,7 +25,13 @@
     var html = await (await fetch('index.html?v=20261207-65')).text();
     var baseHref = new URL('index.html', location.href).href;
     var base = '<base href="' + baseHref + '">';
-    var hook = '<script>window.__errs=[];(function(){var oe=console.error;console.error=function(){try{window.__errs.push("console:"+Array.prototype.join.call(arguments," "))}catch(e){}oe.apply(console,arguments)};window.addEventListener("error",function(e){var t=e.target;if(t&&t!==window&&t.tagName){window.__errs.push("res:"+(t.src||t.href||t.currentSrc||t.tagName))}else{window.__errs.push("err:"+e.message+" @"+(e.filename||"")+":"+(e.lineno||""))}},true);window.addEventListener("unhandledrejection",function(e){window.__errs.push("reject:"+((e.reason&&e.reason.message)||e.reason))})})();<\/script>';
+    var timeHook = '';
+    var t = q.get('time');
+    if (t) {
+      var hm = String(t).split(':');
+      timeHook = '<script>(function(){var R=Date;var d=new R();d.setHours(' + (Number(hm[0]) || 0) + ',' + (Number(hm[1]) || 0) + ',0,0);var off=d.getTime()-R.now();var F=class extends R{constructor(){var a=[].slice.call(arguments);if(a.length){super(...a)}else{super(R.now()+off)}}static now(){return R.now()+off}};window.Date=F;})();<\/script>';
+    }
+    var hook = timeHook + '<script>window.__errs=[];(function(){var oe=console.error;console.error=function(){try{window.__errs.push("console:"+Array.prototype.join.call(arguments," "))}catch(e){}oe.apply(console,arguments)};window.addEventListener("error",function(e){var t=e.target;if(t&&t!==window&&t.tagName){window.__errs.push("res:"+(t.src||t.href||t.currentSrc||t.tagName))}else{window.__errs.push("err:"+e.message+" @"+(e.filename||"")+":"+(e.lineno||""))}},true);window.addEventListener("unhandledrejection",function(e){window.__errs.push("reject:"+((e.reason&&e.reason.message)||e.reason))})})();<\/script>';
     html = html.replace(/<head([^>]*)>/i, '<head$1>' + base + hook);
     f.srcdoc = html;
   }

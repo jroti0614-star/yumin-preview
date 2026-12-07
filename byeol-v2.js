@@ -177,7 +177,7 @@
       label: '스포츠카', icon: '🏎️', scale: 0.874,
       img: { w: 1000, h: 574 },
       wheels: { rear: { cx: 204, cy: 425.7, r: 77.6 }, front: { cx: 770, cy: 423.8, r: 71.6 } },
-      cabin: { left: 36.55, top: 35.36, width: 14.9, height: 14.37, zoom: 71.5, shift: 0 },
+      cabin: { left: 36.55, top: 35.36, width: 14.9, height: 14.37, zoom: 71.5, shift: 8 },
       roof: { cx: 413.2, by: 156.2 },
       rear: { cx: 144.2, by: 294.5 },
       light: { cx: 302.6, by: 169.3 }
@@ -195,7 +195,7 @@
       label: '경찰 장갑차', icon: '🚐', scale: 0.874,
       img: { w: 1000, h: 574 },
       wheels: { rear: { cx: 243.2, cy: 458.4, r: 100.1 }, front: { cx: 720.2, cy: 461.2, r: 102.9 } },
-      cabin: { left: 64.94, top: 29.05, width: 14.11, height: 16.93, zoom: 88.9, shift: 0 },
+      cabin: { left: 64.94, top: 29.05, width: 14.11, height: 16.93, zoom: 88.9, shift: 4 },
       roof: { cx: 433.9, by: 112.3 },
       rear: { cx: 144.4, by: 273.3 },
       light: { cx: 323.3, by: 112.2 }
@@ -240,7 +240,7 @@
       label: '우주 탐사차', icon: '🛸', scale: 0.874,
       img: { w: 1000, h: 574 },
       wheels: { rear: { cx: 225.4, cy: 467.9, r: 96.5 }, front: { cx: 752.7, cy: 479, r: 82.7 } },
-      cabin: { left: 46.59, top: 32.3, width: 14.89, height: 18.53, zoom: 92.3, shift: 0 },
+      cabin: { left: 46.59, top: 32.3, width: 14.89, height: 18.53, zoom: 92.3, shift: 4 },
       roof: { cx: 418.8, by: 118.6 },
       rear: { cx: 144.4, by: 297.7 },
       light: { cx: 308.3, by: 124.3 }
@@ -460,9 +460,12 @@
       .v2-stage::after{display:none}
       .v2-stage::before{left:9%;right:9%;bottom:3%;height:9%;background:radial-gradient(ellipse at center,#101c3029,#101c3000 72%)}
       /* 탑승 대원: 운전석 창문 상자에 맞춰 잘라 앉힌다 */
-      .v2-cabin{position:absolute;z-index:4;overflow:hidden;pointer-events:none;border-radius:40% 44% 10% 8% / 46% 52% 8% 8%}
+      /* 2026-12-08 · 창문을 투명 유리로 뚫었으므로 대원은 차체(z-index:3) 뒤에 앉는다.
+         창틀이 앞에서 덮어 주니 곡선 창문에서도 네모로 잘리지 않는다. */
+      .v2-cabin{position:absolute;z-index:2;overflow:visible;pointer-events:none}
       .v2-cabin img{position:absolute;left:50%;top:0;transform:translateX(-50%);height:auto;max-width:none;display:block;filter:drop-shadow(0 2px 2px #17233a55)}
-      .v2-cabin::after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,#ffffff33 0%,#ffffff0d 34%,#ffffff00 52%,#ffffff1a 82%,#ffffff00 100%);pointer-events:none}
+      /* 변신 차량(특수·로봇)은 차체가 그림 한 장이라 대원을 위에 두고 창 모양으로만 오려 둔다 */
+      .v2-stage[data-police="special"] .v2-cabin{z-index:4;overflow:hidden;border-radius:40% 44% 10% 8% / 46% 52% 8% 8%}
       /* 변신 단계: 큼직한 3D 그림 + 옆에 선 대원 */
       .v2-stage-hero{position:absolute;inset:0;z-index:3;pointer-events:none;display:none}
       .v2-stage-hero-img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 10px #17233a33)}

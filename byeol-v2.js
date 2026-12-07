@@ -179,17 +179,30 @@
       baked: { light: true, wheels: true }
     }
   };
-  /* 그림 안의 점 → 무대 % (차체 그림마다 크기가 다를 수 있어 frame 을 받는다) */
-  function boxOf(f) {
-    var im = (FRAMES[f] && FRAMES[f].img) || { w: IMG_W, h: IMG_H };
-    var k = Math.min(STAGE_W / im.w, STAGE_H / im.h);
-    return { k: k, ox: (STAGE_W - im.w * k) / 2, oy: (STAGE_H - im.h * k) / 2 };
+  /* 그림 안의 점 → 무대 % (차체 그림마다 크기가 다를 수 있어 frame 을 받는다)
+     2026-12-07 · 풀스크린 게임 차고에서는 무대가 화면마다 달라지므로,
+     그때그때 잰 무대 크기로 같은 계산(object-fit:contain)을 한다. */
+  function imgOf(f) { return (FRAMES[f] && FRAMES[f].img) || { w: IMG_W, h: IMG_H }; }
+  function stageSize() {
+    var st = document.getElementById('v2Stage');
+    var w = st ? st.clientWidth : 0, h = st ? st.clientHeight : 0;
+    if (!w || !h) return { w: STAGE_W, h: STAGE_H };
+    return { w: w, h: h };
   }
-  function pctX(f, px) { var b = boxOf(f); return ((b.ox + px * b.k) / STAGE_W * 100).toFixed(3) + '%'; }
-  function pctY(f, py) { var b = boxOf(f); return ((b.oy + py * b.k) / STAGE_H * 100).toFixed(3) + '%'; }
-  function pctW(f, w) { var b = boxOf(f); return (w * b.k / STAGE_W * 100).toFixed(3) + '%'; }
-  function pctH(f, h) { var b = boxOf(f); return (h * b.k / STAGE_H * 100).toFixed(3) + '%'; }
-  function bottomOf(f, by) { var b = boxOf(f); return ((STAGE_H - (b.oy + by * b.k)) / STAGE_H * 100).toFixed(3) + '%'; }
+  function boxOfIm(im) {
+    var m = stageSize();
+    var k = Math.min(m.w / im.w, m.h / im.h);
+    return { k: k, ox: (m.w - im.w * k) / 2, oy: (m.h - im.h * k) / 2, w: m.w, h: m.h };
+  }
+  function pctXIm(im, px) { var b = boxOfIm(im); return ((b.ox + px * b.k) / b.w * 100).toFixed(3) + '%'; }
+  function pctYIm(im, py) { var b = boxOfIm(im); return ((b.oy + py * b.k) / b.h * 100).toFixed(3) + '%'; }
+  function pctWIm(im, w) { var b = boxOfIm(im); return (w * b.k / b.w * 100).toFixed(3) + '%'; }
+  function pctHIm(im, h) { var b = boxOfIm(im); return (h * b.k / b.h * 100).toFixed(3) + '%'; }
+  function pctX(f, px) { return pctXIm(imgOf(f), px); }
+  function pctY(f, py) { return pctYIm(imgOf(f), py); }
+  function pctW(f, w) { return pctWIm(imgOf(f), w); }
+  function pctH(f, h) { return pctHIm(imgOf(f), h); }
+  function bottomOf(f, by) { var b = boxOfIm(imgOf(f)); return ((b.h - (b.oy + by * b.k)) / b.h * 100).toFixed(3) + '%'; }
   function pct(v, total) { return (v / total * 100).toFixed(2) + '%'; }
 
   /* ── 파츠 크기 표 (차체 그림 1200px 기준 너비) ─────────────── */
@@ -486,6 +499,132 @@
       .v2-morph-card.locked .v2-morph-state{background:#fff3e0;color:#a9701c}
       .v2-morph-card .v2-morph-art{height:132px}
       @media(max-width:520px){.v2-morph-card .v2-morph-art{height:104px}}
+    ` + `
+      /* ══════════════════════════════════════════════════════════════
+         2026-12-07 · 게임 차고지
+         · 차고 탭 허브: 완성된 차 + 큰 [🎨 차고 꾸미기] 버튼
+         · 풀스크린 차고: 상단 스텝 알약 → 큰 쇼룸 → 하단 파츠 독(‹ 이전 · 다음 →)
+         ══════════════════════════════════════════════════════════════ */
+      .v2-bench{display:block;margin-top:10px}
+      .v2-hub{display:flex;flex-direction:column;gap:12px}
+      .v2-hub .v2-stage-wrap{border-radius:26px}
+      .v2-hub .v2-detach{display:none!important}
+      .v2-hub .v2-stage .v2-lay[data-slot]{cursor:default}
+      .v2-open-garage{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:clamp(52px,7vh,64px);border:0;border-radius:20px;
+        background:linear-gradient(135deg,#6c4df6,#8b6bff 58%,#a78bfa);color:#fff;font-family:var(--display);font-weight:400;
+        font-size:clamp(16px,2.1vw,20px);letter-spacing:-.3px;box-shadow:0 10px 24px #6a4bf540,inset 0 1px 0 #ffffff59;cursor:pointer}
+      .v2-open-garage:active{transform:translateY(1px) scale(.995)}
+      .v2-open-garage span{font-size:1.2em;line-height:1}
+      .v2-hub .v2-car-message{margin:0;text-align:center}
+      .v2-parts[hidden]{display:none!important}
+      /* 미리보기(아직 안 가진 파츠)일 때만 보이는 장착 줄 */
+      .v2-car-actions[hidden]{display:none!important}
+
+      /* 바깥을 덮는 풀스크린 차고 */
+      body.v2-fs-lock{overflow:hidden!important}
+      .v2-fs{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;overflow:hidden;
+        background:linear-gradient(180deg,#eef3ff 0%,#e6edfc 52%,#dee6f8 100%);touch-action:manipulation}
+      .v2-fs[hidden]{display:none!important}
+      .v2-fs-top{position:relative;z-index:3;flex:0 0 auto;display:flex;align-items:center;gap:clamp(6px,1.2vw,14px);
+        padding:clamp(7px,1.4vh,14px) clamp(8px,2.2vw,26px) clamp(2px,.6vh,6px)}
+      .v2-fs-close{flex:0 0 auto;width:clamp(36px,4.6vh,48px);height:clamp(36px,4.6vh,48px);border-radius:50%;border:2px solid #fff;
+        background:#ffffffdd;color:#5f4bd8;font-size:clamp(15px,1.9vh,20px);font-weight:900;line-height:1;padding:0;
+        display:grid;place-items:center;box-shadow:0 6px 16px #34466b24;cursor:pointer}
+      .v2-fs-close:active{transform:scale(.94)}
+      .v2-fs-coupon{flex:0 0 auto;font-size:clamp(10.5px,1.1vw,12.5px);font-weight:800;color:#7a4c00;background:#fff3d4cc;
+        border:1px solid #f0dca8;border-radius:999px;padding:7px 11px;white-space:nowrap}
+
+      /* 상단 스텝 알약 바 */
+      .v2-fs-steps{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:clamp(2px,.55vw,7px);flex-wrap:nowrap;overflow:hidden}
+      .v2-step{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:2px solid #e5e9f7;background:#ffffffd9;border-radius:999px;
+        padding:4px 13px 4px 4px;color:#5b668f;font-family:var(--display);font-weight:400;font-size:clamp(10.5px,1.22vw,14px);
+        line-height:1;cursor:pointer;box-shadow:0 3px 8px #3b4a6b12;transition:transform .12s,box-shadow .16s,border-color .16s,color .16s}
+      .v2-step:active{transform:scale(.97)}
+      .v2-step b{font-weight:400;white-space:nowrap}
+      .v2-step-no{display:grid;place-items:center;flex:0 0 auto;width:clamp(20px,2.5vh,26px);height:clamp(20px,2.5vh,26px);border-radius:50%;
+        background:#eceffb;color:#7683ab;font-style:normal;font-size:clamp(10px,1.1vw,12px);font-weight:900;font-family:var(--display)}
+      .v2-step-ico{font-size:clamp(12px,1.5vw,17px);line-height:1}
+      .v2-step.on{border-color:#8b6bf8;background:#fff;color:#4634bd;box-shadow:0 0 0 3px #a78bfa30,0 8px 20px #7c5cf02e}
+      .v2-step.on .v2-step-no{background:linear-gradient(140deg,#8b6bf8,#6b3fe8);color:#fff;box-shadow:0 2px 6px #6b3fe84d}
+      .v2-step.is-done{border-color:#e2dcff;background:#fbf9ff;color:#6a5ab8}
+      .v2-step.is-done .v2-step-no{background:#ede7ff;color:#6a4bd6}
+      .v2-step-sep{flex:0 0 auto;color:#bfc8e2;font-size:clamp(8px,.9vw,12px);letter-spacing:1px;font-weight:900}
+
+      /* 가운데 큰 차고 쇼룸 */
+      .v2-fs-stage{position:relative;flex:1 1 auto;min-height:0;margin:0 clamp(8px,2.1vw,26px);overflow:hidden;
+        border-radius:clamp(16px,2.2vw,30px);background:#dbe6f7;box-shadow:inset 0 0 0 1px #ffffffb0,0 16px 36px #2d44701c}
+      .v2-fs-stage > .v2-stage{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+      .v2-fs-stage .v2-scene-img{object-position:center 58%}
+
+      /* 하단 파츠 독 */
+      .v2-fs-dock{position:relative;z-index:3;flex:0 0 auto;display:flex;align-items:stretch;gap:clamp(6px,1vw,12px);
+        margin:clamp(7px,1.3vh,14px) clamp(8px,2.1vw,26px) clamp(9px,1.9vh,22px);padding:clamp(7px,1.1vh,13px);
+        border-radius:clamp(18px,2.1vw,28px);border:1px solid #fff;
+        background:linear-gradient(180deg,#f6f8ff 0%,#e9eefd 60%,#e2e8fb 100%);box-shadow:0 14px 32px #2f47901c,inset 0 1px 0 #fff}
+      .v2-dock-tray{flex:1 1 auto;min-width:0;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+      .v2-dock-tray::-webkit-scrollbar{display:none}
+      .v2-fs-dock .v2-part-list{display:flex;align-items:stretch;gap:clamp(6px,1vw,12px);padding:2px;margin:auto 0}
+      .v2-fs-dock .v2-part-list.is-note{width:100%}
+      .v2-fs-dock .v2-part-card{flex:0 0 auto;width:clamp(74px,8.4vw,114px);min-height:0;height:auto;aspect-ratio:1 / 1.06;
+        border-radius:clamp(14px,1.5vw,22px);padding:5px 4px 4px;gap:2px;justify-content:flex-start;touch-action:pan-x;scroll-snap-align:center;
+        border-width:2px;box-shadow:0 2px 6px #3b4a6b0d}
+      .v2-fs-dock .v2-part-card.on{border-color:#8b6bf8;background:#fbf9ff;box-shadow:0 0 0 3px #a78bfa35,0 10px 22px #7d5cf030}
+      .v2-fs-dock .v2-pc-img{height:auto;flex:1 1 auto;min-height:0;width:100%;padding:2px}
+      .v2-fs-dock .v2-pc-img img{max-height:100%;max-width:100%;height:auto}
+      .v2-fs-dock .v2-pc-img img.v2-thumb-cover,.v2-fs-dock .v2-pc-img img.v2-thumb-contain,.v2-fs-dock .v2-pc-img img.v2-thumb-crew{height:auto;width:100%;max-height:100%;object-fit:contain}
+      .v2-fs-dock .v2-pc-img img.v2-thumb-cover{object-fit:cover;border-radius:10px;height:100%;width:100%;max-height:100%}
+      .v2-fs-dock .v2-pc-img .v2-none{font-size:clamp(20px,3vh,30px)}
+      .v2-fs-dock .v2-swatch i{width:clamp(30px,4.6vh,50px);height:clamp(30px,4.6vh,50px)}
+      .v2-fs-dock .v2-part-card b{font-size:clamp(9.5px,1vw,12px);min-height:0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+      .v2-fs-dock .v2-pc-badge{font-size:clamp(8.5px,.9vw,10px);padding:2px 6px}
+      .v2-fs-dock .v2-hero-note{padding:12px 14px;min-height:0;height:100%;justify-content:center}
+      .v2-dock-nav{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+        border:0;border-radius:clamp(14px,1.5vw,22px);font-family:var(--display);font-weight:400;cursor:pointer;padding:2px 4px}
+      .v2-dock-nav b{font-weight:400;font-size:clamp(10px,1.1vw,13px);line-height:1.1}
+      .v2-dock-prev{width:clamp(46px,5vw,72px);background:#ffffffb8;color:#6f6a8c;box-shadow:inset 0 0 0 1px #e2e7f6}
+      .v2-dock-prev span{font-size:clamp(18px,2.4vh,24px);line-height:1}
+      .v2-dock-prev[hidden]{display:none!important}
+      .v2-dock-prev:active{transform:scale(.97)}
+      .v2-dock-next{width:clamp(76px,9vw,132px);color:#fff;background:linear-gradient(160deg,#815df8 0%,#6a3fe8 55%,#5a2fd6 100%);
+        box-shadow:0 10px 22px #6039e047,inset 0 1px 0 #ffffff4a}
+      .v2-dock-next span{font-size:clamp(22px,3.4vh,34px);line-height:1;font-weight:700}
+      .v2-dock-next b{font-size:clamp(11px,1.3vw,16px)}
+      .v2-dock-next:active{transform:scale(.98)}
+      .v2-dock-next.is-done{background:linear-gradient(160deg,#4bd59a 0%,#22b478 60%,#159c66 100%);box-shadow:0 10px 22px #1fa06b4d,inset 0 1px 0 #ffffff5c}
+      .v2-dock-next.is-done b{font-size:clamp(11px,1.35vw,17px);white-space:nowrap}
+
+      /* 완성 토스트 + 색종이 */
+      .v2-fs-toast{position:absolute;left:50%;bottom:clamp(140px,22vh,210px);transform:translate(-50%,10px);z-index:8;pointer-events:none;
+        max-width:86%;padding:10px 18px;border-radius:999px;background:#2b2350ee;color:#fff;font-size:clamp(12px,1.4vw,14.5px);font-weight:800;
+        text-align:center;opacity:0;transition:opacity .22s,transform .22s;box-shadow:0 10px 24px #1b14403d}
+      .v2-fs-toast.show{opacity:1;transform:translate(-50%,0)}
+      .v2-fs-fx{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+      .v2-cf{position:absolute;top:-16px;width:9px;height:14px;border-radius:3px;opacity:.95;animation:v2CfFall linear forwards}
+      @keyframes v2CfFall{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(105vh) rotate(620deg)}}
+      @media(prefers-reduced-motion:reduce){.v2-cf{display:none}.v2-fs-toast{transition:none}}
+
+      @media(max-width:820px){
+        .v2-step b{display:none}
+        .v2-step{padding:3px 6px 3px 3px;gap:3px}
+        .v2-step-sep{display:none}
+        .v2-fs-steps{gap:4px}
+        .v2-fs-coupon{display:none}
+      }
+      @media(max-width:620px){
+        .v2-fs-top{padding:6px 8px 2px;gap:6px}
+        .v2-fs-stage{margin:0 6px;border-radius:16px;max-height:min(72vh,104vw);margin-top:auto;margin-bottom:auto}
+        .v2-fs-dock{margin:8px 6px 10px;padding:7px;border-radius:16px;gap:5px}
+        .v2-fs-dock .v2-part-card{width:70px;aspect-ratio:1 / 1.1;border-radius:14px;padding:4px 3px 3px}
+        .v2-dock-prev{width:38px}.v2-dock-prev b{display:none}
+        .v2-dock-next{width:66px}.v2-dock-next span{font-size:22px}.v2-dock-next b{font-size:10.5px}
+        .v2-fs-close{width:34px;height:34px;font-size:14px}
+        .v2-step-no{width:19px;height:19px;font-size:9.5px}
+        .v2-step-ico{font-size:13px}
+        .v2-step{padding:3px}
+        .v2-fs-steps{gap:2px}
+        .v2-fs-toast{bottom:120px;font-size:12px;padding:8px 14px}
+        .v2-hub .v2-stage-wrap{border-width:4px;border-radius:20px}
+      }
     `;
     var st=document.createElement('style');st.id='byeolV2Style';st.textContent=css;document.head.appendChild(st);
   }
@@ -763,9 +902,11 @@
   }
   function say(text, ok) {
     var box = document.getElementById('v2CarMessage');
-    if (!box) return;
-    box.textContent = text || '';
-    box.classList.toggle('ok', !!ok);
+    if (box) {
+      box.textContent = text || '';
+      box.classList.toggle('ok', !!ok);
+    }
+    if (isGarageFsOpen()) fsToast(text);
   }
 
   /* ── 스테이지 그리기 ───────────────────────────── */
@@ -822,10 +963,26 @@
   function crewSrc(crew) {
     return CREW_IDS.indexOf(crew) >= 0 ? ASSET + 'crew-' + crew + '.webp' : '';
   }
-  function crewBoxMarkup(crew, box) {
+  /* 대원 자리(box)는 옛 1377×790 무대 기준 %로 적혀 있다.
+     지금 무대가 더 크든 작든 그림 안 같은 자리에 앉도록 그림 픽셀 → 지금 무대 %로 다시 바꾼다. */
+  var LEGACY_W = 1377, LEGACY_H = 790;
+  var HERO_SPECIAL_IMG = { w: 1353, h: 857 };
+  function legacyBoxToImg(box, im) {
+    var k = Math.min(LEGACY_W / im.w, LEGACY_H / im.h);
+    var ox = (LEGACY_W - im.w * k) / 2, oy = (LEGACY_H - im.h * k) / 2;
+    return {
+      x: (box.left / 100 * LEGACY_W - ox) / k,
+      y: (box.top / 100 * LEGACY_H - oy) / k,
+      w: (box.width / 100 * LEGACY_W) / k,
+      h: (box.height / 100 * LEGACY_H) / k
+    };
+  }
+  function crewBoxMarkup(crew, box, fname, boxIm) {
     var src = crewSrc(crew);
     if (!src || !box) return '';
-    return '<div class="v2-cabin" data-crew="' + crew + '" style="left:' + box.left + '%;top:' + box.top + '%;width:' + box.width + '%;height:' + box.height + '%">'
+    var im = boxIm || imgOf(fname || frameOf());
+    var r = legacyBoxToImg(box, im);
+    return '<div class="v2-cabin" data-crew="' + crew + '" style="left:' + pctXIm(im, r.x) + ';top:' + pctYIm(im, r.y) + ';width:' + pctWIm(im, r.w) + ';height:' + pctHIm(im, r.h) + '">'
       + '<img src="' + src + '" alt="" draggable="false" style="width:' + box.zoom + '%;margin-top:' + box.shift + '%">'
       + '</div>';
   }
@@ -882,7 +1039,7 @@
       if (!F.wheels) { el.hidden = true; el.style.display = 'none'; return; }
       paintLayer(el, 'wheels', s.wheels, slot);
     });
-    ['accRoof', 'accRear', 'light'].forEach(function (cat) {
+    ['accRoof', 'light'].forEach(function (cat) {
       var el = layerEl(cat);
       if (!el) return;
       paintLayer(el, cat, s[cat], null);
@@ -894,7 +1051,8 @@
       /* 변신 차량은 차체와 상관없이 그 차의 창문에 앉힌다(로봇·사다리차는 옆에 선다) */
       var stand = model === 'robot' || model === 'ladder' || (model === 'patrol' && !F.cabin);
       var box = model === 'special' ? MODEL_CABIN.special : (model === 'patrol' ? F.cabin : null);
-      var crewHtml = stand ? crewStandMarkup(s.crew) : crewBoxMarkup(s.crew, box);
+      var boxIm = model === 'special' ? HERO_SPECIAL_IMG : null;
+      var crewHtml = stand ? crewStandMarkup(s.crew) : crewBoxMarkup(s.crew, box, fname, boxIm);
       var crewKey = model + '|' + fname + '|' + s.crew;
       if (rider.dataset.key !== crewKey) {
         rider.dataset.key = crewKey;
@@ -914,12 +1072,13 @@
     }
     var bal = document.getElementById('v2CouponBalance');
     if (bal) bal.textContent = '🎟️ ' + T('kid.garage.couponCount', '소원 쿠폰 {n}장', { n: ticketBalance() });
-    ['wheels', 'accRoof', 'accRear', 'light'].forEach(function (cat) {
+    ['wheels', 'accRoof', 'light'].forEach(function (cat) {
       var nodes = document.querySelectorAll('.v2-zone[data-zone="' + cat + '"]');
       for (var i = 0; i < nodes.length; i++) nodes[i].classList.toggle('is-empty', s[cat] === 'none');
     });
     renderHomeCar();
     renderAction();
+    renderSteps();
   }
   function positionZones(F, s) {
     var f = frameOf();
@@ -939,11 +1098,6 @@
       if (!F.roof) { zr.style.display = 'none'; }
       else { zr.style.display = ''; zr.style.left = pctX(f, F.roof.cx - 130); zr.style.width = pctW(f, 260); zr.style.top = pctY(f, F.roof.by - 150); zr.style.height = pctH(f, 165); }
     }
-    var zb = document.getElementById('v2ZoneRear');
-    if (zb) {
-      if (!F.rear) { zb.style.display = 'none'; }
-      else { zb.style.display = ''; zb.style.left = pctX(f, F.rear.cx - 110); zb.style.width = pctW(f, 220); zb.style.top = pctY(f, F.rear.by - 150); zb.style.height = pctH(f, 170); }
-    }
     var zl = document.getElementById('v2ZoneLight');
     if (zl) {
       if (!F.light) { zl.style.display = 'none'; }
@@ -955,6 +1109,12 @@
     var c = extra.car, p = c.preview;
     var btn = document.getElementById('v2CarAction'), reset = document.getElementById('v2CarReset');
     if (!btn) return;
+    /* 2026-12-07 · 게임 차고에서는 카드를 톡 누르면 바로 붙는다.
+       그래서 '장착하기' 줄은 미리보기(아직 안 가진 파츠)일 때만 보여 준다. */
+    var actWrap = btn.parentNode;
+    if (actWrap && actWrap.classList && actWrap.classList.contains('v2-car-actions')) {
+      actWrap.hidden = !(p && carItem(p.type, p.value));
+    }
     /* 변신 차량에서는 부품 미리보기가 없다. 대신 순찰차로 돌아가는 버튼을 준다. */
     if ((c.police || 'patrol') !== 'patrol' && !p) {
       btn.disabled = false;
@@ -1087,10 +1247,9 @@
   /* 보관함 한 칸에 보여 줄 목록 (장비는 지붕·뒤를 한 줄로) */
   function listOf(tab) {
     if (tab !== 'accessory') return (carOptions()[tab] || []).map(function (it) { return { slot: tab, it: it }; });
+    /* 2026-12-07 · 뒤 장비(스포일러·안테나·로켓)는 붙이지 않는다 — 지붕 장비만 보여 준다. */
     var out = [];
-    ['accRoof', 'accRear'].forEach(function (slot) {
-      (carOptions()[slot] || []).forEach(function (it) { if (it.id !== 'none') out.push({ slot: slot, it: it }); });
-    });
+    (carOptions().accRoof || []).forEach(function (it) { if (it.id !== 'none') out.push({ slot: 'accRoof', it: it }); });
     return out;
   }
   var COLORS = { blue: '#2b6ee0', red: '#e0303c', yellow: '#f7c024', mint: '#43d6b5',
@@ -1153,7 +1312,7 @@
     /* 헬기: 바퀴·장비·경광등 자리가 없다 — 알려 주기만 한다 */
     var F = FRAMES[s.frame] || FRAMES.patrol;
     var noSlot = (tab === 'wheels' && !F.wheels) || (tab === 'light' && !F.light) ||
-      (tab === 'accessory' && !F.roof && !F.rear);
+      (tab === 'accessory' && !F.roof);
     if (noSlot) {
       var what = tab === 'wheels' ? T('kid.garage.wheels', '바퀴') : tab === 'light' ? T('kid.garage.light', '경광등') : T('kid.garage.accessory', '장비');
       list.classList.add('is-note');
@@ -1178,7 +1337,6 @@
         ? '<span class="v2-none" aria-hidden="true">∅</span>'
         : partPic(tab, slot, item, s.paint);
       return '<button type="button" class="v2-part-card' + (on ? ' on' : '') + (owned ? '' : ' locked') + (lvLock ? ' lv-lock' : '') + '" data-type="' + slot + '" data-value="' + item.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(item.label) + '">'
-        + (tab === 'accessory' ? '<em class="v2-slot">' + esc(slot === 'accRoof' ? T('kid.garage.slotRoof', '지붕') : T('kid.garage.slotRear', '뒤')) + '</em>' : '')
         + '<span class="v2-pc-img">' + pic + '</span>'
         + '<b>' + esc(item.label) + '</b>'
         + '<i class="v2-pc-badge ' + badgeClass + '">' + (previewing ? T('kid.garage.previewBadge', '미리보기') : badge) + '</i>'
@@ -1334,6 +1492,194 @@
     else renderParts(true);
   }
 
+  /* ── 게임 차고지: 스텝 · 파츠 독 · 풀스크린 (2026-12-07) ─────────
+     아이가 게임처럼 한 단계씩 고른다: 차체 → 색상 → 바퀴 → 경광등 → 장비 → 대원 → 배경.
+     차고 탭은 완성된 차를 보여 주고, [🎨 차고 꾸미기]를 누르면 이 풀스크린 창이 열린다. */
+  var STEP_DEFS = [
+    { tab: 'frame',     key: 'kid.garage.catFrame',  ko: '차체',   icon: '🚗' },
+    { tab: 'paint',     key: 'kid.garage.catPaint',  ko: '색상',   icon: '🎨' },
+    { tab: 'wheels',    key: 'kid.garage.catWheels', ko: '바퀴',   icon: '🛞' },
+    { tab: 'light',     key: 'kid.garage.catLight',  ko: '경광등', icon: '🚨' },
+    { tab: 'accessory', key: 'kid.garage.catGear',   ko: '장비',   icon: '🧰' },
+    { tab: 'crew',      key: 'kid.garage.catCrew',   ko: '대원',   icon: '🐶' },
+    { tab: 'scene',     key: 'kid.garage.catScene',  ko: '배경',   icon: '🖼️' }
+  ];
+  function stepIndex() {
+    var tab = extra.garageTab === 'police' ? 'frame' : extra.garageTab;
+    for (var i = 0; i < STEP_DEFS.length; i++) if (STEP_DEFS[i].tab === tab) return i;
+    return 0;
+  }
+  function garageFsEl() { return document.getElementById('v2GarageFs'); }
+  function isGarageFsOpen() { var el = garageFsEl(); return !!(el && !el.hidden); }
+
+  function renderSteps() {
+    var box = document.getElementById('v2Steps');
+    if (!box) return;
+    var cur = stepIndex();
+    var lang = window.ByeolI18n ? window.ByeolI18n.getLang() : 'ko';
+    var sig = cur + '|' + lang;
+    if (box.dataset.sig !== sig) {
+      box.dataset.sig = sig;
+      box.innerHTML = STEP_DEFS.map(function (st, i) {
+        var name = T(st.key, st.ko);
+        return (i ? '<span class="v2-step-sep" aria-hidden="true">···</span>' : '')
+          + '<button type="button" class="v2-step' + (i === cur ? ' on' : '') + (i < cur ? ' is-done' : '') + '"'
+          + ' data-step="' + i + '" role="tab" aria-selected="' + (i === cur ? 'true' : 'false') + '"'
+          + ' aria-label="' + (i + 1) + ' ' + esc(name) + '">'
+          + '<i class="v2-step-no">' + (i + 1) + '</i>'
+          + '<span class="v2-step-ico" aria-hidden="true">' + st.icon + '</span>'
+          + '<b>' + esc(name) + '</b></button>';
+      }).join('');
+      requestAnimationFrame(centerDockCard);
+    }
+    var next = document.getElementById('v2StepNext');
+    if (next) {
+      var last = cur >= STEP_DEFS.length - 1;
+      if (next.dataset.last !== String(last)) {
+        next.dataset.last = String(last);
+        next.classList.toggle('is-done', last);
+        next.innerHTML = last
+          ? '<span aria-hidden="true">🎉</span><b>' + esc(T('kid.garage.done', '완성!')) + '</b>'
+          : '<span aria-hidden="true">→</span><b>' + esc(T('kid.garage.next', '다음')) + '</b>';
+      }
+      next.setAttribute('aria-label', last ? T('kid.garage.doneAria', '차고 완성하고 나가기') : T('kid.garage.nextAria', '다음 단계로'));
+    }
+    var prev = document.getElementById('v2StepPrev');
+    if (prev) prev.hidden = cur === 0;
+    var coupon = document.getElementById('v2FsCoupon');
+    if (coupon) coupon.textContent = '🎟️ ' + T('kid.garage.couponShort', '쿠폰 {n}장', { n: ticketBalance() });
+  }
+  function setStepTab(tab) {
+    extra.garageTab = tab;
+    saveExtra();
+    renderSteps();
+    renderParts(true);
+    requestAnimationFrame(centerDockCard);
+  }
+  function goStep(i) {
+    if (i < 0) i = 0;
+    if (i > STEP_DEFS.length - 1) i = STEP_DEFS.length - 1;
+    if (i === stepIndex()) { renderParts(true); return; }
+    clack(false);
+    setStepTab(STEP_DEFS[i].tab);
+  }
+  /* 지금 고른 카드가 독 가운데로 오게 (아이가 어디를 보고 있는지 알게) */
+  function centerDockCard() {
+    var tray = document.getElementById('v2DockTray');
+    if (!tray) return;
+    var on = tray.querySelector('.v2-part-card.on') || tray.querySelector('.v2-part-card');
+    if (!on) return;
+    var left = on.offsetLeft - (tray.clientWidth - on.offsetWidth) / 2;
+    try { tray.scrollTo({ left: Math.max(0, left), behavior: 'smooth' }); }
+    catch (e) { tray.scrollLeft = Math.max(0, left); }
+  }
+  function fsToast(text) {
+    var box = document.getElementById('v2FsToast');
+    if (!box || !text) return;
+    box.textContent = text;
+    box.classList.add('show');
+    if (fsToast.timer) clearTimeout(fsToast.timer);
+    fsToast.timer = setTimeout(function () { box.classList.remove('show'); }, 1800);
+  }
+  function fsConfetti() {
+    var fx = document.getElementById('v2FsFx');
+    if (!fx) return;
+    try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+    var colors = ['#ffb940', '#ff8fb1', '#8c6eff', '#4cc9a4', '#ffd34d', '#6fc3f7'];
+    for (var i = 0; i < 34; i++) {
+      var el = document.createElement('i');
+      el.className = 'v2-cf';
+      el.style.left = (3 + Math.random() * 94) + '%';
+      el.style.background = colors[i % colors.length];
+      el.style.width = (6 + Math.random() * 6).toFixed(0) + 'px';
+      el.style.height = (10 + Math.random() * 9).toFixed(0) + 'px';
+      el.style.animationDuration = (1.1 + Math.random() * 1.1).toFixed(2) + 's';
+      el.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's';
+      fx.appendChild(el);
+      (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 2800); })(el);
+    }
+  }
+  function buildGarageFs() {
+    if (garageFsEl()) return;
+    var el = document.createElement('div');
+    el.id = 'v2GarageFs';
+    el.className = 'v2-fs';
+    el.hidden = true;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', '게임 차고지');
+    el.innerHTML = ''
+      + '<div class="v2-fs-top">'
+      + '  <button type="button" class="v2-fs-close" id="v2FsClose" aria-label="차고 닫기">✕</button>'
+      + '  <div class="v2-fs-steps" id="v2Steps" role="tablist" aria-label="차고 단계"></div>'
+      + '  <strong class="v2-fs-coupon" id="v2FsCoupon">🎟️ 쿠폰 0장</strong>'
+      + '</div>'
+      + '<div class="v2-fs-stage" id="v2FsStageSlot"></div>'
+      + '<div class="v2-fs-dock">'
+      + '  <button type="button" class="v2-dock-nav v2-dock-prev" id="v2StepPrev" aria-label="이전 단계" hidden><span aria-hidden="true">‹</span><b>' + esc(T('kid.garage.prev', '이전')) + '</b></button>'
+      + '  <div class="v2-dock-tray" id="v2DockTray"></div>'
+      + '  <button type="button" class="v2-dock-nav v2-dock-next" id="v2StepNext" aria-label="다음 단계"><span aria-hidden="true">→</span><b>' + esc(T('kid.garage.next', '다음')) + '</b></button>'
+      + '</div>'
+      + '<div class="v2-fs-toast" id="v2FsToast" role="status" aria-live="polite"></div>'
+      + '<div class="v2-fs-fx" id="v2FsFx" aria-hidden="true"></div>';
+    document.body.appendChild(el);
+
+    el.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var step = t.closest('.v2-step');
+      if (step) { goStep(Number(step.getAttribute('data-step'))); return; }
+      if (t.closest('#v2FsClose')) { closeGarageFs(); return; }
+      if (t.closest('#v2StepPrev')) { goStep(stepIndex() - 1); return; }
+      if (t.closest('#v2StepNext')) {
+        if (stepIndex() >= STEP_DEFS.length - 1) finishGarage();
+        else goStep(stepIndex() + 1);
+      }
+    });
+  }
+  function openGarageFs() {
+    buildGarageFs();
+    var el = garageFsEl();
+    if (!el) return;
+    var slot = document.getElementById('v2FsStageSlot');
+    var tray = document.getElementById('v2DockTray');
+    var stage = document.getElementById('v2Stage');
+    var list = document.getElementById('v2PartList');
+    if (slot && stage) slot.appendChild(stage);
+    if (tray && list) tray.appendChild(list);
+    el.hidden = false;
+    document.body.classList.add('v2-fs-lock');
+    extra.garageTab = extra.garageTab || 'frame';
+    renderSteps();
+    renderParts(true);
+    requestAnimationFrame(function () { renderStage(); renderSteps(); centerDockCard(); });
+    setTimeout(function () { renderStage(); centerDockCard(); }, 80);
+    var close = document.getElementById('v2FsClose');
+    if (close) { try { close.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function closeGarageFs() {
+    var el = garageFsEl();
+    if (!el || el.hidden) return;
+    var hub = document.getElementById('v2HubStage');
+    var tray = document.getElementById('v2PartsTray');
+    var stage = document.getElementById('v2Stage');
+    var list = document.getElementById('v2PartList');
+    if (hub && stage) hub.appendChild(stage);
+    if (tray && list) tray.appendChild(list);
+    el.hidden = true;
+    document.body.classList.remove('v2-fs-lock');
+    renderStage();
+    setTimeout(renderStage, 80);
+  }
+  function finishGarage() {
+    var msg = T('kid.garage.doneToast', '완성! 🎉 멋진 내 차가 완성됐어요');
+    fsConfetti();
+    fsToast(msg);
+    clack(false);
+    say(msg, true);
+    setTimeout(function () { closeGarageFs(); }, 1300);
+  }
+
   function bindGarage() {
     var stage = document.getElementById('v2Stage');
     var list = document.getElementById('v2PartList');
@@ -1342,6 +1688,8 @@
     if (!stage.dataset.bound) {
       stage.dataset.bound = '1';
       stage.addEventListener('pointerdown', function (e) {
+        /* 차고 탭의 미리보기에서는 끌지 않는다 — 풀스크린 차고에서만 부품을 뗀다 */
+        if (!isGarageFsOpen()) return;
         if (e.target.closest('.v2-detach')) return;
         var lay = e.target.closest('.v2-lay');
         if (!lay || lay.hidden) return;
@@ -1366,16 +1714,19 @@
       list.addEventListener('pointerdown', function (e) {
         var card = e.target.closest('.v2-part-card');
         if (!card) return;
-        e.preventDefault();
+        /* 풀스크린 독은 옆으로 밀어 넘기는 스크롤이 살아 있어야 해서 기본 동작을 막지 않는다 */
+        if (!card.closest('.v2-dock-tray')) e.preventDefault();
         startPointer(e, { type: card.getAttribute('data-type'), value: card.getAttribute('data-value'), el: null });
       });
       list.addEventListener('click', function (e) {
         var note = e.target.closest('.v2-hero-note');
         if (!note) return;
-        if (note.getAttribute('data-jump') === 'morph') { setGarageSub('morph'); return; }
-        extra.garageTab = note.getAttribute('data-jump') || 'frame';
-        saveExtra();
-        renderParts(true);
+        if (note.getAttribute('data-jump') === 'morph') {
+          if (isGarageFsOpen()) closeGarageFs();
+          setGarageSub('morph');
+          return;
+        }
+        setStepTab(note.getAttribute('data-jump') || 'frame');
       });
     }
     if (!cats.dataset.bound) {
@@ -1383,9 +1734,18 @@
       cats.addEventListener('click', function (e) {
         var b = e.target.closest('.v2-cat');
         if (!b) return;
-        extra.garageTab = b.getAttribute('data-cat');
-        saveExtra();
-        renderParts(true);
+        setStepTab(b.getAttribute('data-cat'));
+      });
+    }
+    var openBtn = document.getElementById('v2OpenGarage');
+    if (openBtn && !openBtn.dataset.bound) {
+      openBtn.dataset.bound = '1';
+      openBtn.addEventListener('click', openGarageFs);
+    }
+    if (!document.documentElement.dataset.v2FsEsc) {
+      document.documentElement.dataset.v2FsEsc = '1';
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && isGarageFsOpen()) closeGarageFs();
       });
     }
     var subTabs = document.getElementById('v2SubTabs');
@@ -1448,11 +1808,18 @@
     var s = equippedCar();
     var model = s.police || 'patrol';
     var F = FRAMES[s.frame] || FRAMES.patrol;
+    if (model === 'special') {
+      return '<div class="v2-mini v2-stage" data-scene="' + esc(s.scene || 'base') + '" data-police="' + model + '" aria-hidden="true">'
+        + sceneMarkup(s.scene)
+        + '<div class="v2-stage-hero"><img class="v2-stage-hero-img" src="' + heroSrc(model) + '" alt=""></div>'
+        + crewBoxMarkup(s.crew, MODEL_CABIN.special, null, HERO_SPECIAL_IMG)
+        + '</div>';
+    }
     if (model !== 'patrol') {
       return '<div class="v2-mini v2-stage" data-scene="' + esc(s.scene || 'base') + '" data-police="' + model + '" aria-hidden="true">'
         + sceneMarkup(s.scene)
         + '<div class="v2-stage-hero"><img class="v2-stage-hero-img" src="' + heroSrc(model) + '" alt=""></div>'
-        + (model === 'special' ? crewBoxMarkup(s.crew, MODEL_CABIN.special) : crewStandMarkup(s.crew))
+        + crewStandMarkup(s.crew)
         + '</div>';
     }
     var out = '';
@@ -1462,8 +1829,8 @@
     }
     out += sceneMarkup(s.scene);
     out += '<img class="v2-body" src="' + ASSET + 'body-' + s.frame + '-' + s.paint + '.webp" alt="">';
-    out += F.cabin ? crewBoxMarkup(s.crew, F.cabin) : crewStandMarkup(s.crew);
-    ['accRear', 'accRoof', 'light'].forEach(function (cat) {
+    out += F.cabin ? crewBoxMarkup(s.crew, F.cabin, s.frame) : crewStandMarkup(s.crew);
+    ['accRoof', 'light'].forEach(function (cat) {
       var v = s[cat];
       if (!v || v === 'none') return;
       var st = placeStyle(cat, v, null);
@@ -1505,7 +1872,7 @@
       var pa = carItem('paint', s.paint); if (pa) parts.push(pa.label);
       if (s.wheels !== 'none') { var w = carItem('wheels', s.wheels); if (w) parts.push(w.label); }
       if (s.light !== 'none') { var l = carItem('light', s.light); if (l) parts.push(l.label); }
-      ['accRoof', 'accRear'].forEach(function (k) {
+      ['accRoof'].forEach(function (k) {
         if (s[k] !== 'none') { var a = carItem(k, s[k]); if (a) parts.push(a.label); }
       });
       if (s.crew !== 'none') { var crew = carItem('crew', s.crew); if (crew) parts.push(crew.label); }
@@ -1528,7 +1895,6 @@
     return ''
       + '<div class="v2-zone" data-zone="paint" style="left:2%;right:2%;top:16%;bottom:6%"></div>'
       + wheelZone('rear') + wheelZone('front')
-      + '<div class="v2-zone" data-zone="accRear" id="v2ZoneRear"></div>'
       + '<div class="v2-zone" data-zone="accRoof" id="v2ZoneRoof"></div>'
       + '<div class="v2-zone" data-zone="light" id="v2ZoneLight"></div>'
       + sceneMarkup('base')
@@ -1538,7 +1904,6 @@
       + '<div id="v2CrewRider"></div>'
       + '<div class="v2-lay v2-z-wheels" data-part="wheels" data-slot="rear"><img alt="" draggable="false"></div>'
       + '<div class="v2-lay v2-z-wheels" data-part="wheels" data-slot="front"><img alt="" draggable="false"><button type="button" class="v2-detach" aria-label="바퀴 떼기">×</button></div>'
-      + '<div class="v2-lay v2-z-accRear" data-part="accRear"><img alt="" draggable="false"><button type="button" class="v2-detach" aria-label="뒤 장비 떼기">×</button></div>'
       + '<div class="v2-lay v2-z-accRoof" data-part="accRoof"><img alt="" draggable="false"><button type="button" class="v2-detach" aria-label="지붕 장비 떼기">×</button></div>'
       + '<div class="v2-lay v2-z-light" data-part="light"><img alt="" draggable="false"><button type="button" class="v2-detach" aria-label="경광등 떼기">×</button></div>';
   }
@@ -1552,7 +1917,7 @@
     panel.innerHTML = `
       <div class="v2-garage">
         <div class="v2-garage-head">
-          <div><h2 data-i18n="kid.garage.title">🚓 나만의 차고</h2><p data-i18n="kid.garage.sub">차체를 고르고, 색을 칠하고, 큰 장비를 붙여 보세요</p></div>
+          <div><h2 data-i18n="kid.garage.title">🚓 나만의 차고</h2><p data-i18n="kid.garage.sub">한 단계씩 골라서 나만의 출동 차를 완성해요</p></div>
           <div class="v2-garage-tools"><strong class="v2-coupon" id="v2CouponBalance">🎟️ 소원 쿠폰 0장</strong><button type="button" class="v2-snd" id="v2Sound" aria-label="소리 켜기/끄기">🔊</button></div>
         </div>
         <div class="v2-subtabs" id="v2SubTabs" role="tablist" aria-label="차고 화면">
@@ -1564,15 +1929,16 @@
           <p class="v2-hint" data-i18n="kid.garage.morphHint">레벨이 오르면 변신 자동차가 열려요. 한 번 열린 차는 계속 탈 수 있어요. 색·바퀴·장비는 '차고 꾸미기'에서 붙여요.</p>
         </div>
         <div class="v2-bench" data-v2pane="deco">
-          <div class="v2-stage-col">
-            <div class="v2-stage-wrap"><div class="v2-stage" id="v2Stage">${stageMarkup()}</div></div>
-            <div class="v2-car-actions">
+          <div class="v2-hub">
+            <div class="v2-stage-wrap" id="v2HubStage"><div class="v2-stage" id="v2Stage">${stageMarkup()}</div></div>
+            <button class="v2-open-garage" id="v2OpenGarage" type="button" data-i18n="kid.garage.openGarage">🎨 차고 꾸미기</button>
+            <p class="v2-car-message" id="v2CarMessage" aria-live="polite">완성한 내 차를 한 단계씩 바꿔 볼 수 있어요.</p>
+            <div class="v2-car-actions" hidden>
               <button class="v2-btn" id="v2CarAction" type="button">부품을 골라 차에 붙여 보세요</button>
               <button class="v2-btn secondary" id="v2CarReset" type="button" disabled>미리보기 취소</button>
             </div>
-            <p class="v2-car-message" id="v2CarMessage" aria-live="polite">보유한 부품은 언제든 다시 붙였다 뗐다 할 수 있어요.</p>
           </div>
-          <div class="v2-parts">
+          <div class="v2-parts" id="v2PartsTray" hidden>
             <div class="v2-cats" id="v2Cats" role="tablist" aria-label="부품 종류"></div>
             <div class="v2-part-list" id="v2PartList" role="group" aria-label="부품 보관함"></div>
             <p class="v2-hint" data-i18n="kid.garage.dragHint">부품을 손가락으로 끌어다 차에 놓으면 착! 하고 붙어요. 차에 붙은 부품을 바깥으로 끌거나 ×를 누르면 떨어져요.</p>
@@ -1649,8 +2015,19 @@
     return !!item && isCarItemOwned(type, item);
   }
   function boot() {
-    addStyles(); makeHomeCarCard(); makePanel(); bindGarage();
+    addStyles(); makeHomeCarCard(); makePanel(); bindGarage(); buildGarageFs();
     if (!document.getElementById('panelExplore')) return;
+    /* 풀스크린 차고가 열린 채 화면이 돌아가면 무대 크기가 바뀌므로 다시 그린다 */
+    var rsTimer = 0;
+    window.addEventListener('resize', function () {
+      if (!isGarageFsOpen()) return;
+      if (rsTimer) clearTimeout(rsTimer);
+      rsTimer = setTimeout(function () { renderStage(); centerDockCard(); }, 120);
+    });
+    window.addEventListener('orientationchange', function () {
+      if (!isGarageFsOpen()) return;
+      setTimeout(function () { renderStage(); }, 220);
+    });
     window.addEventListener('storage', function (e) { if (e.key === STATE_KEY || e.key === V2_KEY) render(); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
     document.addEventListener('byeor:langchange', function () {

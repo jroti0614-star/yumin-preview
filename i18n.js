@@ -775,7 +775,17 @@
     'scene.space':    ['우주 경찰 기지', 'Space police base']
   };
   var GARAGE_UI = {
-    'kid.garage.sub':        ['차체를 고르고, 색을 칠하고, 큰 장비를 붙여 보세요', 'Pick a body, paint it, then snap on big gear'],
+    'kid.garage.sub':        ['한 단계씩 골라서 나만의 출동 차를 완성해요', 'Pick one step at a time and finish your own rescue car'],
+    'kid.garage.subOld':     ['차체를 고르고, 색을 칠하고, 큰 장비를 붙여 보세요', 'Pick a body, paint it, then snap on big gear'],
+    'kid.garage.openGarage': ['🎨 차고 꾸미기', '🎨 Decorate garage'],
+    'kid.garage.hubMsg':     ['완성한 내 차를 한 단계씩 바꿔 볼 수 있어요.', 'You can change your finished car one step at a time.'],
+    'kid.garage.next':       ['다음', 'Next'],
+    'kid.garage.prev':       ['이전', 'Back'],
+    'kid.garage.done':       ['완성!', 'Done!'],
+    'kid.garage.doneToast':  ['완성! 🎉 멋진 내 차가 완성됐어요', 'Done! 🎉 Your car is ready'],
+    'kid.garage.nextAria':   ['다음 단계로', 'Go to the next step'],
+    'kid.garage.doneAria':   ['차고 완성하고 나가기', 'Finish the garage and leave'],
+    'kid.garage.couponShort':['쿠폰 {n}장', '{n} tickets'],
     'kid.garage.dragHint':   ['부품을 손가락으로 끌어다 차에 놓으면 착! 하고 붙어요. 차에 붙은 부품을 바깥으로 끌거나 ×를 누르면 떨어져요.',
                               'Drag a part onto the car and it snaps on. Drag a part off the car or press × to take it off.'],
     'kid.garage.morphHint':  ['레벨이 오르면 변신 자동차가 열려요. 한 번 열린 차는 계속 탈 수 있어요. 색·바퀴·장비는 \'차고 꾸미기\'에서 붙여요.',

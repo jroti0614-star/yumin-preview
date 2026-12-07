@@ -2497,8 +2497,8 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   #guardianSheet .g-ios-card{max-width:min(720px,90vw)}
 }
 </style>
-<script src="sync.js?v=20261207-63"></script>
-<script src="i18n.js?v=20261207-65"></script>
+<script src="sync.js?v=20261207-66"></script>
+<script src="i18n.js?v=20261207-66"></script>
 </head>
 <body>
 
@@ -3014,7 +3014,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       <strong id="guardianTitle" data-i18n="kid.guardian.title">보호자 · 기기 설정</strong>
       <small data-i18n="kid.guardian.sub">인터넷 · 계정 · 앱 업데이트</small>
     </div>
-    <span class="counter" id="guardianStars">0개</span>
+    <!-- 2026-12-07 (v0.9.33): 보호자 화면 오른쪽 위 별 개수 배지는 표시하지 않는다(정준영 님 지시). -->
   </div>
   </div>
 
@@ -6449,7 +6449,7 @@ var ART_ORDER = [
 
   function renderHeader() {
     $('starCount').textContent = availableStars();
-    $('guardianStars').textContent = availableStars() + '개';
+    if ($('guardianStars')) $('guardianStars').textContent = availableStars() + '개';
     applyKidNames();
   }
 
@@ -12081,11 +12081,26 @@ var ART_ORDER = [
 
   /* 잠금을 막아야 하면 잠금 화면을 띄우고 true (각 동작의 첫 줄에서 부른다) */
   function sleepGuard() {
-    if (!sleepBlocked()) return false;
+    if (!lockBlocked()) return false;
     /* 보호자 확인을 통과해 보호자 화면을 열어 둔 동안은 어른이 쓰는 중이라 막지 않는다 */
     if (!$('guardianSheet').hidden) return false;
     refreshSleep();
     return true;
+  }
+
+  /* ── 2026-12-07 (v0.9.33) · 부모님 폰의 '태블릿 화면 잠금'(remoteLock)도 취침 잠금과 같은
+     전체 잠금 화면으로 보여 준다. 예전에는 홈에서 앱을 누를 때 토스트만 떠서
+     잠긴 것처럼 보이지 않았다(정준영 님 지적).
+     · 'remote' — 부모님이 지금 잠금 (부모님 폰에서 풀면 바로 열린다)
+     · 'sleep'  — 정해 둔 취침·휴식 시간
+     보호자 화면을 열어 둔 동안에는 덮지 않는다(어른이 쓰는 중). */
+  function lockMode() {
+    try { if (famLocked()) return 'remote'; } catch (e) {}
+    return sleepBlocked() ? 'sleep' : '';
+  }
+  function lockBlocked() {
+    if (!lockMode()) return false;
+    return !$('guardianSheet') || $('guardianSheet').hidden;
   }
 
   /* 잠금이 시작될 때 열려 있던 아이 화면을 닫는다 — 별·기록·쿠폰은 건드리지 않는다 */
@@ -12223,26 +12238,45 @@ var ART_ORDER = [
   }
 
   function renderSleepLock() {
+    var mode = lockMode();
+    var remote = mode === 'remote';
     var w = sleepWindow();
     var rule = $('sleepRule'), left = $('sleepLeft');
-    if (rule) rule.textContent = sleepRuleText();
+    var title = $('sleepTitle'), hint = $('sleepHint');
+    var msg = $('sleepMsg');
+    if (title) title.textContent = remote ? '지금은 쉬는 시간이에요' : '지금은 자는 시간이야';
+    if (rule) rule.textContent = remote
+      ? '부모님이 태블릿을 잠갔어요. 부모님 폰 > 태블릿 화면 잠금에서 풀 수 있어요.'
+      : sleepRuleText();
     if (left) {
+      left.hidden = remote;
       left.innerHTML = '<b>' + hmText(sleepCfg().end) + '</b>까지 ' + sleepSpan(sleepLeftMs()) + ' 남았어';
     }
-    var msg = $('sleepMsg');
-    if (msg) msg.textContent = '오늘도 참 잘했어. 푹 자고 내일 또 만나!';
+    if (msg) msg.textContent = remote
+      ? '부모님이 잠금을 풀면 바로 열려요.'
+      : '오늘도 참 잘했어. 푹 자고 내일 또 만나!';
+    if (hint) hint.textContent = remote
+      ? '부모님 폰에서 잠금을 풀면 바로 열려요.'
+      : '부모님 폰에서 시간 제한을 끄거나 시간을 바꾸면 풀려요.';
+    var parentBtn = $('sleepParent');
+    if (parentBtn) {
+      /* 부모님이 잠근 동안에는 어른이 기기 설정으로 들어갈 길을 남긴다(지문·기기 잠금으로 확인).
+         잠금 자체는 부모님 폰에서 풀어야 한다. */
+      parentBtn.textContent = remote ? '보호자 화면' : '보호자 해제';
+      parentBtn.hidden = remote ? false : !SLEEP_LOCK_PARENT_UNLOCK;
+    }
     var emoji = document.querySelector('#sleepLock .sleep-emoji');
-    if (emoji) emoji.setAttribute('data-on', w.active ? '1' : '0');
+    if (emoji) emoji.setAttribute('data-on', (remote ? true : w.active) ? '1' : '0');
   }
 
-  /* 잠금 화면을 지금 상태에 맞춘다 (잠금 시작·해제·시간 경과 때마다) */
+  /* 잠금 화면을 지금 상태에 맞춘다 (잠금 시작·해제·시간 경과·부모님 잠금 때마다) */
   function refreshSleep() {
     var el = $('sleepLock');
     if (!el) return;
     /* v0.9.24: 취침 잠금 시간이 바뀌면 앱의 눈 보호 검사도 같이 쉽니다 */
     try { eyeNativePush(); } catch (e) {}
     /* 보호자 화면(산수 확인을 통과한 어른 자리)을 열어 둔 동안에는 덮지 않는다 */
-    var blocked = sleepBlocked() && $('guardianSheet').hidden;
+    var blocked = lockBlocked();
     var showing = !el.hidden;
     if (blocked) {
       if (!showing) {
@@ -12390,9 +12424,11 @@ var ART_ORDER = [
 
     var parentBtn = $('sleepParent');
     if (parentBtn) {
-      /* 시간 제한은 부모님 폰에서만 풀 수 있어 잠금 화면 버튼은 기본으로 숨긴다 */
+      /* 시간 제한은 부모님 폰에서만 풀 수 있어 잠금 화면 버튼은 기본으로 숨긴다.
+         부모님이 '지금 잠금'한 동안에만 '보호자 화면'(기기 설정)으로 가는 버튼을 보여 준다. */
       parentBtn.hidden = !SLEEP_LOCK_PARENT_UNLOCK;
       parentBtn.addEventListener('click', function () {
+        if (lockMode() === 'remote') { enterGuardian(null, null); return; }
         openPin('잠금을 풀려면 어른 확인이 필요해요. 문제를 풀어 주세요.', unlockSleepSession);
       });
     }
@@ -12916,11 +12952,15 @@ var ART_ORDER = [
       }
     } catch (e) {}
     if (seenList.indexOf(id) >= 0) return;
+    /* 앱이 다른 앱 위에 이미 직접 띄웠으면(웹이 뒤에 있을 때) 돌아온 뒤 두 번 띄우지 않는다 */
+    if (nativeHandledCommand(id)) return;
     var created = Number(cmd.createdAt) || 0;
     if (created && Date.now() - created > 12 * 60 * 60 * 1000) return;
     seenList.push(id);
     seenList = seenList.slice(-50);
     try { localStorage.setItem('byeol-remote-call-seen-v1', JSON.stringify(seenList)); } catch (e) {}
+    /* 앱(네이티브) 감시에도 '봤다'고 남긴다 — 유민이가 유튜브 키즈로 넘어갈 때 같은 호출이 또 뜨지 않게 */
+    try { callBridge('markCommandHandled', [id, false]); } catch (e) {}
     var old = document.getElementById('byeolRemoteCall');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     stopRemoteCallAudio();
@@ -13144,6 +13184,53 @@ var ART_ORDER = [
     if (raw == null) return null;
     if (typeof raw === 'object') return raw;
     try { return JSON.parse(String(raw)); } catch (e) { return null; }
+  }
+
+  /* ── 📡 2026-12-07 (v0.9.33) · 다른 앱을 보는 동안에도 부모님 명령이 닿게 ──────
+     이 화면이 뒤로 밀리면(유튜브 키즈·학습 앱) 아래 10초 확인이 멈춰서
+     '태블릿 화면 잠금'·'화면 끄기'·'유민이 부르기'가 실행되지 않았다.
+     그래서 앱(네이티브)의 작은 감시 서비스가 같은 설정을 직접 확인하도록
+     서버 주소·공개 열쇠·가족 행 id·로그인 열쇠를 넘겨 둔다(service_role 키는 절대 넣지 않는다). */
+  var FAM_WATCH_LAST = '';
+  function hasBridge(name) {
+    var b = window.YuminLauncherBridge;
+    return !!(b && typeof b[name] === 'function');
+  }
+  function familyWatchPayload() {
+    var f = window.ByeolFamily;
+    if (!f || typeof f.watchConfig !== 'function') return null;
+    var cfg = null;
+    try { cfg = f.watchConfig(); } catch (e) { cfg = null; }
+    if (!cfg || !cfg.url || !cfg.anonKey || !cfg.familyId || !cfg.accessToken) return null;
+    cfg.remoteLock = famLocked();
+    return cfg;
+  }
+  function pushFamilyWatch(force) {
+    if (!hasBridge('setFamilyWatch')) return null;   /* 앱이 아니면(웹 미리보기) 넘길 곳이 없다 */
+    var p = familyWatchPayload();
+    var text = p ? JSON.stringify(p) : '';
+    if (!force && text === FAM_WATCH_LAST) return null;
+    FAM_WATCH_LAST = text;
+    var out = callBridge('setFamilyWatch', [text]);
+    return bridgeJson(out);
+  }
+  /* 앱의 감시 서비스가 먼저 새 열쇠를 받아 왔으면 웹 세션도 그 열쇠로 맞춘다 */
+  function adoptNativeFamilyTokens() {
+    var raw = callBridge('familyWatchTokens', []);
+    var t = bridgeJson(raw);
+    if (!t || !t.accessToken) return false;
+    try {
+      if (window.ByeolFamily && typeof window.ByeolFamily.adoptTokens === 'function') {
+        return !!window.ByeolFamily.adoptTokens(t);
+      }
+    } catch (e) {}
+    return false;
+  }
+  /* 앱이 다른 앱 위에 직접 띄워서 이미 보여 준 호출인지 — 돌아왔을 때 두 번 뜨지 않게 */
+  function nativeHandledCommand(id) {
+    if (!id) return false;
+    var r = callBridge('wasCommandHandled', [String(id)]);
+    return r === true || r === 'true' || !!bridgeJson(r);
   }
   function applyParentDeviceSettings(s) {
     if (!s) return;
@@ -13664,6 +13751,8 @@ var ART_ORDER = [
     if (!s) return;
     /* v0.9.24: 방금 받은 설정을 눈 보호 판단의 기준으로 둔다 */
     EYE.applied = s;
+    /* 2026-12-07 (v0.9.33): 다른 앱을 보는 동안 앱(네이티브)이 직접 확인하도록 열쇠·잠금을 넘긴다 */
+    try { pushFamilyWatch(); } catch (e) {}
     /* 2026-12-06: 부모님 폰에서 고른 태블릿 배경색도 바로 반영한다 */
     try { applyTabletBgTheme(s.tabletBgTheme, { save: true }); } catch (e) {}
     try { handleScreenOffAt(s.screenOffAt); } catch (e) {}
@@ -13861,10 +13950,16 @@ var ART_ORDER = [
   /* v0.9.24: 👀 눈 보호 — 앱에 지금 설정을 알리고, 앱이 알려 주는 상태를 받는다 */
   setTimeout(function () {
     try { eyeReceive(eyeNativePush(true)); } catch (e) {}
+    /* v0.9.33: 앱이 다른 앱 위에서도 부모님 명령을 받게 열쇠를 넘기고,
+       앱이 먼저 새 열쇠를 받아 왔으면 이 세션도 맞춘다 */
+    try { adoptNativeFamilyTokens(); pushFamilyWatch(true); } catch (e) {}
   }, 1200);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
     setTimeout(function () { try { eyeReceive(eyeNativePush(true)); } catch (e) {} }, 800);
+    setTimeout(function () {
+      try { adoptNativeFamilyTokens(); pushFamilyWatch(); } catch (e) {}
+    }, 900);
   });
   presenceStart();          /* 부모님 폰 배지: 25초 하트비트 시작 */
   /* [v0.9.23] 앱이 자동 업데이트로 새 버전이 되어 다시 켰으면 그 결과를 부모님 폰에 알린다 */
@@ -14456,6 +14551,6 @@ document.addEventListener('byeor:langchange', function () {
   try { if (window.__byeolLangRefresh) window.__byeolLangRefresh(); } catch (e) {}
 });
 </script>
-  <script src="weekly-wish.js?v=20261207-63"></script>
+  <script src="weekly-wish.js?v=20261207-66"></script>
 </body>
 </html>

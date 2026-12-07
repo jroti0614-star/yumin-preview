@@ -1678,6 +1678,14 @@
     var el = typeof document !== 'undefined' ? document.getElementById('famLock') : null;
     if (!el) return;
     var s = settings();
+    /* 2026-12-07 (v0.9.33): 런처(index.html)는 자기 잠금 화면(#sleepLock)으로 '지금은 쉬는 시간이에요'를
+       띄운다 — 부모님 폰에서 잠그면 다른 앱을 보고 있어도 앱이 직접 잠근다.
+       두 잠금 화면이 겹치지 않게, 런처 화면에서는 이 오버레이를 쓰지 않는다. */
+    if (typeof document !== 'undefined' && document.getElementById('sleepLock')) {
+      el.hidden = true;
+      if (lockTimer) { clearInterval(lockTimer); lockTimer = null; }
+      return;
+    }
     var guardianOpen = false;
     var g = document.getElementById('guardianSheet');
     if (g) guardianOpen = !g.hidden;
@@ -2195,6 +2203,35 @@
     login: signIn,
     changePassword: changePassword,
     logout: logout,
+    /* 2026-12-07 (v0.9.33): 앱(네이티브)의 원격 감시가 다른 앱 사용 중에도 부모님 명령을 받도록
+       서버 주소·공개 열쇠·가족 행 id·로그인 열쇠를 넘긴다. service_role 키는 절대 넣지 않는다. */
+    watchConfig: function () {
+      if (!signedIn()) return null;
+      var s = cfg.session || {};
+      var fid = getFamilyId();
+      if (!fid || !s.access_token) return null;
+      return {
+        url: endpoint(), anonKey: anonKey(), familyId: fid,
+        accessToken: String(s.access_token), refreshToken: String(s.refresh_token || ''),
+        expiresAt: num(s.expires_at, 0)
+      };
+    },
+    /* 앱이 먼저 새 열쇠를 받아 왔으면 웹 세션도 그 열쇠로 맞춘다.
+       (한 계정으로 두 곳이 따로 새 열쇠를 받으면 한쪽 로그인이 끊긴다) */
+    adoptTokens: function (tok) {
+      var t = tok;
+      try { if (typeof t === 'string') t = JSON.parse(t); } catch (e) { t = null; }
+      if (!t || !t.access_token || !cfg.session) return false;
+      var mine = num(cfg.session.expires_at, 0), theirs = num(t.expires_at, 0);
+      if (theirs <= mine + 5000) return false;
+      setSession({
+        access_token: t.access_token,
+        refresh_token: t.refresh_token || cfg.session.refresh_token,
+        expires_in: Math.max(60, Math.round((theirs - nowMs()) / 1000)),
+        user: cfg.session.user
+      });
+      return true;
+    },
     locked: locked,
     remoteLocked: remoteLocked,
     refreshLock: updateLock,

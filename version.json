@@ -1,11 +1,11 @@
 {
-  "versionCode": 40,
-  "versionName": "0.9.31",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.31-debug.apk",
-  "sha256": "40bea2c2a7194d6f93348f456fa9e6129a45b2006e0452102876a53df3b9485e",
-  "sizeBytes": 18995221,
-  "publishedAt": "2026-12-06T11:58:57+09:00",
-  "notes": "보호자 · 기기 설정에서 '설치된 앱 관리 · 삭제'와 '화면 고정'을 없앴어요. 홈은 위쪽에 큰 시계 배너, 오른쪽에 레벨 → 오늘 모은 별 → 미션 순서로 정리했고 도래가 시계 배너 위를 걸어요. 차고는 '차고 꾸미기'와 '변신 자동차' 두 화면으로 나눴어요. 배경색 6가지가 화면 전체에 더 선명하게 적용돼요. 눈 보호 안내는 한 걸음만 물러나도 바로 닫혀요. · versionCode 40 / versionName 0.9.31",
+  "versionCode": 41,
+  "versionName": "0.9.32",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.32-debug.apk",
+  "sha256": "7f04aa7e0052a83bd211392506ec826662099ccf45d53f83139c054983e0b9d1",
+  "sizeBytes": 21167341,
+  "publishedAt": "2026-12-07T13:05:00+09:00",
+  "notes": "보호자 → 기기 설정에 '전체 앱 서랍'이 생겼어요. 태블릿에 설치된 앱을 아이콘으로 보고 검색해서 바로 열 수 있어요(앱을 지우지는 않아요). 소원 쿠폰함은 '우리 집 약속'과 기본 소원이 한 목록으로 합쳐졌고, 캡슐 뽑기는 차고로 옮겼어요. 차고의 별별 도감은 '도감 ›' 버튼을 눌러야 열려요. 부모님 폰 문구를 '태블릿 화면 잠금 · 취침·휴식 시간 제한 · 부모님 앱 비밀번호'로 다듬었고, 유튜브 키즈 시간이 끝난 뒤에도 보너스 시간을 보내면 바로 다시 볼 수 있어요. 바텀시트는 아래로 당겨 닫을 수 있어요. · versionCode 41 / versionName 0.9.32",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.31-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.32-debug.apk"
 }

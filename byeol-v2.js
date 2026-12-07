@@ -611,23 +611,23 @@
 
       @media(max-width:820px){
         .v2-step b{display:none}
-        .v2-step{padding:3px 6px 3px 3px;gap:3px}
+        .v2-step{padding:3px 7px 3px 3px;gap:4px}
         .v2-step-sep{display:none}
         .v2-fs-steps{gap:4px}
         .v2-fs-coupon{display:none}
       }
       @media(max-width:620px){
-        .v2-fs-top{padding:6px 8px 2px;gap:6px}
+        .v2-fs-top{padding:6px 6px 2px;gap:5px}
         .v2-fs-stage{margin:0 6px;border-radius:16px;max-height:min(72vh,104vw);margin-top:auto;margin-bottom:auto}
         .v2-fs-dock{margin:8px 6px 10px;padding:7px;border-radius:16px;gap:5px}
         .v2-fs-dock .v2-part-card{width:70px;aspect-ratio:1 / 1.1;border-radius:14px;padding:4px 3px 3px}
         .v2-dock-prev{width:38px}.v2-dock-prev b{display:none}
         .v2-dock-next{width:66px}.v2-dock-next span{font-size:22px}.v2-dock-next b{font-size:10.5px}
         .v2-fs-close{width:34px;height:34px;font-size:14px}
-        .v2-step-no{width:19px;height:19px;font-size:9.5px}
-        .v2-step-ico{font-size:13px}
-        .v2-step{padding:3px}
-        .v2-fs-steps{gap:2px}
+        .v2-step-no{width:18px;height:18px;font-size:9px}
+        .v2-step-ico{font-size:12px}
+        .v2-step{padding:2px;gap:2px}
+        .v2-fs-steps{gap:1px}
         .v2-fs-toast{bottom:120px;font-size:12px;padding:8px 14px}
         .v2-hub .v2-stage-wrap{border-width:4px;border-radius:20px}
       }
@@ -1059,7 +1059,8 @@
       var box = model === 'special' ? MODEL_CABIN.special : (model === 'patrol' ? F.cabin : null);
       var boxIm = model === 'special' ? HERO_SPECIAL_IMG : null;
       var crewHtml = stand ? crewStandMarkup(s.crew) : crewBoxMarkup(s.crew, box, fname, boxIm);
-      var crewKey = model + '|' + fname + '|' + s.crew;
+      var m = stageSize();
+      var crewKey = model + '|' + fname + '|' + s.crew + '|' + Math.round(m.w) + 'x' + Math.round(m.h);
       if (rider.dataset.key !== crewKey) {
         rider.dataset.key = crewKey;
         rider.innerHTML = crewHtml;

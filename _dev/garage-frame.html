@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>차고 프레임 테스트</title>
+<style>html,body{margin:0;height:100%;background:#1b1f2a;overflow:hidden}iframe{border:0;position:absolute;left:0;top:0;background:#fff}</style>
+</head>
+<body>
+<script>
+(async function () {
+  var q = new URLSearchParams(location.search);
+  var w = Math.max(200, +(q.get('w') || 1280));
+  var h = Math.max(200, +(q.get('h') || 800));
+  var mode = q.get('mode') || 'srcdoc';
+  var f = document.createElement('iframe');
+  f.id = 'frame';
+  f.style.width = w + 'px';
+  f.style.height = h + 'px';
+  document.body.appendChild(f);
+  window.__frameEl = f;
+  if (mode === 'src') {
+    f.src = '../index.html?v=20261207-65';
+  } else {
+    var html = await (await fetch('../index.html?v=20261207-65')).text();
+    var baseHref = new URL('../index.html', location.href).href;
+    var base = '<base href="' + baseHref + '">';
+    var hook = '<script>window.__errs=[];(function(){var oe=console.error;console.error=function(){try{window.__errs.push("console:"+Array.prototype.join.call(arguments," "))}catch(e){}oe.apply(console,arguments)};window.addEventListener("error",function(e){var t=e.target;if(t&&t!==window&&t.tagName){window.__errs.push("res:"+(t.src||t.href||t.currentSrc||t.tagName))}else{window.__errs.push("err:"+e.message+" @"+(e.filename||"")+":"+(e.lineno||""))}},true);window.addEventListener("unhandledrejection",function(e){window.__errs.push("reject:"+((e.reason&&e.reason.message)||e.reason))})})();<\/script>';
+    html = html.replace(/<head([^>]*)>/i, '<head$1>' + base + hook);
+    f.srcdoc = html;
+  }
+  f.addEventListener('load', function () { window.__frame = f.contentWindow; });
+})();
+</script>
+</body>
+</html>

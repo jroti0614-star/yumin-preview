@@ -516,6 +516,8 @@
       .v2-open-garage:active{transform:translateY(1px) scale(.995)}
       .v2-open-garage span{font-size:1.2em;line-height:1}
       .v2-hub .v2-car-message{margin:0;text-align:center}
+      /* 넓은 화면: 차고 탭에서는 차·큰 버튼이 한 화면에 들어오게 쇼룸 높이를 잡아 준다 */
+      @media(min-width:900px){.v2-hub .v2-stage{aspect-ratio:auto;height:clamp(280px,42vh,500px)}}
       .v2-parts[hidden]{display:none!important}
       /* 미리보기(아직 안 가진 파츠)일 때만 보이는 장착 줄 */
       .v2-car-actions[hidden]{display:none!important}
@@ -564,6 +566,7 @@
       .v2-dock-tray{flex:1 1 auto;min-width:0;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
       .v2-dock-tray::-webkit-scrollbar{display:none}
       .v2-fs-dock .v2-part-list{display:flex;align-items:stretch;gap:clamp(6px,1vw,12px);padding:2px;margin:auto 0}
+      .v2-fs-dock .v2-part-list.is-short{width:100%;justify-content:center}
       .v2-fs-dock .v2-part-list.is-note{width:100%}
       .v2-fs-dock .v2-part-card{flex:0 0 auto;width:clamp(74px,8.4vw,114px);min-height:0;height:auto;aspect-ratio:1 / 1.06;
         border-radius:clamp(14px,1.5vw,22px);padding:5px 4px 4px;gap:2px;justify-content:flex-start;touch-action:pan-x;scroll-snap-align:center;
@@ -578,7 +581,7 @@
       .v2-fs-dock .v2-part-card b{font-size:clamp(9.5px,1vw,12px);min-height:0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
       .v2-fs-dock .v2-pc-badge{font-size:clamp(8.5px,.9vw,10px);padding:2px 6px}
       .v2-fs-dock .v2-hero-note{padding:12px 14px;min-height:0;height:100%;justify-content:center}
-      .v2-dock-nav{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+      .v2-dock-nav{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
         border:0;border-radius:clamp(14px,1.5vw,22px);font-family:var(--display);font-weight:400;cursor:pointer;padding:2px 4px}
       .v2-dock-nav b{font-weight:400;font-size:clamp(10px,1.1vw,13px);line-height:1.1}
       .v2-dock-prev{width:clamp(46px,5vw,72px);background:#ffffffb8;color:#6f6a8c;box-shadow:inset 0 0 0 1px #e2e7f6}
@@ -591,6 +594,7 @@
       .v2-dock-next b{font-size:clamp(11px,1.3vw,16px)}
       .v2-dock-next:active{transform:scale(.98)}
       .v2-dock-next.is-done{background:linear-gradient(160deg,#4bd59a 0%,#22b478 60%,#159c66 100%);box-shadow:0 10px 22px #1fa06b4d,inset 0 1px 0 #ffffff5c}
+      .v2-dock-next.is-done span{font-size:clamp(17px,2.4vh,25px)}
       .v2-dock-next.is-done b{font-size:clamp(11px,1.35vw,17px);white-space:nowrap}
 
       /* 완성 토스트 + 색종이 */
@@ -1342,6 +1346,7 @@
         + '<i class="v2-pc-badge ' + badgeClass + '">' + (previewing ? T('kid.garage.previewBadge', '미리보기') : badge) + '</i>'
         + '</button>';
     }).join('');
+    if (isGarageFsOpen()) requestAnimationFrame(centerDockCard);
   }
 
   /* ── 드래그 앤 드롭 ───────────────────────────── */
@@ -1567,6 +1572,12 @@
   function centerDockCard() {
     var tray = document.getElementById('v2DockTray');
     if (!tray) return;
+    var list = tray.querySelector('.v2-part-list');
+    if (list) {
+      /* 카드가 적게 남으면 시안처럼 독 가운데로 모은다 */
+      list.classList.remove('is-short');
+      if (list.scrollWidth <= tray.clientWidth - 4) list.classList.add('is-short');
+    }
     var on = tray.querySelector('.v2-part-card.on') || tray.querySelector('.v2-part-card');
     if (!on) return;
     var left = on.offsetLeft - (tray.clientWidth - on.offsetWidth) / 2;

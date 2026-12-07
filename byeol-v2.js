@@ -145,105 +145,109 @@
      ───────────────────────────────────────────────────── */
   var FRAMES = {
     /* 2026-12-08 · 차체를 3D 게임 토이 스타일로 다시 뽑았다. 좌표는 차체 그림(1000×574) 안의 픽셀,
-       cabin 만 무대 %(옛 1377×790 기준)다. 그림·바퀴·경광등·지붕 장비·대원 자리가 모두 이 좌표로 맞는다. */
+       cabin 만 무대 %(옛 1377×790 기준)다. 그림·바퀴·경광등·지붕 장비·대원 자리가 모두 이 좌표로 맞는다.
+       2026-12-08(2) · 경광등을 지붕 가장 평평한 구간의 한가운데로 옮기고 수평으로 앉혔다(rot 없음).
+       소방차·픽업은 운전석 캡 지붕, 나머지는 루프 한가운데. 지붕 장비(roof)는 경광등과 겹치지 않게
+       뒤쪽 지붕·탱크 위·짐칸으로 물렸다(지붕이 짧은 순찰차·고속도로·스포츠카·우주차는 뒤로 겹침).
+       바퀴는 휠 아치 꼭대기(x)에 맞추고 타이어 윗선이 아치 선보다 1px 위로 들어가게 내렸다. */
     patrol: {
       label: '순찰차', icon: '🚓', scale: 0.875,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 221.7, cy: 458.4, r: 86.5 }, front: { cx: 779.4, cy: 457.7, r: 85.5 } },
+      wheels: { rear: { cx: 223, cy: 454.6, r: 86.5 }, front: { cx: 780, cy: 453.6, r: 85.5 } },
       cabin: { left: 47.19, top: 26.82, width: 14.9, height: 16.02, zoom: 79.7, shift: 0 },
-      roof: { cx: 421.7, by: 123.8 },
+      roof: { cx: 375, by: 124, x0: 302, x1: 540 },
       rear: { cx: 144, by: 278.8 },
-      light: { cx: 311.1, by: 127.4 }
+      light: { cx: 421, by: 124 }
     },
     swat: {
       label: '특공 밴', icon: '🛡️', scale: 0.868,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 196.5, cy: 477.3, r: 94.4 }, front: { cx: 788, cy: 475.5, r: 95.6 } },
+      wheels: { rear: { cx: 198, cy: 477.3, r: 94.4 }, front: { cx: 790, cy: 475.5, r: 95.6 } },
       cabin: { left: 63.28, top: 31.18, width: 11.14, height: 12.44, zoom: 82.8, shift: 0 },
-      roof: { cx: 403.1, by: 99.8 },
+      roof: { cx: 249, by: 99, x0: 80, x1: 720 },
       rear: { cx: 146.6, by: 262.5 },
-      light: { cx: 293.2, by: 100.9 }
+      light: { cx: 403, by: 100 }
     },
     highway: {
       label: '고속도로 순찰차', icon: '🛣️', scale: 0.874,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 227.7, cy: 383.9, r: 67.2 }, front: { cx: 785.2, cy: 391.8, r: 70.9 } },
+      wheels: { rear: { cx: 221, cy: 379.7, r: 67.2 }, front: { cx: 790, cy: 388.3, r: 70.9 } },
       cabin: { left: 37.62, top: 35.87, width: 14.9, height: 11.72, zoom: 58.3, shift: 0 },
-      roof: { cx: 424.5, by: 181.9 },
+      roof: { cx: 455, by: 184, x0: 385, x1: 510 },
       rear: { cx: 144.2, by: 293.8 },
-      light: { cx: 313.9, by: 195.9 }
+      light: { cx: 446, by: 181 }
     },
     sports: {
       label: '스포츠카', icon: '🏎️', scale: 0.874,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 204, cy: 425.7, r: 77.6 }, front: { cx: 770, cy: 423.8, r: 71.6 } },
+      wheels: { rear: { cx: 192, cy: 418.9, r: 77.6 }, front: { cx: 778, cy: 415.0, r: 71.6 } },
       cabin: { left: 36.55, top: 35.36, width: 14.9, height: 14.37, zoom: 71.5, shift: 8 },
-      roof: { cx: 413.2, by: 156.2 },
+      roof: { cx: 435, by: 158, x0: 363, x1: 497 },
       rear: { cx: 144.2, by: 294.5 },
-      light: { cx: 302.6, by: 169.3 }
+      light: { cx: 430, by: 156 }
     },
     suv: {
       label: '오프로드 SUV', icon: '🚙', scale: 0.868,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 241.9, cy: 483.4, r: 87.2 }, front: { cx: 755.8, cy: 483.8, r: 87.8 } },
+      wheels: { rear: { cx: 244, cy: 484.3, r: 87.2 }, front: { cx: 756, cy: 484.9, r: 87.8 } },
       cabin: { left: 49.35, top: 26.54, width: 12.58, height: 17.29, zoom: 101.9, shift: 0 },
-      roof: { cx: 366, by: 102.7 },
+      roof: { cx: 210, by: 100, x0: 110, x1: 620 },
       rear: { cx: 146.6, by: 270.9 },
-      light: { cx: 256.1, by: 104.1 }
+      light: { cx: 364, by: 103 }
     },
     armor: {
       label: '경찰 장갑차', icon: '🚐', scale: 0.874,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 243.2, cy: 458.4, r: 100.1 }, front: { cx: 720.2, cy: 461.2, r: 102.9 } },
+      wheels: { rear: { cx: 242, cy: 453.9, r: 100.1 }, front: { cx: 720, cy: 456.6, r: 102.9 } },
       cabin: { left: 64.94, top: 29.05, width: 14.11, height: 16.93, zoom: 88.9, shift: 4 },
-      roof: { cx: 433.9, by: 112.3 },
+      roof: { cx: 143, by: 108, x0: 85, x1: 510 },
       rear: { cx: 144.4, by: 273.3 },
-      light: { cx: 323.3, by: 112.2 }
+      light: { cx: 298, by: 111 }
     },
     fire: {
       label: '소방차', icon: '🚒', scale: 0.835,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 243.5, cy: 477.6, r: 81.8 }, front: { cx: 733.8, cy: 478.1, r: 93.8 } },
+      wheels: { rear: { cx: 242, cy: 474.0, r: 81.8 }, front: { cx: 733, cy: 473.7, r: 93.8 } },
       cabin: { left: 75.1, top: 30.98, width: 10.28, height: 17.52, zoom: 126.3, shift: 0 },
-      roof: { cx: 463.9, by: 104.4 },
+      roof: { cx: 350, by: 103, x0: 65, x1: 575 },
       rear: { cx: 160.3, by: 274.7 },
-      light: { cx: 358.3, by: 105.4 }
+      light: { cx: 735, by: 123 }
     },
     ambulance: {
       label: '구급차', icon: '🚑', scale: 0.714,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 277.8, cy: 489.4, r: 76.3 }, front: { cx: 733.1, cy: 492.5, r: 80.1 } },
+      wheels: { rear: { cx: 277, cy: 492.6, r: 76.3 }, front: { cx: 734, cy: 496.3, r: 80.1 } },
       cabin: { left: 56.21, top: 31.67, width: 12.17, height: 17.39, zoom: 105.9, shift: 0 },
-      roof: { cx: 428.1, by: 103.6 },
+      roof: { cx: 253, by: 102, x0: 180, x1: 630 },
       rear: { cx: 209.1, by: 272.7 },
-      light: { cx: 337.7, by: 104.5 }
+      light: { cx: 406, by: 104 }
     },
     bus: {
       label: '순찰 버스', icon: '🚌', scale: 0.874,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 225.4, cy: 460.3, r: 70.3 }, front: { cx: 781.5, cy: 462.6, r: 72.7 } },
+      wheels: { rear: { cx: 224, cy: 455.8, r: 70.3 }, front: { cx: 784, cy: 458.1, r: 72.7 } },
       cabin: { left: 68.3, top: 33.96, width: 11.27, height: 15.86, zoom: 104.3, shift: 0 },
-      roof: { cx: 487, by: 131.4 },
+      roof: { cx: 326, by: 132, x0: 60, x1: 895 },
       rear: { cx: 144.2, by: 286.1 },
-      light: { cx: 376.4, by: 133.5 }
+      light: { cx: 480, by: 133 }
     },
     truck: {
       label: '픽업 트럭', icon: '🛻', scale: 0.874,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 217.4, cy: 452.3, r: 69.9 }, front: { cx: 777.8, cy: 460.4, r: 76.9 } },
+      wheels: { rear: { cx: 212, cy: 451.4, r: 69.9 }, front: { cx: 784, cy: 459.2, r: 76.9 } },
       cabin: { left: 44.62, top: 32.03, width: 14.85, height: 17.25, zoom: 86.1, shift: 0 },
-      roof: { cx: 511.6, by: 138.6 },
+      roof: { cx: 205, by: 270, x0: 45, x1: 355 },
       rear: { cx: 144.2, by: 306.2 },
-      light: { cx: 401, by: 143.5 }
+      light: { cx: 496, by: 139 }
     },
     space: {
       label: '우주 탐사차', icon: '🛸', scale: 0.874,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 225.4, cy: 467.9, r: 96.5 }, front: { cx: 752.7, cy: 479, r: 82.7 } },
+      wheels: { rear: { cx: 222, cy: 464.4, r: 96.5 }, front: { cx: 752, cy: 473.9, r: 82.7 } },
       cabin: { left: 46.59, top: 32.3, width: 14.89, height: 18.53, zoom: 92.3, shift: 4 },
-      roof: { cx: 418.8, by: 118.6 },
+      roof: { cx: 414, by: 116, x0: 342, x1: 497 },
       rear: { cx: 144.4, by: 297.7 },
-      light: { cx: 308.3, by: 124.3 }
+      light: { cx: 419, by: 117 }
     }
   };
   /* 그림 안의 점 → 무대 % (차체 그림마다 크기가 다를 수 있어 frame 을 받는다)
@@ -1012,15 +1016,23 @@
     if (cat === 'light') {
       if (!F.light) return '';
       var wl = Math.round((LIGHT_W[value] || 166) * (F.scale || 1));
-      return 'left:' + pctX(f, F.light.cx - wl / 2) + ';width:' + pctW(f, wl) + ';bottom:' + bottomOf(f, F.light.by) + ';transform:rotate(-4deg);';
+      /* 2026-12-08 · 늘 -4도로 기울여 붙이던 것을 뺐다. 그림 자체가 곧은데 기울여서
+         '삐뚤다'는 지적을 받았다. 차체별로 기울여야 하면 F.light.rot 에 넣는다. */
+      var lrot = F.light.rot || 0;
+      return 'left:' + pctX(f, F.light.cx - wl / 2) + ';width:' + pctW(f, wl) + ';bottom:' + bottomOf(f, F.light.by) + ';'
+        + (lrot ? 'transform:rotate(' + lrot + 'deg);' : '');
     }
     if (cat === 'accRoof' || cat === 'accRear') {
       var G = (GEAR[cat] || {})[value];
       var A2 = (G && G.at && G.at[f]) || (cat === 'accRoof' ? F.roof : F.rear);
       if (!A2 || !G) return '';
       var w2 = Math.round(G.w * (F.scale || 1));
+      /* 2026-12-08 · 지붕 폭보다 넓은 장비(프로펠러 280 등)는 지붕 밖 허공에 뜬다.
+         지붕에 앉을 수 있는 구간(x0~x1) 안으로 가운데를 당겨 준다. */
+      var gx = A2.cx;
+      if (A2.x0 != null && A2.x1 != null) gx = Math.min(Math.max(gx, A2.x0 + w2 / 2), A2.x1 - w2 / 2);
       var tr = (G.rot ? 'rotate(' + G.rot + 'deg)' : '') + (G.flip ? ' scaleX(-1)' : '');
-      return 'left:' + pctX(f, A2.cx - w2 / 2) + ';width:' + pctW(f, w2) + ';bottom:' + bottomOf(f, A2.by) + ';' + (tr ? 'transform:' + tr + ';' : '');
+      return 'left:' + pctX(f, gx - w2 / 2) + ';width:' + pctW(f, w2) + ';bottom:' + bottomOf(f, A2.by) + ';' + (tr ? 'transform:' + tr + ';' : '');
     }
     return '';
   }

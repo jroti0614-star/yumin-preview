@@ -20,10 +20,10 @@
   document.body.appendChild(f);
   window.__frameEl = f;
   if (mode === 'src') {
-    f.src = '../index.html?v=20261207-65';
+    f.src = 'index.html?v=20261207-65';
   } else {
-    var html = await (await fetch('../index.html?v=20261207-65')).text();
-    var baseHref = new URL('../index.html', location.href).href;
+    var html = await (await fetch('index.html?v=20261207-65')).text();
+    var baseHref = new URL('index.html', location.href).href;
     var base = '<base href="' + baseHref + '">';
     var hook = '<script>window.__errs=[];(function(){var oe=console.error;console.error=function(){try{window.__errs.push("console:"+Array.prototype.join.call(arguments," "))}catch(e){}oe.apply(console,arguments)};window.addEventListener("error",function(e){var t=e.target;if(t&&t!==window&&t.tagName){window.__errs.push("res:"+(t.src||t.href||t.currentSrc||t.tagName))}else{window.__errs.push("err:"+e.message+" @"+(e.filename||"")+":"+(e.lineno||""))}},true);window.addEventListener("unhandledrejection",function(e){window.__errs.push("reject:"+((e.reason&&e.reason.message)||e.reason))})})();<\/script>';
     html = html.replace(/<head([^>]*)>/i, '<head$1>' + base + hook);

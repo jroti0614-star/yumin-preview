@@ -572,10 +572,10 @@
         border-radius:clamp(14px,1.5vw,22px);padding:5px 4px 6px;gap:3px;justify-content:flex-start;touch-action:pan-x;scroll-snap-align:center;
         border-width:2px;box-shadow:0 2px 6px #3b4a6b0d}
       .v2-fs-dock .v2-part-card.on{border-color:#8b6bf8;background:#fbf9ff;box-shadow:0 0 0 3px #a78bfa35,0 10px 22px #7d5cf030}
-      .v2-fs-dock .v2-pc-img{height:auto;flex:1 1 auto;min-height:0;width:100%;padding:2px}
+      .v2-fs-dock .v2-pc-img{position:relative;height:auto;flex:1 1 auto;min-height:0;width:100%;padding:2px;overflow:hidden;border-radius:12px}
       .v2-fs-dock .v2-pc-img img{max-height:100%;max-width:100%;height:auto}
-      .v2-fs-dock .v2-pc-img img.v2-thumb-cover,.v2-fs-dock .v2-pc-img img.v2-thumb-contain,.v2-fs-dock .v2-pc-img img.v2-thumb-crew{height:auto;width:100%;max-height:100%;object-fit:contain}
-      .v2-fs-dock .v2-pc-img img.v2-thumb-cover{object-fit:cover;border-radius:10px;height:100%;width:100%;max-height:100%}
+      .v2-fs-dock .v2-pc-img img.v2-thumb-contain,.v2-fs-dock .v2-pc-img img.v2-thumb-crew{height:auto;width:100%;max-height:100%;object-fit:contain}
+      .v2-fs-dock .v2-pc-img img.v2-thumb-cover{position:absolute;left:2px;top:2px;right:2px;bottom:2px;width:auto;height:auto;object-fit:cover;border-radius:9px}
       .v2-fs-dock .v2-pc-img .v2-none{font-size:clamp(20px,3vh,30px)}
       .v2-fs-dock .v2-swatch i{width:clamp(30px,4.6vh,50px);height:clamp(30px,4.6vh,50px)}
       .v2-fs-dock .v2-part-card b{display:block;width:100%;text-align:center;font-size:clamp(9.5px,1vw,12px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-height:0;flex:0 0 auto}

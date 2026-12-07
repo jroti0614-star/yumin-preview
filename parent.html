@@ -655,6 +655,10 @@ body.guest .quick-bar,body.guest .quick-title{display:none;}
 .ios-modal.on .ios-card{transform:none;}
 .ios-handle{width:40px;height:5px;flex:0 0 auto;border-radius:99px;background:#e2ddee;margin:8px auto 0;}
 .ios-head{display:flex;align-items:flex-start;gap:10px;padding:10px 16px 12px;}
+/* 2026-12-07 · 손잡이·머리말을 잡고 아래로 끌어 닫기 (본문 스크롤은 그대로) */
+.ios-handle,.ios-head{touch-action:none;}
+/* 퀵 타일 '태블릿 화면 잠금'은 글자가 길어 두 줄까지 허용 */
+#qtLockTile .qt-name{white-space:normal;line-height:1.25;}
 .ios-head-text{flex:1 1 auto;min-width:0;}
 .ios-head h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.025em;line-height:1.3;}
 .ios-head p{margin:3px 0 0;font-size:11.5px;color:#8b86a6;line-height:1.45;}
@@ -820,11 +824,12 @@ body.pm-open{overflow:hidden;}
       <span class="qt-top"><span class="qt-name" data-i18n="parent.qtScreenOff">화면 끄기</span></span>
       <span class="qt-sub" data-i18n="parent.qtScreenOffSub">태블릿 화면만 꺼요</span>
     </button>
-    <div class="qtile qt-lock" id="qtLockTile" role="group" aria-label="지금 잠금">
-      <div class="qt-top"><span class="qt-name" data-i18n="parent.qtLock">지금 잠금</span></div>
+    <div class="qtile qt-lock" id="qtLockTile" role="group" aria-label="태블릿 화면 잠금">
+      <div class="qt-top"><span class="qt-name" data-i18n="parent.qtLock">태블릿 화면 잠금</span></div>
+      <span class="qt-sub" data-i18n="parent.qtLockSub2">학습·앱 쉬게 하기</span>
       <div class="qt-foot">
         <span class="qt-sub" id="qtLockSub">꺼짐</span>
-        <button class="toggle" id="remoteToggle" type="button" aria-pressed="false" aria-label="지금 잠금"><i></i></button>
+        <button class="toggle" id="remoteToggle" type="button" aria-pressed="false" aria-label="태블릿 화면 잠금"><i></i></button>
       </div>
     </div>
     <button class="qtile" id="qtCall" type="button">
@@ -893,7 +898,9 @@ body.pm-open{overflow:hidden;}
       <p class="state" id="habitState"></p>
     </div>
 
-    <details class="card sec-acc" id="callCard" open>
+    <!-- 2026-12-07 · 위쪽 퀵 타일(#qtCall)과 같은 카드라 목록 줄은 감춘다(data-ios-hide).
+         카드 본문은 #qtCall 팝업이 그대로 쓰므로 DOM 에서 지우지 않는다. -->
+    <details class="card sec-acc" id="callCard" data-ios-hide="1" open>
       <summary>
         <span class="sa-title" data-i18n="parent.call.cardTitle">유민이 부르기</span>
         <span class="sa-badge" id="callBadge"></span>
@@ -963,21 +970,21 @@ body.pm-open{overflow:hidden;}
   <section class="panel" id="panelTime" hidden>
     <details class="card sec-acc" id="sleepCard" open>
       <summary>
-        <span class="sa-title" data-i18n="parent.time.sleepTitle">사용 시간 제한 · 취침</span>
+        <span class="sa-title" data-i18n="parent.time.sleepTitle">취침·휴식 시간 제한</span>
         <span class="sa-badge" id="sleepBadge">21:00~07:00</span>
       </summary>
       <div class="sa-body">
       <p class="hint" data-i18n-html="parent.time.sleepHint">정한 시간에는 태블릿에 잠금 화면이 떠서 학습·앱 실행이 막혀요. 끝나기 5분·1분 전에 도래가 미리 알려 줘요.</p>
       <div class="row">
         <div class="label" data-i18n="parent.time.lockOn">시간 제한 켜기</div>
-        <button class="toggle" id="lockToggle" type="button" aria-pressed="false" aria-label="사용 시간 제한"><i></i></button>
+        <button class="toggle" id="lockToggle" type="button" aria-pressed="false" aria-label="취침·휴식 시간 제한"><i></i></button>
       </div>
       <div class="row">
-        <div class="label" data-i18n="parent.time.lockStart">잠금 시작</div>
+        <div class="label" data-i18n="parent.time.lockStart">제한 시작</div>
         <input id="lockStart" type="time" style="width:132px;" value="21:00">
       </div>
       <div class="row">
-        <div class="label" data-i18n="parent.time.lockEnd">잠금 끝</div>
+        <div class="label" data-i18n="parent.time.lockEnd">제한 끝</div>
         <input id="lockEnd" type="time" style="width:132px;" value="07:00">
       </div>
       <p class="hint" style="margin:6px 0 0;"><b>화면 끄기</b>와 <b>지금 바로 잠금</b>은 위쪽 <b>지금 바로 제어</b>에서 한 번에 할 수 있어요. 둘은 달라요 — 화면 끄기는 학습을 막지 않고 화면만 끄고, 잠금은 학습·앱 실행을 막아요.</p>
@@ -1330,14 +1337,14 @@ body.pm-open{overflow:hidden;}
 
     <details class="card sec-acc" id="lockCard">
       <summary>
-        <span class="sa-title" data-i18n="parent.acct.lockTitle">부모님 화면 잠금</span>
+        <span class="sa-title" data-i18n="parent.acct.lockTitle">부모님 앱 비밀번호</span>
         <span class="sa-badge" id="plockBadge"></span>
       </summary>
       <div class="sa-body">
       <p class="hint" data-i18n-html="parent.hint.lock">유민이가 이 폰을 열어 부모님 화면을 건드리지 못하게 <b>Face ID·지문</b> 또는 <b>4자리 PIN</b>으로 잠가요. 잠금은 지금 이 기기(브라우저)에만 걸려요.</p>
       <div class="row">
-        <div class="label">화면 잠금<small id="lockSub">꺼져 있어요</small></div>
-        <button class="toggle" id="lockEnableToggle" type="button" aria-pressed="false" aria-label="화면 잠금"><i></i></button>
+        <div class="label">앱 비밀번호<small id="lockSub">꺼져 있어요</small></div>
+        <button class="toggle" id="lockEnableToggle" type="button" aria-pressed="false" aria-label="부모님 앱 비밀번호"><i></i></button>
       </div>
       <div id="lockSetup" class="hide" style="margin-top:6px;">
         <p class="hint" id="lockBioLine"></p>
@@ -1644,6 +1651,80 @@ body.pm-open{overflow:hidden;}
 </div>
 
 <script>
+/* ══ 2026-12-07 · 바텀시트를 아래로 당겨 닫기 ══════════════════════════════
+   시트 위쪽 손잡이·머리말을 잡고 아래로 끌면 손가락을 따라 내려가고,
+   90px 이상 내리거나 빠르게 튀기면 닫히고, 모자라면 제자리로 돌아간다.
+   본문(.ios-body)이 맨 위(scrollTop <= 0)일 때만 반응해 일반 스크롤은 건드리지 않는다. */
+(function () {
+  'use strict';
+  var CLOSE_PX = 90;      /* 이만큼 내리면 닫는다 */
+  var FLICK_PX = 26;      /* 이만큼만 내려도 빠르게 튀기면 닫는다 */
+  var FLICK_V = 0.85;     /* px/ms — 빠른 손가락 */
+
+  window.enableSheetDrag = function (card, scrollEl, closeFn) {
+    if (!card || !closeFn) return;
+    var startY = 0, lastY = 0, lastT = 0, dy = 0, v = 0, active = false, id = null;
+
+    function fromHeader(node) {
+      while (node && node !== card) {
+        if (node.classList && (node.classList.contains('ios-head') ||
+            node.classList.contains('ios-handle') || node.classList.contains('g-ios-head') ||
+            node.classList.contains('g-ios-handle'))) return true;
+        node = node.parentNode;
+      }
+      return false;
+    }
+    function reset(animate) {
+      card.style.transition = animate ? 'transform .22s cubic-bezier(.22,.9,.32,1)' : 'none';
+      card.style.transform = '';
+      if (animate) setTimeout(function () { card.style.transition = ''; }, 240);
+    }
+
+    card.addEventListener('pointerdown', function (e) {
+      if (e.button != null && e.button !== 0) return;
+      if (scrollEl && scrollEl.scrollTop > 0) return;
+      if (!fromHeader(e.target)) return;
+      startY = lastY = e.clientY;
+      lastT = Date.now();
+      dy = 0; v = 0; active = true; id = e.pointerId;
+      try { card.setPointerCapture(e.pointerId); } catch (err) {}
+      card.style.transition = 'none';
+    });
+
+    card.addEventListener('pointermove', function (e) {
+      if (!active || e.pointerId !== id) return;
+      dy = e.clientY - startY;
+      if (dy < 0) dy = 0;
+      var now = Date.now(), dt = now - lastT;
+      if (dt > 0) v = (e.clientY - lastY) / dt;
+      lastY = e.clientY; lastT = now;
+      card.style.transform = dy > 0 ? ('translateY(' + dy + 'px)') : '';
+      if (dy > 2 && e.cancelable) e.preventDefault();
+    });
+
+    function end(e) {
+      if (!active) return;
+      if (e && e.pointerId != null && e.pointerId !== id) return;
+      active = false;
+      var fast = dy > FLICK_PX && v > FLICK_V;
+      if (dy > CLOSE_PX || fast) {
+        card.style.transition = '';
+        card.style.transform = '';
+        closeFn();
+        return;
+      }
+      reset(true);
+    }
+    card.addEventListener('pointerup', end);
+    card.addEventListener('pointercancel', function (e) {
+      if (!active) return;
+      active = false;
+      reset(true);
+    });
+  };
+})();
+</script>
+<script>
 /* ══ 2026-12-04 · 프리미엄 바텀시트 팝업 (web-build 20261204-36) ══
    머리말 '프리미엄'은 탭이 아니라 이 팝업을 연다. 내용·상태(id)는 그대로 두고
    renderPremium() 이 이 자리에서 바로 갱신한다. */
@@ -1668,6 +1749,9 @@ body.pm-open{overflow:hidden;}
     setTimeout(function () { if (!modal.classList.contains('on')) modal.hidden = true; }, 260);
   }
   window.pmSheet = { open: openPM, close: closePM };
+
+  /* 2026-12-07 · 팝업을 아래로 당겨 닫기 */
+  enableSheetDrag(modal.querySelector('.ios-card'), document.getElementById('pmSheetBody'), closePM);
 
   modal.addEventListener('click', function (e) {
     var t = e.target;
@@ -1783,6 +1867,11 @@ body.pm-open{overflow:hidden;}
     if (e.key === 'Escape' && !modal.hidden) closeSheet();
   });
 
+  window.__iosSheetClose = closeSheet;
+
+  /* 2026-12-07 · 카드(헤더·손잡이)를 아래로 당겨 닫기 */
+  enableSheetDrag(document.querySelector('#iosModal .ios-card'), bodyEl, closeSheet);
+
   /* 목록 만들기 — 탭(패널)마다 카드들을 한 상자에 모은다 */
   function buildRow(src) {
     var sum = src.querySelector('summary');
@@ -1823,6 +1912,13 @@ body.pm-open{overflow:hidden;}
     group.className = 'ios-group';
     group.setAttribute('role', 'list');
     for (var k = 0; k < cards.length; k++) {
+      /* 2026-12-07 · 위쪽 퀵 타일과 겹치는 카드(#qtCall→#callCard)는 목록 줄을 만들지 않는다 */
+      if (cards[k].hasAttribute('data-ios-hide')) {
+        cards[k].classList.add('sheet-src');
+        cards[k].removeAttribute('open');
+        cards[k].hidden = true;
+        continue;
+      }
       var row = buildRow(cards[k]);
       if (!row) continue;
       group.appendChild(row);
@@ -1839,7 +1935,7 @@ body.pm-open{overflow:hidden;}
     cards[0].parentNode.insertBefore(head, group);
   }
 
-  /* 퀵 타일 — 유민이 부르기 · 지금 잠금 · 화면 보기 */
+  /* 퀵 타일 — 유민이 부르기 · 태블릿 화면 잠금 · 화면 보기 */
   var callTile = document.getElementById('qtCall');
   if (callTile) callTile.addEventListener('click', function () {
     var src = document.getElementById('callCard');
@@ -1881,12 +1977,12 @@ body.pm-open{overflow:hidden;}
       }
     }
   });
-  /* 지금 잠금 퀵 타일 문구는 설정이 바뀔 때마다 맞춘다 */
+  /* 태블릿 화면 잠금 퀵 타일 문구는 설정이 바뀔 때마다 맞춘다 */
   var lockSub = document.getElementById('qtLockSub');
   function syncLockTile() {
     if (!lockSub || !lockSwitch) return;
     var on = lockSwitch.getAttribute('aria-pressed') === 'true';
-    lockSub.textContent = on ? '켜짐 · 학습 잠금' : '꺼짐';
+    lockSub.textContent = on ? '켜짐 · 학습·앱 쉼' : '꺼짐';
     if (lockTile) lockTile.classList.toggle('qt-on', on);
   }
   if (lockSwitch) {
@@ -2421,7 +2517,7 @@ body.pm-open{overflow:hidden;}
     if (num(r.endsAt, 0) > Date.now()) {
       line += ' · 지금 보는 중 (약 ' + Math.ceil((num(r.endsAt, 0) - Date.now()) / 60000) + '분 남음)';
     }
-    if (settings && settings.remoteLock) line += ' · 지금 잠금';
+    if (settings && settings.remoteLock) line += ' · 태블릿 화면 잠금';
     $('syncLine').textContent = line;
   }
 
@@ -2742,7 +2838,7 @@ body.pm-open{overflow:hidden;}
     if ($('recSend')) $('recSend').disabled = !hasClip || !!rec.active;
 
     /* ── 아코디언 헤더 상태 배지 (접힌 목록에서도 현재 설정이 보이게) ── */
-    setAccBadge('sleepBadge', settings.remoteLock ? '지금 잠금'
+    setAccBadge('sleepBadge', settings.remoteLock ? '태블릿 화면 잠금'
       : (settings.lockOn ? (settings.lockStart + '~' + settings.lockEnd) : '꺼짐'),
       settings.remoteLock ? 'warn' : (settings.lockOn ? 'on' : 'off'));
     setAccBadge('ytBadge', settings.ytMinutes + '분' +

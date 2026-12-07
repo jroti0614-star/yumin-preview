@@ -773,9 +773,32 @@
       + '</div>';
     return strip;
   }
+  /* 도감 접기/페기 — 차고 헤더의 '도감 ›' 버튼 하나로 여닫는다.
+     2026-12-07 (v0.9.32): 화면을 길게 차지하던 도감 본문을 기본으로 접어 두고 버튼으로만 편다. */
+  function bookBtnSync() {
+    var btn = document.getElementById('v2BookBtn');
+    var bk = document.getElementById('bkBook');
+    if (!btn || !bk) return;
+    var open = bk.dataset.open === '1' && !bk.hidden;
+    btn.textContent = open ? '도감 닫기' : '도감 ›';
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.classList.toggle('is-open', open);
+  }
+  function setBookOpen(open, scroll) {
+    var bk = document.getElementById('bkBook');
+    if (!bk) return;
+    bk.hidden = !open;
+    bk.dataset.open = open ? '1' : '0';
+    bookBtnSync();
+    if (open && scroll) {
+      try { bk.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { bk.scrollIntoView(); } catch (e2) {} }
+    }
+  }
   function openBookFromGarage() {
     var bk = document.getElementById('bkBook');
-    if (bk && bk.scrollIntoView) { try { bk.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { bk.scrollIntoView(); } }
+    if (!bk) return;
+    var isOpen = (!bk.hidden && bk.dataset.open === '1');
+    setBookOpen(!isOpen, !isOpen);
   }
   function makeLevelStrip() {
     var home = document.getElementById('panelHome');
@@ -802,6 +825,7 @@
       go.className = 'v2-book-btn';
       go.textContent = '도감 ›';
       go.setAttribute('aria-label', '별별 도감 열기');
+      go.setAttribute('aria-expanded', 'false');
       go.addEventListener('click', openBookFromGarage);
       tools.insertBefore(go, tools.firstChild);
     }
@@ -856,8 +880,21 @@
   }
 
   function makeCapsule() {
-    var shop = document.getElementById('panelShop');
-    if (!shop || document.getElementById('bkCapsule')) return;
+    /* 2026-12-07 (v0.9.32) · '캡슐 뽑기'를 소원 쿠폰함(#panelShop)에서 차고(#panelExplore)로 옮겼다.
+       차고 꾸미기(.v2-garage) 바로 아래, 별별 도감 위에 놓는다.
+       차고 화면이 늦게 생기면 먼저 소원 쿠폰함에 두고, 생긴 뒤 이 함수가 다시 불려 옮긴다. */
+    var host = document.getElementById('panelExplore');
+    var existing = document.getElementById('bkCapsule');
+    if (existing) {
+      if (host && !host.contains(existing)) {
+        var anchor0 = host.querySelector('.v2-garage');
+        if (anchor0 && anchor0.parentNode === host) anchor0.insertAdjacentElement('afterend', existing);
+        else host.appendChild(existing);
+      }
+      return;
+    }
+    var shop = host || document.getElementById('panelShop');
+    if (!shop) return;
     var sec = document.createElement('section');
     sec.className = 'card bk-card bk-capsule';
     sec.id = 'bkCapsule';
@@ -875,8 +912,20 @@
       + '<button type="button" class="btn primary bk-cap-btn" id="bkCapBtn">🎟️ 캡슐 티켓 ' + TICKET_COST + '장으로 뽑기</button>'
       + '<p class="bk-note bk-cap-tip">미션을 다 채우면 보물상자에서 <b>캡슐 티켓</b>을 받아요 (오늘 1장 · 이번 주 2장)</p>'
       + '</div></div>';
-    var promise = shop.querySelector('.promise-card');
-    if (promise) shop.insertBefore(sec, promise); else shop.insertBefore(sec, shop.firstChild);
+    var promise = shop.querySelector('#couponCard') || shop.querySelector('.promise-card');
+    var next = document.getElementById('bkBook');
+    if (host) {
+      var anchor = host.querySelector('.v2-garage');
+      if (anchor && anchor.parentNode === host) anchor.insertAdjacentElement('afterend', sec);
+      else if (next && next.parentNode === host) host.insertBefore(sec, next);
+      else host.appendChild(sec);
+    } else {
+      if (next && next.parentNode === shop) shop.insertBefore(sec, next);
+      else if (promise) shop.insertBefore(sec, promise);
+      else shop.appendChild(sec);
+      /* 차고가 생기면 다시 불려 그쪽으로 옮겨 간다 */
+      window.setTimeout(function () { makeCapsule(); }, 900);
+    }
     sec.querySelector('#bkCapBtn').addEventListener('click', drawCapsule);
   }
 
@@ -894,7 +943,11 @@
       + '<p class="bk-note">만난 친구는 카드가 되고, 아직 못 만난 친구는 그림자로 남아요.</p>'
       + '<div class="bk-book-tabs" id="bkBookTabs" role="tablist" aria-label="도감 종류"></div>'
       + '<div class="bk-book-grid" id="bkBookGrid"></div>';
+    /* 2026-12-07 (v0.9.32) · 도감은 기본으로 접어 둔다 — 차고 위 '도감 ›' 버튼으로 연다 */
+    sec.hidden = true;
+    sec.dataset.open = '0';
     shop.appendChild(sec);
+    bookBtnSync();
     sec.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target.closest('[data-filter]') : null;
       if (!t) return;

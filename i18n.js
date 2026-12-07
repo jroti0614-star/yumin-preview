@@ -109,6 +109,9 @@
       'kid.guardian.castHint': '거실 TV로 크게 보기',
       'kid.guardian.netCheck': '다시 확인',
       'kid.guardian.castOpen': 'TV 연결 열기',
+      'kid.guardian.drawerTitle': '전체 앱 서랍',
+      'kid.guardian.drawerHint': '설치된 앱 열기',
+      'kid.guardian.drawerOpen': '서랍 열기',
       'kid.guardian.eyeTitle': '눈 보호 (화면 거리 경고)',
       'kid.guardian.eyeBody': '<span class="kid-name">유민이</span>가 화면에 얼굴을 너무 가까이 대면 도래가 나와서 <b>한 걸음 뒤로 물러나 볼까요?</b> 하고 알려 줘요. 1분에 한 번 얼굴이 얼마나 크게 보이는지만 확인하고, 사진은 <b>저장하거나 보내지 않아요</b>. 켜고 끄는 것은 부모님 폰 <b>시간·취침</b> 탭에서 해요.',
       'kid.guardian.eyeState': '지금 상태',
@@ -165,7 +168,8 @@
       'parent.quickTitle': '지금 바로 제어',
       'parent.qtScreenOff': '화면 끄기',
       'parent.qtScreenOffSub': '태블릿 화면만 꺼요',
-      'parent.qtLock': '지금 잠금',
+      'parent.qtLock': '태블릿 화면 잠금',
+      'parent.qtLockSub2': '학습·앱 쉬게 하기',
       'parent.qtCall': '유민이 부르기',
       'parent.qtCallSub': '6가지 중 골라 보내요',
 
@@ -245,11 +249,11 @@
       'parent.voice.send': '보내기',
 
       /* 부모님 폰 · 시간·취침 */
-      'parent.time.sleepTitle': '사용 시간 제한 · 취침',
+      'parent.time.sleepTitle': '취침·휴식 시간 제한',
       'parent.time.sleepHint': '정한 시간에는 태블릿에 잠금 화면이 떠서 학습·앱 실행이 막혀요. 끝나기 5분·1분 전에 도래가 미리 알려 줘요.',
       'parent.time.lockOn': '시간 제한 켜기',
-      'parent.time.lockStart': '잠금 시작',
-      'parent.time.lockEnd': '잠금 끝',
+      'parent.time.lockStart': '제한 시작',
+      'parent.time.lockEnd': '제한 끝',
       'parent.time.volTitle': '소리 크기 제한',
       'parent.time.ytTitle': '유튜브 키즈',
       'parent.time.mapTitle': '별 지도',
@@ -264,7 +268,7 @@
       'parent.acct.slotTitle': '홈 화면 앱 연결',
       'parent.acct.updTitle': '태블릿 앱 업데이트',
       'parent.acct.mgmtTitle': '태블릿 앱 관리',
-      'parent.acct.lockTitle': '부모님 화면 잠금',
+      'parent.acct.lockTitle': '부모님 앱 비밀번호',
       'parent.acct.roleTitle': '가족 연결 · 내 역할',
       'parent.acct.cardTitle': '계정',
       'parent.acct.refresh': '새로고침',
@@ -434,6 +438,9 @@
       'kid.guardian.castHint': 'Watch bigger on the living room TV',
       'kid.guardian.netCheck': 'Check again',
       'kid.guardian.castOpen': 'Open TV connection',
+      'kid.guardian.drawerTitle': 'All apps drawer',
+      'kid.guardian.drawerHint': 'Open an installed app',
+      'kid.guardian.drawerOpen': 'Open drawer',
       'kid.guardian.eyeTitle': 'Eye protection (distance warning)',
       'kid.guardian.eyeBody': 'When <span class="kid-name">Yumin</span> holds the screen too close to the face, Dorae appears and asks <b>Shall we step back one step?</b> It only checks once a minute how large the face looks, and photos are <b>never saved or sent</b>. Turn it on or off on the parent phone, <b>Time · Bedtime</b> tab.',
       'kid.guardian.eyeState': 'Status',
@@ -490,7 +497,8 @@
       'parent.quickTitle': 'Quick controls',
       'parent.qtScreenOff': 'Screen off',
       'parent.qtScreenOffSub': 'Turns off the tablet screen only',
-      'parent.qtLock': 'Lock now',
+      'parent.qtLock': 'Tablet screen lock',
+      'parent.qtLockSub2': 'Let learning & apps rest',
       'parent.qtCall': 'Call Yumin',
       'parent.qtCallSub': 'Pick one of 6 messages',
 
@@ -570,11 +578,11 @@
       'parent.voice.send': 'Send',
 
       /* parent · time */
-      'parent.time.sleepTitle': 'Time limit · Bedtime',
+      'parent.time.sleepTitle': 'Bedtime & rest limits',
       'parent.time.sleepHint': 'At the set time a lock screen appears on the tablet and learning and apps are blocked. Dorae gives a heads-up 5 and 1 minutes before.',
       'parent.time.lockOn': 'Turn on time limit',
-      'parent.time.lockStart': 'Lock starts',
-      'parent.time.lockEnd': 'Lock ends',
+      'parent.time.lockStart': 'Limit starts',
+      'parent.time.lockEnd': 'Limit ends',
       'parent.time.volTitle': 'Volume limit',
       'parent.time.ytTitle': 'YouTube Kids',
       'parent.time.mapTitle': 'Star map',
@@ -589,7 +597,7 @@
       'parent.acct.slotTitle': 'Home screen app links',
       'parent.acct.updTitle': 'Tablet app update',
       'parent.acct.mgmtTitle': 'Tablet app management',
-      'parent.acct.lockTitle': 'Parent screen lock',
+      'parent.acct.lockTitle': 'Parent app password',
       'parent.acct.roleTitle': 'Family link · My role',
       'parent.acct.cardTitle': 'Account',
       'parent.acct.refresh': 'Refresh',
@@ -1406,9 +1414,19 @@
     "＋ 소원 추가": "+ Add wish",
     "아이가 연 소원 쿠폰": "Wish coupons opened",
     "보호자 앱 서랍": "Parent app drawer",
+    "앱 서랍을 열었어요. 앱을 누르면 바로 실행돼요.": "App drawer opened. Tap an app to launch it.",
+    "태블릿 앱에서만 열 수 있어요. 별별 탐험대 앱에서 눌러 주세요.": "This opens only in the tablet app. Please tap it in the Byeol Byeol app.",
+    "앱 서랍을 열지 못했어요. 앱을 다시 시작한 뒤 눌러 주세요.": "Couldn’t open the app drawer. Restart the app and tap again.",
     "기본 런처로 나가지 않고": "without leaving the launcher,",
     "홈 4칸에 넣을 앱을 정하는 곳이고, 이 서랍은 어른이 쓰는 전체 앱 목록이에요.": "sets the apps for the 4 home tiles; this drawer lists every app for adults.",
     "앱을 누르면 기본 런처를 거치지 않고 바로 열려요.": "Tap an app to open it without the default launcher.",
+    "태블릿 화면 잠금": "Tablet screen lock",
+    "학습·앱 쉬게 하기": "Let learning & apps rest",
+    "취침·휴식 시간 제한": "Bedtime & rest limits",
+    "제한 시작": "Limit starts",
+    "제한 끝": "Limit ends",
+    "부모님 앱 비밀번호": "Parent app password",
+    "켜짐 · 학습·앱 쉼": "On · learning & apps resting",
     "보호자 잠금": "Parent lock",
     "지문": "fingerprint",
     "이나": "or",
@@ -1651,6 +1669,16 @@
 
   /* 매번 숫자가 달라지는 문장 — 위에서부터 차례로 맞춰 본다 */
   var PATTERNS_EN = [
+    /* ── 2026-12-07 · 부모님 보너스·앱 서랍 ── */
+    [/^🎬 부모님이 유튜브 키즈 시간을 (\d+)분 늘렸어요$/, function (m) {
+      return '🎬 A parent added ' + m[1] + ' more minutes of YouTube Kids';
+    }],
+    [/^🎬 부모님이 유튜브 키즈 시간을 (\d+)분 다시 열어 줬어요$/, function (m) {
+      return '🎬 A parent reopened ' + m[1] + ' minutes of YouTube Kids';
+    }],
+    [/^이어서 열기 \((\d+)분 남음\)$/, function (m) {
+      return 'Open again (' + m[1] + ' min left)';
+    }],
     /* ── 2026-12-07 · 약속 쿠폰을 '소원 쿠폰 장수' 기준으로 바꾼 문구 ── */
     [/^소원 쿠폰 (\d+)장 중 (\d+)장 · (\d+)장 더 모으면 돼요$/, function (m) {
       return 'Wish coupons ' + m[2] + ' / ' + m[1] + ' · ' + m[3] + ' more to go';

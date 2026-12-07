@@ -137,46 +137,113 @@
 
   /* ─────────────────────────────────────────────────────
      차체(프레임)별 붙이는 자리
-     좌표는 모두 차체 그림(1200×631) 안의 픽셀이다.
      · wheels.rear/front : 바퀴 가운데(cx, cy)와 바퀴 반지름(r)
      · roof              : 지붕 장비를 얹는 자리(밑동 가운데 x, 밑동 y)
      · rear              : 뒤쪽 장비를 다는 자리
      · light             : 경광등 밑동 자리
      · cabin             : 대원이 앉는 운전석 창문 상자(무대 %)
-     · baked             : 그림에 이미 그려져 있어 따로 붙이지 않는 것
      ───────────────────────────────────────────────────── */
-  var SEDAN = {
-    wheels: { rear: { cx: 270, cy: 530, r: 100 }, front: { cx: 930, cy: 530, r: 100 } },
-    cabin: { left: 46.4, top: 26.8, width: 12.4, height: 16.6, zoom: 102, shift: -3 },
-    roof: { cx: 610, by: 110 },
-    rear: { cx: 140, by: 275 },
-    light: { cx: 462, by: 88 }
-  };
   var FRAMES = {
-    /* 좌표는 차체 그림 기준(1200×631) 픽셀이다. 실제 파일은 1100폭으로 줄여 두었지만
-       비율이 같아서 contain 계산도 좌표계도 그대로 맞는다. */
-    patrol: Object.assign({ label: '순찰차', scale: 1, img: { w: 1200, h: 631 } }, SEDAN),
-    swat: Object.assign({ label: '특공 순찰차', scale: 1, img: { w: 1200, h: 631 } }, SEDAN),
-    highway: Object.assign({ label: '고속도로 순찰차', scale: 1, img: { w: 1200, h: 631 } }, SEDAN),
-    armor: {
-      label: '경찰 장갑차', scale: 1.06,
-      img: { w: 1100, h: 738 },
-      wheels: { rear: { cx: 290, cy: 585, r: 103 }, front: { cx: 885, cy: 580, r: 103 } },
-      cabin: null,
-      roof: { cx: 350, by: 230 },
-      rear: { cx: 190, by: 630 },
-      light: null,
-      baked: { light: true, wheels: true }
+    /* 2026-12-08 · 차체를 3D 게임 토이 스타일로 다시 뽑았다. 좌표는 차체 그림(1000×574) 안의 픽셀,
+       cabin 만 무대 %(옛 1377×790 기준)다. 그림·바퀴·경광등·지붕 장비·대원 자리가 모두 이 좌표로 맞는다. */
+    patrol: {
+      label: '순찰차', icon: '🚓', scale: 0.875,
+      img: { w: 1000, h: 574 },
+      wheels: { rear: { cx: 221.7, cy: 458.4, r: 86.5 }, front: { cx: 779.4, cy: 457.7, r: 85.5 } },
+      cabin: { left: 47.19, top: 26.82, width: 14.9, height: 16.02, zoom: 79.7, shift: 0 },
+      roof: { cx: 421.7, by: 123.8 },
+      rear: { cx: 144, by: 278.8 },
+      light: { cx: 311.1, by: 127.4 }
     },
-    heli: {
-      label: '경찰 헬기', scale: 0.92,
-      img: { w: 1200, h: 631 },
-      wheels: null,
-      cabin: null,
-      roof: null,
-      rear: null,
-      light: null,
-      baked: { light: true, wheels: true }
+    swat: {
+      label: '특공 밴', icon: '🛡️', scale: 0.868,
+      img: { w: 1000, h: 574 },
+      wheels: { rear: { cx: 196.5, cy: 477.3, r: 94.4 }, front: { cx: 788, cy: 475.5, r: 95.6 } },
+      cabin: { left: 63.28, top: 31.18, width: 11.14, height: 12.44, zoom: 82.8, shift: 0 },
+      roof: { cx: 403.1, by: 99.8 },
+      rear: { cx: 146.6, by: 262.5 },
+      light: { cx: 293.2, by: 100.9 }
+    },
+    highway: {
+      label: '고속도로 순찰차', icon: '🛣️', scale: 0.874,
+      img: { w: 1000, h: 574 },
+      wheels: { rear: { cx: 227.7, cy: 383.9, r: 67.2 }, front: { cx: 785.2, cy: 391.8, r: 70.9 } },
+      cabin: { left: 37.62, top: 35.87, width: 14.9, height: 11.72, zoom: 58.3, shift: 0 },
+      roof: { cx: 424.5, by: 181.9 },
+      rear: { cx: 144.2, by: 293.8 },
+      light: { cx: 313.9, by: 195.9 }
+    },
+    sports: {
+      label: '스포츠카', icon: '🏎️', scale: 0.874,
+      img: { w: 1000, h: 574 },
+      wheels: { rear: { cx: 204, cy: 425.7, r: 77.6 }, front: { cx: 770, cy: 423.8, r: 71.6 } },
+      cabin: { left: 36.55, top: 35.36, width: 14.9, height: 14.37, zoom: 71.5, shift: 0 },
+      roof: { cx: 413.2, by: 156.2 },
+      rear: { cx: 144.2, by: 294.5 },
+      light: { cx: 302.6, by: 169.3 }
+    },
+    suv: {
+      label: '오프로드 SUV', icon: '🚙', scale: 0.868,
+      img: { w: 1000, h: 574 },
+      wheels: { rear: { cx: 241.9, cy: 483.4, r: 87.2 }, front: { cx: 755.8, cy: 483.8, r: 87.8 } },
+      cabin: { left: 49.35, top: 26.54, width: 12.58, height: 17.29, zoom: 101.9, shift: 0 },
+      roof: { cx: 366, by: 102.7 },
+      rear: { cx: 146.6, by: 270.9 },
+      light: { cx: 256.1, by: 104.1 }
+    },
+    armor: {
+      label: '경찰 장갑차', icon: '🚐', scale: 0.874,
+      img: { w: 1000, h: 574 },
+      wheels: { rear: { cx: 243.2, cy: 458.4, r: 100.1 }, front: { cx: 720.2, cy: 461.2, r: 102.9 } },
+      cabin: { left: 64.94, top: 29.05, width: 14.11, height: 16.93, zoom: 88.9, shift: 0 },
+      roof: { cx: 433.9, by: 112.3 },
+      rear: { cx: 144.4, by: 273.3 },
+      light: { cx: 323.3, by: 112.2 }
+    },
+    fire: {
+      label: '소방차', icon: '🚒', scale: 0.835,
+      img: { w: 1000, h: 574 },
+      wheels: { rear: { cx: 243.5, cy: 477.6, r: 81.8 }, front: { cx: 733.8, cy: 478.1, r: 93.8 } },
+      cabin: { left: 75.1, top: 30.98, width: 10.28, height: 17.52, zoom: 126.3, shift: 0 },
+      roof: { cx: 463.9, by: 104.4 },
+      rear: { cx: 160.3, by: 274.7 },
+      light: { cx: 358.3, by: 105.4 }
+    },
+    ambulance: {
+      label: '구급차', icon: '🚑', scale: 0.714,
+      img: { w: 1000, h: 574 },
+      wheels: { rear: { cx: 277.8, cy: 489.4, r: 76.3 }, front: { cx: 733.1, cy: 492.5, r: 80.1 } },
+      cabin: { left: 56.21, top: 31.67, width: 12.17, height: 17.39, zoom: 105.9, shift: 0 },
+      roof: { cx: 428.1, by: 103.6 },
+      rear: { cx: 209.1, by: 272.7 },
+      light: { cx: 337.7, by: 104.5 }
+    },
+    bus: {
+      label: '순찰 버스', icon: '🚌', scale: 0.874,
+      img: { w: 1000, h: 574 },
+      wheels: { rear: { cx: 225.4, cy: 460.3, r: 70.3 }, front: { cx: 781.5, cy: 462.6, r: 72.7 } },
+      cabin: { left: 68.3, top: 33.96, width: 11.27, height: 15.86, zoom: 104.3, shift: 0 },
+      roof: { cx: 487, by: 131.4 },
+      rear: { cx: 144.2, by: 286.1 },
+      light: { cx: 376.4, by: 133.5 }
+    },
+    truck: {
+      label: '픽업 트럭', icon: '🛻', scale: 0.874,
+      img: { w: 1000, h: 574 },
+      wheels: { rear: { cx: 217.4, cy: 452.3, r: 69.9 }, front: { cx: 777.8, cy: 460.4, r: 76.9 } },
+      cabin: { left: 44.62, top: 32.03, width: 14.85, height: 17.25, zoom: 86.1, shift: 0 },
+      roof: { cx: 511.6, by: 138.6 },
+      rear: { cx: 144.2, by: 306.2 },
+      light: { cx: 401, by: 143.5 }
+    },
+    space: {
+      label: '우주 탐사차', icon: '🛸', scale: 0.874,
+      img: { w: 1000, h: 574 },
+      wheels: { rear: { cx: 225.4, cy: 467.9, r: 96.5 }, front: { cx: 752.7, cy: 479, r: 82.7 } },
+      cabin: { left: 46.59, top: 32.3, width: 14.89, height: 18.53, zoom: 92.3, shift: 0 },
+      roof: { cx: 418.8, by: 118.6 },
+      rear: { cx: 144.4, by: 297.7 },
+      light: { cx: 308.3, by: 124.3 }
     }
   };
   /* 그림 안의 점 → 무대 % (차체 그림마다 크기가 다를 수 있어 frame 을 받는다)
@@ -209,13 +276,13 @@
   var GEAR = {
     accRoof: {
       cargo:  { w: 171, rot: -3 },
-      cannon: { w: 190, rot: 0, at: { patrol: { cx: 640, by: 132 }, swat: { cx: 640, by: 132 }, highway: { cx: 640, by: 132 }, armor: { cx: 352, by: 232 } } },
-      rotor:  { w: 280, rot: 0, at: { patrol: { cx: 675, by: 130 }, swat: { cx: 675, by: 130 }, highway: { cx: 675, by: 130 }, armor: { cx: 352, by: 228 } } }
+      cannon: { w: 190, rot: 0 },
+      rotor:  { w: 280, rot: 0 }
     },
     accRear: {
       spoiler: { w: 144, rot: -16 },
       antenna: { w: 26, rot: 0 },
-      rocket:  { w: 215, rot: -4, flip: true, at: { patrol: { cx: 172, by: 330 }, swat: { cx: 172, by: 330 }, highway: { cx: 172, by: 330 }, armor: { cx: 172, by: 566 } } }
+      rocket:  { w: 215, rot: -4, flip: true }
     }
   };
   var LIGHT_W = { redblue: 166, gold: 170, rainbow: 168, flash: 172, star: 176, laser: 174 };
@@ -407,7 +474,6 @@
       .v2-companion{display:none;position:absolute;left:4.5%;bottom:7%;height:33%;z-index:5;pointer-events:none;filter:drop-shadow(0 8px 7px #17233a44);animation:v2RideBob 2.6s ease-in-out infinite}
       .v2-companion img{display:block;height:100%;width:auto;max-width:none}
       .v2-stage[data-police="robot"] .v2-companion{display:block}
-      .v2-stage[data-paint="armor"] .v2-companion,.v2-stage[data-paint="heli"] .v2-companion{display:block}
       .v2-stage[data-police="special"] .v2-cabin::after{display:none}
       .v2-stage-badge{display:none;position:absolute;right:2.4%;top:3.4%;z-index:7;font-size:clamp(10px,1.1vw,13px);font-weight:900;color:#fff;padding:6px 12px;border-radius:999px;letter-spacing:-.2px;background:linear-gradient(135deg,#2f5bd4,#6f8ff0);box-shadow:0 4px 12px #22408f4d;pointer-events:none}
       .v2-stage[data-police="special"] .v2-stage-badge,.v2-stage[data-police="robot"] .v2-stage-badge{display:block}
@@ -488,8 +554,7 @@
       .v2-stage:not([data-police="patrol"]) .v2-stage-badge{display:block}
       .v2-stage[data-police="ladder"] .v2-stage-badge{background:linear-gradient(135deg,#1f6fd0,#4fb3ef)}
       .v2-stage[data-police="ladder"] .v2-companion,
-      .v2-stage[data-frame="armor"] .v2-companion,
-      .v2-stage[data-frame="heli"] .v2-companion{display:block}
+      .v2-stage[data-frame="armor"] .v2-companion{display:block}
       /* 색상 카드: 물감 동그라미 */
       .v2-swatch{display:grid;place-items:center;width:100%;height:100%}
       .v2-swatch i{display:block;width:52px;height:52px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 8px #2b235022,inset 0 -7px 10px #0000001f,inset 0 5px 9px #ffffffaa}
@@ -637,7 +702,9 @@
 
   /* ── 차 상태 ──────────────────────────────────── */
   var COLOR_IDS = ['blue', 'red', 'yellow', 'mint', 'black', 'white', 'purple', 'pink'];
-  var LEGACY_FRAME = { swat: 1, highway: 1, armor: 1, heli: 1 };
+  var LEGACY_FRAME = { swat: 1, highway: 1, armor: 1 };
+  /* 옛 '경찰 헬기' 차체는 바퀴·경광등이 붙지 않아 '순찰 버스'로 바꿨다(2026-12-08). */
+  var LEGACY_FRAME_ALIAS = { heli: 'bus' };
   var LEGACY_GEAR = { spoiler: 'accRear', antenna: 'accRear', cargo: 'accRoof' };
   function migrateCar(c) {
     if (!c.frame) {
@@ -645,6 +712,7 @@
       if (LEGACY_FRAME[p]) { c.frame = p; c.paint = p === 'heli' ? 'white' : 'blue'; }
       else { c.frame = 'patrol'; if (COLOR_IDS.indexOf(p) < 0) c.paint = 'blue'; }
     }
+    if (LEGACY_FRAME_ALIAS[c.frame]) c.frame = LEGACY_FRAME_ALIAS[c.frame];
     if (!FRAMES[c.frame]) c.frame = 'patrol';
     if (COLOR_IDS.indexOf(c.paint) < 0) c.paint = 'blue';
     if (c.accRoof === undefined && c.accRear === undefined) {
@@ -689,7 +757,7 @@
     var grown = false;
     always.forEach(function(key){ if (c.owned.indexOf(key) < 0) { c.owned.push(key); grown = true; } });
     /* 옛 파츠 이름(색상 안에 있던 차종)을 새 차체 이름으로 옮긴다 */
-    ['swat', 'highway', 'armor', 'heli'].forEach(function (f) {
+    ['swat', 'highway', 'armor'].forEach(function (f) {
       var old = 'paint:' + f;
       if (c.owned.indexOf(old) >= 0) {
         if (c.owned.indexOf('frame:' + f) < 0) { c.owned.push('frame:' + f); grown = true; }
@@ -703,7 +771,7 @@
     /* 2026-12-02 유민이 요청: "쿠폰 사용 없이 다 열어줘" — 모든 차고 파츠를 처음부터 갖고 있게 한다.
        파츠를 더 추가하면 UNLOCK_ALL_VERSION 을 올리면 새 파츠도 자동으로 들어온다.
        (변신 자동차는 레벨 문이 따로 있다 — 아래 morphOpen 참고) */
-    var UNLOCK_ALL_VERSION = 3;
+    var UNLOCK_ALL_VERSION = 4;
     if (Number(c.unlockAll) !== UNLOCK_ALL_VERSION) {
       carQuiet++;
       try {
@@ -760,11 +828,17 @@
         { id: 'robot',   label: L('police', 'robot', '4단계 변신 로봇'), price: 0, icon: '🤖', unlockLevel: 4 }
       ],
       frame: [
-        { id: 'patrol',  label: L('frame', 'patrol', '순찰차'), price: 0, icon: '🚓', unlockLevel: 1 },
-        { id: 'swat',    label: L('frame', 'swat', '특공 순찰차'), price: 0, icon: '🛡️', unlockLevel: 1 },
-        { id: 'highway', label: L('frame', 'highway', '고속도로 순찰차'), price: 0, icon: '🛣️', unlockLevel: 1 },
-        { id: 'armor',   label: L('frame', 'armor', '경찰 장갑차'), price: 0, icon: '🚐', unlockLevel: 1 },
-        { id: 'heli',    label: L('frame', 'heli', '경찰 헬기'), price: 0, icon: '🚁', unlockLevel: 1 }
+        { id: 'patrol',    label: L('frame', 'patrol', '순찰차'), price: 0, icon: '🚓', unlockLevel: 1 },
+        { id: 'swat',      label: L('frame', 'swat', '특공 밴'), price: 0, icon: '🛡️', unlockLevel: 1 },
+        { id: 'highway',   label: L('frame', 'highway', '고속도로 순찰차'), price: 0, icon: '🛣️', unlockLevel: 1 },
+        { id: 'sports',    label: L('frame', 'sports', '스포츠카'), price: 0, icon: '🏎️', unlockLevel: 1 },
+        { id: 'suv',       label: L('frame', 'suv', '오프로드 SUV'), price: 0, icon: '🚙', unlockLevel: 1 },
+        { id: 'armor',     label: L('frame', 'armor', '경찰 장갑차'), price: 0, icon: '🚐', unlockLevel: 1 },
+        { id: 'fire',      label: L('frame', 'fire', '소방차'), price: 0, icon: '🚒', unlockLevel: 1 },
+        { id: 'ambulance', label: L('frame', 'ambulance', '구급차'), price: 0, icon: '🚑', unlockLevel: 1 },
+        { id: 'bus',       label: L('frame', 'bus', '순찰 버스'), price: 0, icon: '🚌', unlockLevel: 1 },
+        { id: 'truck',     label: L('frame', 'truck', '픽업 트럭'), price: 0, icon: '🛻', unlockLevel: 1 },
+        { id: 'space',     label: L('frame', 'space', '우주 탐사차'), price: 0, icon: '🛸', unlockLevel: 1 }
       ],
       paint: [
         { id: 'blue',   label: L('paint', 'blue', '파랑'), price: 0, unlockLevel: 1 },

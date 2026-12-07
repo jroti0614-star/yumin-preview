@@ -618,7 +618,7 @@
       }
       @media(max-width:620px){
         .v2-fs-top{padding:6px 6px 2px;gap:5px}
-        .v2-fs-stage{margin:0 6px;border-radius:16px;max-height:min(72vh,104vw);margin-top:auto;margin-bottom:auto}
+        .v2-fs-stage{margin:0 6px;border-radius:16px}
         .v2-fs-dock{margin:8px 6px 10px;padding:7px;border-radius:16px;gap:5px}
         .v2-fs-dock .v2-part-card{width:70px;aspect-ratio:1 / 1.1;border-radius:14px;padding:4px 3px 3px}
         .v2-dock-prev{width:38px}.v2-dock-prev b{display:none}

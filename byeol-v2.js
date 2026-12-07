@@ -517,7 +517,7 @@
       .v2-open-garage span{font-size:1.2em;line-height:1}
       .v2-hub .v2-car-message{margin:0;text-align:center}
       /* 넓은 화면: 차고 탭에서는 차·큰 버튼이 한 화면에 들어오게 쇼룸 높이를 잡아 준다 */
-      @media(min-width:900px){.v2-hub .v2-stage{aspect-ratio:auto;height:clamp(280px,42vh,500px)}}
+      @media(min-width:900px){.v2-hub .v2-stage{aspect-ratio:auto;height:clamp(240px,32vh,430px)}}
       .v2-parts[hidden]{display:none!important}
       /* 미리보기(아직 안 가진 파츠)일 때만 보이는 장착 줄 */
       .v2-car-actions[hidden]{display:none!important}
@@ -568,8 +568,8 @@
       .v2-fs-dock .v2-part-list{display:flex;align-items:stretch;gap:clamp(6px,1vw,12px);padding:2px;margin:auto 0}
       .v2-fs-dock .v2-part-list.is-short{width:100%;justify-content:center}
       .v2-fs-dock .v2-part-list.is-note{width:100%}
-      .v2-fs-dock .v2-part-card{flex:0 0 auto;width:clamp(74px,8.4vw,114px);min-height:0;height:auto;aspect-ratio:1 / 1.06;
-        border-radius:clamp(14px,1.5vw,22px);padding:5px 4px 4px;gap:2px;justify-content:flex-start;touch-action:pan-x;scroll-snap-align:center;
+      .v2-fs-dock .v2-part-card{flex:0 0 auto;width:clamp(74px,8.4vw,114px);min-height:0;height:auto;aspect-ratio:1 / 1.12;
+        border-radius:clamp(14px,1.5vw,22px);padding:5px 4px 6px;gap:3px;justify-content:flex-start;touch-action:pan-x;scroll-snap-align:center;
         border-width:2px;box-shadow:0 2px 6px #3b4a6b0d}
       .v2-fs-dock .v2-part-card.on{border-color:#8b6bf8;background:#fbf9ff;box-shadow:0 0 0 3px #a78bfa35,0 10px 22px #7d5cf030}
       .v2-fs-dock .v2-pc-img{height:auto;flex:1 1 auto;min-height:0;width:100%;padding:2px}
@@ -578,8 +578,10 @@
       .v2-fs-dock .v2-pc-img img.v2-thumb-cover{object-fit:cover;border-radius:10px;height:100%;width:100%;max-height:100%}
       .v2-fs-dock .v2-pc-img .v2-none{font-size:clamp(20px,3vh,30px)}
       .v2-fs-dock .v2-swatch i{width:clamp(30px,4.6vh,50px);height:clamp(30px,4.6vh,50px)}
-      .v2-fs-dock .v2-part-card b{font-size:clamp(9.5px,1vw,12px);min-height:0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-      .v2-fs-dock .v2-pc-badge{font-size:clamp(8.5px,.9vw,10px);padding:2px 6px}
+      .v2-fs-dock .v2-part-card b{display:block;width:100%;text-align:center;font-size:clamp(9.5px,1vw,12px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-height:0;flex:0 0 auto}
+      .v2-fs-dock .v2-pc-badge{flex:0 0 auto;font-size:clamp(8.5px,.9vw,10px);padding:2px 6px}
+      /* 독에서는 그림과 이름만 — 장착·보유 표시는 테두리 강조로 대신한다(시안처럼 깔끔하게) */
+      .v2-fs-dock .v2-pc-badge.is-on,.v2-fs-dock .v2-pc-badge.is-own,.v2-fs-dock .v2-pc-badge.is-none{display:none}
       .v2-fs-dock .v2-hero-note{padding:12px 14px;min-height:0;height:100%;justify-content:center}
       .v2-dock-nav{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
         border:0;border-radius:clamp(14px,1.5vw,22px);font-family:var(--display);font-weight:400;cursor:pointer;padding:2px 4px}
@@ -1660,7 +1662,9 @@
     if (tray && list) tray.appendChild(list);
     el.hidden = false;
     document.body.classList.add('v2-fs-lock');
-    extra.garageTab = extra.garageTab || 'frame';
+    /* 게임처럼 언제나 1단계(차체)부터 */
+    extra.garageTab = 'frame';
+    saveExtra();
     renderSteps();
     renderParts(true);
     requestAnimationFrame(function () { renderStage(); renderSteps(); centerDockCard(); });

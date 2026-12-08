@@ -721,22 +721,26 @@
 
       /* ── 세로 화면(폰·태블릿 세로) 2026-12-08 ─────────────────────────
          가로에서는 한 줄로 늘어놓던 단계 알약이 세로에서는 1·7단계가 잘리고 이름까지 사라진다.
-         세로에서만 4+3 두 줄로 펼쳐 7단계가 이름과 함께 다 보이게 하고, 아래 독도 두툼하게 키운다. */
+         세로에서만 4+3 두 줄로 펼쳐 7단계가 이름과 함께 다 보이게 하되,
+         아이폰 사파리처럼 주소창·홈 바에 화면 높이를 빼앗기는 경우에도 아래 독이 잘리지 않게 컴팩트하게 잡는다. */
       @media (orientation:portrait){
-        .v2-fs-top{flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:8px;
-          padding:10px 11px 2px}
-        .v2-fs-close{order:1;width:clamp(46px,6.6vh,54px);height:clamp(46px,6.6vh,54px);font-size:clamp(20px,2.6vh,24px)}
-        .v2-fs-coupon{order:2;display:inline-block;margin-left:auto;font-size:clamp(11px,1.4vh,13px);padding:8px 13px}
+        /* 아이폰: 주소창을 뺀 실제 높이(dvh) + 노치·홈 바 안전 영역만큼 비운다 */
+        .v2-fs{height:100vh;height:100dvh;max-height:100dvh;box-sizing:border-box;
+          padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+        .v2-fs-top{flex-wrap:wrap;align-items:center;column-gap:7px;row-gap:5px;
+          padding:7px 10px 2px}
+        .v2-fs-close{order:1;width:clamp(40px,11vw,44px);height:clamp(40px,11vw,44px);font-size:clamp(17px,4.8vw,20px)}
+        .v2-fs-coupon{order:2;display:inline-block;margin-left:auto;font-size:clamp(10.5px,2.9vw,12.5px);padding:5px 10px}
         /* 단계 알약: 8칸 격자에 2칸씩 → 첫 줄 4개, 둘째 줄 3개를 가운데로 */
         .v2-fs-steps{order:3;flex:1 1 100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));
-          gap:7px 5px;overflow:visible!important;padding:0 1px}
+          gap:5px;overflow:visible!important;padding:0 1px}
         .v2-fs-steps::before,.v2-fs-steps::after{display:none}
-        .v2-step{grid-column:span 2;justify-self:stretch;min-height:clamp(46px,5.6vh,54px);
-          padding:4px 5px;gap:clamp(2px,.8vw,4px);min-width:0}
+        .v2-step{grid-column:span 2;justify-self:stretch;min-height:clamp(36px,4.6vh,40px);
+          padding:3px 4px;gap:clamp(2px,.7vw,3px);min-width:0}
         .v2-step b{display:inline;min-width:0;overflow:hidden;text-overflow:ellipsis;
-          font-size:clamp(11px,2.8vw,13.5px)}
-        .v2-step-no{width:clamp(18px,4.6vw,26px);height:clamp(18px,4.6vw,26px);font-size:clamp(10.5px,2.6vw,13.5px)}
-        .v2-step-ico{font-size:clamp(14px,3.6vw,18px)}
+          font-size:clamp(10.5px,2.75vw,12.5px)}
+        .v2-step-no{width:clamp(17px,4.6vw,22px);height:clamp(17px,4.6vw,22px);font-size:clamp(10px,2.5vw,12px)}
+        .v2-step-ico{font-size:clamp(13px,3.6vw,16px)}
         .v2-step-sep{display:none}
         .v2-step[data-step="4"]{grid-column:2 / span 2}
         .v2-step[data-step="5"]{grid-column:4 / span 2}
@@ -745,23 +749,25 @@
         .v2-fs-stage{margin:2px 9px 0;border-radius:20px}
         .v2-fs-stage .v2-scene-img{object-position:center 60%}
 
-        /* 아래 파츠 독: 카드·이전·다음 모두 큼직하게, 독 높이 150~175px */
-        .v2-fs-dock{margin:10px 9px 13px;padding:18px 12px;border-radius:22px;gap:8px}
+        /* 아래 파츠 독: 높이 115~128px — 카드가 2~3장 보이도록 이전·다음은 살짝만 키운다 */
+        .v2-fs-dock{margin:9px 9px 12px;padding:10px 8px;border-radius:20px;gap:6px}
         /* 옆 카드가 잘려 보이지 않게 트레이 양끝을 부드럽게 녹인다 */
-        .v2-fs-dock .v2-dock-tray{-webkit-mask-image:linear-gradient(90deg,#0000 0,#000 9px,#000 calc(100% - 9px),#0000 100%);
-          mask-image:linear-gradient(90deg,#0000 0,#000 9px,#000 calc(100% - 9px),#0000 100%)}
-        .v2-fs-dock .v2-part-card{width:clamp(106px,27.5vw,118px);aspect-ratio:1 / 1;
-          border-radius:20px;padding:7px 5px 8px}
-        .v2-fs-dock .v2-part-card b{font-size:clamp(11.5px,1.6vh,13.5px)}
-        .v2-fs-dock .v2-swatch i{width:clamp(56px,15vw,68px);height:clamp(56px,15vw,68px)}
-        .v2-dock-prev{width:clamp(60px,15vw,68px);border-radius:18px}
-        .v2-dock-prev b{display:block;font-size:clamp(10.5px,2.8vw,13px)}
-        .v2-dock-prev span{font-size:clamp(24px,6.4vw,30px)}
-        .v2-dock-next{width:clamp(96px,24vw,112px);border-radius:18px}
-        .v2-dock-next span{font-size:clamp(34px,9vw,44px)}
-        .v2-dock-next b{font-size:clamp(13px,1.9vh,16px)}
-        .v2-dock-next.is-done span{font-size:clamp(26px,7vw,34px)}
-        .v2-fs-toast{bottom:clamp(168px,24vh,206px);font-size:13px;padding:10px 16px}
+        .v2-fs-dock .v2-dock-tray{-webkit-mask-image:linear-gradient(90deg,#0000 0,#000 8px,#000 calc(100% - 8px),#0000 100%);
+          mask-image:linear-gradient(90deg,#0000 0,#000 8px,#000 calc(100% - 8px),#0000 100%)}
+        .v2-fs-dock .v2-part-card{width:clamp(88px,23.5vw,96px);aspect-ratio:1 / 1;
+          border-radius:17px;padding:5px 4px 6px}
+        .v2-fs-dock .v2-part-card b{font-size:clamp(10.5px,2.75vw,12.5px)}
+        .v2-fs-dock .v2-swatch i{width:clamp(48px,13vw,58px);height:clamp(48px,13vw,58px)}
+        .v2-dock-prev{width:clamp(46px,12vw,52px);border-radius:16px}
+        .v2-dock-prev b{display:block;font-size:clamp(10px,2.6vw,11.5px)}
+        .v2-dock-prev span{font-size:clamp(21px,5.4vw,26px)}
+        .v2-dock-next{width:clamp(74px,20vw,84px);border-radius:16px}
+        .v2-dock-next span{font-size:clamp(26px,7vw,32px)}
+        .v2-dock-next b{font-size:clamp(12px,3.2vw,14px)}
+        .v2-dock-next.is-done span{font-size:clamp(21px,5.6vw,26px)}
+        /* 안전 영역만큼 독이 올라와 있어 토스트도 그만큼 함께 올린다 */
+        .v2-fs-toast{bottom:calc(clamp(126px,20vh,158px) + env(safe-area-inset-bottom,0px));
+          font-size:12.5px;padding:9px 15px}
       }
     `;
     var st=document.createElement('style');st.id='byeolV2Style';st.textContent=css;document.head.appendChild(st);

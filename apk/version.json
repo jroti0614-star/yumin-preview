@@ -1,11 +1,11 @@
 {
-  "versionCode": 44,
+  "versionCode": 45,
   "versionName": "0.9.33",
   "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.33-debug.apk",
-  "sha256": "de45d320aaeff22eff475ddfd24174e14e58983e1ffc1a9ef134ecd9736cab37",
-  "sizeBytes": 23564203,
-  "publishedAt": "2026-12-08T08:50:00+09:00",
-  "notes": "차고에서 경광등이 지붕 한가운데에 반듯하게 앉았어요. 비스듬히 기울어 있던 경광등을 차종마다 지붕에서 가장 평평한 자리 한가운데로 옮기고 수평으로 맞췄어요 — 소방차·픽업은 운전석 지붕 위, 나머지는 루프 한가운데. 바퀴도 휠하우스(바퀴집) 정중앙에 다시 앉혀서 공중에 뜬 느낌을 없앴어요. 지붕 장비를 같이 달면 경광등과 겹치지 않게 뒤로 비켜 앉고(지붕이 짧은 스포츠카·고속도로차는 장비가 경광등 뒤로 살짝 가려져요), 프로펠러처럼 넓은 장비는 지붕 밖으로 떠 보이지 않게 지붕 안으로 당겼어요. · versionCode 44 / versionName 0.9.33 (웹 20261208-03)",
+  "sha256": "5b7455dea28d2abb135363490f9abb1953468355a7e1695f699b65bd4c4869f4",
+  "sizeBytes": 23576439,
+  "publishedAt": "2026-12-08T11:00:00+09:00",
+  "notes": "차고 꾸미기의 위·아래 버튼을 시안처럼 큼직하게 키웠어요. 위쪽 단계 알약(차체·색상·바퀴·경광등·장비·대원·배경)은 높이 65px에 번호 원 35px·아이콘 24px로 커졌고, 좁은 화면에서는 옆으로 넘겨도 지금 단계가 가운데로 와요. 닫기 버튼도 51px(휴대폰 44px)로 커졌어요. 아래쪽 독은 파츠 카드가 156px 정사각으로 커지고 이전 84px·다음(완성) 156px에 화살표도 40px로 키워 유민이가 터치하기 쉬워졌어요. 가운데 차고 화면은 그대로 넉넉하게 남겨 두었어요. · versionCode 45 / versionName 0.9.33 (웹 20261208-04)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
   "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.33-debug.apk"
 }

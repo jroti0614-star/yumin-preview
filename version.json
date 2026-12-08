@@ -1,11 +1,11 @@
 {
-  "versionCode": 47,
-  "versionName": "0.9.33",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.33-debug.apk",
-  "sha256": "663bc50ed0159cea455cb4fe14c077820ae94bb0c9fb4743bf64ad7031cf1993",
-  "sizeBytes": 23581899,
-  "publishedAt": "2026-12-08T12:45:00+09:00",
-  "notes": "차고 꾸미기를 다섯 단계로 단순하게 정리했어요: 차체 · 바퀴 · 장비 · 대원 · 배경. 경광등은 지붕 장비와 한 칸으로 합쳐 지붕 위에는 하나만 올라가고, 색은 차체 단계에서 바로 고릅니다(가로는 쇼룸 오른쪽 세로 팔레트, 세로는 자동차 아래 가로 팔레트). 기본 8색에 더해 RGB 색 고르기로 내가 만든 색을 칠할 수 있어요. 휴대폰 세로에서는 단계가 3+2 두 줄로 펼쳐지고 아래 파츠 독이 납작해져 차가 훨씬 크게 보입니다. 우주 탐사차 대원이 앞 유리창에 앉고, 동네 도로·심야 순찰 도시 배경에서 바퀴가 길에 닿습니다. 변신 자동차·별별 도감·레벨 표시는 화면에서 뺐습니다(생활 미션·캡슐 뽑기는 그대로). · versionCode 47 / versionName 0.9.33 (웹 20261208-07)",
+  "versionCode": 48,
+  "versionName": "0.9.34",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.34-debug.apk",
+  "sha256": "7524d9e3c54ce4284d4059639bb2faf5c93ec4afea0cffa91d9b2679cd871375",
+  "sizeBytes": 23587519,
+  "publishedAt": "2026-12-09T07:12:00+09:00",
+  "notes": "눈 보호 안내가 더 이상 화면 터치를 막지 않아요. 유튜브 키즈를 보거나 학습 버튼을 누를 때 안내가 떠 있어도 그대로 눌립니다(작은 위쪽 카드 + 터치 통과, 12초 뒤 저절로 사라짐). 부모님 앱에는 유튜브 키즈를 보는 동안 '유튜브 키즈 시청 중 · N분째 (M분 남음)'이 실시간으로 보입니다. 학습 별은 학습 2회를 채울 때마다 1개(진행 1/2·2/2), 생활 출동 미션은 오늘 다섯 개를 모두 했을 때 1개로 바뀌었고 '새 배지' 문구는 뺐습니다. 차고 꾸미기 세로 화면에서 차가 배경 위에 뜨지 않고 바퀴가 바닥에 닿습니다. · versionCode 48 / versionName 0.9.34 (웹 20261209-01)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.33-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.34-debug.apk"
 }

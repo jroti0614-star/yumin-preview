@@ -731,6 +731,11 @@
       .v2-pal:active{transform:scale(.94)}
       .v2-pal.on{box-shadow:0 0 0 3px #8b6bf8,0 3px 10px #6b3fe84d}
       .v2-pal i{display:block;width:100%;height:100%;border-radius:50%}
+      /* 2026-12-09 · 맨 앞 '없음' 칸: 도색을 지운 유리 느낌(점선 테두리 + 비치는 무늬) */
+      .v2-pal.is-none{background:linear-gradient(140deg,#ffffff8c 0%,#dbe9ff6b 48%,#ffffff5c 100%);
+        border:2px dashed #a99cf0;box-shadow:inset 0 0 7px #ffffffcc,0 2px 6px #263d6433}
+      .v2-pal.is-none i{background:repeating-linear-gradient(45deg,#ffffff8c 0 5px,#cfdfff52 5px 10px)}
+      .v2-pal.is-none.on{box-shadow:0 0 0 3px #8b6bf8,0 3px 10px #6b3fe84d}
       .v2-pal.is-rgb{background:conic-gradient(from 210deg,#ff5f5f,#ffd45f,#9dff7a,#5fd9ff,#8b6bff,#ff5fd0,#ff5f5f)}
       .v2-pal.is-rgb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
       @media (orientation:landscape){
@@ -835,19 +840,32 @@
 
   /* ── 차 상태 ──────────────────────────────────── */
   var COLOR_IDS = ['blue', 'red', 'yellow', 'mint', 'black', 'white', 'purple', 'pink'];
+  /* 2026-12-09 · 색 팔레트 맨 앞 '없음' = 도색을 지운 차체(유리처럼 비친다). 처음 상태의 선택이다.
+     차체 버튼(차종 그림)은 색과 상관없이 늘 흰 차로 그린다.
+     '없음'을 흰 차처럼 보이게 하고 싶으면 CLEAR_BODY_ALPHA 를 1 로 올리고,
+     더 투명하게 하고 싶으면 0.25 쪽으로 내리면 된다(지금 0.40). */
+  var PAINT_NONE = 'none';
+  var CLEAR_BODY_ALPHA = 0.40;
+  var PAINT_IDS = [PAINT_NONE].concat(COLOR_IDS);
+  function isPaintId(p) { return PAINT_IDS.indexOf(p) >= 0; }
   var LEGACY_FRAME = { swat: 1, highway: 1, armor: 1 };
   /* 옛 '경찰 헬기' 차체는 바퀴·경광등이 붙지 않아 '순찰 버스'로 바꿨다(2026-12-08). */
   var LEGACY_FRAME_ALIAS = { heli: 'bus' };
   var LEGACY_GEAR = { spoiler: 'accRear', antenna: 'accRear', cargo: 'accRoof' };
   function migrateCar(c) {
     if (!c.frame) {
-      var p = String(c.paint || 'blue');
+      var p = String(c.paint || PAINT_NONE);
       if (LEGACY_FRAME[p]) { c.frame = p; c.paint = p === 'heli' ? 'white' : 'blue'; }
-      else { c.frame = 'patrol'; if (COLOR_IDS.indexOf(p) < 0) c.paint = 'blue'; }
+      else { c.frame = 'patrol'; if (!isPaintId(p)) c.paint = PAINT_NONE; }
     }
     if (LEGACY_FRAME_ALIAS[c.frame]) c.frame = LEGACY_FRAME_ALIAS[c.frame];
     if (!FRAMES[c.frame]) c.frame = 'patrol';
-    if (c.paint !== 'custom' && COLOR_IDS.indexOf(c.paint) < 0) c.paint = 'blue';
+    if (c.paint !== 'custom' && !isPaintId(c.paint)) c.paint = PAINT_NONE;
+    /* 2026-12-09 · 기본 도색이 '없음'이 됐다. 예전 기본값(파랑)이 그대로 남은 저장값만 한 번 옮기고,
+       아이가 직접 색을 고른 저장값(paintPicked)은 절대 건드리지 않는다. */
+    if (c.paintPicked !== true && c.paint === 'blue') c.paint = PAINT_NONE;
+    /* 2026-12-09 · 기본 배경은 '정비소'(base). 잘못된 값만 되돌리고, 아이가 고른 배경(scenePicked)은 둔다. */
+    if (!c.scene || (typeof SCENE_IDS !== 'undefined' && SCENE_IDS.indexOf(c.scene) < 0)) c.scene = 'base';
     /* 2026-12-08 · 변신 자동차를 없앴다 — 어떤 저장값이든 직접 조립한 순찰차로 돌린다 */
     c.police = 'patrol';
     if (typeof c.customColor !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(c.customColor)) c.customColor = '';
@@ -865,7 +883,7 @@
     if (!extra.car || typeof extra.car !== 'object') extra.car = {};
     var c = extra.car;
     migrateCar(c);
-    if (!c.paint) c.paint = 'blue';
+    if (!c.paint) c.paint = PAINT_NONE;
     if (!c.frame) c.frame = 'patrol';
     if (!c.wheels) c.wheels = 'standard';
     if (!c.accRoof) c.accRoof = 'none';
@@ -877,8 +895,9 @@
     if (c.crew === 'bunny') c.crew = 'fairy';
     if (!c.crew) c.crew = 'dorae';
     if (!c.scene) c.scene = 'base';
+    if (typeof SCENE_IDS !== 'undefined' && SCENE_IDS.indexOf(c.scene) < 0) c.scene = 'base';
     c.police = 'patrol';
-    var always = ['police:patrol', 'frame:patrol', 'paint:blue', 'wheels:standard', 'wheels:none',
+    var always = ['police:patrol', 'frame:patrol', 'paint:none', 'paint:blue', 'wheels:standard', 'wheels:none',
       'light:redblue', 'light:none', 'accRoof:none', 'accRear:none',
       'crew:dorae', 'crew:none', 'scene:base'];
     if (!Array.isArray(c.owned)) {
@@ -1034,7 +1053,7 @@
         { id: 'bbobbo', label: L('crew', 'bbobbo', '경찰 로봇 삐뽀'), price: 0, icon: '🤖', unlockLevel: 1 }
       ],
       scene: [
-        { id: 'base',      label: L('scene', 'base', '별빛 차고'), price: 0, icon: '🌟', unlockLevel: 1 },
+        { id: 'base',      label: L('scene', 'base', '정비소'), price: 0, icon: '🌟', unlockLevel: 1 },
         { id: 'police',    label: L('scene', 'police', '경찰 본부 기지'), price: 0, icon: '🚨', unlockLevel: 1 },
         { id: 'road',      label: L('scene', 'road', '동네 도로'), price: 0, icon: '🏡', unlockLevel: 1 },
         { id: 'forest',    label: L('scene', 'forest', '초록 숲'), price: 0, icon: '🌳', unlockLevel: 1 },
@@ -1060,8 +1079,8 @@
   }
   function thumb(type, id) {
     if (type === 'police') return ASSET + (id === 'patrol' ? 'body-patrol-blue.webp' : 'police-' + id + '.webp');
-    if (type === 'frame') return ASSET + 'body-' + (FRAMES[id] ? id : 'patrol') + '-blue.webp';
-    if (type === 'paint') return ASSET + 'body-patrol-' + (COLOR_IDS.indexOf(id) >= 0 ? id : 'blue') + '.webp';
+    if (type === 'frame') return ASSET + 'body-' + (FRAMES[id] ? id : 'patrol') + '-white.webp';
+    if (type === 'paint') return ASSET + 'body-patrol-' + (id === PAINT_NONE ? 'white' : (COLOR_IDS.indexOf(id) >= 0 ? id : 'blue')) + '.webp';
     if (type === 'accRoof' || type === 'accRear') return ASSET + 'accessory-' + id + '.webp';
     return ASSET + assetOf(type, id);
   }
@@ -1142,12 +1161,60 @@
   }
   function bodySrc(frame, paint, custom) {
     var f = FRAMES[frame] ? frame : 'patrol';
+    if (paint === PAINT_NONE) {
+      var clear = tintCache[f + '|@none'];
+      return clear || (ASSET + 'body-' + f + '-white.webp');
+    }
     if (paint === 'custom' && custom) {
       var hit = tintCache[f + '|' + String(custom).toLowerCase()];
       if (hit) return hit;
       return ASSET + 'body-' + f + '-white.webp';
     }
     return ASSET + 'body-' + f + '-' + (COLOR_IDS.indexOf(paint) >= 0 ? paint : 'blue') + '.webp';
+  }
+  /* '없음': 흰 차체와 파랑 차체를 픽셀 비교해 '도장이 칠해진 부분'만 alpha 를 낮긴다.
+     유리·범퍼·타이어·손잡이·등화는 원래 alpha 그대로라 배경이 그대로 비친다. */
+  function ensureClearBody(frame, cb) {
+    var f = FRAMES[frame] ? frame : 'patrol';
+    var key = f + '|@none';
+    if (tintCache[key]) return;            /* 이미 만든 그림을 지금 그대로 쓴다 */
+    if (tintBusy[key]) { if (cb) TINT_CB.push({ key: key, cb: cb }); return; }
+    tintBusy[key] = true;
+    if (cb) TINT_CB.push({ key: key, cb: cb });
+    var white = new Image(), blue = new Image(), left = 2;
+    function done() {
+      if (--left) return;
+      var url = null;
+      try {
+        var w = white.naturalWidth || 1000, h = white.naturalHeight || 574;
+        var cw = document.createElement('canvas'); cw.width = w; cw.height = h;
+        var g1 = cw.getContext('2d'); g1.drawImage(white, 0, 0);
+        var cb2 = document.createElement('canvas'); cb2.width = w; cb2.height = h;
+        var g2 = cb2.getContext('2d'); g2.drawImage(blue, 0, 0);
+        var d1 = g1.getImageData(0, 0, w, h), d2 = g2.getImageData(0, 0, w, h);
+        var p1 = d1.data, p2 = d2.data;
+        for (var i = 0; i < p1.length; i += 4) {
+          if (!p1[i + 3]) continue;
+          var diff = Math.max(Math.abs(p1[i] - p2[i]), Math.abs(p1[i + 1] - p2[i + 1]), Math.abs(p1[i + 2] - p2[i + 2]));
+          if (diff < 16) continue;                       /* 도장이 아닌 부분은 그대로 */
+          var m = Math.min(1, (diff - 16) / 20);          /* 경계는 부드럽게 섞는다 */
+          var a = p1[i + 3] / 255;
+          p1[i + 3] = Math.round(255 * (a * (1 - m) + a * CLEAR_BODY_ALPHA * m));
+        }
+        g1.putImageData(d1, 0, 0);
+        url = cw.toDataURL('image/webp', 0.92);
+        if (!url || url.indexOf('data:image/webp') !== 0) url = cw.toDataURL('image/png');
+      } catch (e) { url = null; }
+      if (url) tintCache[key] = url;
+      tintBusy[key] = false;
+      var jobs = TINT_CB.filter(function (j) { return j.key === key; });
+      TINT_CB = TINT_CB.filter(function (j) { return j.key !== key; });
+      jobs.forEach(function (j) { try { j.cb(url); } catch (e) {} });
+    }
+    white.onload = done; white.onerror = done;
+    blue.onload = done; blue.onerror = done;
+    white.src = ASSET + 'body-' + f + '-white.webp';
+    blue.src = ASSET + 'body-' + f + '-blue.webp';
   }
   function ensureTinted(frame, hex, cb) {
     var f = FRAMES[frame] ? frame : 'patrol';
@@ -1339,6 +1406,8 @@
       }
       if (s.paint === 'custom' && cc) {
         ensureTinted(fname, cc, function () { renderStage(); renderParts(true); renderHomeCar(); });
+      } else if (s.paint === PAINT_NONE) {
+        ensureClearBody(fname, function () { renderStage(); renderParts(true); renderHomeCar(); });
       }
     }
     ['rear', 'front'].forEach(function (slot) {
@@ -1492,6 +1561,8 @@
     c.preview = null;
     var same = c[type] === value;
     c[type] = value;
+    /* 아이가 직접 고른 배경 — 기본값 이행에서 건드리지 않는다 */
+    if (type === 'scene') c.scenePicked = true;
     /* 지붕 위에는 하나만 — 경광등을 고르면 지붕 장비를, 지붕 장비를 고르면 경광등을 내린다 */
     if (type === 'light') c.accRoof = 'none';
     if (type === 'accRoof') c.light = 'none';
@@ -1578,11 +1649,8 @@
       return '<span class="v2-swatch"><i style="background:' + (COLORS[it.id] || '#ccc') + '"></i></span>';
     }
     if (tab === 'frame') {
-      var curFrame = (extra.car && extra.car.frame) || 'patrol';
-      var ccNow = (extra.car && extra.car.customColor) || '';
-      var cur = it.id === curFrame;
-      return '<img class="v2-thumb-contain" src="' + bodySrc(it.id, cur ? (paintNow || 'blue') : 'blue', cur ? ccNow : '')
-        + '" alt="" draggable="false">';
+      /* 2026-12-09 · 차체(차종) 버튼 그림은 지금 칠한 색과 상관없이 늘 흰 차로 고정한다 */
+      return '<img class="v2-thumb-contain" src="' + ASSET + 'body-' + (FRAMES[it.id] ? it.id : 'patrol') + '-white.webp" alt="" draggable="false">';
     }
     if (tab === 'crew') {
       return '<img class="v2-thumb-crew" src="' + ASSET + 'crew-' + it.id + '.webp" alt="" draggable="false">';
@@ -1691,7 +1759,7 @@
     if (cfg.type === 'crew') ghostSrc = ASSET + 'crew-' + cfg.value + '.webp';
     else if (cfg.type === 'scene') ghostSrc = ASSET + 'scene-' + cfg.value + '.webp';
     else if (cfg.type === 'police') ghostSrc = thumb('police', cfg.value);
-    else if (cfg.type === 'frame') ghostSrc = ASSET + 'body-' + cfg.value + '-blue.webp';
+    else if (cfg.type === 'frame') ghostSrc = ASSET + 'body-' + (FRAMES[cfg.value] ? cfg.value : 'patrol') + '-white.webp';
     else if (cfg.type === 'paint') ghostSrc = '';
     else ghostSrc = ASSET + assetOf(cfg.type, cfg.value);
     g.innerHTML = ghostSrc
@@ -1889,7 +1957,6 @@
     setStepTab(STEP_DEFS[i].tab);
   }
   /* ── 차체 단계 색 팔레트 (가로: 쇼룸 오른쪽 세로 바 / 세로: 쇼룸 아래 가로 바) ── */
-  var PAINT_IDS = ['blue', 'red', 'yellow', 'mint', 'black', 'white', 'purple', 'pink'];
   function renderPalette() {
     var box = document.getElementById('v2FsPalette');
     if (!box) return;
@@ -1901,26 +1968,38 @@
     var sig = s.paint + '|' + s.customColor + '|' + cc;
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
-    var names = { blue: '파랑', red: '빨강', yellow: '노랑', mint: '민트', black: '검정', white: '흰색', purple: '보라', pink: '분홍' };
+    var names = { none: T('kid.garage.p.paint.none', '없음'), blue: T('kid.garage.p.paint.blue', '파랑'),
+      red: T('kid.garage.p.paint.red', '빨강'), yellow: T('kid.garage.p.paint.yellow', '노랑'),
+      mint: T('kid.garage.p.paint.mint', '민트'), black: T('kid.garage.p.paint.black', '검정'),
+      white: T('kid.garage.p.paint.white', '하양'), purple: T('kid.garage.p.paint.purple', '보라'),
+      pink: T('kid.garage.p.paint.pink', '분홍') };
     box.innerHTML = PAINT_IDS.map(function (id) {
-      return '<button type="button" class="v2-pal' + (s.paint === id ? ' on' : '') + '" data-paint="' + id + '"'
-        + ' aria-label="' + esc(names[id] || id) + '" aria-pressed="' + (s.paint === id ? 'true' : 'false') + '"'
-        + ' style="background:' + (COLORS[id] || '#ccc') + '"><i></i></button>';
+      var on = s.paint === id;
+      var none = id === PAINT_NONE;
+      return '<button type="button" class="v2-pal' + (none ? ' is-none' : '') + (on ? ' on' : '') + '" data-paint="' + id + '"'
+        + ' aria-label="' + esc(names[id] || id) + '" aria-pressed="' + (on ? 'true' : 'false') + '"'
+        + (none ? '' : ' style="background:' + (COLORS[id] || '#ccc') + '"') + '><i></i></button>';
     }).join('')
       + '<label class="v2-pal is-rgb' + (s.paint === 'custom' ? ' on' : '') + '" aria-label="RGB 색 고르기" title="RGB">'
       + '<input type="color" id="v2PalRgb" value="' + esc(cc) + '"></label>';
   }
   function setPaint(id) {
+    if (!isPaintId(id)) return;
     ensureCar();
     var c = extra.car;
     var same = c.paint === id;
     c.paint = id;
+    c.paintPicked = true;              /* 아이가 직접 고른 색 — 기본값 이행에서 건드리지 않는다 */
     c.preview = null;
     saveExtra(); renderStage(); renderPalette(); renderParts(true);
     if (!same) {
       clack(false);
-      var names = { blue: '파랑', red: '빨강', yellow: '노랑', mint: '민트', black: '검정', white: '흰색', purple: '보라', pink: '분홍' };
-      say(T('kid.garage.paintMsg', '차 색을 {name}(으)로 칠했어요!', { name: names[id] || id }), true);
+      if (id === PAINT_NONE) {
+        say(T('kid.garage.paint.none', '색을 지웠어요! 투명 차가 됐어요'), true);
+      } else {
+        var names = { blue: '파랑', red: '빨강', yellow: '노랑', mint: '민트', black: '검정', white: '하양', purple: '보라', pink: '분홍' };
+        say(T('kid.garage.paintMsg', '차 색을 {name}(으)로 칠했어요!', { name: names[id] || id }), true);
+      }
     }
   }
   function setCustomPaint(hex) {
@@ -1929,6 +2008,7 @@
     var c = extra.car;
     c.paint = 'custom';
     c.customColor = String(hex).toLowerCase();
+    c.paintPicked = true;
     c.preview = null;
     saveExtra();
     renderStage(); renderPalette();
@@ -2242,6 +2322,7 @@
     out += sceneMarkup(s.scene);
     out += '<img class="v2-body" src="' + bodySrc(s.frame, s.paint, s.customColor) + '" alt="">';
     if (s.paint === 'custom' && s.customColor) ensureTinted(s.frame, s.customColor, function () { renderHomeCar(); });
+    else if (s.paint === PAINT_NONE) ensureClearBody(s.frame, function () { renderHomeCar(); });
     out += F.cabin ? crewBoxMarkup(s.crew, F.cabin, s.frame) : crewStandMarkup(s.crew);
     ['accRoof', 'light'].forEach(function (cat) {
       var v = s[cat];
@@ -2311,7 +2392,7 @@
       + '<div class="v2-zone" data-zone="accRoof" id="v2ZoneRoof"></div>'
       + '<div class="v2-zone" data-zone="light" id="v2ZoneLight"></div>'
       + sceneMarkup('base')
-      + '<img class="v2-body" id="v2BodyLayer" src="' + ASSET + 'body-patrol-blue.webp" alt="내가 만든 출동 차량" draggable="false">'
+      + '<img class="v2-body" id="v2BodyLayer" src="' + ASSET + 'body-patrol-white.webp" alt="내가 만든 출동 차량" draggable="false">'
       + '<div class="v2-stage-hero"><img class="v2-stage-hero-img" id="v2HeroImg" alt="" draggable="false"></div>'
       + '<span class="v2-stage-badge" id="v2StageBadge"></span>'
       + '<div id="v2CrewRider"></div>'

@@ -1,11 +1,11 @@
 {
-  "versionCode": 49,
-  "versionName": "0.9.35",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.35-debug.apk",
-  "sha256": "da68d1c8c46432bb131c2327df4fed7d6d68fd92f109325a9b6c87401803a0a4",
-  "sizeBytes": 23589071,
-  "publishedAt": "2026-12-09T08:50:00+09:00",
-  "notes": "차체 색의 처음 상태가 '없음'이에요 — 도색을 지운, 유리처럼 비치는 차로 보여요. 색 팔레트 맨 앞에 '없음' 칸이 생겼고, 아래 차체(차종) 버튼 그림은 어떤 색을 골라도 늘 흰 차로 보여요. 차고의 기본 배경은 '정비소'이고, 예전 기본값(파란색)으로 남아 있던 차는 '없음'으로 한 번 바뀌며 직접 고른 색·배경은 그대로 유지돼요. · versionCode 49 / versionName 0.9.35 (웹 20261209-02)",
+  "versionCode": 50,
+  "versionName": "0.9.36",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.36-debug.apk",
+  "sha256": "f9b3a27e0ab15aea1470e87ba2d3b6fe8fae8d8122cca6019109a48d6f46af60",
+  "sizeBytes": 23588015,
+  "publishedAt": "2026-12-09T08:43:38+09:00",
+  "notes": "보호자 화면의 'TV 화면 연결'을 없앴어요. 이제 '지금 바로 제어'에는 인터넷 연결과 전체 앱 서랍 두 가지만 남고, TV·화면 전송 설정이 앱에서 열리지 않습니다. · versionCode 50 / versionName 0.9.36 (웹 20261209-03)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.35-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.36-debug.apk"
 }

@@ -718,6 +718,51 @@
         .v2-fs-toast{bottom:130px;font-size:12.5px;padding:9px 15px}
         .v2-hub .v2-stage-wrap{border-width:4px;border-radius:20px}
       }
+
+      /* ── 세로 화면(폰·태블릿 세로) 2026-12-08 ─────────────────────────
+         가로에서는 한 줄로 늘어놓던 단계 알약이 세로에서는 1·7단계가 잘리고 이름까지 사라진다.
+         세로에서만 4+3 두 줄로 펼쳐 7단계가 이름과 함께 다 보이게 하고, 아래 독도 두툼하게 키운다. */
+      @media (orientation:portrait){
+        .v2-fs-top{flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:8px;
+          padding:10px 11px 2px}
+        .v2-fs-close{order:1;width:clamp(46px,6.6vh,54px);height:clamp(46px,6.6vh,54px);font-size:clamp(20px,2.6vh,24px)}
+        .v2-fs-coupon{order:2;display:inline-block;margin-left:auto;font-size:clamp(11px,1.4vh,13px);padding:8px 13px}
+        /* 단계 알약: 8칸 격자에 2칸씩 → 첫 줄 4개, 둘째 줄 3개를 가운데로 */
+        .v2-fs-steps{order:3;flex:1 1 100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));
+          gap:7px 5px;overflow:visible!important;padding:0 1px}
+        .v2-fs-steps::before,.v2-fs-steps::after{display:none}
+        .v2-step{grid-column:span 2;justify-self:stretch;min-height:clamp(46px,5.6vh,54px);
+          padding:4px 5px;gap:clamp(2px,.8vw,4px);min-width:0}
+        .v2-step b{display:inline;min-width:0;overflow:hidden;text-overflow:ellipsis;
+          font-size:clamp(11px,2.8vw,13.5px)}
+        .v2-step-no{width:clamp(18px,4.6vw,26px);height:clamp(18px,4.6vw,26px);font-size:clamp(10.5px,2.6vw,13.5px)}
+        .v2-step-ico{font-size:clamp(14px,3.6vw,18px)}
+        .v2-step-sep{display:none}
+        .v2-step[data-step="4"]{grid-column:2 / span 2}
+        .v2-step[data-step="5"]{grid-column:4 / span 2}
+        .v2-step[data-step="6"]{grid-column:6 / span 2}
+
+        .v2-fs-stage{margin:2px 9px 0;border-radius:20px}
+        .v2-fs-stage .v2-scene-img{object-position:center 60%}
+
+        /* 아래 파츠 독: 카드·이전·다음 모두 큼직하게, 독 높이 150~175px */
+        .v2-fs-dock{margin:10px 9px 13px;padding:18px 12px;border-radius:22px;gap:8px}
+        /* 옆 카드가 잘려 보이지 않게 트레이 양끝을 부드럽게 녹인다 */
+        .v2-fs-dock .v2-dock-tray{-webkit-mask-image:linear-gradient(90deg,#0000 0,#000 9px,#000 calc(100% - 9px),#0000 100%);
+          mask-image:linear-gradient(90deg,#0000 0,#000 9px,#000 calc(100% - 9px),#0000 100%)}
+        .v2-fs-dock .v2-part-card{width:clamp(106px,27.5vw,118px);aspect-ratio:1 / 1;
+          border-radius:20px;padding:7px 5px 8px}
+        .v2-fs-dock .v2-part-card b{font-size:clamp(11.5px,1.6vh,13.5px)}
+        .v2-fs-dock .v2-swatch i{width:clamp(56px,15vw,68px);height:clamp(56px,15vw,68px)}
+        .v2-dock-prev{width:clamp(60px,15vw,68px);border-radius:18px}
+        .v2-dock-prev b{display:block;font-size:clamp(10.5px,2.8vw,13px)}
+        .v2-dock-prev span{font-size:clamp(24px,6.4vw,30px)}
+        .v2-dock-next{width:clamp(96px,24vw,112px);border-radius:18px}
+        .v2-dock-next span{font-size:clamp(34px,9vw,44px)}
+        .v2-dock-next b{font-size:clamp(13px,1.9vh,16px)}
+        .v2-dock-next.is-done span{font-size:clamp(26px,7vw,34px)}
+        .v2-fs-toast{bottom:clamp(168px,24vh,206px);font-size:13px;padding:10px 16px}
+      }
     `;
     var st=document.createElement('style');st.id='byeolV2Style';st.textContent=css;document.head.appendChild(st);
   }
@@ -1699,7 +1744,9 @@
     }
     var on = tray.querySelector('.v2-part-card.on') || tray.querySelector('.v2-part-card');
     if (!on) return;
-    var left = on.offsetLeft - (tray.clientWidth - on.offsetWidth) / 2;
+    /* offsetLeft 는 독(offsetParent) 기준이라 트레이 스크롤과 어긋난다 — 화면 좌표로 계산한다 */
+    var tr = tray.getBoundingClientRect(), or = on.getBoundingClientRect();
+    var left = tray.scrollLeft + (or.left - tr.left) - (tr.width - or.width) / 2;
     try { tray.scrollTo({ left: Math.max(0, left), behavior: 'smooth' }); }
     catch (e) { tray.scrollLeft = Math.max(0, left); }
   }

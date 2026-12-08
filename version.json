@@ -1,11 +1,11 @@
 {
-  "versionCode": 45,
+  "versionCode": 46,
   "versionName": "0.9.33",
   "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.33-debug.apk",
-  "sha256": "5b7455dea28d2abb135363490f9abb1953468355a7e1695f699b65bd4c4869f4",
-  "sizeBytes": 23576439,
-  "publishedAt": "2026-12-08T11:00:00+09:00",
-  "notes": "차고 꾸미기의 위·아래 버튼을 시안처럼 큼직하게 키웠어요. 위쪽 단계 알약(차체·색상·바퀴·경광등·장비·대원·배경)은 높이 65px에 번호 원 35px·아이콘 24px로 커졌고, 좁은 화면에서는 옆으로 넘겨도 지금 단계가 가운데로 와요. 닫기 버튼도 51px(휴대폰 44px)로 커졌어요. 아래쪽 독은 파츠 카드가 156px 정사각으로 커지고 이전 84px·다음(완성) 156px에 화살표도 40px로 키워 유민이가 터치하기 쉬워졌어요. 가운데 차고 화면은 그대로 넉넉하게 남겨 두었어요. · versionCode 45 / versionName 0.9.33 (웹 20261208-04)",
+  "sha256": "1a786ca0f828246e58a02e7c718f4bed6ee3dd45e1b594e17de0755abc4fab9c",
+  "sizeBytes": 23577787,
+  "publishedAt": "2026-12-08T13:35:00+09:00",
+  "notes": "차고 꾸미기 화면을 휴대폰 세로에서도 편하게 다듬었어요. 위쪽 단계(차체·색상·바퀴·경광등·장비·대원·배경)가 세로에서는 4+3 두 줄로 펼쳐져 7단계가 이름과 함께 한눈에 다 보이고, 아이폰 사파리 주소창·홈 바에 밀리지 않게 화면 높이(dvh)와 안전 영역을 반영했어요. 아래 파츠 독은 카드 2~3장이 한눈에 보이도록 높이 117px로 맞춰 짧은 세로 화면에서도 잘리지 않아요. 태블릿 가로 화면은 그대로예요. · versionCode 46 / versionName 0.9.33 (웹 20261208-06)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
   "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.33-debug.apk"
 }

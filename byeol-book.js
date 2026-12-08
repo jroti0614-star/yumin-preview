@@ -228,7 +228,7 @@
     rendering = true;
     try {
       rollPeriods();
-      renderLevel();
+      hideBookUI();
       renderMissions();
       renderLife();
       renderCapsule();
@@ -801,6 +801,10 @@
     setBookOpen(!isOpen, !isOpen);
   }
   function makeLevelStrip() {
+    /* 2026-12-08 · 레벨 줄과 도감 버튼은 화면에서 뺐다(아이가 보는 화면을 단순하게).
+       레벨 계산(level())은 파츠 잠금 등에서 그대로 쓰므로 함수는 남긴다. */
+    hideBookUI();
+    return;
     var home = document.getElementById('panelHome');
     var side = home && home.querySelector('.home-side');
     if (side && !home.querySelector('[data-bk-level="home"]')) {
@@ -930,6 +934,9 @@
   }
 
   function makeBook() {
+    /* 2026-12-08 · 별별 도감 화면 제거 */
+    hideBookUI();
+    return;
     /* 도감은 대원·파츠·경찰차·배경·피규어가 모두 차고와 이어져 차고 탭으로 옮겼다 (v0.9.21)
        (예전에는 소원 쿠폰 탭 맨 아래에 있었다) */
     var shop = document.getElementById('panelExplore') || document.getElementById('panelGarage') ||
@@ -1124,6 +1131,16 @@
     document.head.appendChild(st);
   }
 
+  function hideBookUI() {
+    var kill = ['[data-bk-level]', '#v2BookBtn', '#bkBook'];
+    kill.forEach(function (sel) {
+      var nodes = document.querySelectorAll(sel);
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].hidden = true;
+        nodes[i].style.display = 'none';
+      }
+    });
+  }
   function boot() {
     if (booted || !br()) return;
     if (!document.getElementById('panelHome') || !document.getElementById('panelBoard') || !document.getElementById('panelShop')) return;

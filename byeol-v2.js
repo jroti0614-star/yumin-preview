@@ -244,7 +244,7 @@
       label: '우주 탐사차', icon: '🛸', scale: 0.874,
       img: { w: 1000, h: 574 },
       wheels: { rear: { cx: 222, cy: 464.4, r: 96.5 }, front: { cx: 752, cy: 473.9, r: 82.7 } },
-      cabin: { left: 46.59, top: 32.3, width: 14.89, height: 18.53, zoom: 92.3, shift: 4 },
+      cabin: { left: 60.8, top: 35.4, width: 19.6, height: 21.4, zoom: 56, shift: 8 },
       roof: { cx: 414, by: 116, x0: 342, x1: 497 },
       rear: { cx: 144.4, by: 297.7 },
       light: { cx: 419, by: 117 }
@@ -462,7 +462,9 @@
       .v2-scene-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;user-select:none;-webkit-user-drag:none;display:block}
       .v2-scene-art{display:none!important}
       .v2-stage::after{display:none}
-      .v2-stage::before{left:9%;right:9%;bottom:3%;height:9%;background:radial-gradient(ellipse at center,#101c3029,#101c3000 72%)}
+      /* 차 바퀴가 땅에 닿는 높이(무대 높이의 87%)에 접지 그림자를 놓아 어떤 배경에서도 뜨지 않게 한다 */
+      .v2-stage::before{left:5%;right:5%;bottom:8.4%;height:7%;
+        background:radial-gradient(ellipse at center,#101c3040 0%,#101c3020 45%,#101c3000 72%)}
       /* 탑승 대원: 운전석 창문 상자에 맞춰 잘라 앉힌다 */
       /* 2026-12-08 · 창문을 투명 유리로 뚫었으므로 대원은 차체(z-index:3) 뒤에 앉는다.
          창틀이 앞에서 덮어 주니 곡선 창문에서도 네모로 잘리지 않는다. */
@@ -605,17 +607,17 @@
         background:#ffffffdd;color:#5f4bd8;font-size:clamp(19px,2.5vh,26px);font-weight:900;line-height:1;padding:0;
         display:grid;place-items:center;box-shadow:0 6px 18px #34466b26;cursor:pointer}
       .v2-fs-close:active{transform:scale(.94)}
-      .v2-fs-coupon{flex:0 0 auto;font-size:clamp(11px,1.15vw,14px);font-weight:800;color:#7a4c00;background:#fff3d4cc;
-        border:1px solid #f0dca8;border-radius:999px;padding:clamp(7px,1vh,11px) clamp(10px,1.1vw,15px);white-space:nowrap}
+      /* 2026-12-08 쿠폰 알약은 감춘다 — 파츠가 모두 열려 있어 쓰지 않고, 그 폭을 단계 바에 내준다 */
+      .v2-fs-coupon{display:none!important}
 
       /* 상단 스텝 알약 바 */
-      .v2-fs-steps{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:clamp(2px,.34vw,5px);flex-wrap:nowrap;
+      .v2-fs-steps{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:clamp(4px,.72vw,10px);flex-wrap:nowrap;
         overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 2px}
       .v2-fs-steps::-webkit-scrollbar{display:none}
       /* 좁아도 가운데 정렬은 유지하고, 넘칠 때만 가로로 밀린다 */
       .v2-fs-steps::before,.v2-fs-steps::after{content:'';flex:0 0 auto;margin:auto}
       .v2-step{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:clamp(3px,.45vw,7px);border:2px solid #e5e9f7;background:#ffffffd9;border-radius:999px;
-        min-height:clamp(50px,8.2vh,72px);padding:clamp(4px,.9vh,9px) clamp(10px,.95vw,13px) clamp(4px,.9vh,9px) clamp(4px,.9vh,9px);
+        min-height:clamp(50px,8.2vh,72px);padding:clamp(4px,.9vh,9px) clamp(12px,1.45vw,21px) clamp(4px,.9vh,9px) clamp(5px,1.1vh,11px);
         color:#5b668f;font-family:var(--display);font-weight:400;font-size:clamp(12.5px,1.3vw,16.6px);
         line-height:1;cursor:pointer;box-shadow:0 3px 10px #3b4a6b14;transition:transform .12s,box-shadow .16s,border-color .16s,color .16s}
       .v2-step:active{transform:scale(.97)}
@@ -634,6 +636,12 @@
         border-radius:clamp(16px,2.2vw,30px);background:#dbe6f7;box-shadow:inset 0 0 0 1px #ffffffb0,0 16px 36px #2d44701c}
       .v2-fs-stage > .v2-stage{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0}
       .v2-fs-stage .v2-scene-img{object-position:center 58%}
+      /* 배경마다 도로(땅) 높이가 달라 차 바퀴가 뜬다 — 배경만 위아래로 맞춘다 */
+      .v2-fs-stage .v2-stage[data-scene="road"] .v2-scene-img{object-position:center 32%}
+      .v2-fs-stage .v2-stage[data-scene="nightcity"] .v2-scene-img{object-position:center 52%}
+      /* 차고 탭의 작은 무대도 같은 보정 */
+      .v2-mini[data-scene="road"] .v2-scene-img{object-position:center 32%}
+      .v2-mini[data-scene="nightcity"] .v2-scene-img{object-position:center 52%}
 
       /* 하단 파츠 독 */
       .v2-fs-dock{position:relative;z-index:3;flex:0 0 auto;display:flex;align-items:stretch;gap:clamp(8px,1vw,14px);
@@ -684,6 +692,25 @@
       .v2-fs-fx{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
       .v2-cf{position:absolute;top:-16px;width:9px;height:14px;border-radius:3px;opacity:.95;animation:v2CfFall linear forwards}
       @keyframes v2CfFall{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(105vh) rotate(620deg)}}
+      /* 차체 단계 색 팔레트 — 쇼룸 안에 떠 있는 바 (가로: 오른쪽 세로 / 세로: 아래 가로) */
+      .v2-fs-palette{position:absolute;z-index:8;display:flex;align-items:center;gap:6px;padding:7px;
+        border-radius:999px;background:#ffffffdc;border:1px solid #fff;box-shadow:0 8px 22px #2f47902e;
+        -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);left:50%;transform:translateX(-50%);
+        bottom:8px;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100% - 16px);scrollbar-width:none}
+      .v2-fs-palette[hidden]{display:none!important}
+      .v2-fs-palette::-webkit-scrollbar{display:none}
+      .v2-pal{flex:0 0 auto;position:relative;width:34px;height:34px;border-radius:50%;border:2px solid #fff;
+        padding:0;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 6px #263d6433;
+        transition:transform .12s,box-shadow .16s}
+      .v2-pal:active{transform:scale(.94)}
+      .v2-pal.on{box-shadow:0 0 0 3px #8b6bf8,0 3px 10px #6b3fe84d}
+      .v2-pal i{display:block;width:100%;height:100%;border-radius:50%}
+      .v2-pal.is-rgb{background:conic-gradient(from 210deg,#ff5f5f,#ffd45f,#9dff7a,#5fd9ff,#8b6bff,#ff5fd0,#ff5f5f)}
+      .v2-pal.is-rgb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
+      @media (orientation:landscape){
+        .v2-fs-palette{left:auto;right:10px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;
+          border-radius:22px;max-width:66px;max-height:calc(100% - 20px);overflow-y:auto;overflow-x:hidden}
+      }
       @media(prefers-reduced-motion:reduce){.v2-cf{display:none}.v2-fs-toast{transition:none}}
 
       @media(max-width:1100px) and (min-width:821px){
@@ -722,52 +749,57 @@
       /* ── 세로 화면(폰·태블릿 세로) 2026-12-08 ─────────────────────────
          가로에서는 한 줄로 늘어놓던 단계 알약이 세로에서는 1·7단계가 잘리고 이름까지 사라진다.
          세로에서만 4+3 두 줄로 펼쳐 7단계가 이름과 함께 다 보이게 하되,
-         아이폰 사파리처럼 주소창·홈 바에 화면 높이를 빼앗기는 경우에도 아래 독이 잘리지 않게 컴팩트하게 잡는다. */
+         아이폰 사파리처럼 주소창·홈 바에 화면 높이를 빼앗기는 경우에도 아래 독이 잘리지 않게 컴팩트하게 잡는다.
+         2026-12-08 2차: 쿠폰 알약을 빼고 닫기 버튼을 쇼룸 위로 띄워 단계 바가 두 줄로 꽉 차게, 독은 더 납작하게. */
       @media (orientation:portrait){
         /* 아이폰: 주소창을 뺀 실제 높이(dvh) + 노치·홈 바 안전 영역만큼 비운다 */
         .v2-fs{height:100vh;height:100dvh;max-height:100dvh;box-sizing:border-box;
           padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
-        .v2-fs-top{flex-wrap:wrap;align-items:center;column-gap:7px;row-gap:5px;
-          padding:7px 10px 2px}
-        .v2-fs-close{order:1;width:clamp(40px,11vw,44px);height:clamp(40px,11vw,44px);font-size:clamp(17px,4.8vw,20px)}
-        .v2-fs-coupon{order:2;display:inline-block;margin-left:auto;font-size:clamp(10.5px,2.9vw,12.5px);padding:5px 10px}
+        .v2-fs-top{flex-wrap:wrap;align-items:center;column-gap:0;row-gap:5px;
+          padding:6px 9px 0}
+        /* 닫기 버튼은 단계 바 아래 쇼룸 왼쪽 위에 떠 있게 — 첫 줄을 단계에 내준다 */
+        .v2-fs-close{order:9;position:absolute;top:calc(100% + 5px);left:9px;z-index:12;
+          width:clamp(34px,9vw,40px);height:clamp(34px,9vw,40px);font-size:clamp(15px,4.2vw,18px);
+          background:#ffffffee;box-shadow:0 4px 14px #34466b3d}
         /* 단계 알약: 8칸 격자에 2칸씩 → 첫 줄 4개, 둘째 줄 3개를 가운데로 */
-        .v2-fs-steps{order:3;flex:1 1 100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));
+        .v2-fs-steps{order:3;flex:1 1 100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
           gap:5px;overflow:visible!important;padding:0 1px}
         .v2-fs-steps::before,.v2-fs-steps::after{display:none}
-        .v2-step{grid-column:span 2;justify-self:stretch;min-height:clamp(36px,4.6vh,40px);
+        .v2-step{grid-column:span 2;justify-self:stretch;min-height:clamp(34px,4.4vh,38px);
           padding:3px 4px;gap:clamp(2px,.7vw,3px);min-width:0}
         .v2-step b{display:inline;min-width:0;overflow:hidden;text-overflow:ellipsis;
-          font-size:clamp(10.5px,2.75vw,12.5px)}
-        .v2-step-no{width:clamp(17px,4.6vw,22px);height:clamp(17px,4.6vw,22px);font-size:clamp(10px,2.5vw,12px)}
-        .v2-step-ico{font-size:clamp(13px,3.6vw,16px)}
+          font-size:clamp(10px,2.65vw,12px)}
+        .v2-step-no{width:clamp(16px,4.3vw,21px);height:clamp(16px,4.3vw,21px);font-size:clamp(9.5px,2.4vw,11.5px)}
+        .v2-step-ico{font-size:clamp(12px,3.4vw,15px)}
         .v2-step-sep{display:none}
-        .v2-step[data-step="4"]{grid-column:2 / span 2}
-        .v2-step[data-step="5"]{grid-column:4 / span 2}
-        .v2-step[data-step="6"]{grid-column:6 / span 2}
+        /* 5단계는 3+2 — 둘째 줄 두 알약을 가운데로 */
+        .v2-step[data-step="3"]{grid-column:2 / span 2}
+        .v2-step[data-step="4"]{grid-column:4 / span 2}
+        .v2-fs-palette{gap:5px;padding:6px 8px;bottom:6px}
+        .v2-pal{width:30px;height:30px}
 
-        .v2-fs-stage{margin:2px 9px 0;border-radius:20px}
+        .v2-fs-stage{margin:7px 9px 0;border-radius:18px}
         .v2-fs-stage .v2-scene-img{object-position:center 60%}
 
-        /* 아래 파츠 독: 높이 115~128px — 카드가 2~3장 보이도록 이전·다음은 살짝만 키운다 */
-        .v2-fs-dock{margin:9px 9px 12px;padding:10px 8px;border-radius:20px;gap:6px}
+        /* 아래 파츠 독: 높이 88~96px — 카드가 3장 이상 보이게 납작하게 */
+        .v2-fs-dock{margin:7px 9px 9px;padding:6px 7px;border-radius:16px;gap:5px}
         /* 옆 카드가 잘려 보이지 않게 트레이 양끝을 부드럽게 녹인다 */
-        .v2-fs-dock .v2-dock-tray{-webkit-mask-image:linear-gradient(90deg,#0000 0,#000 8px,#000 calc(100% - 8px),#0000 100%);
-          mask-image:linear-gradient(90deg,#0000 0,#000 8px,#000 calc(100% - 8px),#0000 100%)}
-        .v2-fs-dock .v2-part-card{width:clamp(88px,23.5vw,96px);aspect-ratio:1 / 1;
-          border-radius:17px;padding:5px 4px 6px}
-        .v2-fs-dock .v2-part-card b{font-size:clamp(10.5px,2.75vw,12.5px)}
-        .v2-fs-dock .v2-swatch i{width:clamp(48px,13vw,58px);height:clamp(48px,13vw,58px)}
-        .v2-dock-prev{width:clamp(46px,12vw,52px);border-radius:16px}
-        .v2-dock-prev b{display:block;font-size:clamp(10px,2.6vw,11.5px)}
-        .v2-dock-prev span{font-size:clamp(21px,5.4vw,26px)}
-        .v2-dock-next{width:clamp(74px,20vw,84px);border-radius:16px}
-        .v2-dock-next span{font-size:clamp(26px,7vw,32px)}
-        .v2-dock-next b{font-size:clamp(12px,3.2vw,14px)}
-        .v2-dock-next.is-done span{font-size:clamp(21px,5.6vw,26px)}
+        .v2-fs-dock .v2-dock-tray{-webkit-mask-image:linear-gradient(90deg,#0000 0,#000 7px,#000 calc(100% - 7px),#0000 100%);
+          mask-image:linear-gradient(90deg,#0000 0,#000 7px,#000 calc(100% - 7px),#0000 100%)}
+        .v2-fs-dock .v2-part-card{width:clamp(70px,19vw,76px);aspect-ratio:1 / 1;
+          border-radius:14px;padding:4px 3px 5px}
+        .v2-fs-dock .v2-part-card b{font-size:clamp(9.5px,2.5vw,11px)}
+        .v2-fs-dock .v2-swatch i{width:clamp(38px,10.5vw,46px);height:clamp(38px,10.5vw,46px)}
+        .v2-dock-prev{width:clamp(38px,10vw,42px);border-radius:13px;gap:1px}
+        .v2-dock-prev b{display:block;font-size:clamp(8.5px,2.2vw,10px)}
+        .v2-dock-prev span{font-size:clamp(17px,4.6vw,21px)}
+        .v2-dock-next{width:clamp(60px,16vw,66px);border-radius:13px;gap:1px}
+        .v2-dock-next span{font-size:clamp(19px,5.2vw,24px)}
+        .v2-dock-next b{font-size:clamp(10px,2.7vw,12px)}
+        .v2-dock-next.is-done span{font-size:clamp(17px,4.6vw,21px)}
         /* 안전 영역만큼 독이 올라와 있어 토스트도 그만큼 함께 올린다 */
-        .v2-fs-toast{bottom:calc(clamp(126px,20vh,158px) + env(safe-area-inset-bottom,0px));
-          font-size:12.5px;padding:9px 15px}
+        .v2-fs-toast{bottom:calc(clamp(150px,23vh,178px) + env(safe-area-inset-bottom,0px));
+          font-size:12px;padding:8px 14px}
       }
     `;
     var st=document.createElement('style');st.id='byeolV2Style';st.textContent=css;document.head.appendChild(st);
@@ -787,7 +819,12 @@
     }
     if (LEGACY_FRAME_ALIAS[c.frame]) c.frame = LEGACY_FRAME_ALIAS[c.frame];
     if (!FRAMES[c.frame]) c.frame = 'patrol';
-    if (COLOR_IDS.indexOf(c.paint) < 0) c.paint = 'blue';
+    if (c.paint !== 'custom' && COLOR_IDS.indexOf(c.paint) < 0) c.paint = 'blue';
+    /* 2026-12-08 · 변신 자동차를 없앴다 — 어떤 저장값이든 직접 조립한 순찰차로 돌린다 */
+    c.police = 'patrol';
+    if (typeof c.customColor !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(c.customColor)) c.customColor = '';
+    /* 2026-12-08 이전: 경광등과 지붕 장비가 함께 켜져 있었다 — 지붕 자리는 하나만 남긴다 */
+    if (c.light && c.light !== 'none' && c.accRoof && c.accRoof !== 'none') c.light = 'none';
     if (c.accRoof === undefined && c.accRear === undefined) {
       var a = String(c.accessory || 'none');
       c.accRear = LEGACY_GEAR[a] === 'accRear' ? a : 'none';
@@ -806,12 +843,13 @@
     if (!c.accRoof) c.accRoof = 'none';
     if (!c.accRear) c.accRear = 'none';
     if (!c.light) c.light = 'redblue';
+    if (typeof c.customColor !== 'string') c.customColor = '';
     /* 2026-12-01 이전 저장값: 납작한 2D 대원(rescuer·bunny)은 3D 대원으로 옮긴다 */
     if (c.crew === 'rescuer') c.crew = 'robot';
     if (c.crew === 'bunny') c.crew = 'fairy';
     if (!c.crew) c.crew = 'dorae';
     if (!c.scene) c.scene = 'base';
-    if (!c.police) c.police = 'patrol';
+    c.police = 'patrol';
     var always = ['police:patrol', 'frame:patrol', 'paint:blue', 'wheels:standard', 'wheels:none',
       'light:redblue', 'light:none', 'accRoof:none', 'accRear:none',
       'crew:dorae', 'crew:none', 'scene:base'];
@@ -1012,8 +1050,8 @@
   function equippedCar() {
     ensureCar();
     var c = extra.car;
-    return { police: c.police, frame: c.frame, paint: c.paint, wheels: c.wheels, accRoof: c.accRoof,
-      accRear: c.accRear, light: c.light, crew: c.crew, scene: c.scene };
+    return { police: c.police, frame: c.frame, paint: c.paint, customColor: c.customColor || '', wheels: c.wheels,
+      accRoof: c.accRoof, accRear: c.accRear, light: c.light, crew: c.crew, scene: c.scene };
   }
   function shownCar() {
     var s = equippedCar(), p = extra.car.preview;
@@ -1063,6 +1101,69 @@
   }
 
   /* ── 스테이지 그리기 ───────────────────────────── */
+  /* ── 차체 색: 기본 8색은 완성 그림, RGB 는 흰 차체를 그 자리에서 틴트 ──
+     흰 차체와 파랑 차체를 픽셀 비교해 '도장이 칠해진 부분'만 골라 물들인다.
+     유리·범퍼·타이어·손잡이는 두 그림이 같으므로 흰 차체 그대로 남는다. */
+  var tintCache = {}, tintBusy = {}, TINT_CB = [];
+  function hexRgb(hex) {
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h.replace(/./g, '$&$&');
+    var n = parseInt(h, 16);
+    if (!isFinite(n)) return [255, 122, 0];
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function bodySrc(frame, paint, custom) {
+    var f = FRAMES[frame] ? frame : 'patrol';
+    if (paint === 'custom' && custom) {
+      var hit = tintCache[f + '|' + String(custom).toLowerCase()];
+      if (hit) return hit;
+      return ASSET + 'body-' + f + '-white.webp';
+    }
+    return ASSET + 'body-' + f + '-' + (COLOR_IDS.indexOf(paint) >= 0 ? paint : 'blue') + '.webp';
+  }
+  function ensureTinted(frame, hex, cb) {
+    var f = FRAMES[frame] ? frame : 'patrol';
+    var key = f + '|' + String(hex).toLowerCase();
+    if (cb) TINT_CB.push({ key: key, cb: cb });
+    if (tintCache[key] || tintBusy[key]) return;
+    tintBusy[key] = true;
+    var white = new Image(), blue = new Image(), left = 2;
+    function done() {
+      if (--left) return;
+      var url = null;
+      try {
+        var w = white.naturalWidth || 1000, h = white.naturalHeight || 574;
+        var cw = document.createElement('canvas'); cw.width = w; cw.height = h;
+        var g1 = cw.getContext('2d'); g1.drawImage(white, 0, 0);
+        var cb2 = document.createElement('canvas'); cb2.width = w; cb2.height = h;
+        var g2 = cb2.getContext('2d'); g2.drawImage(blue, 0, 0);
+        var d1 = g1.getImageData(0, 0, w, h), d2 = g2.getImageData(0, 0, w, h);
+        var p1 = d1.data, p2 = d2.data, rgb = hexRgb(hex);
+        for (var i = 0; i < p1.length; i += 4) {
+          if (!p1[i + 3]) continue;
+          var diff = Math.max(Math.abs(p1[i] - p2[i]), Math.abs(p1[i + 1] - p2[i + 1]), Math.abs(p1[i + 2] - p2[i + 2]));
+          if (diff < 16) continue;                       /* 도장이 아닌 부분은 그대로 */
+          var m = Math.min(1, (diff - 16) / 20);          /* 경계는 부드럽게 섞는다 */
+          var tr = rgb[0] * p1[i] / 255, tg = rgb[1] * p1[i + 1] / 255, tb = rgb[2] * p1[i + 2] / 255;
+          p1[i]     = Math.round(p1[i]     * (1 - m) + tr * m);
+          p1[i + 1] = Math.round(p1[i + 1] * (1 - m) + tg * m);
+          p1[i + 2] = Math.round(p1[i + 2] * (1 - m) + tb * m);
+        }
+        g1.putImageData(d1, 0, 0);
+        url = cw.toDataURL('image/webp', 0.92);
+        if (!url || url.indexOf('data:image/webp') !== 0) url = cw.toDataURL('image/png');
+      } catch (e) { url = null; }
+      if (url) tintCache[key] = url;
+      tintBusy[key] = false;
+      var jobs = TINT_CB.filter(function (j) { return j.key === key; });
+      TINT_CB = TINT_CB.filter(function (j) { return j.key !== key; });
+      jobs.forEach(function (j) { try { j.cb(url); } catch (e) {} });
+    }
+    white.onload = done; white.onerror = done;
+    blue.onload = done; blue.onerror = done;
+    white.src = ASSET + 'body-' + f + '-white.webp';
+    blue.src = ASSET + 'body-' + f + '-blue.webp';
+  }
   function assetOf(cat, value) {
     if (cat === 'accRoof' || cat === 'accRear') return 'accessory-' + value + '.webp';
     return (cat === 'paint' ? 'paint-' : cat + '-') + value + '.webp';
@@ -1191,8 +1292,12 @@
     }
     var body = document.getElementById('v2BodyLayer');
     if (body) {
-      var src = ASSET + 'body-' + fname + '-' + s.paint + '.webp';
+      var cc = (extra.car && extra.car.customColor) || '';
+      var src = bodySrc(fname, s.paint, cc);
       if (body.getAttribute('src') !== src) body.setAttribute('src', src);
+      if (s.paint === 'custom' && cc) {
+        ensureTinted(fname, cc, function () { renderStage(); renderParts(true); renderHomeCar(); });
+      }
     }
     ['rear', 'front'].forEach(function (slot) {
       var el = layerEl('wheels', slot);
@@ -1345,6 +1450,9 @@
     c.preview = null;
     var same = c[type] === value;
     c[type] = value;
+    /* 지붕 위에는 하나만 — 경광등을 고르면 지붕 장비를, 지붕 장비를 고르면 경광등을 내린다 */
+    if (type === 'light') c.accRoof = 'none';
+    if (type === 'accRoof') c.light = 'none';
     if (type === 'police') markMorphOpen(item.id);
     saveExtra(); renderStage(); renderParts(true);
     if (!same) {
@@ -1359,6 +1467,7 @@
     ensureCar();
     var c = extra.car;
     if (type === 'paint' || type === 'frame') return;
+    if (type === 'light' || type === 'accRoof') { c.light = 'none'; c.accRoof = 'none'; }
     if (c.preview && c.preview.type === type) { c.preview = null; saveExtra(); renderStage(); renderParts(true); say(T('kid.garage.previewCancel', '미리보기를 취소했어요.')); return; }
     if (c[type] === 'none') return;
     c[type] = 'none';
@@ -1380,6 +1489,8 @@
     if (isCarItemOwned(p.type, item)) {
       c.preview = null;
       if (c[p.type] !== item.id) { c[p.type] = item.id; }
+      if (p.type === 'light') c.accRoof = 'none';
+      if (p.type === 'accRoof') c.light = 'none';
       saveExtra(); renderStage(); renderParts(true);
       clack(false);
       if (p.type !== 'paint' && p.type !== 'frame') pop(p.type === 'wheels' ? 'wheels' : p.type);
@@ -1392,6 +1503,8 @@
     var key = p.type + ':' + item.id;
     if (c.owned.indexOf(key) < 0) c.owned.push(key);
     c[p.type] = item.id; c.preview = null;
+    if (p.type === 'light') c.accRoof = 'none';
+    if (p.type === 'accRoof') c.light = 'none';
     if (p.type === 'police') markMorphOpen(item.id);
     saveExtra(); renderStage(); renderParts(true);
     clack(false);
@@ -1402,15 +1515,17 @@
   /* ── 파츠 보관함 ───────────────────────────────── */
   var CAT_LABEL = { frame: '차체', paint: '색상', wheels: '바퀴', light: '경광등', accessory: '장비', crew: '대원', scene: '배경' };
   var CAT_ICON = { frame: '🚙', paint: '🎨', wheels: '🛞', light: '🚨', accessory: '🧰', crew: '🧑‍🚒', scene: '🌄' };
-  var CAT_ORDER = ['frame', 'paint', 'crew', 'accessory', 'wheels', 'light', 'scene'];
+  var CAT_ORDER = ['frame', 'crew', 'accessory', 'wheels', 'scene'];
   var CAT_KEY = { frame: 'kid.garage.catFrame', paint: 'kid.garage.catPaint', wheels: 'kid.garage.catWheels',
     light: 'kid.garage.catLight', accessory: 'kid.garage.catGear', crew: 'kid.garage.catCrew', scene: 'kid.garage.catScene' };
   function catName(cat) { return T(CAT_KEY[cat] || cat, CAT_LABEL[cat] || cat); }
   /* 보관함 한 칸에 보여 줄 목록 (장비는 지붕·뒤를 한 줄로) */
   function listOf(tab) {
     if (tab !== 'accessory') return (carOptions()[tab] || []).map(function (it) { return { slot: tab, it: it }; });
-    /* 2026-12-07 · 뒤 장비(스포일러·안테나·로켓)는 붙이지 않는다 — 지붕 장비만 보여 준다. */
-    var out = [];
+    /* 2026-12-08 · 지붕 위 한 자리를 경광등과 지붕 장비가 나눠 쓴다(한 번에 하나만).
+       그래서 장비 칸 목록은 [장비 빼기] + 경광등들 + 지붕 장비들 한 줄이다. */
+    var out = [{ slot: 'light', it: { id: 'none', label: T('kid.garage.gearNone', '장비 빼기'), price: 0, icon: '⭕', unlockLevel: 1 } }];
+    (carOptions().light || []).forEach(function (it) { if (it.id !== 'none') out.push({ slot: 'light', it: it }); });
     (carOptions().accRoof || []).forEach(function (it) { if (it.id !== 'none') out.push({ slot: 'accRoof', it: it }); });
     return out;
   }
@@ -1421,7 +1536,11 @@
       return '<span class="v2-swatch"><i style="background:' + (COLORS[it.id] || '#ccc') + '"></i></span>';
     }
     if (tab === 'frame') {
-      return '<img class="v2-thumb-contain" src="' + ASSET + 'body-' + it.id + '-' + (paintNow || 'blue') + '.webp" alt="" draggable="false">';
+      var curFrame = (extra.car && extra.car.frame) || 'patrol';
+      var ccNow = (extra.car && extra.car.customColor) || '';
+      var cur = it.id === curFrame;
+      return '<img class="v2-thumb-contain" src="' + bodySrc(it.id, cur ? (paintNow || 'blue') : 'blue', cur ? ccNow : '')
+        + '" alt="" draggable="false">';
     }
     if (tab === 'crew') {
       return '<img class="v2-thumb-crew" src="' + ASSET + 'crew-' + it.id + '.webp" alt="" draggable="false">';
@@ -1473,8 +1592,7 @@
     list.classList.remove('is-note');
     /* 헬기: 바퀴·장비·경광등 자리가 없다 — 알려 주기만 한다 */
     var F = FRAMES[s.frame] || FRAMES.patrol;
-    var noSlot = (tab === 'wheels' && !F.wheels) || (tab === 'light' && !F.light) ||
-      (tab === 'accessory' && !F.roof);
+    var noSlot = (tab === 'wheels' && !F.wheels) || (tab === 'accessory' && !F.roof && !F.light);
     if (noSlot) {
       var what = tab === 'wheels' ? T('kid.garage.wheels', '바퀴') : tab === 'light' ? T('kid.garage.light', '경광등') : T('kid.garage.accessory', '장비');
       list.classList.add('is-note');
@@ -1488,7 +1606,9 @@
     list.innerHTML = rows.map(function (row) {
       var slot = row.slot, item = row.it;
       var owned = isCarItemOwned(slot, item);
-      var on = shown[slot] === item.id;
+      var on = (slot === 'light' && item.id === 'none')
+        ? (shown.light === 'none' && shown.accRoof === 'none')
+        : shown[slot] === item.id;
       var previewing = p && p.type === slot && p.value === item.id;
       var lvLock = !owned && maxLevel() < (Number(item.unlockLevel) || 1);
       var noneTxt = T('kid.garage.noneBadge', '없음');
@@ -1635,12 +1755,12 @@
   }
   function renderMorph() {
     var list = document.getElementById('v2MorphList');
-    if (!list) return;
+    if (!list) return;   /* 변신 자동차 목록은 제거됨 */
     var html = morphCards();
     if (list.innerHTML !== html) list.innerHTML = html;
   }
   function setGarageSub(name) {
-    garageSub = name === 'morph' ? 'morph' : 'deco';
+    garageSub = 'deco';   /* 변신 자동차 탭 제거 — 늘 차고 꾸미기 */
     var tabs = document.querySelectorAll('#v2SubTabs .v2-subtab');
     for (var i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute('data-v2sub') === garageSub;
@@ -1656,16 +1776,15 @@
   }
 
   /* ── 게임 차고지: 스텝 · 파츠 독 · 풀스크린 (2026-12-07) ─────────
-     아이가 게임처럼 한 단계씩 고른다: 차체 → 색상 → 바퀴 → 경광등 → 장비 → 대원 → 배경.
+     아이가 게임처럼 한 단계씩 고른다: 차체(색까지) → 바퀴 → 장비(경광등 포함) → 대원 → 배경.
+     2026-12-08 · 색상은 차체 단계의 쇼룸 색 팔레트로, 경광등은 지붕 장비와 한 칸(장비)로 합쳤다.
      차고 탭은 완성된 차를 보여 주고, [🎨 차고 꾸미기]를 누르면 이 풀스크린 창이 열린다. */
   var STEP_DEFS = [
-    { tab: 'frame',     key: 'kid.garage.catFrame',  ko: '차체',   icon: '🚗' },
-    { tab: 'paint',     key: 'kid.garage.catPaint',  ko: '색상',   icon: '🎨' },
-    { tab: 'wheels',    key: 'kid.garage.catWheels', ko: '바퀴',   icon: '🛞' },
-    { tab: 'light',     key: 'kid.garage.catLight',  ko: '경광등', icon: '🚨' },
-    { tab: 'accessory', key: 'kid.garage.catGear',   ko: '장비',   icon: '🧰' },
-    { tab: 'crew',      key: 'kid.garage.catCrew',   ko: '대원',   icon: '🐶' },
-    { tab: 'scene',     key: 'kid.garage.catScene',  ko: '배경',   icon: '🖼️' }
+    { tab: 'frame',     key: 'kid.garage.catFrame',  ko: '차체', icon: '🚗' },
+    { tab: 'wheels',    key: 'kid.garage.catWheels', ko: '바퀴', icon: '🛞' },
+    { tab: 'accessory', key: 'kid.garage.catGear',   ko: '장비', icon: '🧰' },
+    { tab: 'crew',      key: 'kid.garage.catCrew',   ko: '대원', icon: '🐶' },
+    { tab: 'scene',     key: 'kid.garage.catScene',  ko: '배경', icon: '🖼️' }
   ];
   function stepIndex() {
     var tab = extra.garageTab === 'police' ? 'frame' : extra.garageTab;
@@ -1695,6 +1814,7 @@
       }).join('');
       requestAnimationFrame(function () { centerStepPill(); centerDockCard(); });
     }
+    renderPalette();
     var next = document.getElementById('v2StepNext');
     if (next) {
       var last = cur >= STEP_DEFS.length - 1;
@@ -1725,6 +1845,54 @@
     if (i === stepIndex()) { renderParts(true); return; }
     clack(false);
     setStepTab(STEP_DEFS[i].tab);
+  }
+  /* ── 차체 단계 색 팔레트 (가로: 쇼룸 오른쪽 세로 바 / 세로: 쇼룸 아래 가로 바) ── */
+  var PAINT_IDS = ['blue', 'red', 'yellow', 'mint', 'black', 'white', 'purple', 'pink'];
+  function renderPalette() {
+    var box = document.getElementById('v2FsPalette');
+    if (!box) return;
+    var show = stepIndex() === 0;
+    box.hidden = !show;
+    if (!show) return;
+    var s = shownCar();
+    var cc = (extra.car && extra.car.customColor) || '#ff7a00';
+    var sig = s.paint + '|' + s.customColor + '|' + cc;
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    var names = { blue: '파랑', red: '빨강', yellow: '노랑', mint: '민트', black: '검정', white: '흰색', purple: '보라', pink: '분홍' };
+    box.innerHTML = PAINT_IDS.map(function (id) {
+      return '<button type="button" class="v2-pal' + (s.paint === id ? ' on' : '') + '" data-paint="' + id + '"'
+        + ' aria-label="' + esc(names[id] || id) + '" aria-pressed="' + (s.paint === id ? 'true' : 'false') + '"'
+        + ' style="background:' + (COLORS[id] || '#ccc') + '"><i></i></button>';
+    }).join('')
+      + '<label class="v2-pal is-rgb' + (s.paint === 'custom' ? ' on' : '') + '" aria-label="RGB 색 고르기" title="RGB">'
+      + '<input type="color" id="v2PalRgb" value="' + esc(cc) + '"></label>';
+  }
+  function setPaint(id) {
+    ensureCar();
+    var c = extra.car;
+    var same = c.paint === id;
+    c.paint = id;
+    c.preview = null;
+    saveExtra(); renderStage(); renderPalette(); renderParts(true);
+    if (!same) {
+      clack(false);
+      var names = { blue: '파랑', red: '빨강', yellow: '노랑', mint: '민트', black: '검정', white: '흰색', purple: '보라', pink: '분홍' };
+      say(T('kid.garage.paintMsg', '차 색을 {name}(으)로 칠했어요!', { name: names[id] || id }), true);
+    }
+  }
+  function setCustomPaint(hex) {
+    if (!/^#[0-9a-fA-F]{6}$/.test(String(hex || ''))) return;
+    ensureCar();
+    var c = extra.car;
+    c.paint = 'custom';
+    c.customColor = String(hex).toLowerCase();
+    c.preview = null;
+    saveExtra();
+    renderStage(); renderPalette();
+    ensureTinted(frameOf(), c.customColor, function () { renderStage(); renderParts(true); });
+    clack(false);
+    say(T('kid.garage.paintCustom', '내가 고른 색으로 칠했어요!'), true);
   }
   /* 지금 단계 알약이 상단 바 가운데로 오게 (좁은 화면에서 옆으로 밀려 있을 때) */
   function centerStepPill() {
@@ -1807,9 +1975,16 @@
       + '<div class="v2-fs-fx" id="v2FsFx" aria-hidden="true"></div>';
     document.body.appendChild(el);
 
+    ['input', 'change'].forEach(function (ev) {
+      el.addEventListener(ev, function (e) {
+        if (e.target && e.target.id === 'v2PalRgb') setCustomPaint(e.target.value);
+      });
+    });
     el.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
+      var pal = t.closest('.v2-pal[data-paint]');
+      if (pal) { setPaint(pal.getAttribute('data-paint')); return; }
       var step = t.closest('.v2-step');
       if (step) { goStep(Number(step.getAttribute('data-step'))); return; }
       if (t.closest('#v2FsClose')) { closeGarageFs(); return; }
@@ -1829,6 +2004,16 @@
     var stage = document.getElementById('v2Stage');
     var list = document.getElementById('v2PartList');
     if (slot && stage) slot.appendChild(stage);
+    if (slot) {
+      var pal = document.getElementById('v2FsPalette');
+      if (!pal) {
+        pal = document.createElement('div');
+        pal.id = 'v2FsPalette';
+        pal.className = 'v2-fs-palette';
+        pal.hidden = true;
+      }
+      slot.appendChild(pal);
+    }
     if (tray && list) tray.appendChild(list);
     el.hidden = false;
     document.body.classList.add('v2-fs-lock');
@@ -2013,7 +2198,8 @@
       out += '<div class="v2-lay v2-z-wheels" style="' + placeStyle('wheels', s.wheels, 'front') + '"><img src="' + ASSET + assetOf('wheels', s.wheels) + '" alt=""></div>';
     }
     out += sceneMarkup(s.scene);
-    out += '<img class="v2-body" src="' + ASSET + 'body-' + s.frame + '-' + s.paint + '.webp" alt="">';
+    out += '<img class="v2-body" src="' + bodySrc(s.frame, s.paint, s.customColor) + '" alt="">';
+    if (s.paint === 'custom' && s.customColor) ensureTinted(s.frame, s.customColor, function () { renderHomeCar(); });
     out += F.cabin ? crewBoxMarkup(s.crew, F.cabin, s.frame) : crewStandMarkup(s.crew);
     ['accRoof', 'light'].forEach(function (cat) {
       var v = s[cat];
@@ -2105,14 +2291,7 @@
           <div><h2 data-i18n="kid.garage.title">🚓 나만의 차고</h2><p data-i18n="kid.garage.sub">한 단계씩 골라서 나만의 출동 차를 완성해요</p></div>
           <div class="v2-garage-tools"><strong class="v2-coupon" id="v2CouponBalance">🎟️ 소원 쿠폰 0장</strong><button type="button" class="v2-snd" id="v2Sound" aria-label="소리 켜기/끄기">🔊</button></div>
         </div>
-        <div class="v2-subtabs" id="v2SubTabs" role="tablist" aria-label="차고 화면">
-          <button type="button" class="v2-subtab on" data-v2sub="deco" role="tab" aria-selected="true" data-i18n="kid.garage.decoTab">차고 꾸미기</button>
-          <button type="button" class="v2-subtab" data-v2sub="morph" role="tab" aria-selected="false" data-i18n="kid.garage.morphTab">변신 자동차</button>
-        </div>
-        <div class="v2-morph" id="v2MorphPane" data-v2pane="morph" hidden>
-          <div class="v2-morph-list" id="v2MorphList"></div>
-          <p class="v2-hint" data-i18n="kid.garage.morphHint">레벨이 오르면 변신 자동차가 열려요. 한 번 열린 차는 계속 탈 수 있어요. 색·바퀴·장비는 '차고 꾸미기'에서 붙여요.</p>
-        </div>
+        <!-- 2026-12-08 · 변신 자동차(특수·로봇) 화면은 없앴다. 차고는 직접 조립한 차 한 대만 쓴다. -->
         <div class="v2-bench" data-v2pane="deco">
           <div class="v2-hub">
             <div class="v2-stage-wrap" id="v2HubStage"><div class="v2-stage" id="v2Stage">${stageMarkup()}</div></div>

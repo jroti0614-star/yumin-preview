@@ -1,11 +1,11 @@
 {
-  "versionCode": 46,
+  "versionCode": 47,
   "versionName": "0.9.33",
   "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.33-debug.apk",
-  "sha256": "1a786ca0f828246e58a02e7c718f4bed6ee3dd45e1b594e17de0755abc4fab9c",
-  "sizeBytes": 23577787,
-  "publishedAt": "2026-12-08T13:35:00+09:00",
-  "notes": "차고 꾸미기 화면을 휴대폰 세로에서도 편하게 다듬었어요. 위쪽 단계(차체·색상·바퀴·경광등·장비·대원·배경)가 세로에서는 4+3 두 줄로 펼쳐져 7단계가 이름과 함께 한눈에 다 보이고, 아이폰 사파리 주소창·홈 바에 밀리지 않게 화면 높이(dvh)와 안전 영역을 반영했어요. 아래 파츠 독은 카드 2~3장이 한눈에 보이도록 높이 117px로 맞춰 짧은 세로 화면에서도 잘리지 않아요. 태블릿 가로 화면은 그대로예요. · versionCode 46 / versionName 0.9.33 (웹 20261208-06)",
+  "sha256": "663bc50ed0159cea455cb4fe14c077820ae94bb0c9fb4743bf64ad7031cf1993",
+  "sizeBytes": 23581899,
+  "publishedAt": "2026-12-08T12:45:00+09:00",
+  "notes": "차고 꾸미기를 다섯 단계로 단순하게 정리했어요: 차체 · 바퀴 · 장비 · 대원 · 배경. 경광등은 지붕 장비와 한 칸으로 합쳐 지붕 위에는 하나만 올라가고, 색은 차체 단계에서 바로 고릅니다(가로는 쇼룸 오른쪽 세로 팔레트, 세로는 자동차 아래 가로 팔레트). 기본 8색에 더해 RGB 색 고르기로 내가 만든 색을 칠할 수 있어요. 휴대폰 세로에서는 단계가 3+2 두 줄로 펼쳐지고 아래 파츠 독이 납작해져 차가 훨씬 크게 보입니다. 우주 탐사차 대원이 앞 유리창에 앉고, 동네 도로·심야 순찰 도시 배경에서 바퀴가 길에 닿습니다. 변신 자동차·별별 도감·레벨 표시는 화면에서 뺐습니다(생활 미션·캡슐 뽑기는 그대로). · versionCode 47 / versionName 0.9.33 (웹 20261208-07)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
   "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.33-debug.apk"
 }

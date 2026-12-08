@@ -872,6 +872,11 @@
       updatedAt: new Date(t).toISOString()
     };
     if (battery) out.battery = battery;
+    /* v0.9.34: 유튜브 키즈 시청 시작·끝 시각 — 부모님 폰이 '시청 중 · N분째 (M분 남음)'을 센다 */
+    if (p.watch && typeof p.watch === 'object') {
+      var ws = presenceTime(p.watch.startedAt), we = presenceTime(p.watch.endsAt);
+      if (ws && we && we > ws) out.watch = { startedAt: new Date(ws).toISOString(), endsAt: new Date(we).toISOString() };
+    }
     /* v0.9.22: 태블릿에 깔린 앱 버전 — 부모님 폰 상태 카드에 'v0.9.22'로 보인다 */
     if (p.app && typeof p.app === 'object') {
       var vn = String(p.app.versionName || '').slice(0, 20);

@@ -260,10 +260,36 @@
     if (!w || !h) return { w: STAGE_W, h: STAGE_H };
     return { w: w, h: h };
   }
+  /* ── 2026-12-09 · 세로 화면에서 차가 배경 위에 뜨지 않게 ─────────────────
+     풀스크린 차고의 무대는 세로에서 그림(1000×574)보다 훨씬 길쭉해진다.
+     차체 그림은 object-fit:contain 이라 가운데에 작게 떠 있고, 배경(cover)은 화면을 꽉 채우므로
+     바닥이 아래에 깔려 **바퀴가 허공(지평선)에 뜬 것처럼** 보였다.
+     세로에서는 차체 그림을 아래로 내려, 바퀴 밑동이 무대 높이의 80%(배경 바닥)에 닿게 앉힌다.
+     모든 배경(기본 차고·동네 도로·심야 순찰 도시·사파리·우주…)의 바닥선이 그림 높이의
+     62~65%로 거의 같아서, 한 기준(80%)으로 어느 배경에서나 바퀴가 바닥에 닿는다. */
+  var V2_GROUND_Y = 0.80;
+  function stageAnchor() {
+    var m = stageSize();
+    if (!m.w || !m.h) return null;
+    if (m.h / m.w < 1.18) return null;         /* 가로·정사각(태블릿): 지금 계산 그대로 */
+    return { y: V2_GROUND_Y };
+  }
+  function wheelBottomPx() {
+    var F = FRAMES[frameOf()] || FRAMES.patrol;
+    var w = F.wheels || {};
+    var front = w.front ? w.front.cy + w.front.r : 0;
+    var rear = w.rear ? w.rear.cy + w.rear.r : 0;
+    return Math.max(front, rear) || 541;
+  }
   function boxOfIm(im) {
     var m = stageSize();
     var k = Math.min(m.w / im.w, m.h / im.h);
-    return { k: k, ox: (m.w - im.w * k) / 2, oy: (m.h - im.h * k) / 2, w: m.w, h: m.h };
+    var ox = (m.w - im.w * k) / 2;
+    var slack = Math.max(0, m.h - im.h * k);
+    var oy = slack / 2;
+    var a = stageAnchor();
+    if (a) oy = Math.max(0, Math.min(slack, a.y * m.h - wheelBottomPx() * k));
+    return { k: k, ox: ox, oy: oy, w: m.w, h: m.h };
   }
   function pctXIm(im, px) { var b = boxOfIm(im); return ((b.ox + px * b.k) / b.w * 100).toFixed(3) + '%'; }
   function pctYIm(im, py) { var b = boxOfIm(im); return ((b.oy + py * b.k) / b.h * 100).toFixed(3) + '%'; }
@@ -780,6 +806,8 @@
 
         .v2-fs-stage{margin:7px 9px 0;border-radius:18px}
         .v2-fs-stage .v2-scene-img{object-position:center 60%}
+        /* 세로: 차체를 내려 바퀴를 배경 바닥(var(--v2-ground))에 맞춘다 — 접지 그림자도 바퀴 밑으로 */
+        .v2-fs-stage .v2-stage[data-v2-portrait]::before{bottom:auto;top:calc(var(--v2-ground,80%) - 3.5%)}
 
         /* 아래 파츠 독: 높이 88~96px — 카드가 3장 이상 보이게 납작하게 */
         .v2-fs-dock{margin:7px 9px 9px;padding:6px 7px;border-radius:16px;gap:5px}
@@ -1295,6 +1323,20 @@
       var cc = (extra.car && extra.car.customColor) || '';
       var src = bodySrc(fname, s.paint, cc);
       if (body.getAttribute('src') !== src) body.setAttribute('src', src);
+      /* 세로 화면: 차체 그림을 boxOfIm 과 같은 위치(object-position)로 내려 바퀴를 바닥에 맞춘다 */
+      var anchor = stageAnchor();
+      if (anchor && stage) {
+        var bimg = imgOf(fname);
+        var bb = boxOfIm(bimg);
+        var bslack = Math.max(0, bb.h - bimg.h * bb.k);
+        body.style.objectPosition = '50% ' + (bslack > 0 ? (bb.oy / bslack * 100).toFixed(2) : 50) + '%';
+        stage.style.setProperty('--v2-ground', (anchor.y * 100).toFixed(2) + '%');
+        stage.setAttribute('data-v2-portrait', '1');
+      } else if (stage) {
+        body.style.objectPosition = '';
+        stage.style.removeProperty('--v2-ground');
+        stage.removeAttribute('data-v2-portrait');
+      }
       if (s.paint === 'custom' && cc) {
         ensureTinted(fname, cc, function () { renderStage(); renderParts(true); renderHomeCar(); });
       }

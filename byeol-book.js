@@ -13,7 +13,7 @@
 
   var TICKET_COST = 1;       /* 캡슐 뽑기 1회에 쓰는 캡슐 티켓 */
   var CHEST_TICKETS = { daily: 1, weekly: 2 };   /* 보물상자에서 주는 캡슐 티켓 (오늘 1장 · 이번 주 2장) */
-  var LIFE_STAR_CAP = 2;     /* 생활 미션으로 하루에 받는 별의 최대 개수 */
+  var LIFE_STAR_CAP = 1;     /* 생활 미션으로 하루에 받는 별의 최대 개수 — 2026-12-09부터 오늘 미션을 모두 채우면 1개 */
 
   var LEVELS = [
     { lv: 1,  need: 0,   title: '반짝 새싹',       emoji: '🌱' },
@@ -380,6 +380,14 @@
     var b = book(); rollPeriods();
     return Math.max(0, num(b.life.counts[id], 0));
   }
+  /* 오늘 생활 미션(양치·손 씻기·장난감·이불·옷 정리)을 몇 개 했는지 — 오늘 것은 하나라도 하면 1개로 센다 */
+  function lifeTodayDone(b) {
+    b = b || book();
+    if (!b || !b.life) return 0;
+    var n = 0;
+    LIFE.forEach(function (m) { if (Math.max(0, num(b.life.counts[m.id], 0)) >= 1) n += 1; });
+    return n;
+  }
   function renderLife(force) {
     var box = document.getElementById('bkLife');
     if (!box) return;
@@ -389,11 +397,14 @@
     if (!force && box.dataset.sig === sig) return;
     box.dataset.sig = sig;
     var starsToday = Math.min(LIFE_STAR_CAP, Math.max(0, num(b.life.stars, 0)));
-    var head = '<div class="bk-head"><h3>🪥 생활 출동 미션</h3><span class="bk-sub">오늘 생활 별 ' + starsToday + ' / ' + LIFE_STAR_CAP + '</span></div>'
+    var lifeDone = lifeTodayDone(b);
+    var head = '<div class="bk-head"><h3>🪥 생활 출동 미션</h3><span class="bk-sub">오늘 미션 ' + lifeDone + ' / ' + LIFE.length +
+      (starsToday > 0 ? ' · 별 받았어요 ⭐' : '') + '</span></div>'
       + '<p class="bk-note">도래가 같이 응원해요. 30초만 지나면 <b>다 했어요</b>를 누를 수 있어요!</p>'
       + pendingHabitNote(b);
     if (run) {
       var m = LIFE_BY_ID[run.id] || LIFE[0];
+      var stillLifeLeft = LIFE.length - lifeDone;
       box.innerHTML = head
         + '<div class="bk-run" data-run="' + m.id + '">'
         + '<div class="bk-run-top"><span class="bk-run-emoji" aria-hidden="true">' + m.emoji + '</span>'
@@ -403,7 +414,9 @@
         + '<div class="bk-run-btns"><button class="btn primary bk-done-btn' + (runReady() ? ' is-ready' : '') + '" type="button" data-life-done="' + m.id + '"'
         + (runReady() ? '' : ' disabled') + '>' + (runReady() ? '다 했어요! ⭐' : '⏳ ' + readyWaitSec() + '초 후 완료 가능') + '</button>'
         + '<button class="btn" type="button" data-life-stop="1">그만하기</button></div>'
-        + '<p class="bk-note bk-run-note">' + (starsToday < LIFE_STAR_CAP ? '완료하면 별 1개를 받아요.' : '오늘 생활 별은 다 모았어요. 미션은 계속 할 수 있어요!') + '</p>'
+        + '<p class="bk-note bk-run-note">' + (starsToday < LIFE_STAR_CAP
+          ? (stillLifeLeft > 0 ? '부모님이 확인해 주면 오늘 미션에 세어요. 다섯 개를 모두 하면 별 1개를 받아요!' : '부모님이 확인해 주면 별 1개를 받아요!')
+          : '오늘 생활 별은 다 모았어요. 미션은 계속 할 수 있어요!') + '</p>'
         + '</div>';
       return;
     }
@@ -527,8 +540,8 @@
     renderLife(true);
     try { br().save(); } catch (e) {}
     try {
-      br().celebrate('📨', '부모님께 확인 요청!', m.name + ' 완료를 부모님께 보냈어요. 확인해 주시면 별 1개를 받아요!');
-      br().speak('부모님께 확인을 부탁했어요! 확인해 주시면 별을 받아요.');
+      br().celebrate('📨', '부모님께 확인 요청!', m.name + ' 완료를 부모님께 보냈어요. 오늘 미션 ' + lifeTodayDone(b) + ' / ' + LIFE.length + ' — 모두 하면 별 1개를 받아요!');
+      br().speak('부모님께 확인을 부탁했어요! 오늘 미션을 다 하면 별을 받아요.');
     } catch (e) {}
     chime(true);
     try { if (window.ByeolFamily && typeof ByeolFamily.markDirty === 'function') ByeolFamily.markDirty(); } catch (e) {}
@@ -543,7 +556,8 @@
     } catch (e) {}
   }
 
-  /* 부모님이 확인해 준 결과를 반영한다 — 승인(ok)이면 별 1개·오늘 미션·배지 */
+  /* 부모님이 확인해 준 결과를 반영한다 — 승인(ok)이면 오늘 미션 기록에 세고,
+     오늘 다섯 미션을 모두 채웠을 때 별 1개를 준다(2026-12-09). 배지 안내 문구는 뺐다. */
   var habitApplying = false;   /* 별이 두 번 들어가지 않게 반영 중에는 다시 들어오지 않는다 */
   function applyHabitDecisions() {
     if (habitApplying) return false;
@@ -587,16 +601,22 @@
     var b = book(); rollPeriods();
     var id = r.habit;
     b.life.counts[id] = Math.max(0, num(b.life.counts[id], 0)) + 1;
-    var granted = b.life.stars < LIFE_STAR_CAP;
-    if (granted) b.life.stars = Math.max(0, num(b.life.stars, 0)) + 1;
+    /* 배지는 도감에 조용히 모아 두고(아이에게 따로 알리지 않는다) */
     var badgeKey = 'badge:' + id;
-    var newBadge = !!(b.items && !b.items[badgeKey]);
-    if (newBadge) b.items[badgeKey] = Date.now();
+    if (b.items && !b.items[badgeKey]) b.items[badgeKey] = Date.now();
     note('life');
+    /* 오늘 생활 미션을 모두 채웠을 때만 별 1개 — 한 번 준 날은 더 주지 않는다 */
+    var lifeDone = lifeTodayDone(b);
+    var allDone = lifeDone >= LIFE.length;
+    var granted = allDone && Math.max(0, num(b.life.stars, 0)) < LIFE_STAR_CAP;
+    if (granted) b.life.stars = Math.max(0, num(b.life.stars, 0)) + 1;
     try {
-      if (granted) br().celebrate('⭐', '부모님이 잘했대요!', (r.name || '생활 미션') + ' 완료! 별 1개를 받았어요.' + (newBadge ? ' 새 배지도 받았어요!' : ''));
-      else br().toast((r.name || '생활 미션') + ' 완료! 오늘 생활 별은 다 모았어요.');
-      br().speak('부모님이 잘했대요! ' + (r.name || '생활 미션') + ' 별을 받았어요!');
+      if (granted) br().celebrate('⭐', '생활 미션 모두 완료!', '오늘 생활 미션 ' + LIFE.length + '개를 다 했어요! 별 1개를 받았어요.');
+      else if (allDone) br().celebrate('🎉', '생활 미션 모두 완료!', '오늘 생활 미션 ' + LIFE.length + '개를 다 했어요! 별은 내일 또 받아요.');
+      else br().toast((r.name || '생활 미션') + ' 완료! 오늘 미션 ' + lifeDone + ' / ' + LIFE.length + ' — 모두 하면 별 1개예요.');
+      br().speak(granted
+        ? '생활 미션을 모두 했어요! 별 한 개를 받았어요!'
+        : (r.name || '생활 미션') + ' 완료! 오늘 미션 ' + lifeDone + '개 했어요.');
     } catch (e) {}
     if (granted) {
       try { br().addStars(1); } catch (e) {}

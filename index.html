@@ -1200,22 +1200,27 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   animation:sleepIn .3s ease;
 }
 .sleep-lock[hidden]{display:none}
-/* v0.9.24 · 👀 눈 보호 — 앱이 다른 앱 위에 창을 띄울 수 없을 때 런처 화면에 보여 주는 안내 */
+/* v0.9.24 · 👀 눈 보호 — 앱이 다른 앱 위에 창을 띄울 수 없을 때 런처 화면에 보여 주는 안내
+   2026-12-09 · 화면 전체를 덮어 터치를 막던 것을 위쪽의 작은 알림 카드로 바꿨다.
+   `pointer-events:none` 이라 카드가 떠 있어도 아래 학습 버튼·앱은 그대로 눌린다. */
 .eye-near{
-  position:fixed;inset:0;z-index:520;
-  display:flex;align-items:center;justify-content:center;padding:24px;
-  background:linear-gradient(135deg,#fdf3e3 0%,#fde9f2 55%,#e9e5ff 100%);
-  color:#6b4a2f;text-align:center;
+  position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:520;
+  display:flex;justify-content:center;padding:0 10px;
+  pointer-events:none;
   animation:eyeNearIn .3s ease;
 }
 .eye-near[hidden]{display:none}
 @keyframes eyeNearIn{from{opacity:0}to{opacity:1}}
-.eye-near-card{max-width:560px}
-.eye-near-art{width:min(38vh,200px);height:auto;display:block;margin:0 auto;
-  filter:drop-shadow(0 10px 18px rgba(120,84,55,.18))}
-.eye-near h2{margin:12px 0 6px;font-size:clamp(24px,5vw,34px);font-weight:900}
-.eye-near p{margin:0;font-size:clamp(17px,3vw,24px);font-weight:700;color:#785437}
-.eye-near small{display:block;margin-top:14px;font-size:13px;color:#967c64}
+.eye-near-card{display:flex;align-items:center;gap:12px;max-width:min(560px,94vw);
+  padding:10px 18px 10px 12px;border-radius:22px;color:#6b4a2f;text-align:left;
+  background:linear-gradient(135deg,#fdf3e3 0%,#fde9f2 55%,#efeaff 100%);
+  box-shadow:0 12px 26px rgba(70,50,90,.18),inset 0 0 0 2px #fff}
+.eye-near-art{width:clamp(46px,8.5vh,72px);height:auto;display:block;flex:0 0 auto;
+  filter:drop-shadow(0 6px 10px rgba(120,84,55,.18))}
+.eye-near-copy{min-width:0}
+.eye-near h2{margin:0;font-size:clamp(15px,2.2vw,19px);font-weight:900;line-height:1.2}
+.eye-near p{margin:2px 0 0;font-size:clamp(12px,1.7vw,14.5px);font-weight:700;color:#785437}
+.eye-near small{display:block;margin-top:3px;font-size:11px;color:#967c64}
 @keyframes sleepIn{from{opacity:0}to{opacity:1}}
 .sleep-stars{
   position:absolute;inset:0;pointer-events:none;opacity:.45;
@@ -1607,9 +1612,13 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   background:linear-gradient(120deg,#fffaf0,#ffffff 70%);
   border-color:#f7e7bf;
 }
-.hs-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.hs-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .hs-title{font-size:12.5px;font-weight:600;color:#8a5b00}
 .hs-head strong{font-family:var(--display);font-size:20px;font-weight:400;color:#8a5b00;font-variant-numeric:tabular-nums}
+/* 2026-12-09 · 학습 2회 → 별 1개 진행(1/2·2/2) */
+.hs-lesson{display:inline-flex;align-items:center;gap:4px;margin-left:auto;padding:2px 9px;border-radius:999px;
+  background:#fff6e6;border:1px solid #f3dfae;color:#8a5b00;font-size:11.5px;font-weight:800;white-space:nowrap}
+.hs-lesson[data-done="1"]{background:#eaf9f0;border-color:#b8e7cd;color:#1e7a4d}
 .hs-bar{height:10px;border-radius:999px;background:#f2e4c6;overflow:hidden}
 .hs-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#ffd977,#f7b733);transition:width .45s ease}
 .hs-next{margin:0;font-size:12.3px;color:#7a6a4a}
@@ -2660,6 +2669,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
           <div class="hs-head">
             <span class="hs-title" data-i18n-html="kid.home.starTitleHtml"><span aria-hidden="true">⭐</span> 오늘 모은 별</span>
             <strong id="hsToday">0 / 2개</strong>
+            <span class="hs-lesson" id="hsLesson">학습 0/2</span>
           </div>
           <div class="hs-bar" aria-hidden="true"><i id="hsBar"></i></div>
           <p class="hs-next" id="hsNext">소원 쿠폰까지 14개</p>
@@ -3540,12 +3550,14 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 <!-- ══════════════ v0.9.24 · 👀 눈 보호 (화면 거리 경고) ══════════════
      태블릿 앱이 '다른 앱 위에 표시' 권한 없이 안내 창을 못 띄울 때만
      런처 화면 위에 같은 안내를 직접 보여 준다. -->
-<div class="eye-near" id="eyeNear" role="alertdialog" aria-modal="true" aria-labelledby="eyeNearTitle" hidden>
+<div class="eye-near" id="eyeNear" role="status" aria-live="polite" aria-labelledby="eyeNearTitle" hidden>
   <div class="eye-near-card">
     <img class="eye-near-art" src="assets/dorae/stand.png" alt="도래">
-    <h2 id="eyeNearTitle">너무 가까워요! 👀</h2>
-    <p>한 걸음 뒤로 물러나 볼까요?</p>
-    <small>거리가 멀어지면 저절로 사라져요</small>
+    <div class="eye-near-copy">
+      <h2 id="eyeNearTitle">너무 가까워요! 👀</h2>
+      <p>한 걸음 뒤로 물러나 볼까요?</p>
+      <small>거리가 멀어지면 저절로 사라져요 · 화면은 그대로 눌러도 돼요</small>
+    </div>
   </div>
 </div>
 
@@ -5506,7 +5518,7 @@ var ART_ORDER = [
       if (typeof s.spent === 'number') state.spent = Math.max(0, Math.floor(s.spent));
       if (typeof s.tickets === 'number') state.tickets = Math.max(0, Math.floor(s.tickets));
       if (typeof s.dailyCap === 'number') state.dailyCap = Math.max(0, Math.floor(s.dailyCap));
-      if (s.daily && typeof s.daily === 'object') state.daily = { date: s.daily.date || '', count: Math.max(0, s.daily.count || 0) };
+      if (s.daily && typeof s.daily === 'object') state.daily = mergeDaily(s.daily);
       if (typeof s.giftStars === 'number') state.giftStars = Math.max(0, Math.floor(s.giftStars));
       if (Array.isArray(s.coupons)) state.coupons = s.coupons;
       if (Array.isArray(s.requests)) state.requests = s.requests;
@@ -5764,13 +5776,64 @@ var ART_ORDER = [
 
   /* 퀴즈로 별 하나 모으기 — 하루 dailyCap 개까지만 쌓인다(강 완료는 계속 된다) */
   function addEarnedStar() {
-    if (state.daily.date !== todayStr()) { state.daily.date = todayStr(); state.daily.count = 0; }
-    if (state.dailyCap > 0 && state.daily.count >= state.dailyCap) return false;
+    var d = lessonDaily();
+    if (state.dailyCap > 0 && d.count >= state.dailyCap) return false;
     state.stars += 1;
-    state.daily.count += 1;
+    d.count += 1;
     setTimeout(animateEarnedStar, 80);
     bookEvent('star');
     return true;
+  }
+
+  /* ── 학습 별 규칙 (2026-12-09 정준영 님) ──────────────────────────
+     "학습 2회 각각 별 하나" → 학습 1회마다 별을 주던 것을, **오늘 학습 2회를 채울 때마다 별 1개**로 바꿨다.
+     - state.daily.lessons : 오늘 별 계산에 센 학습 수 (외부 학습 앱 5분 세션도 1회로 센다)
+     - 1회째: 진행 1/2 (별 없음) · 2회째: 진행 2/2 → 별 +1, 다음 회차는 다시 1/2부터
+     - 하루 별 상한(dailyCap)은 그대로 지킨다(별을 못 받은 회차도 학습 진도·유튜브 보상은 그대로). */
+  var LESSON_PER_STAR = 2;
+  function lessonDaily() {
+    var today = todayStr();
+    if (!state.daily || typeof state.daily !== 'object') state.daily = { date: today, count: 0 };
+    if (state.daily.date !== today) {
+      state.daily.date = today;
+      state.daily.count = 0;
+      state.daily.lessons = 0;
+    }
+    if (typeof state.daily.lessons !== 'number') state.daily.lessons = Math.max(0, Number(state.daily.lessons) || 0);
+    return state.daily;
+  }
+  /* 가족 동기화로 오늘 기록이 내려올 때, 화면에서 쌓은 학습 진행(1/2)을 잃지 않게 합친다.
+     같은 날이면 둘 중 큰 값 — 서버 사본이 조금 오래돼도 별을 또 받지 않는다. */
+  function mergeDaily(incoming) {
+    var today = todayStr();
+    var prev = (state.daily && typeof state.daily === 'object') ? state.daily : null;
+    var nextDate = String((incoming && incoming.date) || '');
+    var nextCount = Math.max(0, Math.floor(Number(incoming && incoming.count) || 0));
+    var nextLessons = Math.max(0, Math.floor(Number(incoming && incoming.lessons) || 0));
+    if (prev && prev.date === nextDate && nextDate === today) {
+      nextLessons = Math.max(nextLessons, Math.max(0, Math.floor(Number(prev.lessons) || 0)));
+    }
+    return { date: nextDate, count: nextCount, lessons: nextLessons };
+  }
+  /* 오늘 학습 별 진행 — done: 지금 회차에서 채운 횟수(0~2), left: 별까지 남은 횟수 */
+  function lessonStarProgress() {    var d = lessonDaily();
+    var n = Math.max(0, Math.floor(d.lessons || 0));
+    var inPair = n % LESSON_PER_STAR;
+    return {
+      lessons: n,
+      need: LESSON_PER_STAR,
+      done: inPair === 0 && n > 0 ? LESSON_PER_STAR : inPair,
+      left: inPair === 0 ? LESSON_PER_STAR : LESSON_PER_STAR - inPair,
+      label: (inPair === 0 && n > 0 ? LESSON_PER_STAR : inPair) + '/' + LESSON_PER_STAR
+    };
+  }
+  /* 학습 1회를 오늘 별 진행에 세고, 2회째면 별 1개를 준다 */
+  function noteLessonForStar() {
+    var d = lessonDaily();
+    d.lessons = Math.max(0, Math.floor(d.lessons || 0)) + 1;
+    var earned = false;
+    if (d.lessons % LESSON_PER_STAR === 0) earned = addEarnedStar();
+    return { earned: earned, progress: lessonStarProgress() };
   }
 
   /* 이번 주 소원 카드가 '소원 쿠폰 1장 받기' 카드인지 */
@@ -6450,6 +6513,9 @@ var ART_ORDER = [
   function renderHeader() {
     $('starCount').textContent = availableStars();
     if ($('guardianStars')) $('guardianStars').textContent = availableStars() + '개';
+    /* 별 배지에 마우스를 올리면 오늘 학습 별 진행(1/2·2/2)을 알려 준다 — 2026-12-09 */
+    var pill = $('starPill');
+    if (pill) pill.title = '지금 쓸 수 있는 별 · 오늘 학습 별 ' + lessonStarProgress().label;
     applyKidNames();
   }
 
@@ -6481,7 +6547,8 @@ var ART_ORDER = [
         top.appendChild(make('span', 'hp-state' + (done ? ' done' : ''), done ? '✓ 오늘 완료' : '▸ 시작하기'));
         card.appendChild(top);
         card.appendChild(make('b', 'hp-title', sub.title));
-        card.appendChild(make('small', 'hp-meta', LEVELS[state.level].short + ' · ' + no + '강'));
+        /* 오늘 학습 별 진행(1/2·2/2)을 학습 버튼에 같이 보여 준다 — 2026-12-09 */
+        card.appendChild(make('small', 'hp-meta', LEVELS[state.level].short + ' · ' + no + '강 · ⭐' + lessonStarProgress().label));
         card.addEventListener('click', function () { openSubject(idx); });
         picks.appendChild(card);
       });
@@ -6511,9 +6578,11 @@ var ART_ORDER = [
       var top = make('div', 'sc-top');
       var icon = make('span', 'sc-icon', sub.emoji);
       icon.setAttribute('aria-hidden', 'true');
+      /* 2026-12-09 · 학습 2회마다 별 1개 — 오늘 몇 회째인지(1/2·2/2)를 그대로 보여 준다 */
+      var lp = lessonStarProgress();
       var star = make('span', 'sc-star' + (done >= LESSON_MAX ? ' earned' : ''),
-        done >= LESSON_MAX ? '🏆 완주' : '⭐ +1');
-      star.title = '강을 마치면 별 1개를 받아요';
+        done >= LESSON_MAX ? '🏆 완주' : '⭐ ' + lp.label);
+      star.title = '학습 2회를 채우면 별 1개를 받아요 (오늘 ' + lp.label + ')';
       top.appendChild(icon);
       top.appendChild(star);
 
@@ -6676,6 +6745,14 @@ var ART_ORDER = [
     var cap = state.dailyCap;
     var today = $('hsToday');
     if (today) today.textContent = cap > 0 ? (used + ' / ' + cap + '개') : (used + '개');
+    /* 학습 2회 → 별 1개 진행 — 홈 별 카드에 1/2·2/2 로 보여 준다 */
+    var lp = lessonStarProgress();
+    var hsLesson = $('hsLesson');
+    if (hsLesson) {
+      hsLesson.textContent = '학습 ' + lp.label + (lp.done >= lp.need ? ' · 별 +1' : ' → 별 1개');
+      hsLesson.setAttribute('data-done', lp.done >= lp.need ? '1' : '0');
+      hsLesson.title = '학습 2회를 채우면 별 1개를 받아요';
+    }
     var bar = $('hsBar');
     if (bar) {
       var pct = cap > 0 ? Math.min(100, Math.round(used / cap * 100)) : (used > 0 ? 100 : 0);
@@ -6847,14 +6924,17 @@ var ART_ORDER = [
     /* 외부 앱 학습 1회는 오늘 별 한도와 상관없이 '유튜브 키즈' 보상 1회로도 세어 준다 */
     rewardNoteLesson();
     bookEvent('learn');   // 오늘의 미션: 학습 1강
-    var earned = addEarnedStar();
+    /* 외부 학습 앱 5분 세션도 '학습 1회'로 센다 — 2회째에 별 1개 */
+    var note = noteLessonForStar();
+    var earned = note.earned;
     saveState();
     renderAll();
     if (window.ByeolFamily && typeof window.ByeolFamily.markDirty === 'function') {
       try { window.ByeolFamily.markDirty(); } catch (e) {}
     }
-    if (earned) toast('외부 앱 학습 완료! 별 1개와 유튜브 보상 1회가 채워졌어요 ⭐');
-    else toast('외부 앱 학습 완료! 유튜브 보상 1회는 채워졌어요 (오늘 별은 다 모았어요)');
+    if (earned) toast('외부 앱 학습 완료! 학습 2회를 채워 별 1개와 유튜브 보상 1회를 받았어요 ⭐');
+    else if (state.dailyCap > 0 && lessonDaily().count >= state.dailyCap) toast('외부 앱 학습 완료! 유튜브 보상 1회가 채워졌어요 (오늘 별은 다 모았어요)');
+    else toast('외부 앱 학습 완료! 학습 ' + note.progress.done + '/2 — 한 번 더 하면 별 1개예요 ⭐');
     refreshExternalStudyReward();
   }
 
@@ -6972,15 +7052,16 @@ var ART_ORDER = [
   function rewardState() {
     var today = todayStr();
     if (!state.reward || typeof state.reward !== 'object') {
-      state.reward = { date: today, lessons: 0, sessions: 0, endsAt: 0 };
+      state.reward = { date: today, lessons: 0, sessions: 0, endsAt: 0, startedAt: 0 };
     }
     if (state.reward.date !== today) {
       /* 날이 바뀌면 오늘 학습·보상 기록을 새로 센다 */
-      state.reward = { date: today, lessons: 0, sessions: 0, endsAt: 0 };
+      state.reward = { date: today, lessons: 0, sessions: 0, endsAt: 0, startedAt: 0 };
     }
     if (typeof state.reward.lessons !== 'number') state.reward.lessons = 0;
     if (typeof state.reward.sessions !== 'number') state.reward.sessions = 0;
     if (typeof state.reward.endsAt !== 'number') state.reward.endsAt = 0;
+    if (typeof state.reward.startedAt !== 'number') state.reward.startedAt = 0;
     return state.reward;
   }
 
@@ -7073,6 +7154,7 @@ var ART_ORDER = [
     var r = rewardState();
     var had = !!r.endsAt;
     r.endsAt = 0;
+    r.startedAt = 0;
     saveState();
     if (rewardTimer) { clearInterval(rewardTimer); rewardTimer = null; }
     renderReward();
@@ -7159,7 +7241,8 @@ var ART_ORDER = [
     /* 부모 폰에서 오늘만 연장한 시간(+N분)을 한 번만 더한다 */
     var bonus = famBonusLeft();
     r.sessions += 1;
-    r.endsAt = Date.now() + (rewardMinutes() + bonus) * 60 * 1000;
+    r.startedAt = Date.now();
+    r.endsAt = r.startedAt + (rewardMinutes() + bonus) * 60 * 1000;
     r.bonusUsedMin = famBonusTotal();
     saveState();
     renderReward();
@@ -7168,8 +7251,9 @@ var ART_ORDER = [
     var bridge = window.YuminLauncherBridge;
     var launched = false;
     if (bridge && typeof bridge.launchApp === 'function') {
-      /* 실행 전에 '시청 중'을 먼저 알린다 — WebView 가 멈추기 전에 서버에 남는다 */
-      presenceBeforeLaunch(app.name, 'watch');
+      /* 실행 전에 '시청 중'을 먼저 알린다 — WebView 가 멈추기 전에 서버에 남는다.
+         시작·끝 시각을 함께 보내 부모님 폰이 '유튜브 키즈 시청 중 · N분째 (M분 남음)'을 보여 준다. */
+      presenceBeforeLaunch(app.name, 'watch', { startedAt: r.startedAt, endsAt: r.endsAt });
       /* 실행에 실패하면(false) 보상을 쓰지 않은 것으로 되돌린다 */
       try {
         launched = typeof bridge.launchTimedApp === 'function'
@@ -7214,6 +7298,11 @@ var ART_ORDER = [
     if (!(r.endsAt > Date.now())) return;
     var app = rewardAppInfo();
     var bridge = window.YuminLauncherBridge;
+    /* 보는 중에 다시 열 때도 같은 시청 구간을 알린다(새 세션을 쓰지 않는다) */
+    if (bridge && (typeof bridge.launchTimedApp === 'function' || typeof bridge.launchApp === 'function')) {
+      var startAt = Number(r.startedAt) || (Number(r.endsAt) - rewardMinutes() * 60000);
+      presenceBeforeLaunch(app.name, 'watch', { startedAt: startAt, endsAt: r.endsAt });
+    }
     if (bridge && typeof bridge.launchTimedApp === 'function') {
       try { bridge.launchTimedApp(app.pkg, app.name, Number(r.endsAt)); } catch (e) {}
     } else if (bridge && typeof bridge.launchApp === 'function') {
@@ -8810,7 +8899,14 @@ var ART_ORDER = [
     rec.part[no] = 4;
     var next = no < LESSON_MAX ? no + 1 : 0;
     var earnedStar = false;
-    if (!already) { rec.done[no] = true; earnedStar = addEarnedStar(); }
+    var starProg = lessonStarProgress();
+    if (!already) {
+      rec.done[no] = true;
+      /* 학습 2회를 채울 때마다 별 1개 (2026-12-09) */
+      var starNote = noteLessonForStar();
+      earnedStar = starNote.earned;
+      starProg = starNote.progress;
+    }
     rewardNoteLesson();   // 오늘 완료한 학습 수를 세어 '유튜브 키즈' 보상을 연다
     noteFocusDone(id);    // 과목별 오늘 완료 — 추천 카드의 '✓ 오늘 완료'
     if (!already) bookEvent('learn');   // 오늘의 미션: 학습 1강
@@ -8826,14 +8922,19 @@ var ART_ORDER = [
         pill.classList.add('pop');
         setTimeout(function () { pill.classList.remove('pop'); }, 420);
         showCelebrate('🌟', no + '강 완료!',
-          sub.title + ' ' + LEVELS[state.level].short + ' · 별 1개를 받았어요!' +
+          sub.title + ' ' + LEVELS[state.level].short + ' · 학습 2회를 채워 별 1개를 받았어요!' +
           (next ? ' 다음 ' + next + '강이 열렸어요!' : ' 24강을 모두 마쳤어요!'), true, next);
-        speak('축하합니다! 별 한 개를 얻었어요!' + (next ? ' 다음 강이 열렸어요!' : ''));
-      } else {
+        speak('축하합니다! 학습 두 번을 채워 별 한 개를 얻었어요!' + (next ? ' 다음 강이 열렸어요!' : ''));
+      } else if (state.dailyCap > 0 && lessonDaily().count >= state.dailyCap) {
         showCelebrate('🌟', no + '강 완료!',
           '오늘 모을 별 ' + state.dailyCap + '개를 다 모았어요. 별은 내일 또 모아요!' +
           (next ? ' 다음 ' + next + '강이 열렸어요!' : ' 24강을 모두 마쳤어요!'), true, next);
         speak('잘했어요! 오늘 별은 다 모았고, 다음 강이 열렸어요. 별은 내일 또 모아요!');
+      } else {
+        showCelebrate('🌟', no + '강 완료!',
+          sub.title + ' · 학습 ' + starProg.done + '/' + starProg.need + ' — 별 1개까지 ' + starProg.left + '번 더!' +
+          (next ? ' 다음 ' + next + '강이 열렸어요!' : ' 24강을 모두 마쳤어요!'), true, next);
+        speak('잘했어요! 한 번 더 하면 별을 받아요.');
       }
     } else {
       showCelebrate('✅', no + '강 다시 완료!', '이미 별을 받은 강이에요. 별은 그대로예요.', true, next);
@@ -11618,6 +11719,8 @@ var ART_ORDER = [
   var BYEOL_API = {
     state: state,
     session: SESSION,
+    /* 부모님 폰으로 올라가는 지금 상태(온라인·앱 이용 중·유튜브 시청 시각) — 시험용 */
+    presence: function () { return presenceSnapshot(); },
     profile: function () {
       return {
         name: state.name, childAge: state.childAge, childBirthdate: state.childBirthdate,
@@ -12465,6 +12568,7 @@ var ART_ORDER = [
   var PRESENCE = {
     state: 'online', activity: '홈 화면', appName: '',
     updatedAt: 0, ext: null, beat: null, started: false,
+    watch: null,                          /* v0.9.34: 유튜브 키즈 시청 시작·끝 — 부모님 폰에 'N분째'를 보여 준다 */
     battery: null, batteryAt: 0          /* v0.9.21: 배터리 잔량·충전 여부 */
   };
 
@@ -12501,6 +12605,11 @@ var ART_ORDER = [
             activity: String(ext.activity || '').slice(0, 40),
             at: at
           };
+          if (Number(ext.watchEndAt) > at && Number(ext.watchStartAt) > 0) {
+            PRESENCE.ext.watchStartAt = Number(ext.watchStartAt);
+            PRESENCE.ext.watchEndAt = Number(ext.watchEndAt);
+            PRESENCE.watch = { startedAt: Number(ext.watchStartAt), endsAt: Number(ext.watchEndAt) };
+          }
           PRESENCE.state = 'away';
           PRESENCE.activity = PRESENCE.ext.activity;
           PRESENCE.appName = PRESENCE.ext.name;
@@ -12514,7 +12623,8 @@ var ART_ORDER = [
     try {
       window.localStorage.setItem(PRESENCE_LS, JSON.stringify({
         state: PRESENCE.state, activity: PRESENCE.activity, appName: PRESENCE.appName,
-        updatedAt: PRESENCE.updatedAt, ext: PRESENCE.ext, battery: PRESENCE.battery
+        updatedAt: PRESENCE.updatedAt, ext: PRESENCE.ext, battery: PRESENCE.battery,
+        watch: PRESENCE.watch
       }));
     } catch (e) {}
   }
@@ -12565,16 +12675,29 @@ var ART_ORDER = [
     presenceSet(st, act, '');
   }
 
-  /* 외부 학습 앱·유튜브 키즈를 열었다 — 돌아올 때까지 '앱 이용 중' */
-  function presenceExternalApp(name, kind) {
+  /* 외부 학습 앱·유튜브 키즈를 열었다 — 돌아올 때까지 '앱 이용 중'
+     2026-12-09 · 유튜브 키즈(watch)는 시작·끝 시각을 함께 넘겨 부모님 폰이 'N분째 (M분 남음)'을
+     실시간으로 셀 수 있게 한다. */
+  function presenceExternalApp(name, kind, timing) {
     var label = String(name || '앱').slice(0, 30);
     var suffix = kind === 'learn' ? ' 학습 중' : (kind === 'watch' ? ' 시청 중' : ' 이용 중');
     PRESENCE.ext = { name: label, activity: label + suffix, at: Date.now() };
+    PRESENCE.watch = null;
+    if (kind === 'watch' && timing) {
+      var startAt = Number(timing.startedAt) || Date.now();
+      var endsAt = Number(timing.endsAt) || 0;
+      if (endsAt > startAt) {
+        PRESENCE.ext.watchStartAt = startAt;
+        PRESENCE.ext.watchEndAt = endsAt;
+        PRESENCE.watch = { startedAt: startAt, endsAt: endsAt };
+      }
+    }
     presenceSet('away', PRESENCE.ext.activity, label);
   }
 
   function presenceOnShow() {
     PRESENCE.ext = null;                      /* 외부 앱에서 돌아왔다 */
+    PRESENCE.watch = null;
     presenceSet('online', presenceBaseActivity(), '');
   }
 
@@ -12584,6 +12707,7 @@ var ART_ORDER = [
       presenceSet('away', PRESENCE.ext.activity, PRESENCE.ext.name);
     } else {
       PRESENCE.ext = null;
+      PRESENCE.watch = null;
       presenceSet('offline', '화면 꺼짐', '');
     }
     /* 화면이 가려진 뒤에도 이 한 번은 서버에 남겨야 부모님이 바로 안다 */
@@ -12596,7 +12720,7 @@ var ART_ORDER = [
   function presenceTick() {
     if (document.hidden) return;
     if (PRESENCE.ext) {
-      if (Date.now() - PRESENCE.ext.at > PRESENCE_AWAY_MAX) PRESENCE.ext = null;
+      if (Date.now() - PRESENCE.ext.at > PRESENCE_AWAY_MAX) { PRESENCE.ext = null; PRESENCE.watch = null; }
       else { presenceSet('away', PRESENCE.ext.activity, PRESENCE.ext.name); return; }
     }
     presenceSet('online', presenceBaseActivity(), '');
@@ -12620,6 +12744,13 @@ var ART_ORDER = [
       appName: PRESENCE.appName,
       updatedAt: new Date(PRESENCE.updatedAt || Date.now()).toISOString()
     };
+    /* 유튜브 키즈를 보는 동안: 시작·끝 시각을 함께 올려 부모님 폰이 'N분째'를 센다 */
+    if (PRESENCE.watch && PRESENCE.state === 'away') {
+      snap.watch = {
+        startedAt: new Date(Number(PRESENCE.watch.startedAt) || Date.now()).toISOString(),
+        endsAt: new Date(Number(PRESENCE.watch.endsAt) || Date.now()).toISOString()
+      };
+    }
     var battery = readBattery();
     if (battery) snap.battery = { level: battery.level, charging: battery.charging };
     /* v0.9.22: 태블릿에 깔린 앱 버전 — 부모님 폰 상태 카드에 '앱 v0.9.22'로 보인다 */
@@ -12648,8 +12779,8 @@ var ART_ORDER = [
   /* ── 외부 앱을 열기 '직전'에 '앱 이용 중'을 바로 알린다 (v0.9.21) ──
      launchApp 을 먼저 부르면 WebView 가 곧 백그라운드로 멈춰 서버 전송이 끝나지 못하고,
      75초 뒤 부모님 폰에 '⚫ 오프라인'으로 떨어졌다. 그래서 먼저 알리고 즉시 PATCH 한다. */
-  function presenceBeforeLaunch(name, kind) {
-    presenceExternalApp(name, kind);
+  function presenceBeforeLaunch(name, kind, timing) {
+    presenceExternalApp(name, kind, timing);
     try {
       if (window.ByeolFamily && typeof window.ByeolFamily.pushPresenceNow === 'function') {
         window.ByeolFamily.pushPresenceNow();
@@ -12660,6 +12791,7 @@ var ART_ORDER = [
   /* 앱을 열지 못했을 때(미설치 등) 방금 알린 '앱 이용 중'을 되돌린다 */
   function presenceLaunchFailed() {
     PRESENCE.ext = null;
+    PRESENCE.watch = null;
     presenceSet(document.hidden ? 'offline' : 'online', presenceBaseActivity(), '');
     try {
       if (window.ByeolFamily && typeof window.ByeolFamily.pushPresenceNow === 'function') {
@@ -12852,7 +12984,7 @@ var ART_ORDER = [
       if (typeof book.placed === 'number') state.placed = Math.min(CONFIG.stickerGoal, Math.max(0, Math.floor(book.placed)));
       if (book.lessons && typeof book.lessons === 'object') state.lessons = book.lessons;
       if (book.daily && typeof book.daily === 'object') {
-        state.daily = { date: String(book.daily.date || ''), count: Math.max(0, Math.floor(book.daily.count || 0)) };
+        state.daily = mergeDaily(book.daily);
       }
       if (Array.isArray(book.coupons)) state.coupons = book.coupons;
       if (Array.isArray(book.requests)) state.requests = book.requests;
@@ -13497,7 +13629,7 @@ var ART_ORDER = [
      - '다른 앱 위에 표시' 권한이 없어 앱이 창을 못 띄울 때만, 런처 화면 위에
        같은 안내를 직접 보여 준다(두 개가 겹치지 않게).
      ══════════════════════════════════════════════════════ */
-  var EYE = { last: '', nearTimer: null, near: false, perm: '', overlay: true, on: true, applied: null, savedAt: 0 };
+  var EYE = { last: '', nearTimer: null, nearCap: null, nearHoldUntil: 0, near: false, perm: '', overlay: true, on: true, applied: null, savedAt: 0 };
 
   /* 앱(EyeGuardService)이 상태를 알려 주는 다리 */
   window.YuminEye = {
@@ -13593,21 +13725,36 @@ var ART_ORDER = [
     try { eyeCardRender(); } catch (e) {}
   }
 
-  /* 거리가 확보되면 2초 뒤 저절로 사라진다 (앱 쪽 안내와 같은 규칙) */
+  /* 거리가 확보되면 2초 뒤 저절로 사라진다 (앱 쪽 안내와 같은 규칙)
+     2026-12-09 · 아무리 가까워도 12초가 지나면 감춘다 — 안내가 화면에 계속 붙어
+     아이가 '먹통'이라고 느끼지 않게. 카드는 터치를 막지 않으므로 아래 화면은 그대로 쓸 수 있다. */
+  var EYE_NEAR_MAX_MS = 12000;
   function eyeNearApply(show) {
     var el = $('eyeNear');
     if (!el) return;
     if (show) {
       if (EYE.nearTimer) { clearTimeout(EYE.nearTimer); EYE.nearTimer = null; }
       if (!el.hidden) return;
+      if (EYE.nearHoldUntil && Date.now() < EYE.nearHoldUntil) return;
       el.hidden = false;
       try { speak('너무 가까워요! 한 걸음 뒤로 물러나 볼까요?', 'ko-KR'); } catch (e) {}
+      if (EYE.nearCap) clearTimeout(EYE.nearCap);
+      EYE.nearCap = setTimeout(function () {
+        EYE.nearCap = null;
+        el.hidden = true;
+        /* 12초를 다 보여 준 뒤에는 한동안 다시 띄우지 않는다(아이가 안내에 갇히지 않게) */
+        EYE.nearHoldUntil = Date.now() + 20000;
+      }, EYE_NEAR_MAX_MS);
       return;
     }
+    EYE.nearHoldUntil = 0;
     if (el.hidden || EYE.nearTimer) return;
     EYE.nearTimer = setTimeout(function () {
       EYE.nearTimer = null;
-      if (!EYE.near) el.hidden = true;
+      if (!EYE.near) {
+        el.hidden = true;
+        if (EYE.nearCap) { clearTimeout(EYE.nearCap); EYE.nearCap = null; }
+      }
     }, 2000);
   }
 

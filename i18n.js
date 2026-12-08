@@ -221,7 +221,7 @@
 
       /* 부모님 폰 · 호출·칭찬 */
       'parent.call.habitTitle': '생활 미션 확인',
-      'parent.call.habitHint': '유민이가 <b>다 했어요</b>를 눌렀어요. 잘했으면 별 1개를 주세요. 승인하면 유민이 태블릿에 별과 오늘 미션 기록이 바로 반영돼요.',
+      'parent.call.habitHint': '유민이가 <b>다 했어요</b>를 눌렀어요. 확인해 주세요. 승인하면 태블릿의 오늘 미션 기록에 바로 들어가고, <b>오늘 생활 미션 다섯 개를 모두 하면 별 1개</b>가 들어가요.',
       'parent.call.cardTitle': '유민이 부르기',
       'parent.call.cardHint': '누르면 태블릿에 도래가 나타나고, <b>녹음해 둔 엄마·아빠 목소리</b>로 알려 줘요. 목소리가 없으면 다정한 목소리로 읽어 줘요.',
       'parent.call.meal': '밥 먹자',
@@ -550,7 +550,7 @@
 
       /* parent · call & praise */
       'parent.call.habitTitle': 'Daily mission check',
-      'parent.call.habitHint': 'Yumin pressed <b>All done</b>. Give one star if it was done well. Approving adds the star and today\u2019s mission record to the tablet right away.',
+      'parent.call.habitHint': 'Yumin pressed <b>All done</b>. Please check it. Approving adds it to today\u2019s missions on the tablet, and <b>all five daily missions earn one star</b>.',
       'parent.call.cardTitle': 'Call Yumin',
       'parent.call.cardHint': 'Dorae appears on the tablet and speaks with the <b>recorded voice of Mom or Dad</b>. Without a recording, a warm voice reads it.',
       'parent.call.meal': 'Meal time',

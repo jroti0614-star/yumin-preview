@@ -1,11 +1,11 @@
 {
-  "versionCode": 52,
-  "versionName": "0.9.38",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.38-debug.apk",
-  "sha256": "e1d6bd6238302fc1c2ce6de81c053654eab07595c5cbee4f4ba89abe93f70d18",
-  "sizeBytes": 29622302,
-  "publishedAt": "2026-12-09T09:39:47+09:00",
-  "notes": "정준영 님이 그려 주신 3D 아이콘 90종을 앱 전체에 넣었습니다. 홈 학습 타일(한글·수학·언어·도서관)과 아래 탭(홈·차고·별 지도·소원 쿠폰), 차고 단계(차체·대원), 별 지도·소원 쿠폰·생활 미션의 그림이 새 아이콘으로 바뀌었습니다. 아침·낮·저녁·밤 시계 위젯 그림도 3D 아이콘이라 ☀ 글자가 깨지지 않습니다. · versionCode 52 / versionName 0.9.38 (웹 20261209-05)",
+  "versionCode": 53,
+  "versionName": "0.9.39",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.39-debug.apk",
+  "sha256": "2002b3c7f0230eef577b7f757b429ab494bea885353bb6599d722410031a9e48",
+  "sizeBytes": 38966338,
+  "publishedAt": "2026-12-09T12:12:23+09:00",
+  "notes": "차고 그림을 2배 해상도(차체 2000×1148)로 다시 그려 13인치 태블릿에서도 깨지지 않게 했습니다. 흰 차체 지붕·트렁크 윗선의 파란 잔선과 계단형 테두리를 없앴습니다. 폰 세로는 단계 한 줄·무대 카드·5×2 큰 색 팔레트·3열 카드·아래 고정 '이전/다음', 태블릿 가로는 왼쪽 무대+색 팔레트·오른쪽 단계 카드 2열로 바꿨습니다. 색 칸의 RGB 고르개 대신 '무지개색' 도장을 넣었고, 바퀴 단계에서는 휠 모양은 카드에서, 색은 5×2 팔레트에서 허브·림에만 칠합니다(기본 은색). 11차종 바퀴 위치를 차체 휠 아치에 맞춰 다시 잡았습니다. 업데이트 뒤 재부팅 과정에서 화면이 뜬 뒤 몇 초 멈추던 문제를 고쳤고(새 웹은 다음 실행 때 반영), 눈 보호는 학습·보상 앱이 앞에 있을 때만 재도록 해 재부팅·첫 화면에서 카메라가 켜지지 않습니다. · versionCode 53 / versionName 0.9.39 (웹 20261209-07)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.38-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.39-debug.apk"
 }

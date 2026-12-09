@@ -59,6 +59,18 @@
 `build.py`는 같은 `EMOJI_3D` 표로 `assets/3d/emoji-3d.js` · `emoji-3d.css`도 만듭니다.
 별도 페이지에 공용 두 줄을 넣을 때는 `python3 work/byeol2/apply_pages_3d.py <폴더>`를 씁니다.
 
+## 3D PNG 아이콘팩 (2026-12-09)
+
+정준영 님이 그려 준 3D 클레이 아이콘 90개를 `assets/icons-3d/` 에 넣고 화면 아이콘 자리를 바꿨습니다.
+전체 목록·쓰는 곳은 [`assets/icons-3d/README.md`](assets/icons-3d/README.md).
+
+- HTML: `<span data-ico3d="star" aria-hidden="true"></span>` — 화면이 열릴 때 그림이 채워집니다.
+- JS: `ico3d('star')` 는 `<img class="ico3d">` 문자열, `ico3dEl('star')` 는 이미지 요소를 돌려줍니다.
+- 이모지 자동 치환: `index.html` 의 `BYEOL_EMOJI_3D` 표에 있는 이모지는 3D 이모지 변환기가 같은 그림으로 바꿉니다.
+- 새 화면을 만들 때는 이모지 대신 `ico3d` 를 쓰고, 팩에 없는 그림이 필요하면 `assets/icons-3d/README.md` 끝의
+  ‘없어서 남긴 자리’ 목록에 적어 정준영 님께 요청합니다.
+- 학습 화면(유민이 공간)의 낱말 그림과 앱 로고·도래·차고 차체는 이 팩으로 바꾸지 않습니다.
+
 ## 앱 업데이트(OTA) 파일
 
 - `version.json` — 안드로이드 앱의 `checkForUpdate()` 가 읽는 최신 버전 정보.

@@ -1,11 +1,11 @@
 {
-  "versionCode": 54,
-  "versionName": "0.9.40",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.40-debug.apk",
-  "sha256": "4fce167b5e53c305d53b53a93acaba2de589e5c28a8b66e65440b0deed492f0d",
-  "sizeBytes": 39465943,
-  "publishedAt": "2026-12-09T13:25:12+09:00",
-  "notes": "차고 '배경' 단계 카드의 그림이 카드 위쪽에 띠처럼 붙어 아래가 비어 보이던 것을 고쳤습니다. 배경 그림이 카드 상자를 꽉 채우게(cover) 해 폰 세로·태블릿 가로 모두 다른 단계 카드와 같은 비율로 보입니다. · versionCode 54 / versionName 0.9.40 (웹 20261209-09)",
+  "versionCode": 55,
+  "versionName": "0.9.41",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.41-debug.apk",
+  "sha256": "52430ad4aa979e885ca81c7b3246b0d7ec319a66b40a3bd758f810226d1f8870",
+  "sizeBytes": 39466367,
+  "publishedAt": "2026-12-09T22:27:23+09:00",
+  "notes": "눈 보호가 학습·보상 앱에 2분 넘게 머물면 멈추던 문제를 고쳤습니다. 지금 열려 있는 앱을 최근 6시간의 화면 열림/닫힘으로 정확히 찾고, 눈 보호가 쉬는 이유(사용 정보 접근 꺼짐·별별탐험대 화면·다른 앱 패키지)를 보호자 화면 '최근' 줄에 보여 줍니다. · versionCode 55 / versionName 0.9.41",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.40-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.41-debug.apk"
 }

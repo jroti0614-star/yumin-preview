@@ -688,9 +688,9 @@
         border-radius:clamp(18px,1.8vw,26px);padding:clamp(6px,.9vh,10px) 5px clamp(5px,.75vh,9px);gap:3px;justify-content:flex-start;touch-action:pan-x;scroll-snap-align:center;
         border-width:2px;box-shadow:0 2px 6px #3b4a6b0d}
       .v2-fs-dock .v2-part-card.on{border-color:#8b6bf8;background:#fbf9ff;box-shadow:0 0 0 3px #a78bfa35,0 10px 22px #7d5cf030}
-      .v2-fs-dock .v2-pc-img{position:relative;height:auto;flex:1 1 auto;min-height:0;width:100%;padding:2px;overflow:hidden;border-radius:12px}
-      .v2-fs-dock .v2-pc-img img{max-height:100%;max-width:100%;height:auto}
-      .v2-fs-dock .v2-pc-img img.v2-thumb-contain,.v2-fs-dock .v2-pc-img img.v2-thumb-crew{height:auto;width:100%;max-height:100%;object-fit:contain}
+      .v2-fs-dock .v2-pc-img{position:relative;height:auto;flex:1 1 0;min-height:0;width:100%;padding:2px;overflow:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center}
+      .v2-fs-dock .v2-pc-img img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);max-height:none;max-width:none;object-fit:contain}
+      .v2-fs-dock .v2-pc-img img.v2-thumb-contain,.v2-fs-dock .v2-pc-img img.v2-thumb-crew{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);max-height:none;object-fit:contain}
       /* 2026-12-09 · 배경 카드: img 에 width/height:auto 를 주면 고유 비율 높이로만 그려져
          (327×188 vs 상자 327×304) 위쪽에 띠처럼 붙고 아래가 비어 보인다 → 상자를 꽉 채우고 cover 로 자른다. */
       .v2-fs-dock .v2-pc-img img.v2-thumb-cover{position:absolute;left:2px;top:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:cover;object-position:center 58%;border-radius:9px}
@@ -770,7 +770,7 @@
         .v2-dock-tray{grid-area:tray;display:block;overflow-y:auto;overflow-x:hidden;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
         .v2-fs-dock .v2-part-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0;padding:0}
         .v2-fs-dock .v2-part-list.is-short,.v2-fs-dock .v2-part-list.is-note{width:auto;justify-content:stretch}
-        .v2-fs-dock .v2-part-card{width:auto;aspect-ratio:1 / 1;border-radius:18px;padding:7px 5px 6px;touch-action:pan-y}
+        .v2-fs-dock .v2-part-card{width:100%;aspect-ratio:1 / 1;border-radius:18px;padding:7px 5px 6px;touch-action:pan-y}
         .v2-fs-dock .v2-part-card b{font-size:clamp(11px,1.05vw,14px)}
         .v2-dock-prev{grid-area:prev;width:60px;flex-direction:row;min-height:56px;border-radius:18px;padding:0}
         .v2-dock-prev b{display:none}
@@ -902,9 +902,9 @@
         .v2-step-ico{font-size:17px}
 
         /* 무대 카드 + 그 아래 색 팔레트 카드 */
-        .v2-fs-stage{display:flex;flex-direction:column;gap:7px;flex:1 1 auto;min-height:0;
+        .v2-fs-stage{display:flex;flex-direction:column;justify-content:center;gap:7px;flex:1 1 auto;min-height:0;
           margin:4px 9px 0;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
-        .v2-fs-stage > .v2-stage{position:relative;inset:auto;flex:1 1 auto;width:100%;height:auto;min-height:0;
+        .v2-fs-stage > .v2-stage{position:relative;inset:auto;flex:0 1 auto;width:100%;height:auto;aspect-ratio:1377 / 724;max-height:100%;min-height:0;
           border-radius:20px;overflow:hidden;background:#dbe6f7;
           box-shadow:0 10px 24px #2d447022,inset 0 0 0 1px #ffffffb0}
         .v2-fs-palette{position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;
@@ -914,15 +914,15 @@
         .v2-pal{justify-self:center;width:52px;height:52px}
 
         /* 아래 파츠: 3열 카드 + 고정 바(이전 · 다음) */
-        .v2-fs-dock{display:grid;grid-template-columns:auto 1fr;
+        .v2-fs-dock{display:grid;grid-template-columns:auto 1fr;grid-template-rows:minmax(0,1fr) auto;
           grid-template-areas:"tray tray" "prev next";gap:8px;
           margin:7px 9px calc(8px + env(safe-area-inset-bottom,0px));padding:9px;
-          border-radius:22px;max-height:45vh;overflow:hidden}
+          border-radius:22px;height:44vh;max-height:44vh;overflow:hidden}
         .v2-dock-tray{grid-area:tray;display:block;overflow-y:auto;overflow-x:hidden;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
         .v2-fs-dock .v2-part-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
           gap:8px;margin:0;padding:0}
         .v2-fs-dock .v2-part-list.is-short,.v2-fs-dock .v2-part-list.is-note{width:auto;justify-content:stretch}
-        .v2-fs-dock .v2-part-card{width:auto;aspect-ratio:1 / 1;border-radius:16px;padding:6px 4px 5px;touch-action:pan-y}
+        .v2-fs-dock .v2-part-card{width:100%;aspect-ratio:1 / 1;border-radius:16px;padding:6px 4px 5px;touch-action:pan-y}
         .v2-fs-dock .v2-part-card b{font-size:11.5px}
         .v2-fs-dock .v2-swatch i{width:46px;height:46px}
         .v2-dock-prev{grid-area:prev;width:96px;flex-direction:row;gap:6px;

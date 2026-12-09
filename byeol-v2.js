@@ -767,10 +767,10 @@
           grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head head" "tray tray" "prev next";
           gap:9px;padding:12px;border-radius:24px;max-height:none;overflow:hidden}
         .v2-fs-dockhead{grid-area:head}
-        .v2-dock-tray{grid-area:tray;display:block;overflow-y:auto;overflow-x:hidden;min-height:0}
+        .v2-dock-tray{grid-area:tray;display:block;overflow-y:auto;overflow-x:hidden;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
         .v2-fs-dock .v2-part-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0;padding:0}
         .v2-fs-dock .v2-part-list.is-short,.v2-fs-dock .v2-part-list.is-note{width:auto;justify-content:stretch}
-        .v2-fs-dock .v2-part-card{width:auto;aspect-ratio:1 / 1;border-radius:18px;padding:7px 5px 6px}
+        .v2-fs-dock .v2-part-card{width:auto;aspect-ratio:1 / 1;border-radius:18px;padding:7px 5px 6px;touch-action:pan-y}
         .v2-fs-dock .v2-part-card b{font-size:clamp(11px,1.05vw,14px)}
         .v2-dock-prev{grid-area:prev;width:60px;flex-direction:row;min-height:56px;border-radius:18px;padding:0}
         .v2-dock-prev b{display:none}
@@ -918,11 +918,11 @@
           grid-template-areas:"tray tray" "prev next";gap:8px;
           margin:7px 9px calc(8px + env(safe-area-inset-bottom,0px));padding:9px;
           border-radius:22px;max-height:45vh;overflow:hidden}
-        .v2-dock-tray{grid-area:tray;display:block;overflow-y:auto;overflow-x:hidden;min-height:0}
+        .v2-dock-tray{grid-area:tray;display:block;overflow-y:auto;overflow-x:hidden;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
         .v2-fs-dock .v2-part-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
           gap:8px;margin:0;padding:0}
         .v2-fs-dock .v2-part-list.is-short,.v2-fs-dock .v2-part-list.is-note{width:auto;justify-content:stretch}
-        .v2-fs-dock .v2-part-card{width:auto;aspect-ratio:1 / 1;border-radius:16px;padding:6px 4px 5px}
+        .v2-fs-dock .v2-part-card{width:auto;aspect-ratio:1 / 1;border-radius:16px;padding:6px 4px 5px;touch-action:pan-y}
         .v2-fs-dock .v2-part-card b{font-size:11.5px}
         .v2-fs-dock .v2-swatch i{width:46px;height:46px}
         .v2-dock-prev{grid-area:prev;width:96px;flex-direction:row;gap:6px;
@@ -2429,8 +2429,28 @@
       list.addEventListener('pointerdown', function (e) {
         var card = e.target.closest('.v2-part-card');
         if (!card) return;
-        /* 풀스크린 독은 옆으로 밀어 넘기는 스크롤이 살아 있어야 해서 기본 동작을 막지 않는다 */
-        if (!card.closest('.v2-dock-tray')) e.preventDefault();
+        /* 2026-12-10 · 풀스크린 차고 트레이는 세로 스크롤이 우선 — 드래그 고스트를 띄우지 않고 탭일 때만 장착 */
+        if (card.closest('.v2-dock-tray')) {
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          var x0 = e.clientX, y0 = e.clientY, pid = e.pointerId;
+          var tp = card.getAttribute('data-type'), val = card.getAttribute('data-value');
+          var done = false;
+          function clean() {
+            document.removeEventListener('pointerup', onUp);
+            document.removeEventListener('pointercancel', clean);
+          }
+          function onUp(ev) {
+            if (done || (pid !== undefined && ev.pointerId !== pid)) return;
+            done = true; clean();
+            if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) <= 12) {
+              attachPart(tp, val);
+            }
+          }
+          document.addEventListener('pointerup', onUp);
+          document.addEventListener('pointercancel', clean);
+          return;
+        }
+        e.preventDefault();
         startPointer(e, { type: card.getAttribute('data-type'), value: card.getAttribute('data-value'), el: null });
       });
       list.addEventListener('click', function (e) {

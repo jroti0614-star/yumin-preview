@@ -1,11 +1,11 @@
 {
-  "versionCode": 51,
-  "versionName": "0.9.37",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.37-debug.apk",
-  "sha256": "37d69655b832ef11a90ca6512f2bdad9f6d78af02b6c4264740dad31c5f15f1a",
-  "sizeBytes": 23582015,
-  "publishedAt": "2026-12-09T09:17:48+09:00",
-  "notes": "상단 '별별 탐험대' 로고를 누르면 어느 탭에서든 홈으로 돌아갑니다. 차고의 특공 밴은 운전석 창문이 맑아져 대원(도래)이 창문 안에서 또렷하게 보입니다. 휴대폰·세로 화면에서도 도래가 화면 맨 아래가 아니라 인사말·시계 바로 아래에서 걸어 다닙니다. · versionCode 51 / versionName 0.9.37 (웹 20261209-04)",
+  "versionCode": 52,
+  "versionName": "0.9.38",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.38-debug.apk",
+  "sha256": "e1d6bd6238302fc1c2ce6de81c053654eab07595c5cbee4f4ba89abe93f70d18",
+  "sizeBytes": 29622302,
+  "publishedAt": "2026-12-09T09:39:47+09:00",
+  "notes": "정준영 님이 그려 주신 3D 아이콘 90종을 앱 전체에 넣었습니다. 홈 학습 타일(한글·수학·언어·도서관)과 아래 탭(홈·차고·별 지도·소원 쿠폰), 차고 단계(차체·대원), 별 지도·소원 쿠폰·생활 미션의 그림이 새 아이콘으로 바뀌었습니다. 아침·낮·저녁·밤 시계 위젯 그림도 3D 아이콘이라 ☀ 글자가 깨지지 않습니다. · versionCode 52 / versionName 0.9.38 (웹 20261209-05)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.37-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.38-debug.apk"
 }

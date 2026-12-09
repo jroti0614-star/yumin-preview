@@ -32,8 +32,8 @@
   var BONUS = [
     { key: 'badge:brush',    type: 'badge',  emoji: '🪥', label: '양치 대장 배지' },
     { key: 'badge:hand',     type: 'badge',  emoji: '🧼', label: '손 씻기 요정 배지' },
-    { key: 'badge:tidy',     type: 'badge',  emoji: '🧺', label: '정리왕 배지' },
-    { key: 'badge:blanket',  type: 'badge',  emoji: '🛏️', label: '이불 정리사 배지' },
+    { key: 'badge:tidy',     type: 'badge',  emoji: '🧺', icon3d: 'blocks', label: '정리왕 배지' },
+    { key: 'badge:blanket',  type: 'badge',  emoji: '🛏️', icon3d: 'bed', label: '이불 정리사 배지' },
     { key: 'badge:clothes',  type: 'badge',  emoji: '👕', label: '옷 정리 달인 배지' },
     { key: 'figure:dorae-gold', type: 'figure', emoji: '🐕', label: '황금 도래 피규어' },
     { key: 'figure:night-star', type: 'figure', emoji: '🌌', label: '밤하늘 별 수집가' },
@@ -44,22 +44,22 @@
   var LIFE = [
     { id: 'brush',   emoji: '🪥', name: '양치 대장',    seconds: 120, cheer: '치카치카! 위아래로 반짝반짝 닦아 봐요!' },
     { id: 'hand',    emoji: '🧼', name: '손 씻기 요정', seconds: 60,  cheer: '비누로 보글보글! 손가락 사이까지 씻어요!' },
-    { id: 'tidy',    emoji: '🧺', name: '장난감 정리',  seconds: 180, cheer: '장난감을 제자리에 쏙쏙! 같이 정리해요!' },
-    { id: 'blanket', emoji: '🛏️', name: '이불 정리',   seconds: 90,  cheer: '이불을 반듯하게 펴 볼까요? 쫙!' },
+    { id: 'tidy',    emoji: '🧺', icon3d: 'blocks', name: '장난감 정리',  seconds: 180, cheer: '장난감을 제자리에 쏙쏙! 같이 정리해요!' },
+    { id: 'blanket', emoji: '🛏️', icon3d: 'bed', name: '이불 정리',   seconds: 90,  cheer: '이불을 반듯하게 펴 볼까요? 쫙!' },
     { id: 'clothes', emoji: '👕', name: '옷 정리',      seconds: 120, cheer: '옷을 가지런히 개어서 서랍에 넣어요!' }
   ];
   var LIFE_BY_ID = {};
   LIFE.forEach(function (m) { LIFE_BY_ID[m.id] = m; });
 
   var DAILY = [
-    { id: 'learn', icon: '📚', label: '오늘 학습 1강 마치기', goal: 1 },
+    { id: 'learn', icon: '📚', icon3d: 'books', label: '오늘 학습 1강 마치기', goal: 1 },
     { id: 'life',  icon: '🪥', label: '생활 출동 미션 1번 하기', goal: 1 },
-    { id: 'pet',   icon: '🐾', label: '도래 쓰다듬기 5번', goal: 5 }
+    { id: 'pet',   icon: '🐾', icon3d: 'paw', label: '도래 쓰다듬기 5번', goal: 5 }
   ];
   var WEEKLY = [
-    { id: 'learn', icon: '📖', label: '이번 주 학습 5강', goal: 5 },
-    { id: 'life',  icon: '🧹', label: '이번 주 생활 미션 5번', goal: 5 },
-    { id: 'star',  icon: '⭐', label: '이번 주 별 8개 모으기', goal: 8 }
+    { id: 'learn', icon: '📖', icon3d: 'books', label: '이번 주 학습 5강', goal: 5 },
+    { id: 'life',  icon: '🧹', icon3d: 'broom', label: '이번 주 생활 미션 5번', goal: 5 },
+    { id: 'star',  icon: '⭐', icon3d: 'star', label: '이번 주 별 8개 모으기', goal: 8 }
   ];
 
   var NEED_KEYS = ['learn', 'board', 'life', 'pet', 'star', 'capsule'];
@@ -86,6 +86,11 @@
     });
   }
   function num(x, d) { var n = Number(x); return isFinite(n) ? n : d; }
+  /* 2026-12-09 · 정준영 님 3D PNG 아이콘팩(assets/icons-3d)에 같은 그림이 있으면 그 그림을 쓴다 */
+  function ico3d(key, emoji, cls) {
+    if (key && window.ico3d) { var html = window.ico3d(key, cls); if (html) return html; }
+    return emoji;
+  }
 
   /* ── 레벨 ─────────────────────────────────────────── */
   function levelInfo() {
@@ -304,7 +309,7 @@
   function missionRow(m) {
     var pct = Math.round(m.n / m.goal * 100);
     return '<div class="bk-m' + (m.done ? ' is-done' : '') + '">'
-      + '<span class="bk-m-ico" aria-hidden="true">' + m.icon + '</span>'
+      + '<span class="bk-m-ico" aria-hidden="true">' + ico3d(m.icon3d, m.icon) + '</span>'
       + '<div class="bk-m-body"><b>' + esc(m.label) + '</b>'
       + '<div class="bk-m-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div></div>'
       + '<span class="bk-m-count">' + m.n + ' / ' + m.goal + '</span>'
@@ -407,7 +412,7 @@
       var stillLifeLeft = LIFE.length - lifeDone;
       box.innerHTML = head
         + '<div class="bk-run" data-run="' + m.id + '">'
-        + '<div class="bk-run-top"><span class="bk-run-emoji" aria-hidden="true">' + m.emoji + '</span>'
+        + '<div class="bk-run-top"><span class="bk-run-emoji" aria-hidden="true">' + ico3d(m.icon3d, m.emoji) + '</span>'
         + '<div class="bk-run-copy"><b>' + esc(m.name) + '</b><small>도래: “' + esc(run.finished ? '우와! 다 했어요! [다 했어요]를 눌러요!' : m.cheer) + '”</small></div></div>'
         + '<div class="bk-timer" id="bkTimer">' + fmtLeft(leftMs()) + '</div>'
         + '<div class="bk-tbar" aria-hidden="true"><i id="bkTbar" style="width:' + barPct() + '%"></i></div>'
@@ -423,7 +428,7 @@
     box.innerHTML = head + '<div class="bk-lifegrid">' + LIFE.map(function (m) {
       var n = Math.max(0, num(b.life.counts[m.id], 0));
       return '<div class="bk-life-card">'
-        + '<span class="bk-life-emoji" aria-hidden="true">' + m.emoji + '</span>'
+        + '<span class="bk-life-emoji" aria-hidden="true">' + ico3d(m.icon3d, m.emoji) + '</span>'
         + '<b>' + esc(m.name) + '</b>'
         + '<small>' + Math.round(m.seconds / 60 * 10) / 10 + '분' + (n ? ' · 오늘 ' + n + '번' : '')
         + (pendingHabit(m.id) ? ' · 확인 대기' : '') + '</small>'
@@ -634,7 +639,7 @@
       var src = (g && g.thumb) ? g.thumb(pick.type, pick.id) : '';
       img = '<img src="' + esc(src) + '" alt="" draggable="false">';
     } else {
-      img = '<span class="bk-cap-emoji" aria-hidden="true">' + (pick.emoji || '🎀') + '</span>';
+      img = '<span class="bk-cap-emoji" aria-hidden="true">' + ico3d(pick.icon3d, (pick.emoji || '🎀')) + '</span>';
     }
     return '<div class="bk-cap-card">' + img
       + '<b>' + esc(pick.label) + '</b>'
@@ -738,7 +743,7 @@
       var src = (g && g.thumb) ? g.thumb(it.type, it.id) : '';
       img = '<img src="' + esc(src) + '" alt="" draggable="false"' + (it.owned ? '' : ' class="is-sil"') + '>';
     } else {
-      img = '<span class="bk-bc-emoji' + (it.owned ? '' : ' is-sil') + '" aria-hidden="true">' + (it.emoji || '🎀') + '</span>';
+      img = '<span class="bk-bc-emoji' + (it.owned ? '' : ' is-sil') + '" aria-hidden="true">' + ico3d(it.icon3d, (it.emoji || '🎀')) + '</span>';
     }
     var tag = it.owned ? '획득' : (locked ? '🔒 Lv.' + it.unlockLevel : '아직');
     return '<button type="button" class="bk-bc' + (it.owned ? ' is-owned' : '') + (locked ? ' is-lv' : '') + '"'

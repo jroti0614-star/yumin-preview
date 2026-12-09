@@ -654,6 +654,8 @@
       .v2-step-no{display:grid;place-items:center;flex:0 0 auto;width:clamp(30px,4.4vh,40px);height:clamp(30px,4.4vh,40px);border-radius:50%;
         background:#eceffb;color:#7683ab;font-style:normal;font-size:clamp(13px,1.65vh,17px);font-weight:900;font-family:var(--display)}
       .v2-step-ico{font-size:clamp(19px,3vh,26px);line-height:1}
+      /* 2026-12-09 · 단계 알약의 3D PNG 아이콘은 글자보다 조금 크게(숫자 원과 같은 높이) */
+      .v2-step-ico .ico3d{width:22px;height:22px;vertical-align:middle}
       .v2-step.on{border-color:#8b6bf8;background:#fff;color:#4634bd;box-shadow:0 0 0 3px #a78bfa30,0 8px 20px #7c5cf02e}
       .v2-step.on .v2-step-no{background:linear-gradient(140deg,#8b6bf8,#6b3fe8);color:#fff;box-shadow:0 2px 6px #6b3fe84d}
       .v2-step.is-done{border-color:#e2dcff;background:#fbf9ff;color:#6a5ab8}
@@ -1893,10 +1895,10 @@
      2026-12-08 · 색상은 차체 단계의 쇼룸 색 팔레트로, 경광등은 지붕 장비와 한 칸(장비)로 합쳤다.
      차고 탭은 완성된 차를 보여 주고, [🎨 차고 꾸미기]를 누르면 이 풀스크린 창이 열린다. */
   var STEP_DEFS = [
-    { tab: 'frame',     key: 'kid.garage.catFrame',  ko: '차체', icon: '🚗' },
+    { tab: 'frame',     key: 'kid.garage.catFrame',  ko: '차체', icon: '🚗', icon3d: 'car' },
     { tab: 'wheels',    key: 'kid.garage.catWheels', ko: '바퀴', icon: '🛞' },
     { tab: 'accessory', key: 'kid.garage.catGear',   ko: '장비', icon: '🧰' },
-    { tab: 'crew',      key: 'kid.garage.catCrew',   ko: '대원', icon: '🐶' },
+    { tab: 'crew',      key: 'kid.garage.catCrew',   ko: '대원', icon: '🐶', icon3d: 'puppy' },
     { tab: 'scene',     key: 'kid.garage.catScene',  ko: '배경', icon: '🖼️' }
   ];
   function stepIndex() {
@@ -1922,7 +1924,7 @@
           + ' data-step="' + i + '" role="tab" aria-selected="' + (i === cur ? 'true' : 'false') + '"'
           + ' aria-label="' + (i + 1) + ' ' + esc(name) + '">'
           + '<i class="v2-step-no">' + (i + 1) + '</i>'
-          + '<span class="v2-step-ico" aria-hidden="true">' + st.icon + '</span>'
+          + '<span class="v2-step-ico" aria-hidden="true">' + ((st.icon3d && window.ico3d) ? window.ico3d(st.icon3d) : st.icon) + '</span>'
           + '<b>' + esc(name) + '</b></button>';
       }).join('');
       requestAnimationFrame(function () { centerStepPill(); centerDockCard(); });

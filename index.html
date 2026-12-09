@@ -343,7 +343,7 @@ h1,h2,h3,p{margin:0}
   -webkit-tap-highlight-color:transparent;
   transition:color .15s ease;
 }
-.tab span{font-size:19px;line-height:1;opacity:.72;transition:opacity .15s ease}
+.tab span{font-size:19px;line-height:1;opacity:.85;transition:opacity .15s ease}
 .tab span .emoji-3d{filter:none}
 .tab b{font-family:var(--display);font-size:11.5px;font-weight:400;white-space:nowrap}
 .tab.on{color:var(--purple)}
@@ -1364,6 +1364,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 /* 소원 쿠폰 티켓 아이콘 (최종) */
 .cp-tickets{display:flex;gap:4px;align-items:center;margin-top:3px}
 .cp-tickets i{display:block;width:20px;height:20px;font-style:normal;opacity:.35;line-height:0}
+.cp-tickets i .ico3d{width:20px;height:20px;vertical-align:top}
 .cp-tickets i.on{opacity:1}
 .cp-tickets i svg{width:20px;height:20px;display:block}
 .shop-head strong b{font-family:var(--display);font-size:19px;font-weight:400;color:#c23b74}
@@ -1414,6 +1415,22 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   vertical-align:middle;
 }
 .star-pill .emoji-3d{width:16px;height:16px}
+
+/* ── 2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d)
+   이모지 자리에 <img class="ico3d"> 를 넣는다. 크기는 그 자리의 글자 크기(1em)를 따라가고,
+   타일·탭처럼 상자가 정해진 곳만 아래에서 조금 크게 잡는다. ── */
+.ico3d{
+  display:inline-block;width:1.15em;height:1.15em;
+  vertical-align:-.21em;object-fit:contain;
+  -webkit-user-select:none;user-select:none;pointer-events:none;
+  filter:drop-shadow(0 1px 1.5px rgba(24,20,50,.14));
+}
+.tab span .ico3d{width:26px;height:26px;vertical-align:middle;filter:none}
+.star-pill .ico3d{width:16px;height:16px;vertical-align:middle}
+.top-adult .ico3d{width:15px;height:15px;vertical-align:middle;margin-right:2px}
+#launchGrid .lt-icon .ico3d{width:56px;height:56px;vertical-align:middle}
+.hw-art .ico3d{width:72%;height:72%;vertical-align:middle}
+.gift-emoji .ico3d,.hr-ico .ico3d,.reward-emoji .ico3d,.rw-emoji .ico3d,.ob-emoji .ico3d{vertical-align:middle}
 
 /* ── 홈 런처 · 태블릿 대시보드 ─────────────────────── */
 .home-dash{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
@@ -2522,6 +2539,188 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 </style>
 <script src="sync.js?v=20261209-04"></script>
 <script src="i18n.js?v=20261209-04"></script>
+<script id="byeol-icons-3d">
+/* ══════════════════════════════════════════════════════════════
+   2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
+   ────────────────────────────────────────────────────────────────
+   · ico3d('star')            → <img class="ico3d" src="...07_star_gold.png"> 문자열
+   · ico3d('star', 'big')     → 클래스를 더한다
+   · <span data-ico3d="home"> → 화면이 열릴 때 그 자리에 그림을 채운다
+   · BYEOL_EMOJI_3D           → 이모지 한 글자를 같은 그림으로 바꾸는 표
+                                (index.html 의 3D 이모지 변환기가 이 표를 읽는다)
+   전체 목록과 쓰는 곳은 assets/icons-3d/README.md 에 있다.
+   새 그림이 필요하면 준영 님께 요청한다(없는 자리는 기존 그림 그대로 둔다).
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var BASE = 'assets/icons-3d/';
+  var ICONS = {
+    /* 01 런처·학습 */
+    hangul: '01_launcher_main/01_pencil_hangul.png',
+    math: '01_launcher_main/02_numbers_123.png',
+    english: '01_launcher_main/03_letters_abc.png',
+    books: '01_launcher_main/04_books_library.png',
+    video: '01_launcher_main/05_clapper_video.png',
+    car: '01_launcher_main/06_police_car.png',
+    star: '01_launcher_main/07_star_gold.png',
+    ticket: '01_launcher_main/08_coupon_ticket.png',
+    gift: '01_launcher_main/09_gift_treasure.png',
+    /* 02 홈·미션 */
+    home: '02_home_missions/10_home_house.png',
+    lock: '02_home_missions/11_lock_parent.png',
+    mission: '02_home_missions/12_target_mission.png',
+    weekly: '02_home_missions/13_rainbow_weekly.png',
+    paw: '02_home_missions/14_paw_pet.png',
+    icecream: '02_home_missions/15_icecream_snack.png',
+    dice: '02_home_missions/16_dice_boardgame.png',
+    ferris: '02_home_missions/17_ferris_wheel.png',
+    art: '02_home_missions/18_palette_art.png',
+    /* 03 자연·날씨 */
+    sun: '03_nature_weather/19_sun_smile.png',
+    cloudsun: '03_nature_weather/20_cloud_sun.png',
+    rain: '03_nature_weather/21_rain_cloud.png',
+    snow: '03_nature_weather/22_snowflake.png',
+    moon: '03_nature_weather/23_moon_star.png',
+    lightning: '03_nature_weather/24_lightning.png',
+    campfire: '03_nature_weather/25_campfire.png',
+    tree: '03_nature_weather/26_tree_nature.png',
+    flower: '03_nature_weather/27_flower.png',
+    /* 04 동물·우주 */
+    puppy: '04_animals_space/28_puppy.png',
+    kitty: '04_animals_space/29_kitty.png',
+    bunny: '04_animals_space/30_bunny.png',
+    teddy: '04_animals_space/31_teddy_bear.png',
+    dino: '04_animals_space/32_baby_dino.png',
+    butterfly: '04_animals_space/33_butterfly.png',
+    fish: '04_animals_space/34_clownfish.png',
+    rocket: '04_animals_space/35_rocket_space.png',
+    robot: '04_animals_space/36_robot_toy.png',
+    /* 05 탈것·기기 */
+    airplane: '05_transport_devices/37_airplane.png',
+    train: '05_transport_devices/38_train.png',
+    boat: '05_transport_devices/39_sailboat.png',
+    bike: '05_transport_devices/40_bicycle.png',
+    compass: '05_transport_devices/41_compass.png',
+    map: '05_transport_devices/42_treasure_map.png',
+    tablet: '05_transport_devices/43_tablet.png',
+    headphones: '05_transport_devices/44_headphones.png',
+    camera: '05_transport_devices/45_camera.png',
+    /* 06 놀이·음악·시간 */
+    soccer: '06_play_music_time/46_soccer_ball.png',
+    basketball: '06_play_music_time/47_basketball.png',
+    trophy: '06_play_music_time/48_trophy.png',
+    gamepad: '06_play_music_time/49_gamepad.png',
+    music: '06_play_music_time/50_music_note.png',
+    mic: '06_play_music_time/51_microphone.png',
+    speaker: '06_play_music_time/52_speaker.png',
+    bell: '06_play_music_time/53_bell.png',
+    hourglass: '06_play_music_time/54_hourglass.png',
+    /* 07 생활 도구 */
+    scissors: '07_daily_tools/55_scissors.png',
+    broom: '07_daily_tools/56_broom.png',
+    firstaid: '07_daily_tools/57_first_aid.png',
+    bed: '07_daily_tools/58_bed_sleep.png',
+    bath: '07_daily_tools/59_bathtub_duck.png',
+    search: '07_daily_tools/60_magnifying_glass.png',
+    gear: '07_daily_tools/61_gear_settings.png',
+    heart: '07_daily_tools/62_heart.png',
+    flag: '07_daily_tools/63_finish_flag.png',
+    /* 08 소원·간식 */
+    pizza: '08_wish_food_snacks/64_pizza.png',
+    burger: '08_wish_food_snacks/65_burger.png',
+    cupcake: '08_wish_food_snacks/66_cupcake.png',
+    donut: '08_wish_food_snacks/67_donut.png',
+    strawberry: '08_wish_food_snacks/68_strawberry.png',
+    banana: '08_wish_food_snacks/69_banana.png',
+    lollipop: '08_wish_food_snacks/70_lollipop.png',
+    milk: '08_wish_food_snacks/71_strawberry_milk.png',
+    popcorn: '08_wish_food_snacks/72_popcorn.png',
+    /* 09 소원·장난감·야외 */
+    blocks: '09_wish_toys_outdoor/73_toy_blocks.png',
+    balloons: '09_wish_toys_outdoor/74_balloons.png',
+    paperplane: '09_wish_toys_outdoor/75_paper_airplane.png',
+    skateboard: '09_wish_toys_outdoor/76_skateboard.png',
+    tent: '09_wish_toys_outdoor/77_camping_tent.png',
+    swimring: '09_wish_toys_outdoor/78_swim_ring.png',
+    xylophone: '09_wish_toys_outdoor/79_xylophone.png',
+    puzzle: '09_wish_toys_outdoor/80_puzzle_piece.png',
+    wand: '09_wish_toys_outdoor/81_magic_wand.png',
+    /* 10 소원·보상·여행 */
+    happy: '10_wish_rewards_travel/82_happy_face.png',
+    thumbsup: '10_wish_rewards_travel/83_thumbs_up.png',
+    crown: '10_wish_rewards_travel/84_crown.png',
+    medal: '10_wish_rewards_travel/85_gold_medal.png',
+    gem: '10_wish_rewards_travel/86_diamond_gem.png',
+    suitcase: '10_wish_rewards_travel/87_travel_suitcase.png',
+    cinema: '10_wish_rewards_travel/88_cinema_glasses.png',
+    binoculars: '10_wish_rewards_travel/89_binoculars.png',
+    party: '10_wish_rewards_travel/90_party_hat.png'
+  };
+
+  /* 이모지 → 아이콘 이름 (그림이 같은 것을 뜻할 때만 넣는다) */
+  var EMOJI = {
+    '✏': 'hangul', '🔢': 'math', '🔤': 'english', '📚': 'books', '📖': 'books', '🎬': 'video',
+    '🚓': 'car', '⭐': 'star', '🌟': 'star', '🎟': 'ticket', '🎁': 'gift', '🏠': 'home', '🔒': 'lock',
+    '🎯': 'mission', '🌈': 'weekly', '🐾': 'paw', '🍦': 'icecream', '🎲': 'dice', '🎡': 'ferris', '🎨': 'art',
+    '☀': 'sun', '🌤': 'cloudsun', '🌧': 'rain', '❄': 'snow', '🌙': 'moon', '⚡': 'lightning', '🔥': 'campfire',
+    '🌳': 'tree', '🌸': 'flower', '🐶': 'puppy', '🐱': 'kitty', '🐰': 'bunny', '🧸': 'teddy',
+    '🦖': 'dino', '🦋': 'butterfly', '🐟': 'fish', '🚀': 'rocket', '🤖': 'robot', '✈': 'airplane',
+    '🚂': 'train', '⛵': 'boat', '🚲': 'bike', '🧭': 'compass', '🎧': 'headphones', '📷': 'camera',
+    '⚽': 'soccer', '🏀': 'basketball', '🏆': 'trophy', '🎮': 'gamepad', '🎵': 'music', '🎶': 'music',
+    '🎤': 'mic', '🎙': 'mic', '🔊': 'speaker', '🔔': 'bell', '⏳': 'hourglass', '⌛': 'hourglass',
+    '✂': 'scissors', '🧹': 'broom', '🛏': 'bed', '🛁': 'bath', '🔍': 'search', '🔎': 'search', '⚙': 'gear',
+    '❤': 'heart', '🏁': 'flag', '🍕': 'pizza', '🍔': 'burger', '🧁': 'cupcake', '🍩': 'donut', '🍓': 'strawberry',
+    '🍌': 'banana', '🍭': 'lollipop', '🍿': 'popcorn', '🧱': 'blocks', '🎈': 'balloons', '🛹': 'skateboard',
+    '⛺': 'tent', '🏕': 'tent', '🛟': 'swimring', '🧩': 'puzzle', '🪄': 'wand', '😊': 'happy', '👍': 'thumbsup',
+    '👑': 'crown', '🏅': 'medal', '🎖': 'medal', '💎': 'gem', '🧳': 'suitcase', '🕶': 'cinema', '🎉': 'party'
+  };
+
+  window.BYEOL_ICON_3D = ICONS;
+  window.BYEOL_EMOJI_3D = {};
+  Object.keys(EMOJI).forEach(function (ch) { window.BYEOL_EMOJI_3D[ch] = ICONS[EMOJI[ch]]; });
+
+  window.ico3dSrc = function (key) { return ICONS[key] ? BASE + ICONS[key] : ''; };
+
+  window.ico3d = function (key, cls, alt) {
+    var src = window.ico3dSrc(key);
+    if (!src) return '';
+    return '<img class="ico3d' + (cls ? ' ' + cls : '') + '" src="' + src + '" alt="' + (alt || '') + '"' +
+      (alt ? '' : ' aria-hidden="true"') + ' draggable="false" decoding="async">';
+  };
+
+  window.ico3dEl = function (key, cls) {
+    var src = window.ico3dSrc(key);
+    if (!src) return null;
+    var img = document.createElement('img');
+    img.className = 'ico3d' + (cls ? ' ' + cls : '');
+    img.src = src;
+    img.alt = '';
+    img.draggable = false;
+    img.setAttribute('aria-hidden', 'true');
+    return img;
+  };
+
+  /* <span data-ico3d="home"> 처럼 비워 둔 자리를 채운다 */
+  window.applyIco3d = function (root) {
+    var el = root || document;
+    if (!el.querySelectorAll) return;
+    var list = el.querySelectorAll('[data-ico3d]');
+    for (var i = 0; i < list.length; i++) {
+      var box = list[i], key = box.getAttribute('data-ico3d');
+      if (!key || box.getAttribute('data-ico3d-done') === key) continue;
+      var html = window.ico3d(key);
+      if (!html) continue;
+      box.innerHTML = html;
+      box.setAttribute('data-ico3d-done', key);
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { window.applyIco3d(); });
+  } else {
+    window.applyIco3d();
+  }
+})();
+</script>
 </head>
 <body>
 
@@ -2604,10 +2803,10 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
     </div>
     <div class="top-actions">
       <button class="top-adult" id="parentBtn" type="button" aria-label="보호자 메뉴 열기" data-i18n-aria="kid.guardianAria">
-        <span aria-hidden="true">🔒</span><b data-i18n="kid.guardian">보호자</b>
+        <span aria-hidden="true" data-ico3d="lock"></span><b data-i18n="kid.guardian">보호자</b>
       </button>
       <div class="star-pill" id="starPill" title="지금 쓸 수 있는 별">
-        <span aria-hidden="true">⭐</span><b id="starCount">0</b><span class="unit" data-i18n="kid.starUnit">개</span>
+        <span aria-hidden="true" data-ico3d="star"></span><b id="starCount">0</b><span class="unit" data-i18n="kid.starUnit">개</span>
       </div>
     </div>
   </div>
@@ -2619,7 +2818,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   <section class="panel" id="panelHome" aria-label="홈 런처">
 
     <button class="gift-banner" id="giftBanner" type="button" hidden>
-      <span class="gift-emoji" aria-hidden="true">🎁</span>
+      <span class="gift-emoji" aria-hidden="true" data-ico3d="gift"></span>
       <span class="gift-body">
         <strong id="giftTitle">엄마의 별 선물이 도착했어!</strong>
         <small id="giftSub">별 3개가 들어 있어요</small>
@@ -2665,7 +2864,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <div class="home-foot">
         <!-- 보상: 오늘 학습 2회를 마치면 유튜브 키즈 20분 -->
         <div class="home-reward" id="homeReward" data-state="locked">
-          <span class="hr-ico" aria-hidden="true">🎬</span>
+          <span class="hr-ico" aria-hidden="true" data-ico3d="video"></span>
           <div class="hr-body">
             <strong class="hr-title" data-i18n="kid.reward.title">유튜브 키즈</strong>
             <small class="hr-sub" id="hrSub">학습 2회 완료 시 열려요 (현재 0/2)</small>
@@ -2692,7 +2891,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         </section>
 
         <section class="card home-cheer" id="homeCheer">
-          <span class="hc-badge"><span aria-hidden="true">💬</span> <span class="kid-name">유민이</span><span data-i18n="kid.home.cheerSuffix"> 응원 한마디</span></span>
+          <span class="hc-badge"><span aria-hidden="true" data-ico3d="happy"></span> <span class="kid-name">유민이</span><span data-i18n="kid.home.cheerSuffix"> 응원 한마디</span></span>
           <p class="hc-line" id="homeCheerLine">유민이는 오늘도 반짝반짝 빛나고 있어!</p>
           <span class="hc-from" data-i18n="kid.home.cheerFrom">엄마 · 아빠가 응원해요</span>
         </section>
@@ -2757,7 +2956,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   <!-- ══════════════ 별 지도 ══════════════ -->
   <section class="panel" id="panelBoard" aria-label="별 지도" hidden>
     <div class="section-head tight">
-      <h2>🌟 별 지도</h2>
+      <h2><span aria-hidden="true" data-ico3d="map"></span> <span data-i18n="kid.tab.board">별 지도</span></h2>
       <p>별을 하나씩 붙여 14번 보물 상자까지 길을 이어요</p>
     </div>
 
@@ -2801,7 +3000,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
     </div>
 
     <div class="card reward-card" id="boardReward">
-      <div class="reward-emoji" aria-hidden="true">🎟️</div>
+      <div class="reward-emoji" aria-hidden="true" data-ico3d="ticket"></div>
       <div class="reward-text">
         <strong id="rewardTitle">완주 보상: 소원 쿠폰 1장 🎟️</strong>
         <small id="rewardSub">14칸을 다 채우면 소원 쿠폰 1장을 받아요 (퀴즈로 모은 별·선물 받은 별 모두 붙일 수 있어요)</small>
@@ -2833,9 +3032,9 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 
 <nav class="tabbar" aria-label="메인 탭">
   <div class="tabbar-inner">
-    <button class="tab on" type="button" data-tab="home"><span aria-hidden="true">🏠</span><b data-i18n="kid.tab.home">홈</b></button>
-    <button class="tab" type="button" data-tab="board"><span aria-hidden="true">🌟</span><b data-i18n="kid.tab.board">별 지도</b></button>
-    <button class="tab" type="button" data-tab="shop"><span aria-hidden="true">🎟️</span><b data-i18n="kid.tab.shop">소원 쿠폰</b></button>
+    <button class="tab on" type="button" data-tab="home"><span aria-hidden="true" data-ico3d="home"></span><b data-i18n="kid.tab.home">홈</b></button>
+    <button class="tab" type="button" data-tab="board"><span aria-hidden="true" data-ico3d="map"></span><b data-i18n="kid.tab.board">별 지도</b></button>
+    <button class="tab" type="button" data-tab="shop"><span aria-hidden="true" data-ico3d="ticket"></span><b data-i18n="kid.tab.shop">소원 쿠폰</b></button>
   </div>
 </nav>
 
@@ -2852,7 +3051,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 <div class="modal" id="rewardModal" role="dialog" aria-modal="true" aria-labelledby="rewardModalTitle" hidden>
   <div class="modal-card reward-modal">
     <div class="rw-head">
-      <span class="rw-emoji" aria-hidden="true">🎬</span>
+      <span class="rw-emoji" aria-hidden="true" data-ico3d="video"></span>
       <h2 id="rewardModalTitle">유튜브 키즈</h2>
       <p class="modal-sub" id="rewardModalSub">학습 2회 완료 시 열려요 (현재 0/2)</p>
       <div class="rw-timer" id="rewardTimer" aria-live="polite" hidden>20:00</div>
@@ -4981,15 +5180,15 @@ var ART_ORDER = [
 
   /* ── 홈 런처: 한글 · 수학 · 언어 · 도서관 4칸 ────────── */
   var LAUNCH_SLOTS = [
-    { key: 'hangul', title: '한글', emoji: '✏️', hint: '글자 놀이 앱', sample: 'com.todotos.hangul' },
-    { key: 'math', title: '수학', emoji: '🔢', hint: '숫자 놀이 앱', sample: 'com.todotos.math' },
-    { key: 'lang', title: '언어', emoji: '🔤', hint: '말하기 · 영어 앱', sample: 'com.simplesongs.supersimple' },
-    { key: 'library', title: '도서관', emoji: '📚', hint: '그림책 읽기 앱', sample: 'com.milliesoft.millie' }
+    { key: 'hangul', title: '한글', emoji: '✏️', icon3d: 'hangul', hint: '글자 놀이 앱', sample: 'com.todotos.hangul' },
+    { key: 'math', title: '수학', emoji: '🔢', icon3d: 'math', hint: '숫자 놀이 앱', sample: 'com.todotos.math' },
+    { key: 'lang', title: '언어', emoji: '🔤', icon3d: 'english', hint: '말하기 · 영어 앱', sample: 'com.simplesongs.supersimple' },
+    { key: 'library', title: '도서관', emoji: '📚', icon3d: 'books', hint: '그림책 읽기 앱', sample: 'com.milliesoft.millie' }
   ];
 
   /* 보상용 '유튜브 키즈' 칸 — 홈 4칸에는 나오지 않고 보호자 앱 연결에서만 정한다 */
   var REWARD_SLOT = {
-    key: 'reward', title: '유튜브 키즈 (보상)', emoji: '🎬',
+    key: 'reward', title: '유튜브 키즈 (보상)', emoji: '🎬', icon3d: 'video',
     hint: '보상 · 유튜브 키즈 앱', sample: 'com.google.android.apps.youtube.kids'
   };
   var REWARD_APP = { name: '유튜브 키즈', pkg: 'com.google.android.apps.youtube.kids' };
@@ -5050,7 +5249,8 @@ var ART_ORDER = [
     return o;
   }
 
-  var TICKET_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h13A2.5 2.5 0 0 1 21 8.5v1.2a2.3 2.3 0 0 0 0 4.6v1.2a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 15.5v-1.2a2.3 2.3 0 0 0 0-4.6Z" fill="#ffd3e2" stroke="#e07ba0" stroke-width="1.3"/><path d="M9.5 7v10" stroke="#e07ba0" stroke-width="1.2" stroke-dasharray="2 2"/></svg>';
+  /* 2026-12-09 · 소원 쿠폰 표시는 3D PNG 아이콘(08_coupon_ticket)으로 — 인라인 SVG 를 걷어냈다 */
+  var TICKET_SVG = '<img class="ico3d" src="assets/icons-3d/01_launcher_main/08_coupon_ticket.png" alt="" aria-hidden="true" draggable="false" decoding="async">';
 
   function ticketIcons(n, have) {
     var out = '';
@@ -6660,7 +6860,7 @@ var ART_ORDER = [
   /* 시간대별 인사 · 환영 문구 · 응원 한마디 */
   var DAY_PARTS = {
     morning: {
-      hello: '좋은 아침이야', art: '☀',
+      hello: '좋은 아침이야', art: '☀', art3d: 'sun',
       card: '아침 햇살이 반짝! 오늘도 신나게 시작해 볼까?',
       cheers: ['좋은 아침! 오늘도 {N}의 하루를 응원해!',
         '아침에 스스로 일어난 {N}, 정말 멋져!',
@@ -6672,7 +6872,7 @@ var ART_ORDER = [
         'What fun thing shall we learn today?']
     },
     day: {
-      hello: '즐거운 하루야', art: '🌤',
+      hello: '즐거운 하루야', art: '🌤', art3d: 'cloudsun',
       card: '맛있는 점심 먹고 힘차게 놀아 볼까?',
       cheers: ['한 글자씩 배우는 {N}, 정말 멋져!',
         '틀려도 괜찮아. 다시 해 보는 게 제일 용감한 거야!',
@@ -6684,7 +6884,7 @@ var ART_ORDER = [
         'If it is tricky, try once more. You can do it!']
     },
     evening: {
-      hello: '좋은 저녁이야', art: '🌙',
+      hello: '좋은 저녁이야', art: '🌙', art3d: 'moon',
       card: '오늘 하루도 참 잘했어, 이제 천천히 쉬어 볼까?',
       cheers: ['오늘 하루도 참 잘했어, {NA}!',
         '저녁엔 엄마 아빠랑 오늘 배운 걸 이야기해 볼까?',
@@ -6696,7 +6896,7 @@ var ART_ORDER = [
         'So proud of the stars you collected today!']
     },
     night: {
-      hello: '편안한 밤이야', art: '⭐',
+      hello: '편안한 밤이야', art: '⭐', art3d: 'moon',
       card: '별이 총총, 푹 자고 내일 또 만나!',
       cheers: ['오늘도 수고했어. 내일 또 만나!',
         '잘 자, {NA}. 별이 {N}를 지켜 줄 거야!',
@@ -6741,7 +6941,11 @@ var ART_ORDER = [
     var date = $('homeDate');
     if (date) date.textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEKDAY_KO[d.getDay()] + '요일';
     var art = $('homeArt');
-    if (art) art.textContent = info.art;
+    if (art) {
+      /* 2026-12-09 · 시간대 그림은 3D PNG 아이콘팩으로 (☀ 글자가 깨지던 문제도 없다) */
+      if (info.art3d && window.ico3d) art.innerHTML = window.ico3d(info.art3d);
+      else art.textContent = info.art;
+    }
     var greet = $('homeGreet');
     if (greet) greet.textContent = (enUi && info.cardEn) ? info.cardEn : info.card;
 
@@ -6800,8 +7004,10 @@ var ART_ORDER = [
       tile.setAttribute('data-slot', slot.key);
       tile.setAttribute('aria-label', slot.title + (app ? ' · ' + app + ' 열기' : ' · 연결된 앱 없음'));
 
-      var icon = make('span', 'lt-icon', slot.emoji);
+      var icon = make('span', 'lt-icon', '');
       icon.setAttribute('aria-hidden', 'true');
+      if (slot.icon3d && window.ico3d) icon.innerHTML = window.ico3d(slot.icon3d);
+      else icon.textContent = slot.emoji;
       /* 연결된 앱이 있으면 실제 앱 아이콘으로 (없으면 3D 그림 그대로) */
       if (app) fillAppIcon(icon, cfg.pkg, '20px');
       tile.appendChild(icon);
@@ -11963,6 +12169,13 @@ var ART_ORDER = [
     '🧤':'gloves', '🧩':'puzzle_piece', '🧸':'teddy_bear', '🧹':'broom', '🪑':'chair', '🪣':'bucket', '🧻':'roll_of_paper', '🧽':'sponge',
     '🩷':'pink_heart', '🪀':'yo-yo', '🪘':'long_drum', '🪢':'knot', '🪥':'toothbrush',
   };
+  /* 2026-12-09 · 정준영 님 3D PNG 아이콘팩(assets/icons-3d)에 같은 그림이 있으면 그 그림을 쓴다.
+     'icons3d:' 로 시작하는 값은 emojiImg 가 assets/icons-3d/ 경로로 읽는다. */
+  if (window.BYEOL_EMOJI_3D) {
+    Object.keys(window.BYEOL_EMOJI_3D).forEach(function (ch) {
+      EMOJI_3D[ch] = 'icons3d:' + window.BYEOL_EMOJI_3D[ch];
+    });
+  }
   var EMOJI_SRC = '(?:' + Object.keys(EMOJI_3D).sort(function (a, b) { return b.length - a.length; }).join('|') + ')\uFE0F?';
   var EMOJI_TEST = new RegExp(EMOJI_SRC);
   var EMOJI_SKIP = {
@@ -11972,8 +12185,11 @@ var ART_ORDER = [
 
   function emojiImg(slug) {
     var img = document.createElement('img');
-    img.className = 'emoji-3d';
-    img.src = ASSET_3D_DATA[slug] || (ASSET_3D + slug + '.webp');
+    var custom = slug && slug.indexOf('icons3d:') === 0;
+    img.className = 'emoji-3d' + (custom ? ' ico3d' : '');
+    img.src = custom
+      ? ('assets/icons-3d/' + slug.slice(8))
+      : (ASSET_3D_DATA[slug] || (ASSET_3D + slug + '.webp'));
     img.alt = '';
     img.draggable = false;
     img.setAttribute('aria-hidden', 'true');
@@ -14119,8 +14335,8 @@ var ART_ORDER = [
   });
 })();
 </script>
-<script src="byeol-v2.js?v=2.4.2"></script>
-<script src="byeol-book.js?v=1.0.2"></script>
+<script src="byeol-v2.js?v=2.4.3"></script>
+<script src="byeol-book.js?v=1.0.3"></script>
 <script>
 /* ── 🐶 도래: 홈 화면에서 아장아장 걸어다니고, 만지면 대답해요 ───────────── */
 (function () {

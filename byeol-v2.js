@@ -149,20 +149,24 @@
        2026-12-08(2) · 경광등을 지붕 가장 평평한 구간의 한가운데로 옮기고 수평으로 앉혔다(rot 없음).
        소방차·픽업은 운전석 캡 지붕, 나머지는 루프 한가운데. 지붕 장비(roof)는 경광등과 겹치지 않게
        뒤쪽 지붕·탱크 위·짐칸으로 물렸다(지붕이 짧은 순찰차·고속도로·스포츠카·우주차는 뒤로 겹침).
-       바퀴는 휠 아치 꼭대기(x)에 맞추고 타이어 윗선이 아치 선보다 1px 위로 들어가게 내렸다. */
+       2026-12-10 · 바퀴를 그림마다 다시 쟀다. 차체 그림의 휠 아치(투명하게 뚫린 구멍) 경계를
+       픽셀로 훑어 원을 맞추고, 아치 꼭대기(apex)에 타이어 윗선이 1.5px 아래로 들어오게 앉혔다.
+       r 은 '타이어 바깥 반지름'(그림 픽셀)이다. 아치가 둥근 차는 맞춘 원의 반지름을, 아치가
+       넓고 각진 차(SUV·픽업)는 아치 벌어진 폭의 93%를 쓴다. top 은 차가 그림 안에서 가장 높은 y.
+       cy+r = 그 차의 바퀴 밑동(바닥에 닿는 높이). */
     patrol: {
-      label: '순찰차', icon: '🚓', scale: 0.875,
+      label: '순찰차', icon: '🚓', scale: 0.875, top: 120,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 222.0, cy: 457.0, r: 83.3 }, front: { cx: 778.6, cy: 457.0, r: 83.0 } },
+      wheels: { rear: { cx: 222.4, cy: 460.2, r: 86.2 }, front: { cx: 778.6, cy: 460.4, r: 86.4 } },
       cabin: { left: 47.19, top: 26.82, width: 14.9, height: 16.02, zoom: 79.7, shift: 0 },
       roof: { cx: 375, by: 124, x0: 302, x1: 540 },
       rear: { cx: 144, by: 278.8 },
       light: { cx: 421, by: 124 }
     },
     swat: {
-      label: '특공 밴', icon: '🛡️', scale: 0.868,
+      label: '특공 밴', icon: '🛡️', scale: 0.868, top: 96,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 196.4, cy: 479.0, r: 93.7 }, front: { cx: 788.6, cy: 478.0, r: 95.3 } },
+      wheels: { rear: { cx: 194.6, cy: 483.5, r: 95.0 }, front: { cx: 786.5, cy: 481.4, r: 95.9 } },
       /* 2026-12-09 · 운전석 창문(그림 621~754 × 177~264) 안에 대원이 또렷하게 앉도록.
          창틀 안쪽 유리 반짝임이 불투명해 얼굴 아래를 가리던 것을 그림에서 지우고,
          창문 안쪽(88px)에 맞춰 대원 자리를 잡았다. */
@@ -172,81 +176,82 @@
       light: { cx: 403, by: 100 }
     },
     highway: {
-      label: '고속도로 순찰차', icon: '🛣️', scale: 0.874,
+      label: '고속도로 순찰차', icon: '🛣️', scale: 0.874, top: 177,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 221.4, cy: 405.0, r: 83.8 }, front: { cx: 785.9, cy: 401.0, r: 77.3 } },
+      wheels: { rear: { cx: 228.6, cy: 396.1, r: 78.6 }, front: { cx: 783.8, cy: 403.1, r: 81.1 } },
       cabin: { left: 37.62, top: 35.87, width: 14.9, height: 11.72, zoom: 58.3, shift: 0 },
       roof: { cx: 455, by: 184, x0: 385, x1: 510 },
       rear: { cx: 144.2, by: 293.8 },
       light: { cx: 446, by: 181 }
     },
     sports: {
-      label: '스포츠카', icon: '🏎️', scale: 0.874,
+      label: '스포츠카', icon: '🏎️', scale: 0.874, top: 152,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 196.9, cy: 447.0, r: 89.4 }, front: { cx: 768.9, cy: 429.0, r: 72.0 } },
+      wheels: { rear: { cx: 196.7, cy: 446.3, r: 99.8 }, front: { cx: 777.6, cy: 444.8, r: 95.8 } },
       cabin: { left: 36.55, top: 35.36, width: 14.9, height: 14.37, zoom: 71.5, shift: 8 },
       roof: { cx: 435, by: 158, x0: 363, x1: 497 },
       rear: { cx: 144.2, by: 294.5 },
       light: { cx: 430, by: 156 }
     },
     suv: {
-      label: '오프로드 SUV', icon: '🚙', scale: 0.868,
+      label: '오프로드 SUV', icon: '🚙', scale: 0.868, top: 99,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 233.5, cy: 489.0, r: 88.5 }, front: { cx: 763.7, cy: 487.0, r: 86.9 } },
+      /* 아치가 각진 사각형이라 맞춘 원보다 '벌어진 폭' 기준이 맞다 */
+      wheels: { rear: { cx: 242.1, cy: 493.0, r: 96.0 }, front: { cx: 757.3, cy: 492.5, r: 95.5 } },
       cabin: { left: 49.35, top: 26.54, width: 12.58, height: 17.29, zoom: 101.9, shift: 0 },
       roof: { cx: 210, by: 100, x0: 110, x1: 620 },
       rear: { cx: 146.6, by: 270.9 },
       light: { cx: 364, by: 103 }
     },
     armor: {
-      label: '경찰 장갑차', icon: '🚐', scale: 0.874,
+      label: '경찰 장갑차', icon: '🚐', scale: 0.874, top: 105,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 242.0, cy: 453.9, r: 100.1 }, front: { cx: 720.0, cy: 456.6, r: 102.9 } },
+      wheels: { rear: { cx: 243.2, cy: 460.9, r: 101.9 }, front: { cx: 719.9, cy: 463.4, r: 104.4 } },
       cabin: { left: 64.94, top: 29.05, width: 14.11, height: 16.93, zoom: 88.9, shift: 4 },
       roof: { cx: 143, by: 108, x0: 85, x1: 510 },
       rear: { cx: 144.4, by: 273.3 },
       light: { cx: 298, by: 111 }
     },
     fire: {
-      label: '소방차', icon: '🚒', scale: 0.835,
+      label: '소방차', icon: '🚒', scale: 0.835, top: 101,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 242.7, cy: 477.0, r: 79.7 }, front: { cx: 730.8, cy: 485.0, r: 94.4 } },
+      wheels: { rear: { cx: 243.0, cy: 479.6, r: 82.6 }, front: { cx: 733.8, cy: 479.7, r: 94.2 } },
       cabin: { left: 75.1, top: 30.98, width: 10.28, height: 17.52, zoom: 126.3, shift: 0 },
       roof: { cx: 350, by: 103, x0: 65, x1: 575 },
       rear: { cx: 160.3, by: 274.7 },
       light: { cx: 735, by: 123 }
     },
     ambulance: {
-      label: '구급차', icon: '🚑', scale: 0.714,
+      label: '구급차', icon: '🚑', scale: 0.714, top: 100,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 277.3, cy: 492.9, r: 74.5 }, front: { cx: 733.5, cy: 496.3, r: 80.0 } },
+      wheels: { rear: { cx: 277.3, cy: 494.3, r: 72.3 }, front: { cx: 733.6, cy: 498.2, r: 76.2 } },
       cabin: { left: 56.21, top: 31.67, width: 12.17, height: 17.39, zoom: 105.9, shift: 0 },
       roof: { cx: 253, by: 102, x0: 180, x1: 630 },
       rear: { cx: 209.1, by: 272.7 },
       light: { cx: 406, by: 104 }
     },
     bus: {
-      label: '순찰 버스', icon: '🚌', scale: 0.874,
+      label: '순찰 버스', icon: '🚌', scale: 0.874, top: 129,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 225.3, cy: 460.6, r: 68.9 }, front: { cx: 781.2, cy: 462.2, r: 70.8 } },
+      wheels: { rear: { cx: 225.7, cy: 462.6, r: 71.6 }, front: { cx: 781.2, cy: 464.6, r: 73.5 } },
       cabin: { left: 68.3, top: 33.96, width: 11.27, height: 15.86, zoom: 104.3, shift: 0 },
       roof: { cx: 326, by: 132, x0: 60, x1: 895 },
       rear: { cx: 144.2, by: 286.1 },
       light: { cx: 480, by: 133 }
     },
     truck: {
-      label: '픽업 트럭', icon: '🛻', scale: 0.874,
+      label: '픽업 트럭', icon: '🛻', scale: 0.874, top: 135,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 212.0, cy: 451.4, r: 69.9 }, front: { cx: 784.0, cy: 459.2, r: 76.9 } },
+      wheels: { rear: { cx: 219.2, cy: 481.8, r: 95.3 }, front: { cx: 777.1, cy: 485.4, r: 97.4 } },
       cabin: { left: 44.62, top: 32.03, width: 14.85, height: 17.25, zoom: 86.1, shift: 0 },
       roof: { cx: 205, by: 270, x0: 45, x1: 355 },
       rear: { cx: 144.2, by: 306.2 },
       light: { cx: 496, by: 139 }
     },
     space: {
-      label: '우주 탐사차', icon: '🛸', scale: 0.874,
+      label: '우주 탐사차', icon: '🛸', scale: 0.874, top: 114,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 222.0, cy: 464.4, r: 96.5 }, front: { cx: 752.0, cy: 473.9, r: 82.7 } },
+      wheels: { rear: { cx: 229.4, cy: 473.0, r: 99.5 }, front: { cx: 750.9, cy: 492.3, r: 95.3 } },
       cabin: { left: 60.8, top: 35.4, width: 19.6, height: 21.4, zoom: 56, shift: 8 },
       roof: { cx: 414, by: 116, x0: 342, x1: 497 },
       rear: { cx: 144.4, by: 297.7 },
@@ -263,20 +268,14 @@
     if (!w || !h) return { w: STAGE_W, h: STAGE_H };
     return { w: w, h: h };
   }
-  /* ── 2026-12-09 · 세로 화면에서 차가 배경 위에 뜨지 않게 ─────────────────
-     풀스크린 차고의 무대는 세로에서 그림(1000×574)보다 훨씬 길쭉해진다.
-     차체 그림은 object-fit:contain 이라 가운데에 작게 떠 있고, 배경(cover)은 화면을 꽉 채우므로
-     바닥이 아래에 깔려 **바퀴가 허공(지평선)에 뜬 것처럼** 보였다.
-     세로에서는 차체 그림을 아래로 내려, 바퀴 밑동이 무대 높이의 80%(배경 바닥)에 닿게 앉힌다.
-     모든 배경(기본 차고·동네 도로·심야 순찰 도시·사파리·우주…)의 바닥선이 그림 높이의
-     62~65%로 거의 같아서, 한 기준(80%)으로 어느 배경에서나 바퀴가 바닥에 닿는다. */
-  var V2_GROUND_Y = 0.80;
-  function stageAnchor() {
-    var m = stageSize();
-    if (!m.w || !m.h) return null;
-    if (m.h / m.w < 1.18) return null;         /* 가로·정사각(태블릿): 지금 계산 그대로 */
-    return { y: V2_GROUND_Y };
-  }
+  /* ── 2026-12-10 · 차를 배경 바닥(바닥선)에 딱 앉힌다 ─────────────────────
+     배경 그림 9장 모두 '무대 높이의 88%' 선이 차가 서는 바닥이고, 장면 그림 스스로도
+     높이의 88%가 바닥이다. 그래서 장면 그림은 object-position:center 88% 로 그 88% 선을
+     무대 88% 선에 맞추고, 차는 **바퀴 밑동(그림 좌표의 cy+r)이 무대 높이 88%에 닿게** 앉힌다.
+     차체 그림마다 바퀴 밑동 높이가 조금씩 달라서(그림이 서로 다른 크기·위치로 그려져 있다)
+     그 차의 값을 그대로 써야, 어느 차를 골라도 바퀴가 같은 바닥선에 선다.
+     세로·가로 어느 화면 비율에서도 같은 식(object-fit:contain)으로 계산한다. */
+  var V2_GROUND_Y = 0.88;
   function wheelBottomPx() {
     var F = FRAMES[frameOf()] || FRAMES.patrol;
     var w = F.wheels || {};
@@ -284,15 +283,46 @@
     var rear = w.rear ? w.rear.cy + w.rear.r : 0;
     return Math.max(front, rear) || 541;
   }
+  function carTopPx() {
+    var F = FRAMES[frameOf()] || FRAMES.patrol;
+    return typeof F.top === 'number' ? F.top : 100;
+  }
+  /* 차 위끝 — 지붕에 얹힌 경광등이 지붕보다 위로 솟으므로 그것까지 포함한 y */
+  var LIGHT_ART_H = 264 / 920;   /* 경광등 그림(920×264) 세로/가로 */
+  function carHeadPx() {
+    var t = carTopPx();
+    var F = FRAMES[frameOf()] || FRAMES.patrol;
+    var lt = extra.car && extra.car.light;
+    if (lt && lt !== 'none' && F.light) {
+      var wl = Math.round((LIGHT_W[lt] || 166) * (F.scale || 1));
+      t = Math.min(t, F.light.by - wl * LIGHT_ART_H);
+    }
+    return t;
+  }
+  /* 홈 미니카(.v2-mini)는 무대 크기가 따로라 늘 1377×790 기준 상자로 계산한다 */
+  var geomBoxOverride = null;
+  function geomBox() { return geomBoxOverride || stageSize(); }
   function boxOfIm(im) {
-    var m = stageSize();
+    var m = geomBox();
     var k = Math.min(m.w / im.w, m.h / im.h);
+    var g = wheelBottomPx();
+    /* 바닥선(88%)보다 위에 차가 다 들어가야 한다. 세로 무대처럼 무대가 차 그림보다
+       길쭉하면(높이 기준으로 꽉 차면) 지붕 위 경광등까지 올릴 자리가 없어 잘린다.
+       그때만 차를 조금 줄인다(가로·세로 같이 줄어 비율은 그대로). */
+    var head = carHeadPx();
+    var room = V2_GROUND_Y * m.h - 10;
+    if (g > head && room > 0) k = Math.min(k, room / (g - head));
     var ox = (m.w - im.w * k) / 2;
-    var slack = Math.max(0, m.h - im.h * k);
-    var oy = slack / 2;
-    var a = stageAnchor();
-    if (a) oy = Math.max(0, Math.min(slack, a.y * m.h - wheelBottomPx() * k));
-    return { k: k, ox: ox, oy: oy, w: m.w, h: m.h };
+    var oy = V2_GROUND_Y * m.h - g * k;
+    var lo = 2 - carHeadPx() * k;                /* 차 위끝(경광등까지)이 잘리지 않게 */
+    var hi = Math.max(lo, m.h - g * k - 1);      /* 바퀴가 무대 아래로 빠지지 않게 */
+    return { k: k, ox: ox, oy: Math.max(lo, Math.min(hi, oy)), w: m.w, h: m.h };
+  }
+  /* 차체 그림 상자(left/top/width/height)를 무대 %로 — object-fit:contain 대신 같은 값을 직접 준다 */
+  function bodyGeometry(f) {
+    var im = imgOf(f), b = boxOfIm(im);
+    return 'left:' + pct(b.ox, b.w) + ';top:' + pct(b.oy, b.h)
+      + ';width:' + pct(im.w * b.k, b.w) + ';height:' + pct(im.h * b.k, b.h) + ';object-fit:fill;';
   }
   function pctXIm(im, px) { var b = boxOfIm(im); return ((b.ox + px * b.k) / b.w * 100).toFixed(3) + '%'; }
   function pctYIm(im, py) { var b = boxOfIm(im); return ((b.oy + py * b.k) / b.h * 100).toFixed(3) + '%'; }
@@ -319,8 +349,11 @@
     }
   };
   var LIGHT_W = { redblue: 166, gold: 170, rainbow: 168, flash: 172, star: 176, laser: 174 };
-  /* 바퀴 그림은 지름이 차체 그림 폭의 (2r) 과 같아지도록 맞춘다. 큰 바퀴는 더 키운다. */
-  var WHEEL_GROW = { standard: 1, sport: 1, offroad: 1.05, swat: 1.05, thunder: 1, turbo: 1, monster: 1.34, neon: 1, gold: 1 };
+  /* 큰 바퀴는 아치보다 조금 더 키운다(몬스터 트럭 느낌). 나머지는 아치에 맞춘 크기 그대로. */
+  var WHEEL_GROW = { standard: 1, sport: 1, offroad: 1.02, swat: 1.02, thunder: 1, turbo: 1, monster: 1.14, neon: 1, gold: 1 };
+  /* 바퀴 그림에서 타이어가 차지하는 가로 비율(가장자리 투명 여백을 뺀 값).
+     2026-12-10 · 이 보정을 빼먹어 타이어가 아치보다 3~4% 작게 보였다. */
+  var WHEEL_TIRE_W = { standard: 0.964, sport: 0.964, offroad: 0.964, swat: 0.970, thunder: 0.991, turbo: 0.988, monster: 0.991, neon: 0.991, gold: 0.991 };
 
   function addStyles() {
     if (document.getElementById('byeolV2Style')) return;
@@ -364,7 +397,7 @@
       .v2-bench{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
       @media(max-width:820px){.v2-bench{grid-template-columns:1fr;gap:12px}}
       .v2-stage-wrap{position:relative;border-radius:20px;background:linear-gradient(180deg,#e8f0ff 0%,#f6f4ff 58%,#eef2f9 100%);overflow:hidden;box-shadow:inset 0 0 0 1px #e2e8f7}
-      .v2-stage{position:relative;width:100%;aspect-ratio:1377 / 724;touch-action:manipulation;transition:background .25s}
+      .v2-stage{position:relative;width:100%;aspect-ratio:1377 / 724;touch-action:manipulation;transition:background .25s;--v2-gy:88}
       .v2-scene-art{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
       .v2-scene-art svg{display:block;width:100%;height:100%}
       .v2-scene-art g{display:none}
@@ -379,12 +412,16 @@
       .v2-stage[data-scene="forest"]{background:linear-gradient(180deg,#dff3e8 0%,#eff8e9 56%,#dcebdc 100%)}
       .v2-stage[data-scene="ocean"]{background:linear-gradient(180deg,#dff5ff 0%,#eafaff 56%,#d5edf5 100%)}
       .v2-stage[data-scene="night"]{background:linear-gradient(180deg,#252e59 0%,#414878 58%,#69708e 100%)}
-      .v2-stage::before{content:"";position:absolute;left:6%;right:6%;bottom:1.5%;height:9%;border-radius:50%;background:radial-gradient(ellipse at center,#3d33701f,#3d337000 70%);z-index:1}
+      /* 2026-12-10 · 바퀴 밑동이 닿는 바닥선(--v2-gy, 무대 높이 88%) 바로 아래에 그림자를 깐다.
+         예전엔 무대 맨 아래(bottom:0)에 깔려 차와 그림자가 떨어져 '차가 떠 있는' 것처럼 보였다. */
+      .v2-stage::before{content:"";position:absolute;left:9%;right:9%;top:calc(var(--v2-gy, 88) * 1% - 3.2%);bottom:auto;height:6.4%;border-radius:50%;background:radial-gradient(ellipse at center,#3d337033,#3d337000 70%);z-index:1}
       .v2-stage::after{content:"";position:absolute;left:4%;right:4%;bottom:14%;height:3px;border-radius:99px;background:linear-gradient(90deg,#0000,#c9d3ea,#0000)}
       .v2-body{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none;user-select:none;-webkit-user-drag:none}
       .v2-lay{position:absolute;user-select:none;-webkit-user-drag:none;transition:filter .15s}
       .v2-lay img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;user-select:none}
-      .v2-z-wheels{z-index:2}.v2-z-accessory{z-index:5}.v2-z-light{z-index:6}
+      /* 2026-12-10 · 바퀴를 차체(z-index:3) 앞으로 올린다. 뒤에 있으면 아치 위쪽이 차체에 가려
+         타이어 윗부분이 잘려 보였다. 바퀴는 차체를 덮고, 차체는 아치 안쪽이 보인다. */
+      .v2-z-wheels{z-index:4}.v2-z-accessory{z-index:5}.v2-z-light{z-index:6}
       .v2-stage .v2-lay[data-slot]{cursor:grab;touch-action:none}
       .v2-stage .v2-lay[data-slot]:active{cursor:grabbing}
       .v2-lay.is-pop img{animation:v2Pop .42s cubic-bezier(.34,1.56,.64,1)}
@@ -453,7 +490,7 @@
       .v2-bench{grid-template-columns:minmax(0,1.45fr) minmax(250px,.8fr);gap:14px;margin-top:0}
       .v2-stage-wrap{border:5px solid #fff;border-radius:24px;background:#dce9f7;box-shadow:0 8px 24px #263d6420,inset 0 0 0 1px #d9e3f2}
       .v2-stage{aspect-ratio:1377 / 790}
-      .v2-stage::before{height:12%;bottom:0;background:radial-gradient(ellipse at center,#263d6429,#263d6400 72%)}
+      .v2-stage::before{height:7%;top:calc(var(--v2-gy, 88) * 1% - 3.5%);bottom:auto;background:radial-gradient(ellipse at center,#263d6429,#263d6400 72%)}
       .v2-stage::after{bottom:13%;height:5px;background:linear-gradient(90deg,#0000,#a9b9d4,#0000)}
       .v2-parts{padding:12px;border:1px solid #e2e8f4;border-radius:20px;background:#ffffffd9;box-shadow:0 5px 16px #34466b0b}
       .v2-cats{gap:7px;padding:2px 2px 10px}
@@ -488,11 +525,13 @@
 
       /* ── 2026-12-01 고퀄 리뉴얼: 3D 대원 · 경찰차 진화 · 배경 테마 ─────────── */
       .v2-stage{aspect-ratio:1377 / 790;background:#dfe8f6;isolation:isolate}
-      .v2-scene-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;user-select:none;-webkit-user-drag:none;display:block}
+      /* 2026-12-10 · 장면 그림의 88% 선(바닥)을 무대 88% 선에 맞춘다 — 차 바퀴가 서는 자리와 같다 */
+      .v2-scene-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 88%;z-index:0;pointer-events:none;user-select:none;-webkit-user-drag:none;display:block}
       .v2-scene-art{display:none!important}
       .v2-stage::after{display:none}
-      /* 차 바퀴가 땅에 닿는 높이(무대 높이의 87%)에 접지 그림자를 놓아 어떤 배경에서도 뜨지 않게 한다 */
-      .v2-stage::before{left:5%;right:5%;bottom:8.4%;height:7%;
+      /* 바퀴 밑동이 닿는 바닥선(무대 높이 88%)에 접지 그림자를 놓아 어떤 배경에서도 뜨지 않게 한다.
+         2026-12-10 · bottom:8.4% 고정값을 --v2-gy 로 바꿔 바퀴 밑동과 정확히 같은 선을 쓰게 했다. */
+      .v2-stage::before{left:5%;right:5%;top:calc(var(--v2-gy, 88) * 1% - 3.5%);bottom:auto;height:7%;
         background:radial-gradient(ellipse at center,#101c3040 0%,#101c3020 45%,#101c3000 72%)}
       /* 탑승 대원: 운전석 창문 상자에 맞춰 잘라 앉힌다 */
       /* 2026-12-08 · 창문을 투명 유리로 뚫었으므로 대원은 차체(z-index:3) 뒤에 앉는다.
@@ -666,13 +705,8 @@
       .v2-fs-stage{position:relative;flex:1 1 auto;min-height:0;margin:0 clamp(10px,1.5vw,22px);overflow:hidden;
         border-radius:clamp(16px,2.2vw,30px);background:#dbe6f7;box-shadow:inset 0 0 0 1px #ffffffb0,0 16px 36px #2d44701c}
       .v2-fs-stage > .v2-stage{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0}
-      .v2-fs-stage .v2-scene-img{object-position:center 58%}
-      /* 배경마다 도로(땅) 높이가 달라 차 바퀴가 뜬다 — 배경만 위아래로 맞춘다 */
-      .v2-fs-stage .v2-stage[data-scene="road"] .v2-scene-img{object-position:center 32%}
-      .v2-fs-stage .v2-stage[data-scene="nightcity"] .v2-scene-img{object-position:center 52%}
-      /* 차고 탭의 작은 무대도 같은 보정 */
-      .v2-mini[data-scene="road"] .v2-scene-img{object-position:center 32%}
-      .v2-mini[data-scene="nightcity"] .v2-scene-img{object-position:center 52%}
+      /* 2026-12-10 · 배경별로 손으로 맞추던 object-position(58%/32%/52%)은 없앴다.
+         이제 모든 장면이 '자기 높이의 88% = 바닥'이고, 차도 무대 88%에 서므로 배경을 따로 밀지 않는다. */
 
       /* 하단 파츠 독 */
       .v2-fs-dock{position:relative;z-index:3;flex:0 0 auto;display:flex;align-items:stretch;gap:clamp(8px,1vw,14px);
@@ -855,9 +889,6 @@
         .v2-pal{width:30px;height:30px}
 
         .v2-fs-stage{margin:7px 9px 0;border-radius:18px}
-        .v2-fs-stage .v2-scene-img{object-position:center 60%}
-        /* 세로: 차체를 내려 바퀴를 배경 바닥(var(--v2-ground))에 맞춘다 — 접지 그림자도 바퀴 밑으로 */
-        .v2-fs-stage .v2-stage[data-v2-portrait]::before{bottom:auto;top:calc(var(--v2-ground,80%) - 3.5%)}
 
         /* 아래 파츠 독: 높이 88~96px — 카드가 3장 이상 보이게 납작하게 */
         .v2-fs-dock{margin:7px 9px 9px;padding:6px 7px;border-radius:16px;gap:5px}
@@ -1464,7 +1495,8 @@
     if (cat === 'wheels') {
       if (!F.wheels) return '';
       var A = slot === 'front' ? F.wheels.front : F.wheels.rear;
-      var w = A.r * 2 * (WHEEL_GROW[value] || 1);
+      /* A.r 은 '타이어 바깥 반지름'. 그림 폭 = (2r×배율) / 타이어 비율 → 타이어 지름이 정확히 2r */
+      var w = A.r * 2 * (WHEEL_GROW[value] || 1) / (WHEEL_TIRE_W[value] || 0.97);
       return 'left:' + pctX(f, A.cx - w / 2) + ';width:' + pctW(f, w) + ';top:' + pctY(f, A.cy) + ';transform:translateY(-50%);';
     }
     if (cat === 'light') {
@@ -1582,19 +1614,17 @@
       var cc = (extra.car && extra.car.customColor) || '';
       var src = bodySrc(fname, s.paint, cc);
       if (body.getAttribute('src') !== src) body.setAttribute('src', src);
-      /* 세로 화면: 차체 그림을 boxOfIm 과 같은 위치(object-position)로 내려 바퀴를 바닥에 맞춘다 */
-      var anchor = stageAnchor();
-      if (anchor && stage) {
-        var bimg = imgOf(fname);
-        var bb = boxOfIm(bimg);
-        var bslack = Math.max(0, bb.h - bimg.h * bb.k);
-        body.style.objectPosition = '50% ' + (bslack > 0 ? (bb.oy / bslack * 100).toFixed(2) : 50) + '%';
-        stage.style.setProperty('--v2-ground', (anchor.y * 100).toFixed(2) + '%');
-        stage.setAttribute('data-v2-portrait', '1');
-      } else if (stage) {
-        body.style.objectPosition = '';
-        stage.style.removeProperty('--v2-ground');
-        stage.removeAttribute('data-v2-portrait');
+      /* 2026-12-10 · 차체 그림을 boxOfIm 이 계산한 상자(left/top/width/height)에 그대로 그린다.
+         바퀴 밑동이 무대 높이 88%(바닥선)에 닿고, 화면 비율(가로·세로)이 달라도 같은 식으로 앉는다.
+         object-position 으로 미는 예전 방식은 그림과 무대 비율이 같을 때 아무 효과가 없었다. */
+      if (stage) {
+        var im0 = imgOf(fname), b0 = boxOfIm(im0), m0 = geomBox();
+        body.style.left = pct(b0.ox, m0.w);
+        body.style.top = pct(b0.oy, m0.h);
+        body.style.width = pct(im0.w * b0.k, m0.w);
+        body.style.height = pct(im0.h * b0.k, m0.h);
+        body.style.objectFit = 'fill';
+        stage.style.setProperty('--v2-gy', (V2_GROUND_Y * 100).toFixed(2));
       }
       if (s.paint === 'custom' && cc) {
         ensureTinted(fname, cc, function () { renderStage(); renderParts(true); renderHomeCar(); });
@@ -2540,6 +2570,12 @@
 
   /* ── 홈 미니카 ─────────────────────────────────── */
   function miniCarHTML() {
+    /* 홈 미니카는 자기 무대 크기가 따로지만 비율은 1377×790 그대로다.
+       2026-12-10 · 차를 바닥선에 앉히는 계산(boxOfIm)을 기준 상자로 돌려, 미니카도 같은 자리에 놓는다. */
+    geomBoxOverride = { w: STAGE_W, h: STAGE_H };
+    try { return miniCarHTML0(); } finally { geomBoxOverride = null; }
+  }
+  function miniCarHTML0() {
     var s = equippedCar();
     var model = s.police || 'patrol';
     var F = FRAMES[s.frame] || FRAMES.patrol;
@@ -2563,7 +2599,7 @@
       out += '<div class="v2-lay v2-z-wheels" style="' + placeStyle('wheels', s.wheels, 'front') + '"><img src="' + wheelSrc(s.wheels) + '" alt=""></div>';
     }
     out += sceneMarkup(s.scene);
-    out += '<img class="v2-body" src="' + bodySrc(s.frame, s.paint, s.customColor) + '" alt="">';
+    out += '<img class="v2-body" style="' + bodyGeometry(s.frame) + '" src="' + bodySrc(s.frame, s.paint, s.customColor) + '" alt="">';
     if (s.paint === 'custom' && s.customColor) ensureTinted(s.frame, s.customColor, function () { renderHomeCar(); });
     out += F.cabin ? crewBoxMarkup(s.crew, F.cabin, s.frame) : crewStandMarkup(s.crew);
     ['accRoof', 'light'].forEach(function (cat) {
@@ -2634,7 +2670,7 @@
       + '<div class="v2-zone" data-zone="accRoof" id="v2ZoneRoof"></div>'
       + '<div class="v2-zone" data-zone="light" id="v2ZoneLight"></div>'
       + sceneMarkup('base')
-      + '<img class="v2-body" id="v2BodyLayer" src="' + ASSET + 'body-patrol-white.webp" alt="내가 만든 출동 차량" draggable="false">'
+      + '<img class="v2-body" id="v2BodyLayer" style="' + bodyGeometry(frameOf()) + '" src="' + ASSET + 'body-patrol-white.webp" alt="내가 만든 출동 차량" draggable="false">'
       + '<div class="v2-stage-hero"><img class="v2-stage-hero-img" id="v2HeroImg" alt="" draggable="false"></div>'
       + '<span class="v2-stage-badge" id="v2StageBadge"></span>'
       + '<div id="v2CrewRider"></div>'

@@ -143,6 +143,17 @@ h1,h2,h3,p{margin:0}
   display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
 .brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 auto}
+/* 상단 '별별 탐험대' 로고 = 홈 가기 버튼 (2026-12-09)
+   누를 수 있는 넓이는 아이콘+글자에만 맞춘다(헤더 빈 여백은 눌리지 않음). */
+.brand-link{
+  display:flex;align-items:center;gap:11px;min-width:0;max-width:100%;
+  margin:-6px;padding:6px;border:0;border-radius:15px;background:none;
+  font:inherit;color:inherit;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:background-color .15s ease,transform .12s ease;
+}
+.brand-link:active{background:rgba(72,120,220,.09);transform:scale(.985)}
+.brand-link:focus-visible{outline:2px solid #7aa7ff;outline-offset:2px}
 .brand-mark{
   width:40px;height:40px;flex:0 0 40px;border-radius:13px;
   display:block;object-fit:cover;
@@ -2310,6 +2321,9 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 #v2HomeCar{position:relative}
 .dorae-yard{position:relative;pointer-events:none;z-index:2}
 .dorae-yard.as-strip{height:92px;margin:0 2px 10px}
+/* 2026-12-09 · 좁은 화면(휴대폰·세로)에서도 도래는 화면 맨 아래가 아니라
+   인사말·시계(.launch-hero) 바로 아래 트랙에서 걷는다. 학습 타일은 가리지 않는다. */
+.dorae-yard.on-hero{height:86px;margin:-2px 2px 6px}
 .dorae-yard.in-card{position:absolute;right:78px;bottom:4px;width:44%;height:100px;margin:0}
 /* 2026-12-06 · 시계 배너(전폭) 아래쪽 가로 트랙을 도래가 걷는다 */
 #homeWelcome{position:relative;overflow:hidden}
@@ -2355,6 +2369,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 @media (max-width:640px){
   .dorae-walker{width:70px}
   .dorae-yard.as-strip{height:84px;margin:0 2px 8px}
+  .dorae-yard.on-hero{height:80px;margin:-4px 2px 6px}
   .dorae-bubble{font-size:13px;padding:7px 10px;bottom:50px;max-width:168px}
 }
 @media (min-width:760px){
@@ -2505,8 +2520,8 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
   #guardianSheet .g-ios-card{max-width:min(720px,90vw)}
 }
 </style>
-<script src="sync.js?v=20261207-66"></script>
-<script src="i18n.js?v=20261207-66"></script>
+<script src="sync.js?v=20261209-04"></script>
+<script src="i18n.js?v=20261209-04"></script>
 </head>
 <body>
 
@@ -2579,11 +2594,13 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <img class="brand-mark" src="assets/app-icon.png?v=20261206-56" alt="" aria-hidden="true" decoding="async">
-      <span class="brand-text">
-        <strong>별별 탐험대</strong>
-        <small data-i18n="kid.tagline">배움이 즐거운 작은 우주</small>
-      </span>
+      <button class="brand-link" id="brandHome" type="button" aria-label="홈으로" title="홈으로" data-i18n-aria="kid.homeAria" data-i18n-title="kid.homeAria">
+        <img class="brand-mark" src="assets/app-icon.png?v=20261206-56" alt="" aria-hidden="true" decoding="async">
+        <span class="brand-text">
+          <strong>별별 탐험대</strong>
+          <small data-i18n="kid.tagline">배움이 즐거운 작은 우주</small>
+        </span>
+      </button>
     </div>
     <div class="top-actions">
       <button class="top-adult" id="parentBtn" type="button" aria-label="보호자 메뉴 열기" data-i18n-aria="kid.guardianAria">
@@ -8454,6 +8471,27 @@ var ART_ORDER = [
     tabBtns[tb].addEventListener('click', function () { switchTab(this.getAttribute('data-tab')); });
   }
 
+  /* ── 상단 '별별 탐험대' 로고 → 어느 탭에서든 홈으로 (2026-12-09)
+     홈·차고·별 지도·소원 쿠폰 어디에 있든 로고(아이콘+글자)를 누르면 홈 탭으로 돌아간다.
+     차고 풀스크린(#v2GarageFs)은 헤더를 덮으니까 화면으로는 누를 수 없지만,
+     키보드·스크린리더로 닿을 수 있으므로 열려 있으면 먼저 닫고 홈으로 간다. */
+  var brandHomeBtn = $('brandHome');
+  function goHomeFromBrand(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var fs = document.getElementById('v2GarageFs');
+    if (fs && !fs.hidden) {
+      var fsClose = document.getElementById('v2FsClose');
+      if (fsClose) { fsClose.click(); }
+      else { fs.hidden = true; document.body.classList.remove('v2-fs-lock'); }
+    }
+    switchTab('home');
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e1) { try { window.scrollTo(0, 0); } catch (e2) {} }
+  }
+  if (brandHomeBtn) {
+    brandHomeBtn.addEventListener('click', goHomeFromBrand);
+    /* 버튼 요소라 Enter·Space는 브라우저가 click으로 보내 준다. 중복 호출만 막는다. */
+  }
+
   /* ── 재접속은 항상 '홈'에서 ──────────────────────────────
      새로고침·앱 다시 열기·화면 복원(뒤로가기·WebView 상태 복원) 어느 쪽으로 돌아와도
      첫 화면은 홈 탭 하나다. 마지막에 보던 탭(차고·별 지도·소원 쿠폰)은 기억하지 않는다.
@@ -14081,7 +14119,7 @@ var ART_ORDER = [
   });
 })();
 </script>
-<script src="byeol-v2.js?v=2.4.1"></script>
+<script src="byeol-v2.js?v=2.4.2"></script>
 <script src="byeol-book.js?v=1.0.2"></script>
 <script>
 /* ── 🐶 도래: 홈 화면에서 아장아장 걸어다니고, 만지면 대답해요 ───────────── */
@@ -14188,18 +14226,28 @@ var ART_ORDER = [
     return true;
   }
 
-  /* 태블릿: 상단 전폭 시계 배너의 아래쪽 트랙에서 걷고, 좁은 화면: 카드 아래 마당에서 걷는다.
-     (2026-12-06 · 옛 '나의 출동 차량' 카드가 없어져 시계 배너 위를 걷도록 옮겼다) */
+  /* 태블릿: 상단 전폭 시계 배너의 아래쪽 트랙에서 걷고,
+     좁은 화면: 인사말·시계(.launch-hero) 바로 아래 트랙에서 걷는다.
+     (2026-12-06 · 옛 '나의 출동 차량' 카드가 없어져 시계 배너 위를 걷도록 옮겼다)
+     2026-12-09 · 휴대폰·세로 화면에서 화면 맨 아래로 내려가던 것을 시계 쪽으로 올렸다. */
   function place() {
     if (!yard) return;
     var clock = document.getElementById('homeWelcome');
+    var hero = document.querySelector('#panelHome .launch-hero');
     var wide = false;
-    try { wide = window.matchMedia('(min-width:760px)').matches; } catch (e) {}
+    /* 2026-12-09 · 700px 부터는 시계 배너(#homeWelcome)가 보이므로 태블릿과 같이 배너 위를 걷는다. */
+    try { wide = window.matchMedia('(min-width:700px)').matches; } catch (e) {}
     var clockVisible = clock && clock.offsetParent !== null;
+    var heroVisible = hero && hero.offsetParent !== null;
     if (wide && clockVisible) {
       if (yard.parentNode !== clock) clock.appendChild(yard);
       yard.className = 'dorae-yard on-clock';
       mode = 'card';
+    } else if (heroVisible) {
+      /* 시계 배너가 없는 좁은 화면 — 인사말·시계 줄 바로 아래에서 걷는다 */
+      if (hero.nextSibling !== yard) hero.parentNode.insertBefore(yard, hero.nextSibling);
+      yard.className = 'dorae-yard on-hero';
+      mode = 'strip';
     } else {
       var base = document.querySelector('#panelHome .home-dash');
       if (base && base.parentNode && base.nextSibling !== yard) base.parentNode.insertBefore(yard, base.nextSibling);

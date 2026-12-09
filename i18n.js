@@ -64,6 +64,7 @@
 
       /* 태블릿 · 상단 바 */
       'kid.tagline': '배움이 즐거운 작은 우주',
+      'kid.homeAria': '홈으로',
       'kid.drawer': '앱 서랍',
       'kid.drawerAria': '앱 서랍 열기',
       'kid.guardian': '보호자',
@@ -390,6 +391,7 @@
 
       /* tablet · top bar */
       'kid.tagline': 'A little universe where learning is fun',
+      'kid.homeAria': 'Go to home',
       'kid.drawer': 'App drawer',
       'kid.drawerAria': 'Open app drawer',
       'kid.guardian': 'Parents',

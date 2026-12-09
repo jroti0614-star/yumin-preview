@@ -773,8 +773,305 @@ body.pm-open{overflow:hidden;}
 .child-gate .hint{font-size:12px;line-height:1.55;color:#8d88a8;margin:12px 0 2px;}
 .child-gate .state{margin-top:6px;min-height:18px;}
 .child-gate .ios-foot .btn{min-height:50px;}
+
+/* ── 2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d)
+   이모지가 보이던 자리를 같은 그림의 PNG 로 바꾼다. 크기는 그 자리의 글자 크기를 따라가고,
+   약속 추천 알약처럼 작은 곳만 조금 크게 잡는다. ── */
+.ico3d{
+  display:inline-block;width:1.15em;height:1.15em;
+  vertical-align:-.21em;object-fit:contain;
+  -webkit-user-select:none;user-select:none;pointer-events:none;
+  filter:drop-shadow(0 1px 1.5px rgba(24,20,50,.14));
+}
+.promise-preset .ico3d{width:1.45em;height:1.45em;vertical-align:-.34em}
+.promise-guide-title .ico3d{width:1.2em;height:1.2em;vertical-align:-.22em}
+h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
+.hint .ico3d,.ios-sub .ico3d,.state .ico3d,.ptitle .ico3d,.psub .ico3d,.claim-row .ico3d{width:1.1em;height:1.1em;vertical-align:-.18em}
 </style>
 <script src="i18n.js?v=20261207-63"></script>
+<script id="byeol-icons-3d">
+/* ══════════════════════════════════════════════════════════════
+   2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
+   ────────────────────────────────────────────────────────────────
+   부모 앱(parent.html)에서 이모지가 보이던 자리를 같은 3D 그림으로 바꾼다.
+   · ico3d('star')            → <img class="ico3d" src="...07_star_gold.png"> 문자열
+   · ico3dEl('star')          → 이미지 요소
+   · <span data-ico3d="gift"> → 화면이 열릴 때 그 자리에 그림을 채운다
+   · 화면에 이미 보이는 이모지 글자(약속 추천·안내 문구·상태 줄)는 hydrateIco3d 가
+     같은 그림으로 바꾼다. 팩에 없는 그림(🛝 놀이터·🍽️ 식기·📺 TV·🚒 소방차·🌠 별똥별)은
+     기존 이모지를 그대로 둔다.
+   ※ 아래 ICONS·EMOJI 표는 index.html 의 같은 이름 스크립트와 같은 내용이다.
+     새 그림을 넣을 때는 assets/icons-3d/README.md 표와 두 파일의 표를 함께 고친다.
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  var BASE = 'assets/icons-3d/';
+  var ICONS = {
+    /* 01 런처·학습 */
+    hangul: '01_launcher_main/01_pencil_hangul.png',
+    math: '01_launcher_main/02_numbers_123.png',
+    english: '01_launcher_main/03_letters_abc.png',
+    books: '01_launcher_main/04_books_library.png',
+    video: '01_launcher_main/05_clapper_video.png',
+    car: '01_launcher_main/06_police_car.png',
+    star: '01_launcher_main/07_star_gold.png',
+    ticket: '01_launcher_main/08_coupon_ticket.png',
+    gift: '01_launcher_main/09_gift_treasure.png',
+    /* 02 홈·미션 */
+    home: '02_home_missions/10_home_house.png',
+    lock: '02_home_missions/11_lock_parent.png',
+    mission: '02_home_missions/12_target_mission.png',
+    weekly: '02_home_missions/13_rainbow_weekly.png',
+    paw: '02_home_missions/14_paw_pet.png',
+    icecream: '02_home_missions/15_icecream_snack.png',
+    dice: '02_home_missions/16_dice_boardgame.png',
+    ferris: '02_home_missions/17_ferris_wheel.png',
+    art: '02_home_missions/18_palette_art.png',
+    /* 03 자연·날씨 */
+    sun: '03_nature_weather/19_sun_smile.png',
+    cloudsun: '03_nature_weather/20_cloud_sun.png',
+    rain: '03_nature_weather/21_rain_cloud.png',
+    snow: '03_nature_weather/22_snowflake.png',
+    moon: '03_nature_weather/23_moon_star.png',
+    lightning: '03_nature_weather/24_lightning.png',
+    campfire: '03_nature_weather/25_campfire.png',
+    tree: '03_nature_weather/26_tree_nature.png',
+    flower: '03_nature_weather/27_flower.png',
+    /* 04 동물·우주 */
+    puppy: '04_animals_space/28_puppy.png',
+    kitty: '04_animals_space/29_kitty.png',
+    bunny: '04_animals_space/30_bunny.png',
+    teddy: '04_animals_space/31_teddy_bear.png',
+    dino: '04_animals_space/32_baby_dino.png',
+    butterfly: '04_animals_space/33_butterfly.png',
+    fish: '04_animals_space/34_clownfish.png',
+    rocket: '04_animals_space/35_rocket_space.png',
+    robot: '04_animals_space/36_robot_toy.png',
+    /* 05 탈것·기기 */
+    airplane: '05_transport_devices/37_airplane.png',
+    train: '05_transport_devices/38_train.png',
+    boat: '05_transport_devices/39_sailboat.png',
+    bike: '05_transport_devices/40_bicycle.png',
+    compass: '05_transport_devices/41_compass.png',
+    map: '05_transport_devices/42_treasure_map.png',
+    tablet: '05_transport_devices/43_tablet.png',
+    headphones: '05_transport_devices/44_headphones.png',
+    camera: '05_transport_devices/45_camera.png',
+    /* 06 놀이·음악·시간 */
+    soccer: '06_play_music_time/46_soccer_ball.png',
+    basketball: '06_play_music_time/47_basketball.png',
+    trophy: '06_play_music_time/48_trophy.png',
+    gamepad: '06_play_music_time/49_gamepad.png',
+    music: '06_play_music_time/50_music_note.png',
+    mic: '06_play_music_time/51_microphone.png',
+    speaker: '06_play_music_time/52_speaker.png',
+    bell: '06_play_music_time/53_bell.png',
+    hourglass: '06_play_music_time/54_hourglass.png',
+    /* 07 생활 도구 */
+    scissors: '07_daily_tools/55_scissors.png',
+    broom: '07_daily_tools/56_broom.png',
+    firstaid: '07_daily_tools/57_first_aid.png',
+    bed: '07_daily_tools/58_bed_sleep.png',
+    bath: '07_daily_tools/59_bathtub_duck.png',
+    search: '07_daily_tools/60_magnifying_glass.png',
+    gear: '07_daily_tools/61_gear_settings.png',
+    heart: '07_daily_tools/62_heart.png',
+    flag: '07_daily_tools/63_finish_flag.png',
+    /* 08 소원·간식 */
+    pizza: '08_wish_food_snacks/64_pizza.png',
+    burger: '08_wish_food_snacks/65_burger.png',
+    cupcake: '08_wish_food_snacks/66_cupcake.png',
+    donut: '08_wish_food_snacks/67_donut.png',
+    strawberry: '08_wish_food_snacks/68_strawberry.png',
+    banana: '08_wish_food_snacks/69_banana.png',
+    lollipop: '08_wish_food_snacks/70_lollipop.png',
+    milk: '08_wish_food_snacks/71_strawberry_milk.png',
+    popcorn: '08_wish_food_snacks/72_popcorn.png',
+    /* 09 소원·장난감·야외 */
+    blocks: '09_wish_toys_outdoor/73_toy_blocks.png',
+    balloons: '09_wish_toys_outdoor/74_balloons.png',
+    paperplane: '09_wish_toys_outdoor/75_paper_airplane.png',
+    skateboard: '09_wish_toys_outdoor/76_skateboard.png',
+    tent: '09_wish_toys_outdoor/77_camping_tent.png',
+    swimring: '09_wish_toys_outdoor/78_swim_ring.png',
+    xylophone: '09_wish_toys_outdoor/79_xylophone.png',
+    puzzle: '09_wish_toys_outdoor/80_puzzle_piece.png',
+    wand: '09_wish_toys_outdoor/81_magic_wand.png',
+    /* 10 소원·보상·여행 */
+    happy: '10_wish_rewards_travel/82_happy_face.png',
+    thumbsup: '10_wish_rewards_travel/83_thumbs_up.png',
+    crown: '10_wish_rewards_travel/84_crown.png',
+    medal: '10_wish_rewards_travel/85_gold_medal.png',
+    gem: '10_wish_rewards_travel/86_diamond_gem.png',
+    suitcase: '10_wish_rewards_travel/87_travel_suitcase.png',
+    cinema: '10_wish_rewards_travel/88_cinema_glasses.png',
+    binoculars: '10_wish_rewards_travel/89_binoculars.png',
+    party: '10_wish_rewards_travel/90_party_hat.png'
+  };
+
+  /* 이모지 → 아이콘 이름 (그림이 같은 것을 뜻할 때만 넣는다) */
+  var EMOJI = {
+    '✏': 'hangul', '🔢': 'math', '🔤': 'english', '📚': 'books', '📖': 'books', '🎬': 'video',
+    '🚓': 'car', '⭐': 'star', '🌟': 'star', '🎟': 'ticket', '🎁': 'gift', '🏠': 'home', '🔒': 'lock',
+    '🎯': 'mission', '🌈': 'weekly', '🐾': 'paw', '🍦': 'icecream', '🎲': 'dice', '🎡': 'ferris', '🎨': 'art',
+    '☀': 'sun', '🌤': 'cloudsun', '🌧': 'rain', '❄': 'snow', '🌙': 'moon', '⚡': 'lightning', '🔥': 'campfire',
+    '🌳': 'tree', '🌸': 'flower', '🐶': 'puppy', '🐱': 'kitty', '🐰': 'bunny', '🧸': 'teddy',
+    '🦖': 'dino', '🦋': 'butterfly', '🐟': 'fish', '🚀': 'rocket', '🤖': 'robot', '✈': 'airplane',
+    '🚂': 'train', '⛵': 'boat', '🚲': 'bike', '🧭': 'compass', '🎧': 'headphones', '📷': 'camera',
+    '⚽': 'soccer', '🏀': 'basketball', '🏆': 'trophy', '🎮': 'gamepad', '🎵': 'music', '🎶': 'music',
+    '🎤': 'mic', '🎙': 'mic', '🔊': 'speaker', '🔔': 'bell', '⏳': 'hourglass', '⌛': 'hourglass',
+    '✂': 'scissors', '🧹': 'broom', '🛏': 'bed', '🛁': 'bath', '🔍': 'search', '🔎': 'search', '⚙': 'gear',
+    '❤': 'heart', '🏁': 'flag', '🍕': 'pizza', '🍔': 'burger', '🧁': 'cupcake', '🍩': 'donut', '🍓': 'strawberry',
+    '🍌': 'banana', '🍭': 'lollipop', '🍿': 'popcorn', '🧱': 'blocks', '🎈': 'balloons', '🛹': 'skateboard',
+    '⛺': 'tent', '🏕': 'tent', '🛟': 'swimring', '🧩': 'puzzle', '🪄': 'wand', '😊': 'happy', '👍': 'thumbsup',
+    '👑': 'crown', '🏅': 'medal', '🎖': 'medal', '💎': 'gem', '🧳': 'suitcase', '🕶': 'cinema', '🎉': 'party'
+  };
+
+  window.BYEOL_ICON_3D = ICONS;
+  window.BYEOL_EMOJI_3D = {};
+  var EMOJI_OF = {};   /* 아이콘 이름 → 원래 이모지 글자 (그림이 글자 자리에 다시 들어갈 때) */
+  Object.keys(EMOJI).forEach(function (ch) {
+    window.BYEOL_EMOJI_3D[ch] = ICONS[EMOJI[ch]];
+    if (!EMOJI_OF[EMOJI[ch]]) EMOJI_OF[EMOJI[ch]] = ch;
+  });
+
+  window.ico3dSrc = function (key) { return ICONS[key] ? BASE + ICONS[key] : ''; };
+
+  window.ico3d = function (key, cls, alt) {
+    var src = window.ico3dSrc(key);
+    if (!src) return '';
+    return '<img class="ico3d' + (cls ? ' ' + cls : '') + '" src="' + src + '" alt="' + (alt || '') + '"' +
+      (alt ? '' : ' aria-hidden="true"') + ' draggable="false" decoding="async">';
+  };
+
+  window.ico3dEl = function (key, cls) {
+    var src = window.ico3dSrc(key);
+    if (!src) return null;
+    var im = document.createElement('img');
+    im.className = 'ico3d' + (cls ? ' ' + cls : '');
+    im.src = src;
+    im.alt = '';
+    im.draggable = false;
+    im.decoding = 'async';
+    im.setAttribute('aria-hidden', 'true');
+    return im;
+  };
+
+  /* <span data-ico3d="gift"> 처럼 비워 둔 자리를 채운다 */
+  window.applyIco3d = function (root) {
+    var el = root || document;
+    if (!el.querySelectorAll) return;
+    var list = el.querySelectorAll('[data-ico3d]');
+    for (var i = 0; i < list.length; i++) {
+      var box = list[i], key = box.getAttribute('data-ico3d');
+      if (!key || box.getAttribute('data-ico3d-done') === key) continue;
+      var html = window.ico3d(key);
+      if (!html) continue;
+      box.innerHTML = html;
+      var im = box.firstChild;
+      if (im && im.tagName === 'IMG' && EMOJI_OF[key]) im.setAttribute('data-emoji', EMOJI_OF[key]);
+      box.setAttribute('data-ico3d-done', key);
+    }
+  };
+
+  /* ── 화면에 이미 보이는 이모지 글자를 그림으로 ──────────────────
+     글자 안에 섞인 이모지만 골라 바꾸고, 팩에 없는 이모지는 그대로 둔다.
+     스크립트·입력칸·선택지 안의 글자는 건드리지 않는다. */
+  var EMOJI_RE = (function () {
+    var keys = Object.keys(EMOJI);
+    keys.sort(function (a, b) { return b.length - a.length; });
+    return keys.length ? new RegExp('(' + keys.join('|') + ')\uFE0F?', 'g') : null;
+  })();
+  var SKIP_TAGS = {
+    SCRIPT: 1, STYLE: 1, TEXTAREA: 1, TITLE: 1, OPTION: 1, SELECT: 1,
+    CANVAS: 1, SVG: 1, NOSCRIPT: 1, INPUT: 1, TEMPLATE: 1
+  };
+
+  function emojiImg(ch) {
+    var key = EMOJI[ch.replace(/[\uFE0F\u200D]/g, '')];
+    if (!key || !ICONS[key]) return null;
+    var im = document.createElement('img');
+    im.className = 'ico3d';
+    im.src = BASE + ICONS[key];
+    im.alt = '';
+    im.draggable = false;
+    im.decoding = 'async';
+    im.setAttribute('aria-hidden', 'true');
+    im.setAttribute('data-emoji', ch);
+    return im;
+  }
+
+  function splitEmoji(node) {
+    var text = node.nodeValue, m, last = 0, frag = null;
+    EMOJI_RE.lastIndex = 0;
+    while ((m = EMOJI_RE.exec(text)) !== null) {
+      var im = emojiImg(m[1]);
+      if (!im) continue;
+      if (!frag) frag = document.createDocumentFragment();
+      if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      frag.appendChild(im);
+      last = m.index + m[0].length;
+    }
+    if (!frag) return false;
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+    return true;
+  }
+
+  window.hydrateIco3d = function (root) {
+    if (!EMOJI_RE || !root || !document.createTreeWalker) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!n.nodeValue) return NodeFilter.FILTER_REJECT;
+        EMOJI_RE.lastIndex = 0;
+        if (!EMOJI_RE.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+        var p = n.parentNode;
+        while (p && p.nodeType === 1) {
+          if (SKIP_TAGS[p.tagName]) return NodeFilter.FILTER_REJECT;
+          p = p.parentNode;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var list = [], n;
+    while ((n = walker.nextNode())) list.push(n);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].parentNode) splitEmoji(list[i]);
+    }
+  };
+
+  function start() {
+    window.applyIco3d();
+    window.hydrateIco3d(document.body);
+    /* 시트·목록·상태 줄처럼 나중에 그려지는 글자도 같은 그림으로 바뀌게 */
+    if (!window.MutationObserver || !document.body) return;
+    var busy = false, again = false, timer = 0;
+    function run() {
+      timer = 0;
+      busy = true;
+      try { window.hydrateIco3d(document.body); } catch (e) {}
+      busy = false;
+      if (again) { again = false; run(); }
+    }
+    function schedule() {
+      if (busy) { again = true; return; }
+      if (timer) return;
+      timer = setTimeout(run, 60);
+    }
+    new MutationObserver(schedule).observe(document.body, {
+      childList: true, subtree: true, characterData: true
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
+</script>
+
 </head>
 <body class="guest">
 
@@ -1100,14 +1397,14 @@ body.pm-open{overflow:hidden;}
   <!-- ══════════ 3. 쿠폰 · 목소리 ══════════ -->
   <section class="panel" id="panelWish" hidden>
     <details class="card sec-acc" id="weeklyWishCard" open><summary><span class="sa-title">이번 주 소원</span><span class="sa-badge">2개 + 쿠폰 1장</span></summary><div class="sa-body" style="padding:16px;">
-      <h3>🌠 이번 주 소원 후보</h3><p class="hint">이번 주에 실제로 해줄 수 있는 소원 <b>2개</b>를 골라 주세요. 유민이 태블릿에는 고른 2개와 함께 <b>🎟️ 소원 쿠폰 1장 받기</b> 카드가 한 장 더 나와, 3장 중 하나를 직접 골라요.</p>
+      <h3>🌠 이번 주 소원 후보</h3><p class="hint">이번 주에 실제로 해줄 수 있는 소원 <b>2개</b>를 골라 주세요. 유민이 태블릿에는 고른 2개와 함께 <b><span data-ico3d="ticket" aria-hidden="true"></span> 소원 쿠폰 1장 받기</b> 카드가 한 장 더 나와, 3장 중 하나를 직접 골라요.</p>
       <p class="hint" style="margin-top:6px;">· 일반 소원 카드를 고르면 별 지도 14칸을 완주했을 때 그 소원이 바로 이뤄져요.<br>· 소원 쿠폰 카드를 고르면 완주 때 소원 쿠폰 1장을 받아, 쿠폰함에서 원하는 소원을 직접 골라요.</p>
       <div id="weeklyWishOptions" class="promise-preset-group" aria-label="주간 소원 후보">
-        <button class="promise-preset" type="button" data-weekly-wish="snack">🍦 간식 직접 고르기<small>편의점에서 하나 고르기</small></button>
-        <button class="promise-preset" type="button" data-weekly-wish="tent">⛺ 이불 텐트 놀이<small>거실에서 함께 놀기</small></button>
-        <button class="promise-preset" type="button" data-weekly-wish="book">📚 그림책 더 읽기<small>자기 전 책 3권</small></button>
+        <button class="promise-preset" type="button" data-weekly-wish="snack"><span data-ico3d="icecream" aria-hidden="true"></span> 간식 직접 고르기<small>편의점에서 하나 고르기</small></button>
+        <button class="promise-preset" type="button" data-weekly-wish="tent"><span data-ico3d="tent" aria-hidden="true"></span> 이불 텐트 놀이<small>거실에서 함께 놀기</small></button>
+        <button class="promise-preset" type="button" data-weekly-wish="book"><span data-ico3d="books" aria-hidden="true"></span> 그림책 더 읽기<small>자기 전 책 3권</small></button>
         <button class="promise-preset" type="button" data-weekly-wish="park">🛝 놀이터 더 놀기<small>주말에 30분 더</small></button>
-        <button class="promise-preset" type="button" data-weekly-wish="game">🎲 가족 보드게임<small>함께 게임 한 판</small></button>
+        <button class="promise-preset" type="button" data-weekly-wish="game"><span data-ico3d="dice" aria-hidden="true"></span> 가족 보드게임<small>함께 게임 한 판</small></button>
         <button class="promise-preset" type="button" data-weekly-wish="menu">🍽️ 저녁 메뉴 고르기<small>주말 메뉴 직접 선택</small></button>
       </div>
       <p class="hint" id="weeklyWishCount">0 / 2개 선택</p><button class="btn primary" id="weeklyWishSave" type="button" style="width:100%;">이번 주 소원 후보 저장</button><p class="hint" id="weeklyWishChildStatus">유민이가 아직 소원을 선택하지 않았어요.</p><p class="state" id="weeklyWishState" role="status"></p>
@@ -1126,17 +1423,17 @@ body.pm-open{overflow:hidden;}
         <summary>새 약속 만들기</summary>
         <div class="ia-body">
       <div class="promise-guide">
-        <div class="promise-guide-title">🎁 별별 탐험대 · 주간 소원 쿠폰 TIP</div>
+        <div class="promise-guide-title"><span data-ico3d="gift" aria-hidden="true"></span> 별별 탐험대 · 주간 소원 쿠폰 TIP</div>
         <div class="promise-guide-copy">
           한 주 동안 기다린 보상은 <b>부모님 부담은 작고 아이에게는 특별한 경험</b>이면 좋아요.
           비싼 선물보다 평소보다 조금 더 누리는 시간, 함께하는 놀이처럼 오래 기억될 약속을 골라 보세요.
           아래 추천을 누르면 이름과 필요한 소원 쿠폰 장수가 자동으로 입력돼요. 소원 쿠폰은 별 지도 14칸을 완주할 때 1장씩 생겨요.
         </div>
         <div class="promise-preset-group" aria-label="주간 소원 쿠폰 추천">
-          <button class="promise-preset" type="button" data-preset-title="📚 자기 전 그림책 3권 더" data-preset-tickets="1" data-preset-emoji="📚">📚 그림책 3권 더<small>시간·특권 · 소원 쿠폰 1장</small></button>
-          <button class="promise-preset" type="button" data-preset-title="⛺ 거실 이불 텐트 놀이" data-preset-tickets="1" data-preset-emoji="⛺">⛺ 이불 텐트 놀이<small>시간·특권 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="📚 자기 전 그림책 3권 더" data-preset-tickets="1" data-preset-emoji="📚"><span data-ico3d="books" aria-hidden="true"></span> 그림책 3권 더<small>시간·특권 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="⛺ 거실 이불 텐트 놀이" data-preset-tickets="1" data-preset-emoji="⛺"><span data-ico3d="tent" aria-hidden="true"></span> 이불 텐트 놀이<small>시간·특권 · 소원 쿠폰 1장</small></button>
           <button class="promise-preset" type="button" data-preset-title="📺 유튜브 키즈 30분 더" data-preset-tickets="1" data-preset-emoji="📺">📺 영상 30분 더<small>시간·특권 · 소원 쿠폰 1장</small></button>
-          <button class="promise-preset" type="button" data-preset-title="🍦 편의점 간식 1개 고르기" data-preset-tickets="1" data-preset-emoji="🍦">🍦 간식 1개 고르기<small>소소한 간식 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="🍦 편의점 간식 1개 고르기" data-preset-tickets="1" data-preset-emoji="🍦"><span data-ico3d="icecream" aria-hidden="true"></span> 간식 1개 고르기<small>소소한 간식 · 소원 쿠폰 1장</small></button>
           <button class="promise-preset" type="button" data-preset-title="🍽️ 주말 저녁 메뉴 정하기" data-preset-tickets="1" data-preset-emoji="🍽️">🍽️ 저녁 메뉴 정하기<small>소소한 선택 · 소원 쿠폰 1장</small></button>
           <button class="promise-preset" type="button" data-preset-title="🚒 경찰차·소방차 구경 가기" data-preset-tickets="2" data-preset-emoji="🚒">🚒 경찰차·소방차 구경<small>주말 특별 외출 · 소원 쿠폰 2장</small></button>
           <button class="promise-preset" type="button" data-preset-title="🛝 놀이터에서 30분 더 놀기" data-preset-tickets="1" data-preset-emoji="🛝">🛝 놀이터 30분 더<small>주말 특별 외출 · 소원 쿠폰 1장</small></button>
@@ -1808,8 +2105,20 @@ body.pm-open{overflow:hidden;}
   }
   function plainText(el) {
     if (!el) return '';
-    var t = String(el.textContent || '').replace(/\s+/g, ' ').trim();
-    return t;
+    /* 2026-12-09 · 3D 그림으로 바뀐 이모지는 원래 글자(data-emoji)로 되읽는다.
+       (그림에는 글자가 없어서 팝업 머리말 요약에서 이모지가 통째로 사라지던 문제) */
+    var out = '';
+    (function walk(node) {
+      for (var i = 0; i < node.childNodes.length; i++) {
+        var c = node.childNodes[i];
+        if (c.nodeType === 3) out += c.nodeValue;
+        else if (c.nodeType === 1) {
+          if (c.tagName === 'IMG' && c.getAttribute('data-emoji')) out += c.getAttribute('data-emoji');
+          else walk(c);
+        }
+      }
+    })(el);
+    return String(out).replace(/\s+/g, ' ').trim();
   }
   function restore(o) {
     if (o && o.body && o.home) {
@@ -1976,7 +2285,7 @@ body.pm-open{overflow:hidden;}
         for (var k2 = 0; k2 < kids.length; k2++) {
           if (kids[k2].tagName === 'P' && kids[k2].classList.contains('hint') && kids[k2].classList.contains('ios-sub')) { hintEl = kids[k2]; break; }
         }
-        if (hintEl) subEl.textContent = String(hintEl.textContent || '').replace(/\s+/g, ' ').trim();
+        if (hintEl) { subEl.textContent = plainText(hintEl); if (window.hydrateIco3d) window.hydrateIco3d(subEl); }
       }
     }
   });

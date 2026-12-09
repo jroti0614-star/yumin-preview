@@ -9,6 +9,8 @@
   - HTML: `<span data-ico3d="star" aria-hidden="true"></span>` → 화면이 열릴 때 그림이 채워진다
   - JS: `ico3d('star')` → `<img class="ico3d" ...>` 문자열, `ico3dEl('star')` → 이미지 요소
   - 이모지 자동 치환: `index.html`의 `BYEOL_EMOJI_3D` 표에 있는 이모지는 앱 어디서든 같은 그림으로 바뀐다
+  - 부모 앱 `parent.html`도 같은 표를 안에 두고 `hydrateIco3d()` 로 이모지를 그림으로 바꾼다
+    (표를 고칠 때는 `index.html`·`parent.html` 두 곳을 함께 고친다)
 - 크기: `.ico3d` 는 그 자리의 글자 크기(1em)를 따라간다. 타일·탭·차고 단계만 CSS 에서 조금 크게 잡았다.
 - **새 그림이 필요하면** 이 폴더에 같은 규칙(`번호_영문이름.png`)으로 넣고 이 문서 표에 한 줄 추가한다.
   팩에 없는 그림이 필요한 자리는 기존 그림을 그대로 두고 정준영 님께 새로 그려 달라고 요청한다.

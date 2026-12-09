@@ -691,7 +691,9 @@
       .v2-fs-dock .v2-pc-img{position:relative;height:auto;flex:1 1 auto;min-height:0;width:100%;padding:2px;overflow:hidden;border-radius:12px}
       .v2-fs-dock .v2-pc-img img{max-height:100%;max-width:100%;height:auto}
       .v2-fs-dock .v2-pc-img img.v2-thumb-contain,.v2-fs-dock .v2-pc-img img.v2-thumb-crew{height:auto;width:100%;max-height:100%;object-fit:contain}
-      .v2-fs-dock .v2-pc-img img.v2-thumb-cover{position:absolute;left:2px;top:2px;right:2px;bottom:2px;width:auto;height:auto;object-fit:cover;border-radius:9px}
+      /* 2026-12-09 · 배경 카드: img 에 width/height:auto 를 주면 고유 비율 높이로만 그려져
+         (327×188 vs 상자 327×304) 위쪽에 띠처럼 붙고 아래가 비어 보인다 → 상자를 꽉 채우고 cover 로 자른다. */
+      .v2-fs-dock .v2-pc-img img.v2-thumb-cover{position:absolute;left:2px;top:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:cover;object-position:center 58%;border-radius:9px}
       .v2-fs-dock .v2-pc-img .v2-none{font-size:clamp(20px,3vh,30px)}
       .v2-fs-dock .v2-swatch i{width:clamp(42px,9.4vh,90px);height:clamp(42px,9.4vh,90px)}
       .v2-fs-dock .v2-part-card b{display:block;width:100%;text-align:center;font-size:clamp(11px,1.15vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-height:0;flex:0 0 auto}

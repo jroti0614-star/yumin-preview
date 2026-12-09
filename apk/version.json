@@ -1,11 +1,11 @@
 {
-  "versionCode": 50,
-  "versionName": "0.9.36",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.36-debug.apk",
-  "sha256": "f9b3a27e0ab15aea1470e87ba2d3b6fe8fae8d8122cca6019109a48d6f46af60",
-  "sizeBytes": 23588015,
-  "publishedAt": "2026-12-09T08:43:38+09:00",
-  "notes": "보호자 화면의 'TV 화면 연결'을 없앴어요. 이제 '지금 바로 제어'에는 인터넷 연결과 전체 앱 서랍 두 가지만 남고, TV·화면 전송 설정이 앱에서 열리지 않습니다. · versionCode 50 / versionName 0.9.36 (웹 20261209-03)",
+  "versionCode": 51,
+  "versionName": "0.9.37",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.37-debug.apk",
+  "sha256": "37d69655b832ef11a90ca6512f2bdad9f6d78af02b6c4264740dad31c5f15f1a",
+  "sizeBytes": 23582015,
+  "publishedAt": "2026-12-09T09:17:48+09:00",
+  "notes": "상단 '별별 탐험대' 로고를 누르면 어느 탭에서든 홈으로 돌아갑니다. 차고의 특공 밴은 운전석 창문이 맑아져 대원(도래)이 창문 안에서 또렷하게 보입니다. 휴대폰·세로 화면에서도 도래가 화면 맨 아래가 아니라 인사말·시계 바로 아래에서 걸어 다닙니다. · versionCode 51 / versionName 0.9.37 (웹 20261209-04)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.36-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.37-debug.apk"
 }

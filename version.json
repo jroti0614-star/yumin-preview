@@ -1,11 +1,11 @@
 {
-  "versionCode": 55,
-  "versionName": "0.9.41",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.41-debug.apk",
-  "sha256": "52430ad4aa979e885ca81c7b3246b0d7ec319a66b40a3bd758f810226d1f8870",
-  "sizeBytes": 39466367,
-  "publishedAt": "2026-12-09T22:27:23+09:00",
-  "notes": "눈 보호가 학습·보상 앱에 2분 넘게 머물면 멈추던 문제를 고쳤습니다. 지금 열려 있는 앱을 최근 6시간의 화면 열림/닫힘으로 정확히 찾고, 눈 보호가 쉬는 이유(사용 정보 접근 꺼짐·별별탐험대 화면·다른 앱 패키지)를 보호자 화면 '최근' 줄에 보여 줍니다. · versionCode 55 / versionName 0.9.41",
+  "versionCode": 57,
+  "versionName": "0.9.43",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.43-debug.apk",
+  "sha256": "5b5576e03599a775d324459039497d7277b6a79d1e33a0aebfaecd63b8a0103a",
+  "sizeBytes": 39466847,
+  "publishedAt": "2026-12-10T06:31:26+09:00",
+  "notes": "세로 화면 차고 카드 크기·무대 비율·스크롤 및 새 APK 웹 캐시 초기화 반영 · versionCode 57 / versionName 0.9.43",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.41-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.43-debug.apk"
 }

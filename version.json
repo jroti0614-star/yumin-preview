@@ -1,11 +1,11 @@
 {
-  "versionCode": 57,
-  "versionName": "0.9.43",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.43-debug.apk",
-  "sha256": "5b5576e03599a775d324459039497d7277b6a79d1e33a0aebfaecd63b8a0103a",
-  "sizeBytes": 39466847,
-  "publishedAt": "2026-12-10T06:31:26+09:00",
-  "notes": "세로 화면 차고 카드 크기·무대 비율·스크롤 및 새 APK 웹 캐시 초기화 반영 · versionCode 57 / versionName 0.9.43",
+  "versionCode": 58,
+  "versionName": "0.9.44",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.44-debug.apk",
+  "sha256": "fcd92fd37b88dd5d8019e1a9a99d1543f3756e7f8729ee252336488dc477315f",
+  "sizeBytes": 39468599,
+  "publishedAt": "2026-12-10T08:48:42+09:00",
+  "notes": "차고에서 바퀴가 차체에 가려지던 것과 차가 바닥에 떠 보이던 것을 고쳤습니다. 바퀴를 차체 앞으로 올려 타이어가 또렷하게 보이고, 11가지 차체 모두 휠 아치 크기·자리에 맞춰 바퀴를 다시 쟀습니다(특공 밴·SUV·픽업·우주차 등). 배경 9장 어디서나 바퀴 밑동이 바닥선에 딱 닿고 그림자도 바퀴 밑에 깔립니다 — 태블릿 가로·폰 세로 모두. · versionCode 58 / versionName 0.9.44 (웹 20261210-03)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.43-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.44-debug.apk"
 }

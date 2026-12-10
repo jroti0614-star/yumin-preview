@@ -1,11 +1,11 @@
 {
-  "versionCode": 58,
-  "versionName": "0.9.44",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.44-debug.apk",
-  "sha256": "fcd92fd37b88dd5d8019e1a9a99d1543f3756e7f8729ee252336488dc477315f",
-  "sizeBytes": 39468599,
-  "publishedAt": "2026-12-10T08:48:42+09:00",
-  "notes": "차고에서 바퀴가 차체에 가려지던 것과 차가 바닥에 떠 보이던 것을 고쳤습니다. 바퀴를 차체 앞으로 올려 타이어가 또렷하게 보이고, 11가지 차체 모두 휠 아치 크기·자리에 맞춰 바퀴를 다시 쟀습니다(특공 밴·SUV·픽업·우주차 등). 배경 9장 어디서나 바퀴 밑동이 바닥선에 딱 닿고 그림자도 바퀴 밑에 깔립니다 — 태블릿 가로·폰 세로 모두. · versionCode 58 / versionName 0.9.44 (웹 20261210-03)",
+  "versionCode": 59,
+  "versionName": "0.9.45",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.45-debug.apk",
+  "sha256": "dfc45ff11ab810f03876b84f6585682f8b88b569cb00eb799b4ad9385098f824",
+  "sizeBytes": 39468615,
+  "publishedAt": "2026-12-10T10:47:00+09:00",
+  "notes": "오프로드 SUV·구급차·소방차·우주 탐사차·픽업 트럭·스포츠카·고속도로 순찰차의 바퀴 크기와 앞뒤 바닥 수평을 다시 맞춰 11차종 모두 아치에 맞게 정리했습니다. · versionCode 59 / versionName 0.9.45 (웹 20261210-04)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.44-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.45-debug.apk"
 }

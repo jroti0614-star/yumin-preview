@@ -41,7 +41,7 @@
   function carSig() {
     var c = extra.car;
     if (!c || typeof c !== 'object') return '';
-    return JSON.stringify([c.police, c.frame, c.paint, c.wheels, c.accRoof, c.accRear, c.light, c.crew, c.scene,
+    return JSON.stringify([c.police, c.frame, c.paint, c.wheelPaint, c.customColor, c.wheels, c.accRoof, c.accRear, c.light, c.crew, c.scene,
       Array.isArray(c.owned) ? c.owned.slice().sort() : []]);
   }
   function familyDirty() {
@@ -280,8 +280,15 @@
   function wheelBottomPx() {
     var F = FRAMES[frameOf()] || FRAMES.patrol;
     var w = F.wheels || {};
-    var front = w.front ? w.front.cy + w.front.r : 0;
-    var rear = w.rear ? w.rear.cy + w.rear.r : 0;
+    /* 바퀴 그림은 타이어 반지름에 WHEEL_GROW를 곱해 그린다(placeStyle).
+       접지 계산이 r만 쓰면 몬스터 바퀴(1.14)의 타이어 밑동이 바닥선보다
+       약 0.14r 아래로 내려간다. 지금 바퀴(미리보기 포함)의 배율을 반영한다. */
+    var wt = extra.car && extra.car.wheels;
+    var pv = extra.car && extra.car.preview;
+    if (pv && pv.type === 'wheels' && WHEEL_GROW[pv.value]) wt = pv.value;
+    var grow = (wt && WHEEL_GROW[wt]) || 1;
+    var front = w.front ? w.front.cy + w.front.r * grow : 0;
+    var rear = w.rear ? w.rear.cy + w.rear.r * grow : 0;
     return Math.max(front, rear) || 541;
   }
   function carTopPx() {
@@ -423,8 +430,11 @@
       /* 2026-12-10 · 바퀴를 차체(z-index:3) 앞으로 올린다. 뒤에 있으면 아치 위쪽이 차체에 가려
          타이어 윗부분이 잘려 보였다. 바퀴는 차체를 덮고, 차체는 아치 안쪽이 보인다. */
       .v2-z-wheels{z-index:4}.v2-z-accessory{z-index:5}.v2-z-light{z-index:6}
-      .v2-stage .v2-lay[data-slot]{cursor:grab;touch-action:none}
-      .v2-stage .v2-lay[data-slot]:active{cursor:grabbing}
+      /* 2026-12-10 · 지붕 장비·경광등도 무대에서 끌 수 있는데 touch-action이
+         바퀴 레이어에만 있어, 터치로 끌 때 페이지 스크롤이 시작돼 드래그가
+         pointercancel로 끝났다. 바퀴와 같은 규칙을 준다. */
+      .v2-stage .v2-lay[data-slot],.v2-stage .v2-lay[data-part="accRoof"],.v2-stage .v2-lay[data-part="light"]{cursor:grab;touch-action:none}
+      .v2-stage .v2-lay[data-slot]:active,.v2-stage .v2-lay[data-part="accRoof"]:active,.v2-stage .v2-lay[data-part="light"]:active{cursor:grabbing}
       .v2-lay.is-pop img{animation:v2Pop .42s cubic-bezier(.34,1.56,.64,1)}
       @keyframes v2Pop{0%{transform:scale(.55) rotate(-6deg)}62%{transform:scale(1.12) rotate(2deg)}100%{transform:scale(1) rotate(0)}}
       .v2-lay.is-ghost-src{opacity:.22}
@@ -652,7 +662,7 @@
       .v2-hub{display:flex;flex-direction:column;gap:12px}
       .v2-hub .v2-stage-wrap{border-radius:26px}
       .v2-hub .v2-detach{display:none!important}
-      .v2-hub .v2-stage .v2-lay[data-slot]{cursor:default}
+      .v2-hub .v2-stage .v2-lay[data-slot],.v2-hub .v2-stage .v2-lay[data-part="accRoof"],.v2-hub .v2-stage .v2-lay[data-part="light"]{cursor:default}
       .v2-open-garage{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:clamp(52px,7vh,64px);border:0;border-radius:20px;
         background:linear-gradient(135deg,#6c4df6,#8b6bff 58%,#a78bfa);color:#fff;font-family:var(--display);font-weight:400;
         font-size:clamp(16px,2.1vw,20px);letter-spacing:-.3px;box-shadow:0 10px 24px #6a4bf540,inset 0 1px 0 #ffffff59;cursor:pointer}
@@ -1149,6 +1159,20 @@
         { id: 'purple', label: L('paint', 'purple', '보라'), price: 0, unlockLevel: 1 },
         { id: 'pink',   label: L('paint', 'pink', '분홍'), price: 0, unlockLevel: 1 }
       ],
+      /* 2026-12-10 · 바퀴 색도 도색과 같은 색 목록이다. carOptions에 없으면
+         applyGarage의 carItem 검사가 항상 실패해 받아온 휠 색이 적용되지 않았다. */
+      wheelPaint: [
+        { id: 'none',   label: L('wheelPaint', 'none', '없음'), price: 0, unlockLevel: 1 },
+        { id: 'blue',   label: L('wheelPaint', 'blue', '파랑'), price: 0, unlockLevel: 1 },
+        { id: 'red',    label: L('wheelPaint', 'red', '빨강'), price: 0, unlockLevel: 1 },
+        { id: 'yellow', label: L('wheelPaint', 'yellow', '노랑'), price: 0, unlockLevel: 1 },
+        { id: 'mint',   label: L('wheelPaint', 'mint', '민트'), price: 0, unlockLevel: 1 },
+        { id: 'black',  label: L('wheelPaint', 'black', '검정'), price: 0, unlockLevel: 1 },
+        { id: 'white',  label: L('wheelPaint', 'white', '하양'), price: 0, unlockLevel: 1 },
+        { id: 'purple', label: L('wheelPaint', 'purple', '보라'), price: 0, unlockLevel: 1 },
+        { id: 'pink',   label: L('wheelPaint', 'pink', '분홍'), price: 0, unlockLevel: 1 },
+        { id: 'rainbow', label: L('wheelPaint', 'rainbow', '무지개색'), price: 0, unlockLevel: 1 }
+      ],
       wheels: [
         { id: 'none',     label: L('wheels', 'none', '바퀴 빼기'), price: 0, icon: '⭕', unlockLevel: 1 },
         { id: 'standard', label: L('wheels', 'standard', '기본 바퀴'), price: 0, icon: '⚙️', unlockLevel: 1 },
@@ -1488,6 +1512,11 @@
     return ASSET + 'wheels-' + w + '-' + p + '.webp';
   }
   function frameOf() {
+    /* 차체를 미리보기 중이면 기하학(바퀴·지붕·경광등 자리, 바닥선)도 미리보기
+       프레임을 기준으로 계산한다. 미리보기 차체 그림 위에 장착 중인 차체의
+       좌표가 얹히면 위치가 어긋나 보였기 때문이다. */
+    var p = extra.car && extra.car.preview;
+    if (p && p.type === 'frame' && FRAMES[p.value]) return p.value;
     var f = (extra.car && extra.car.frame) || 'patrol';
     return FRAMES[f] ? f : 'patrol';
   }
@@ -1790,6 +1819,8 @@
     c[type] = value;
     /* 아이가 직접 고른 배경 — 기본값 이행에서 건드리지 않는다 */
     if (type === 'scene') c.scenePicked = true;
+    /* 아이가 직접 고른 도색 — 기본값 이행(migrateCar)이 파랑을 지우지 않게 한다 */
+    if (type === 'paint') c.paintPicked = true;
     /* 지붕 위에는 하나만 — 경광등을 고르면 지붕 장비를, 지붕 장비를 고르면 경광등을 내린다 */
     if (type === 'light') c.accRoof = 'none';
     if (type === 'accRoof') c.light = 'none';
@@ -1829,6 +1860,7 @@
     if (isCarItemOwned(p.type, item)) {
       c.preview = null;
       if (c[p.type] !== item.id) { c[p.type] = item.id; }
+      if (p.type === 'paint') c.paintPicked = true;   /* 미리보기로 고른 파랑도 직접 고른 값이다 */
       if (p.type === 'light') c.accRoof = 'none';
       if (p.type === 'accRoof') c.light = 'none';
       saveExtra(); renderStage(); renderParts(true);
@@ -1843,6 +1875,7 @@
     var key = p.type + ':' + item.id;
     if (c.owned.indexOf(key) < 0) c.owned.push(key);
     c[p.type] = item.id; c.preview = null;
+    if (p.type === 'paint') c.paintPicked = true;   /* 쿠폰으로 얻어 붙인 파랑도 직접 고른 값이다 */
     if (p.type === 'light') c.accRoof = 'none';
     if (p.type === 'accRoof') c.light = 'none';
     if (p.type === 'police') markMorphOpen(item.id);
@@ -2832,11 +2865,17 @@
     try {
       if (Array.isArray(g.owned)) {
         g.owned.forEach(function (k) {
-          if (typeof k === 'string' && k.length <= 40 && /^(police|frame|paint|wheels|light|accRoof|accRear|crew|scene):[A-Za-z0-9_-]+$/.test(k) && c.owned.indexOf(k) < 0) c.owned.push(k);
+          if (typeof k === 'string' && k.length <= 40 && /^(police|frame|paint|wheels|wheelPaint|light|accRoof|accRear|crew|scene):[A-Za-z0-9_-]+$/.test(k) && c.owned.indexOf(k) < 0) c.owned.push(k);
         });
       }
       if (t >= (Number(extra.carT) || 0)) {
-        GARAGE_TYPES.forEach(function (k) { if (typeof g[k] === 'string' && carItem(k, g[k])) c[k] = g[k]; });
+        GARAGE_TYPES.forEach(function (k) {
+          if (typeof g[k] === 'string' && carItem(k, g[k])) {
+            c[k] = g[k];
+            /* 다른 기기에서 온 도색은 직접 고른 값이라 기본값 이행이 파랑을 지우지 않게 한다 */
+            if (k === 'paint') c.paintPicked = true;
+          }
+        });
         extra.carT = t;
       }
       migrateCar(c);

@@ -178,7 +178,7 @@
     highway: {
       label: '고속도로 순찰차', icon: '🛣️', scale: 0.874, top: 177,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 228.6, cy: 396.1, r: 78.6 }, front: { cx: 783.8, cy: 403.1, r: 81.1 } },
+      wheels: { rear: { cx: 230.0, cy: 394.0, r: 72.0 }, front: { cx: 782.0, cy: 393.0, r: 73.0 } },
       cabin: { left: 37.62, top: 35.87, width: 14.9, height: 11.72, zoom: 58.3, shift: 0 },
       roof: { cx: 455, by: 184, x0: 385, x1: 510 },
       rear: { cx: 144.2, by: 293.8 },
@@ -187,7 +187,7 @@
     sports: {
       label: '스포츠카', icon: '🏎️', scale: 0.874, top: 152,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 196.7, cy: 446.3, r: 99.8 }, front: { cx: 777.6, cy: 444.8, r: 95.8 } },
+      wheels: { rear: { cx: 202.0, cy: 436.0, r: 88.0 }, front: { cx: 777.5, cy: 436.0, r: 88.0 } },
       cabin: { left: 36.55, top: 35.36, width: 14.9, height: 14.37, zoom: 71.5, shift: 8 },
       roof: { cx: 435, by: 158, x0: 363, x1: 497 },
       rear: { cx: 144.2, by: 294.5 },
@@ -196,8 +196,8 @@
     suv: {
       label: '오프로드 SUV', icon: '🚙', scale: 0.868, top: 99,
       img: { w: 1000, h: 574 },
-      /* 아치가 각진 사각형이라 맞춘 원보다 '벌어진 폭' 기준이 맞다 */
-      wheels: { rear: { cx: 242.1, cy: 493.0, r: 96.0 }, front: { cx: 757.3, cy: 492.5, r: 95.5 } },
+      /* 아치 투명 구멍 폭 ~150px, apex_y=396 → r=74(지름 148px), cy=472(cy+r=546) */
+      wheels: { rear: { cx: 242.2, cy: 472.0, r: 74.0 }, front: { cx: 756.8, cy: 472.0, r: 74.0 } },
       cabin: { left: 49.35, top: 26.54, width: 12.58, height: 17.29, zoom: 101.9, shift: 0 },
       roof: { cx: 210, by: 100, x0: 110, x1: 620 },
       rear: { cx: 146.6, by: 270.9 },
@@ -215,7 +215,7 @@
     fire: {
       label: '소방차', icon: '🚒', scale: 0.835, top: 101,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 243.0, cy: 479.6, r: 82.6 }, front: { cx: 733.8, cy: 479.7, r: 94.2 } },
+      wheels: { rear: { cx: 243.0, cy: 478.5, r: 80.5 }, front: { cx: 733.5, cy: 472.5, r: 86.5 } },
       cabin: { left: 75.1, top: 30.98, width: 10.28, height: 17.52, zoom: 126.3, shift: 0 },
       roof: { cx: 350, by: 103, x0: 65, x1: 575 },
       rear: { cx: 160.3, by: 274.7 },
@@ -224,7 +224,8 @@
     ambulance: {
       label: '구급차', icon: '🚑', scale: 0.714, top: 100,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 277.3, cy: 494.3, r: 72.3 }, front: { cx: 733.6, cy: 498.2, r: 76.2 } },
+      /* 앞뒤 아치 apex_y=421.5 동일 → 둘 다 cy+r=571.5로 바닥선 수평 맞춤 */
+      wheels: { rear: { cx: 277.3, cy: 497.5, r: 74.0 }, front: { cx: 734.0, cy: 496.5, r: 75.0 } },
       cabin: { left: 56.21, top: 31.67, width: 12.17, height: 17.39, zoom: 105.9, shift: 0 },
       roof: { cx: 253, by: 102, x0: 180, x1: 630 },
       rear: { cx: 209.1, by: 272.7 },
@@ -242,7 +243,7 @@
     truck: {
       label: '픽업 트럭', icon: '🛻', scale: 0.874, top: 135,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 219.2, cy: 481.8, r: 95.3 }, front: { cx: 777.1, cy: 485.4, r: 97.4 } },
+      wheels: { rear: { cx: 223.5, cy: 474.0, r: 81.0 }, front: { cx: 773.0, cy: 471.0, r: 84.0 } },
       cabin: { left: 44.62, top: 32.03, width: 14.85, height: 17.25, zoom: 86.1, shift: 0 },
       roof: { cx: 205, by: 270, x0: 45, x1: 355 },
       rear: { cx: 144.2, by: 306.2 },
@@ -251,7 +252,7 @@
     space: {
       label: '우주 탐사차', icon: '🛸', scale: 0.874, top: 114,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 229.4, cy: 473.0, r: 99.5 }, front: { cx: 750.9, cy: 492.3, r: 95.3 } },
+      wheels: { rear: { cx: 229.5, cy: 483.0, r: 95.0 }, front: { cx: 751.0, cy: 484.0, r: 94.0 } },
       cabin: { left: 60.8, top: 35.4, width: 19.6, height: 21.4, zoom: 56, shift: 8 },
       roof: { cx: 414, by: 116, x0: 342, x1: 497 },
       rear: { cx: 144.4, by: 297.7 },

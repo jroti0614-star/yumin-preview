@@ -1212,12 +1212,20 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 }
 .sleep-lock[hidden]{display:none}
 /* v0.9.24 · 👀 눈 보호 — 앱이 다른 앱 위에 창을 띄울 수 없을 때 런처 화면에 보여 주는 안내
-   2026-12-09 · 화면 전체를 덮어 터치를 막던 것을 위쪽의 작은 알림 카드로 바꿨다.
-   `pointer-events:none` 이라 카드가 떠 있어도 아래 학습 버튼·앱은 그대로 눌린다. */
+   2026-12-10 · 다시 화면 전체를 덮는 덮개로 되돌렸다. 가까워지면 전체화면으로
+   뜨고, 거리가 멀어질 때까지 터치를 막는다. (2026-12-09에 위쪽 작은 알림
+   카드로 바꾼 것을 되돌림. 카드일 때는 pointer-events:none이라 아래 화면이
+   그대로 눌렸다.)
+   한계: 이 덮개는 런처 웹 안에서만 뜬다. 학습 앱·유튜브키즈 등 다른 앱이
+   앞에 떠 있을 때는 웹이 덮을 수 없어, 네이티브 앱의 '다른 앱 위에 표시'
+   오버레이가 맡아야 한다. 그 권한이 없으면 웹 대체 화면이 뜨는 폴백 구조는
+   그대로 유지한다. 네이티브 권한 확인은 이 저장소에서 할 수 없어 내일
+   피클(리드)에게 넘길 항목이다. */
 .eye-near{
-  position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:520;
-  display:flex;justify-content:center;padding:0 10px;
-  pointer-events:none;
+  position:fixed;inset:0;z-index:9600;
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  pointer-events:auto;
+  background:rgba(24,16,44,.78);
   animation:eyeNearIn .3s ease;
 }
 .eye-near[hidden]{display:none}
@@ -3759,7 +3767,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
     <div class="eye-near-copy">
       <h2 id="eyeNearTitle">너무 가까워요! 👀</h2>
       <p>한 걸음 뒤로 물러나 볼까요?</p>
-      <small>거리가 멀어지면 저절로 사라져요 · 화면은 그대로 눌러도 돼요</small>
+      <small>거리가 멀어지면 저절로 사라져요 · 떨어질 때까지 화면을 누를 수 없어요</small>
     </div>
   </div>
 </div>
@@ -13847,8 +13855,12 @@ var ART_ORDER = [
                 ② 앱이 알려 준 상태를 book.eye 에 남겨 부모님 폰에서 보이게 한다.
      - '다른 앱 위에 표시' 권한이 없어 앱이 창을 못 띄울 때만, 런처 화면 위에
        같은 안내를 직접 보여 준다(두 개가 겹치지 않게).
+     - 2026-12-10 · 런처 안에서는 전체화면 덮개로 되돌렸다. 다른 앱(학습 앱·
+       유튜브키즈)이 앞에 떠 있을 때는 웹이 덮을 수 없어 네이티브 오버레이가
+       맡아야 하며, 그 권한 확인은 이 저장소에서 할 수 없어 내일 피클(리드)
+       에게 넘길 항목이다.
      ══════════════════════════════════════════════════════ */
-  var EYE = { last: '', nearTimer: null, nearCap: null, nearHoldUntil: 0, near: false, perm: '', overlay: true, on: true, applied: null, savedAt: 0 };
+  var EYE = { last: '', nearTimer: null, near: false, perm: '', overlay: false, on: true, applied: null, savedAt: 0 };
 
   /* 앱(EyeGuardService)이 상태를 알려 주는 다리 */
   window.YuminEye = {
@@ -13915,7 +13927,10 @@ var ART_ORDER = [
     if (!s) return;
     EYE.near = !!s.near;
     EYE.perm = String(s.perm || '');
-    EYE.overlay = s.overlay !== false;
+    /* 2026-12-10 · 네이티브가 오버레이를 띄울 수 있다고 확실히 알려 준 경우에만
+       웹 안내를 숨긴다. 상태에 overlay 정보가 없으면 웹 전체화면 안내를 띄우는
+       쪽을 택한다(권한이 없을 때 웹 대체 화면이 뜨는 폴백 구조 유지). */
+    EYE.overlay = s.overlay === true;
     EYE.on = s.on !== false;
     var prev = (state.eye && typeof state.eye === 'object') ? state.eye : null;
     var prevNear = !!(prev && prev.near);
@@ -13945,34 +13960,24 @@ var ART_ORDER = [
   }
 
   /* 거리가 확보되면 2초 뒤 저절로 사라진다 (앱 쪽 안내와 같은 규칙)
-     2026-12-09 · 아무리 가까워도 12초가 지나면 감춘다 — 안내가 화면에 계속 붙어
-     아이가 '먹통'이라고 느끼지 않게. 카드는 터치를 막지 않으므로 아래 화면은 그대로 쓸 수 있다. */
-  var EYE_NEAR_MAX_MS = 12000;
+     2026-12-10 · 가까워진 상태가 계속되는 동안은 전체화면 덮개를 유지한다.
+     12초 강제 숨김과 20초 재표시 금지는 없앴다(2026-12-09에 넣은 것을 되돌림).
+     떨어질 때까지 터치를 막는 것이 목적이다. */
   function eyeNearApply(show) {
     var el = $('eyeNear');
     if (!el) return;
     if (show) {
       if (EYE.nearTimer) { clearTimeout(EYE.nearTimer); EYE.nearTimer = null; }
       if (!el.hidden) return;
-      if (EYE.nearHoldUntil && Date.now() < EYE.nearHoldUntil) return;
       el.hidden = false;
       try { speak('너무 가까워요! 한 걸음 뒤로 물러나 볼까요?', 'ko-KR'); } catch (e) {}
-      if (EYE.nearCap) clearTimeout(EYE.nearCap);
-      EYE.nearCap = setTimeout(function () {
-        EYE.nearCap = null;
-        el.hidden = true;
-        /* 12초를 다 보여 준 뒤에는 한동안 다시 띄우지 않는다(아이가 안내에 갇히지 않게) */
-        EYE.nearHoldUntil = Date.now() + 20000;
-      }, EYE_NEAR_MAX_MS);
       return;
     }
-    EYE.nearHoldUntil = 0;
     if (el.hidden || EYE.nearTimer) return;
     EYE.nearTimer = setTimeout(function () {
       EYE.nearTimer = null;
       if (!EYE.near) {
         el.hidden = true;
-        if (EYE.nearCap) { clearTimeout(EYE.nearCap); EYE.nearCap = null; }
       }
     }, 2000);
   }

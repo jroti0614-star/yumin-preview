@@ -196,8 +196,8 @@
     suv: {
       label: '오프로드 SUV', icon: '🚙', scale: 0.868, top: 99,
       img: { w: 1000, h: 574 },
-      /* 아치 투명 구멍 폭 ~150px, apex_y=396 → r=74(지름 148px), cy=472(cy+r=546) */
-      wheels: { rear: { cx: 242.2, cy: 472.0, r: 74.0 }, front: { cx: 756.8, cy: 472.0, r: 74.0 } },
+      /* 아치 투명 구멍 폭 ~204px, 휀더 윗선 ~400 → r=80(지름 160px), cy=478(cy-r=398, cy+r=558) */
+      wheels: { rear: { cx: 242.2, cy: 478.0, r: 80.0 }, front: { cx: 756.8, cy: 478.0, r: 80.0 } },
       cabin: { left: 49.35, top: 26.54, width: 12.58, height: 17.29, zoom: 101.9, shift: 0 },
       roof: { cx: 210, by: 100, x0: 110, x1: 620 },
       rear: { cx: 146.6, by: 270.9 },
@@ -206,7 +206,7 @@
     armor: {
       label: '경찰 장갑차', icon: '🚐', scale: 0.874, top: 105,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 243.2, cy: 460.9, r: 101.9 }, front: { cx: 719.9, cy: 463.4, r: 104.4 } },
+      wheels: { rear: { cx: 243.2, cy: 465.4, r: 101.9 }, front: { cx: 719.9, cy: 463.4, r: 104.4 } },
       cabin: { left: 64.94, top: 29.05, width: 14.11, height: 16.93, zoom: 88.9, shift: 4 },
       roof: { cx: 143, by: 108, x0: 85, x1: 510 },
       rear: { cx: 144.4, by: 273.3 },
@@ -224,8 +224,8 @@
     ambulance: {
       label: '구급차', icon: '🚑', scale: 0.714, top: 100,
       img: { w: 1000, h: 574 },
-      /* 앞뒤 아치 apex_y=421.5 동일 → 둘 다 cy+r=571.5로 바닥선 수평 맞춤 */
-      wheels: { rear: { cx: 277.3, cy: 497.5, r: 74.0 }, front: { cx: 734.0, cy: 496.5, r: 75.0 } },
+      /* 휀더 윗선 402, 가로 구멍 폭 210 → r=86(지름 172px), cy=488(cy-r=402, cy+r=574) */
+      wheels: { rear: { cx: 274.5, cy: 488.0, r: 86.0 }, front: { cx: 734.5, cy: 488.0, r: 86.0 } },
       cabin: { left: 56.21, top: 31.67, width: 12.17, height: 17.39, zoom: 105.9, shift: 0 },
       roof: { cx: 253, by: 102, x0: 180, x1: 630 },
       rear: { cx: 209.1, by: 272.7 },
@@ -234,7 +234,7 @@
     bus: {
       label: '순찰 버스', icon: '🚌', scale: 0.874, top: 129,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 225.7, cy: 462.6, r: 71.6 }, front: { cx: 781.2, cy: 464.6, r: 73.5 } },
+      wheels: { rear: { cx: 225.7, cy: 466.5, r: 71.6 }, front: { cx: 781.2, cy: 464.6, r: 73.5 } },
       cabin: { left: 68.3, top: 33.96, width: 11.27, height: 15.86, zoom: 104.3, shift: 0 },
       roof: { cx: 326, by: 132, x0: 60, x1: 895 },
       rear: { cx: 144.2, by: 286.1 },
@@ -243,7 +243,7 @@
     truck: {
       label: '픽업 트럭', icon: '🛻', scale: 0.874, top: 135,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 223.5, cy: 474.0, r: 81.0 }, front: { cx: 773.0, cy: 471.0, r: 84.0 } },
+      wheels: { rear: { cx: 224.0, cy: 472.0, r: 83.0 }, front: { cx: 773.0, cy: 471.0, r: 84.0 } },
       cabin: { left: 44.62, top: 32.03, width: 14.85, height: 17.25, zoom: 86.1, shift: 0 },
       roof: { cx: 205, by: 270, x0: 45, x1: 355 },
       rear: { cx: 144.2, by: 306.2 },
@@ -252,7 +252,7 @@
     space: {
       label: '우주 탐사차', icon: '🛸', scale: 0.874, top: 114,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 229.5, cy: 483.0, r: 95.0 }, front: { cx: 751.0, cy: 484.0, r: 94.0 } },
+      wheels: { rear: { cx: 230.0, cy: 478.0, r: 96.0 }, front: { cx: 751.0, cy: 484.0, r: 90.0 } },
       cabin: { left: 60.8, top: 35.4, width: 19.6, height: 21.4, zoom: 56, shift: 8 },
       roof: { cx: 414, by: 116, x0: 342, x1: 497 },
       rear: { cx: 144.4, by: 297.7 },

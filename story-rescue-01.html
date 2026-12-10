@@ -113,7 +113,7 @@ const scenes=[
 {chapter:"네 번째 단서 · 숲속 수색",title:"아기 토끼를 찾아라!",text:"암호를 풀자 숲속 큰 나무 아래에 도착했어요. 여우와 부엉이, 토끼 친구들이 모여 있네요.",speaker:"경찰차 삐뽀",avatar:"🚓",line:"친구들 사이에 아기 토끼가 숨어 있어. 자세히 살펴보고 토끼를 찾아 줘!",type:"animal"},
 {chapter:"마지막 장면 · 구조 성공",title:"구조 성공!",text:"찾았다! 아기 토끼가 풀숲에서 기다리고 있었어요. 구조대가 무사히 토끼를 가족에게 데려다주었어요.",speaker:"아기 토끼",avatar:"🐰",line:"구해 줘서 고마워! 유민이와 별별 구조대가 최고야!",type:"done"}
 ];
-let step=Number(localStorage.getItem("rescue01-step")||0);if(step<0||step>5)step=0;
+let step=Number(localStorage.getItem("rescue01-step")||0);if(!Number.isFinite(step)||step<0||step>5)step=0;
 let voiceOn=true,earned=localStorage.getItem("rescue01-earned")==="yes";
 const el=id=>document.getElementById(id);
 function speak(){if(!voiceOn||!("speechSynthesis"in window))return;speechSynthesis.cancel();const s=scenes[step],m=new SpeechSynthesisUtterance(s.title+". "+s.text+" "+s.speaker+". "+s.line);m.lang="ko-KR";speechSynthesis.speak(m);}

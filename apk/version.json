@@ -1,11 +1,11 @@
 {
-  "versionCode": 60,
-  "versionName": "0.9.46",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.46-debug.apk",
-  "sha256": "9572d9d0336bc4e70041f2a222cd4a58b6d7565e586b15b81510ffe6ce8d1446",
-  "sizeBytes": 39967695,
-  "publishedAt": "2026-12-10T12:14:30+09:00",
-  "notes": "전 차종 빛 반사 하이라이트에 차체 색이 자연스럽게 섞이도록 보정하고 구급차·SUV·우주 탐사차·장갑차·버스·트럭 휠을 아치에 딱 맞게 다시 맞췄습니다. · versionCode 60 / versionName 0.9.46 (웹 20261210-05)",
+  "versionCode": 61,
+  "versionName": "0.9.47",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.47-debug.apk",
+  "sha256": "9ee0690df1bdd9d6b8f223e07f88dab6e420c939e2e0b234c3d0b0c793fd3444",
+  "sizeBytes": 39969699,
+  "publishedAt": "2026-12-11T07:10:00+09:00",
+  "notes": "눈 보호를 다시 화면 전체를 덮는 터치 차단 덮개로 되돌렸습니다. 얼굴이 가까우면 도래가 나오고 한 걸음 물러나 거리가 확보될 때까지 화면이 눌리지 않으며, 12초 강제 닫기·20초 재표시 금지는 없앴습니다. 학습 앱에서 공부방(런처)으로 돌아올 때 '가까움' 상태가 남아 화면이 먹통이 되던 문제도 고쳤습니다. 차고 버그 5가지(바퀴 색 동기화·파란 도장·미리보기 비율·몬스터 휠 바닥선·지붕/경광등 터치 이동)와 2배 해상도 차체도 함께 들어갔습니다. · versionCode 61 / versionName 0.9.47 (웹 20261211-01)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.46-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.47-debug.apk"
 }

@@ -950,6 +950,8 @@
       on: e.on !== false,
       perm: String(e.perm || '').slice(0, 16),
       overlay: !!e.overlay,
+      /* 2026-12-11 · 눈 보호 서비스가 돌고 있는지 — 부모님 폰 '설정 필요' 판단용(예전 기록에는 없을 수 있다) */
+      running: (typeof e.running === 'boolean') ? e.running : undefined,
       near: !!e.near,
       ratio: Math.min(1, Math.max(0, num(e.ratio, 0))),
       cm: Math.max(0, Math.round(num(e.cm, 0))),

@@ -13731,13 +13731,15 @@ var ART_ORDER = [
     var rec = {
       at: Number(s.at) || Date.now(),
       on: EYE.on, perm: EYE.perm, overlay: EYE.overlay, near: EYE.near,
+      /* 2026-12-11 · 서비스가 실제로 돌고 있는지 — 부모님 폰 눈 보호 카드의 '설정 필요' 판단에 쓴다 */
+      running: (typeof s.running === 'boolean') ? s.running : undefined,
       ratio: Math.max(0, Math.min(1, Number(s.ratio) || 0)),
       cm: Math.max(0, Math.round(Number(s.cm) || 0)),
       message: String(s.message || '').slice(0, 90),
       hist: hist
     };
     var changed = !prev || prev.on !== rec.on || prev.perm !== rec.perm ||
-      prev.near !== rec.near || prev.overlay !== rec.overlay;
+      prev.near !== rec.near || prev.overlay !== rec.overlay || prev.running !== rec.running;
     /* 거리(cm)는 1분마다 조금씩 달라진다 — 그럴 땐 5분에 한 번만 올려
        가족 동기화(서버)를 너무 자주 건드리지 않는다. */
     var stale = !EYE.savedAt || Date.now() - EYE.savedAt > 5 * 60 * 1000;

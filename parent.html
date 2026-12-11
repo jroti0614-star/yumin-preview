@@ -145,6 +145,7 @@ label.field span{display:block;font-size:12px;font-weight:700;color:var(--sub);m
 .presence-pill[data-kind="app"]{background:#eef4ff;border-color:#cfdffc;color:#2c58b5;}
 .presence-pill[data-kind="watch"]{background:#fff6e4;border-color:#ffdca6;color:#a36200;flex:1 0 100%;}
 .presence-pill[data-kind="off"]{background:#f5f4f9;border-color:#e6e3f0;color:#7c7796;}
+.presence-pill[data-kind="stale"]{background:#f5f4f9;border-color:#e6e3f0;color:#6f6a8a;}
 /* 탭 바 — 스크롤해도 화면 맨 위에 남는 유일한 고정 영역 */
 .tabs{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
   margin:13px 0 0;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;
@@ -379,6 +380,13 @@ main{padding:16px 16px 0;}
 .mg-row small{display:block;font-size:10.5px;color:#9a95b5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .badge-line{font-size:11.5px;color:var(--sub);margin:6px 0 0;line-height:1.55;word-break:keep-all;}
 .badge-line.warn{color:#b3701d;}
+/* ── 2026-12-11 · 눈 보호 작동 상태 (로드맵 #17) ────────── */
+.eye-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;}
+.eye-state .eye-chip{flex:0 0 auto;font-size:12px;font-weight:800;letter-spacing:-.01em;
+  border-radius:999px;padding:5px 10px;background:#f5f4f9;border:1px solid #e6e3f0;color:#6f6a8a;}
+.eye-state .eye-chip[data-tone="on"]{background:#eefaf2;border-color:#c8ebd6;color:#1e7a4d;}
+.eye-state .eye-chip[data-tone="warn"]{background:#fff6e6;border-color:#f0dfae;color:#a5761b;}
+.eye-state .eye-when{font-size:11.5px;color:var(--sub);}
 /* ── v0.9.21 · 사용 리포트 ──────────────────────────── */
 .ratbar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:#f1eefb;margin:10px 0 7px;}
 .ratbar i{display:block;height:100%;}
@@ -504,6 +512,7 @@ main{padding:16px 16px 0;}
 .device-card .presence-pill[data-kind=app]{background:#eaf2ff;border-color:#bfd6ff;color:#2453a6;}
 .device-card .presence-pill[data-kind=watch]{background:#fff6e4;border-color:#ffd9a0;color:#965a00;}
 .device-card .presence-pill[data-kind=off]{background:#f3f2f8;border-color:#e2e0ee;color:#75718f;}
+.device-card .presence-pill[data-kind=stale]{background:#f3f2f8;border-color:#e2e0ee;color:#6f6a8a;}
 .device-card .dsc-now{margin:10px 0 0;font-size:16px;font-weight:900;color:#2f2b52;letter-spacing:-.02em;line-height:1.32;word-break:keep-all;}
 .device-card .dsc-meta{margin:4px 0 0;font-size:11.5px;color:#7b7699;line-height:1.55;word-break:keep-all;}
 .device-card .dsc-off{margin:9px 0 0;font-size:11.5px;color:#9a7a2f;background:#fff8e3;border:1px solid #f3e3ae;border-radius:12px;padding:8px 10px;line-height:1.5;}
@@ -1388,6 +1397,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
         <div class="label">눈 보호 켜기<small>기본 켜짐 · 화면이 꺼져 있거나 취침 시간에는 쉬어요</small></div>
         <button class="toggle" id="eyeToggle" type="button" aria-pressed="true" aria-label="눈 보호"><i></i></button>
       </div>
+      <div class="eye-state"><span class="eye-chip" id="eyeStateChip" data-tone="off">상태 확인 불가</span><span class="eye-when" id="eyeStateWhen"></span></div>
       <p class="badge-line" id="eyeLine">태블릿 상태 확인 중…</p>
       <p class="hint" style="margin:6px 0 0;">처음 한 번은 태블릿에서 <b>카메라 권한</b>을 허용해야 해요. 태블릿 > 보호자 > 기기 설정 > 눈 보호에서 허용할 수 있어요.</p>
       </div>
@@ -2901,8 +2911,10 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   /* ── 태블릿 상태 배지 ─────────────────────────────────
      태블릿이 book.presence 에 남긴 값을 읽어 한 줄로 보여 준다.
      · 온라인 · 활동    — 75초 안에 하트비트(25초 주기)가 왔을 때
-     · 앱 이용 중 · 앱  — 외부 학습·유튜브 앱이 화면을 덮고 있을 때
-     · 오프라인 (N분 전) — 화면이 꺼졌거나 기록이 오래됐을 때 */
+     · 앱 이용 중 · 앱  — 외부 학습·유튜브 앱이 화면을 덮고 있고 하트비트가 75초 안에 왔을 때
+     · 마지막 확인: 앱 이용 중 · HH:MM — 외부 앱을 연 뒤 25분까지 하트비트가 끊긴 구간 (2026-12-11 · #18)
+     · 오프라인 (N분 전) — 화면이 꺼졌거나 기록이 오래됐을 때
+     #18: 끊긴 값을 '지금 그렇다'로 보이게 두지 않는다. 마지막 확인 시각과 현재 상태를 알 수 없음을 함께 적는다. */
   var PRESENCE_FRESH = 75000;
   var PRESENCE_AWAY_MAX = 25 * 60 * 1000;
   function presenceAgo(ms) {
@@ -2943,15 +2955,26 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     var state = String(p.state || '');
     var activity = String(p.activity || '').trim();
     var appName = String(p.appName || '').trim();
+    var fresh = ago <= PRESENCE_FRESH;
     if (state === 'away' && ago <= PRESENCE_AWAY_MAX && appName) {
       var watching = watchView(p);
-      if (watching) return watching;               /* 유튜브 키즈 시청 중 · N분째 (M분 남음) */
-      return { kind: 'app', text: '앱 이용 중 · ' + appName };
+      if (watching) {
+        /* 시청 남은 시간은 시작·끝 시각으로 세는 값이라 그대로 쓰고,
+           하트비트가 끊겼으면 '지금'이 아니라 마지막 확인으로 표시한다 */
+        if (!fresh) { watching.stale = true; watching.at = t; }
+        return watching;
+      }
+      /* 2026-12-11 · 하트비트가 75초 넘게 끊겼으면 지금 상태가 아니라 마지막 확인 상태로 */
+      if (fresh) return { kind: 'app', text: '앱 이용 중 · ' + appName, at: t };
+      return {
+        kind: 'app', stale: true, at: t,
+        text: '마지막 확인: 앱 이용 중 · ' + timeLabel(t)
+      };
     }
-    if (state === 'online' && ago <= PRESENCE_FRESH) {
-      return { kind: 'on', text: '온라인' + (activity ? ' · ' + activity : '') };
+    if (state === 'online' && fresh) {
+      return { kind: 'on', text: '온라인' + (activity ? ' · ' + activity : ''), at: t };
     }
-    return { kind: 'off', text: '오프라인 (' + presenceAgo(ago) + ')' };
+    return { kind: 'off', text: '오프라인 (' + presenceAgo(ago) + ')', at: t };
   }
   function renderPresence() {
     var pill = $('presenceBadge'), txt = $('presenceText');
@@ -2965,13 +2988,15 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     pill.hidden = false;
     if (card) card.hidden = false;
     var v = presenceView();
-    pill.setAttribute('data-kind', v ? v.kind : 'off');
+    pill.setAttribute('data-kind', v ? (v.stale ? 'stale' : v.kind) : 'off');
     txt.textContent = v ? v.text : '오프라인 (기록 없음)';
     renderDeviceStatus(v);
     renderBattery();
   }
 
-  /* 태블릿 상태 카드 — 온라인 여부·지금 하는 일·오늘 사용·마지막 확인 */
+  /* 태블릿 상태 카드 — 온라인 여부·지금 하는 일·오늘 사용·마지막 확인
+     2026-12-11 (#18): 하트비트가 끊긴 값은 '지금'으로 쓰지 않고
+     '현재 상태 확인 불가 + 마지막 확인 시각'으로 보여 준다. */
   function renderDeviceStatus(v) {
     var now = $('deviceNow'), meta = $('deviceMeta'), off = $('deviceOff');
     if (!now || !meta) return;
@@ -2980,9 +3005,18 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     var appName = p ? String(p.appName || '').trim() : '';
     var t = p ? Date.parse(String(p.updatedAt || '')) : NaN;
     var ago = isFinite(t) ? Math.max(0, Date.now() - t) : 0;
+    var stale = !!(v && v.stale);
     if (v && v.kind === 'on') now.textContent = '태블릿에서 ' + (act || '홈 화면') + ' 화면을 보고 있어요';
-    else if (v && v.kind === 'watch') now.textContent = (v.name || '유튜브 키즈') + ' 시청 중 · ' + v.head + ' (' + v.leftMin + '분 남음)';
-    else if (v && v.kind === 'app') now.textContent = '지금 ' + (appName || '다른 앱') + ' 앱을 쓰고 있어요';
+    else if (v && v.kind === 'watch') {
+      now.textContent = stale
+        ? '현재 상태 확인 불가 · 마지막으로 ' + (v.name || '유튜브 키즈') + ' 시청 중'
+        : (v.name || '유튜브 키즈') + ' 시청 중 · ' + v.head + ' (' + v.leftMin + '분 남음)';
+    }
+    else if (v && v.kind === 'app') {
+      now.textContent = stale
+        ? '현재 상태 확인 불가 · 마지막으로 ' + (appName || '다른 앱') + ' 앱 이용 중'
+        : '지금 ' + (appName || '다른 앱') + ' 앱을 쓰고 있어요';
+    }
     else now.textContent = '태블릿이 꺼져 있어요';
     /* 오늘 화면 사용 시간(태블릿 사용 기록) */
     var today = todayStr(), total = null;
@@ -2993,11 +3027,23 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     }
     var parts = [];
     parts.push(total == null ? '오늘 사용 기록 없음' : ('오늘 화면 사용 ' + fmtDur(total)));
-    if (p && t) parts.push('마지막 확인 ' + presenceAgo(ago));
+    if (p && t) {
+      parts.push(stale
+        ? ('마지막 확인 ' + timeLabel(t) + ' · ' + presenceAgo(ago))
+        : ('마지막 확인 ' + presenceAgo(ago)));
+    }
     if (u && u.hasUsageAccess === false) parts.push('사용 정보 접근 꺼짐');
     if (p && p.app && p.app.versionName) parts.push('앱 v' + String(p.app.versionName));
     meta.textContent = parts.join(' · ');
-    if (off) off.hidden = !!(v && v.kind !== 'off');
+    if (off) {
+      var showNote = !v || v.kind === 'off' || stale;
+      off.hidden = !showNote;
+      if (showNote) {
+        off.textContent = stale
+          ? '하트비트가 끊겨 지금 상태는 알 수 없어요. 위에는 마지막으로 받은 상태를 적었어요.'
+          : '태블릿이 꺼져 있거나 인터넷이 없어요. 마지막으로 본 상태를 보여 드려요.';
+      }
+    }
   }
 
   /* ── v0.9.22 · ⬆️ 태블릿 앱 업데이트 상태 ─────────────── */
@@ -3056,33 +3102,79 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     }
   }
 
-  /* v0.9.24 · 👀 눈 보호 — 태블릿이 마지막으로 알린 상태(book.eye)를 한 줄로 */
-  function renderEyeLine() {
-    var el = $('eyeLine');
-    if (!el) return;
+  /* ── 2026-12-11 · 눈 보호 작동 상태 (로드맵 #17) ────────
+     태블릿이 마지막으로 알린 book.eye 와 가족 설정을 합쳐
+     '작동 확인됨 / 설정 필요 / 상태 확인 불가 / 꺼짐' 네 가지로만 보여 준다.
+     · 작동 확인됨 — 카메라·다른 앱 위에 표시·사용 정보 권한이 모두 있고, 서비스가 돌고 있으며 기록이 최근
+     · 설정 필요 — 위 권한 중 하나가 비었거나 태블릿에서 서비스가 멈춤
+     · 상태 확인 불가 — 기록이 없거나 오래되어 지금 상태를 알 수 없음
+     거리 값은 마지막으로 잰 값 하나만 보여 주고, 카메라 영상·거리 이력은 저장하지 않는다. */
+  var EYE_STALE_MS = 20 * 60 * 1000;   /* 눈 보호는 1분마다 상태를 알리므로 20분이면 끊긴 것으로 본다 */
+  function eyeMissingPerms(e) {
+    var dev = (book && book.device && typeof book.device === 'object') ? book.device : null;
+    var miss = [];
+    if (String(e.perm || '') !== 'granted') miss.push('카메라');
+    if (e.overlay !== true) miss.push('다른 앱 위에 표시');
+    /* 사용 정보 접근이 없으면 지금 앞에 있는 앱을 몰라 재지 못한다(태블릿 쪽에서도 같은 이유로 쉽니다) */
+    if (dev && dev.hasUsageAccess === false) miss.push('사용 정보 접근');
+    return miss;
+  }
+  function eyeRecentText(e) {
+    var msg = String(e.message || '').trim();
+    if (!msg || msg === '거리 좋아요' || msg === '가까워요') return '';
+    if (msg.indexOf('다른 앱 사용 중') === 0) return '다른 앱을 보는 동안은 잠시 쉬어요';
+    if (msg === '별별탐험대 화면이라 재지 않아요') return '학습 앱 화면에서만 거리를 재요';
+    return msg;
+  }
+  function eyeView() {
     var on = !settings || settings.eyeProtection !== false;
-    if (!on) {
-      el.textContent = '꺼져 있어요. 켜면 태블릿이 화면과의 거리를 살펴봐요.';
-      return;
-    }
     var e = (book && book.eye && typeof book.eye === 'object') ? book.eye : null;
-    if (!e || !Number(e.at)) {
-      el.textContent = '아직 태블릿에서 확인한 기록이 없어요. 태블릿을 켜 두면 곧 나타나요.';
-      return;
+    var at = e ? Number(e.at) || 0 : 0;
+    if (!on) return { chip: '꺼짐', tone: 'off', when: '', line: '꺼져 있어요. 켜면 태블릿이 화면과의 거리를 살펴봐요.' };
+    if (!at) {
+      return { chip: '상태 확인 불가', tone: 'off', when: '', line: '아직 태블릿에서 확인한 기록이 없어요. 태블릿을 켜 두면 곧 나타나요.' };
     }
-    var min = Math.max(0, Math.round((Date.now() - Number(e.at)) / 60000));
-    var when = min < 2 ? '방금' : (min < 60 ? min + '분 전' : Math.round(min / 60) + '시간 전');
-    if (String(e.perm || '') !== 'granted') {
-      el.textContent = '태블릿 카메라 권한이 없어 동작하지 않아요 · 태블릿 > 보호자 > 기기 설정 > 눈 보호에서 허용해 주세요.';
-      return;
+    var age = Math.max(0, Date.now() - at);
+    var when = '마지막 확인 ' + timeLabel(at) + ' · ' + presenceAgo(age);
+    if (e.on === false) return { chip: '꺼짐', tone: 'off', when: when, line: '태블릿에서 눈 보호를 껐어요. 켜면 다시 살펴봐요.' };
+    if (age > EYE_STALE_MS) {
+      return { chip: '상태 확인 불가', tone: 'off', when: when, line: '태블릿이 오랫동안 상태를 알리지 않았어요. 태블릿이 켜져 있고 인터넷이 되는지 확인해 주세요.' };
     }
-    if (!e.overlay) {
-      el.textContent = '동작 중(' + when + ') · 태블릿에서 ‘다른 앱 위에 표시’를 켜면 유튜브를 볼 때도 알려 줘요.';
-      return;
+    var miss = eyeMissingPerms(e);
+    if (miss.length) {
+      return {
+        chip: '설정 필요', tone: 'warn', when: when,
+        line: '필요한 권한: ' + miss.join(', ') + ' · 태블릿 > 보호자 > 기기 설정 > 눈 보호에서 허용해 주세요.'
+      };
     }
-    el.textContent = '동작 중 · ' + when +
-      (e.cm ? ' · 최근 거리 약 ' + e.cm + 'cm' : '') +
-      (e.near ? ' · 지금 가까워요' : '');
+    if (e.running === false) {
+      return {
+        chip: '설정 필요', tone: 'warn', when: when,
+        line: '태블릿에서 눈 보호가 멈춰 있어요. 태블릿 > 보호자 > 기기 설정 > 눈 보호에서 다시 켜 주세요.'
+      };
+    }
+    var bits = [];
+    if (e.near) bits.push('지금 가까워요');
+    else if (e.cm) bits.push('최근 거리 약 ' + e.cm + 'cm');
+    var recent = eyeRecentText(e);
+    if (recent) bits.push('최근: ' + recent);
+    return {
+      chip: '작동 확인됨', tone: 'on', when: when,
+      line: bits.join(' · ') || '연결한 학습 앱·영상 화면에서 거리를 살펴보고 있어요. 사진은 저장하지 않아요.'
+    };
+  }
+  function renderEyeLine() {
+    if (!settings) return;              /* 로그인·설정 전에는 기본 안내를 그대로 둔다 */
+    var v = eyeView();
+    var chip = $('eyeStateChip'), whenEl = $('eyeStateWhen'), el = $('eyeLine');
+    if (chip) { chip.textContent = v.chip; chip.setAttribute('data-tone', v.tone); }
+    if (whenEl) whenEl.textContent = v.when || '';
+    if (el) {
+      el.textContent = v.line;
+      el.className = 'badge-line' + (v.tone === 'warn' ? ' warn' : '');
+    }
+    /* 접힌 목록 줄에서도 지금 상태가 보이게 — 켜짐/꺼짐 대신 작동 상태를 쓴다 */
+    setAccBadge('eyeBadge', v.chip, v.tone === 'warn' ? 'warn' : (v.tone === 'on' ? 'on' : 'off'));
   }
 
   /* ── 2026-12-06 · 배경색 고르기 ───────────────────────
@@ -3180,8 +3272,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       (settings.ytDailySessions ? ' · 하루 ' + settings.ytDailySessions + '회' : ' · 무제한'));
     setAccBadge('mapBadge', '별 ' + num(book && book.placed, 0) + '/14' +
       (settings.dailyCap ? ' · 하루 ' + settings.dailyCap + '개' : ''));
-    setAccBadge('eyeBadge', settings.eyeProtection !== false ? '켜짐' : '꺼짐',
-      settings.eyeProtection !== false ? 'on' : 'off');
+    /* 눈 보호 배지는 renderEyeLine() 이 작동 상태(작동 확인됨·설정 필요·상태 확인 불가)로 채운다 */
     setAccBadge('mgmtBadge', settings.blockInstall ? '설치 차단' : '설치 허용',
       settings.blockInstall ? 'on' : 'off');
     renderBgPickers();
@@ -5820,9 +5911,13 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       if (document.visibilityState === 'visible' && cfg.session && !lockShown) pull(true);
     }, 10000);
   }
-  /* 상태 배지는 'N분 전'이 흘러가므로, 새 기록이 없어도 10초마다 다시 세어 쓴다 */
+  /* 상태 배지는 'N분 전'이 흘러가므로, 새 기록이 없어도 10초마다 다시 세어 쓴다.
+     2026-12-11: 눈 보호 카드도 같은 주기로 다시 그려 '마지막 확인 N분 전'과
+     '상태 확인 불가'가 제때 바뀌게 한다. */
   setInterval(function () {
-    if (document.visibilityState === 'visible') renderPresence();
+    if (document.visibilityState !== 'visible') return;
+    renderPresence();
+    try { renderEyeLine(); } catch (e) {}
   }, 10000);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && cfg.session && !lockShown) pull(true);

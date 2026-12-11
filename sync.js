@@ -600,6 +600,8 @@
     cfg.settingsT = nowMs();
     saveCfg();
     applySettingsToApp(prev, s);
+    /* #20: 태블릿에서 직접 바꾼 설정도 적용한 개정으로 기록한다 */
+    try { if (app && typeof app.noteSettingsApplied === 'function') app.noteSettingsApplied(cfg.settingsT); } catch (e) {}
     emit();
     if (signedIn()) pushSettings().catch(function () {});
     return s;
@@ -967,6 +969,23 @@
     if (!ea) return eb;
     if (!eb) return ea;
     return ea.at >= eb.at ? ea : eb;
+  }
+
+  /* ── 보호자 설정 적용 확인(#20) ──────────────────────────
+     태블릿이 실제로 적용한 설정 개정(rev = settings_updated_at)과 그 시각.
+     더 나중에 적용한 쪽을 쓴다 — 같은 개정은 시각이 더 나중인 쪽. */
+  function cleanSettingsApplied(sa) {
+    if (!sa || typeof sa !== 'object') return null;
+    var rev = num(sa.rev, 0), at = num(sa.at, 0);
+    if (!rev || !at) return null;
+    return { rev: rev, at: at };
+  }
+  function mergeSettingsApplied(a, b) {
+    var sa = cleanSettingsApplied(a), sb = cleanSettingsApplied(b);
+    if (!sa) return sb;
+    if (!sb) return sa;
+    if (sb.at !== sa.at) return sb.at > sa.at ? sb : sa;
+    return sb.rev >= sa.rev ? sb : sa;
   }
 
   /* ── 사용 기록(usage report) ─────────────────────────────
@@ -1361,6 +1380,8 @@
     if (upd) book.update = upd;               /* 부모님 폰 '앱·계정' 탭의 업데이트 상태 */
     var eye = mergeEye(local.eye, remote.eye);
     if (eye) book.eye = eye;                  /* 부모님 폰 '시간·취침' 탭의 눈 보호 상태 */
+    var sa = mergeSettingsApplied(local.settingsApplied, remote.settingsApplied);
+    if (sa) book.settingsApplied = sa;        /* 보호자 설정이 태블릿에 적용된 개정(#20) */
     var device = cleanDevice(newer.device);
     if (device) book.device = device;         /* 태블릿 기기 상태(기기 소유자·사용 정보 접근) */
     return book;
@@ -1596,6 +1617,11 @@
         state.rerun = false;
         state.busy = false; state.pending = !!again; state.error = ''; state.manual = false;
         state.nextTryAt = 0;
+        /* #20: 이번 동기화에서 확정한 설정 개정을 앱에 알려 둔다 —
+           앱이 book.settingsApplied 로 기록해 다음 동기화에 올린다 */
+        try {
+          if (app && typeof app.noteSettingsApplied === 'function') app.noteSettingsApplied(cfg.settingsT);
+        } catch (e) {}
         emit();
         if (again) setTimeout(function () { syncNow(false); }, 0);
         return ok;

@@ -515,6 +515,8 @@ main{padding:16px 16px 0;}
 .device-card .presence-pill[data-kind=stale]{background:#f3f2f8;border-color:#e2e0ee;color:#6f6a8a;}
 .device-card .dsc-now{margin:10px 0 0;font-size:16px;font-weight:900;color:#2f2b52;letter-spacing:-.02em;line-height:1.32;word-break:keep-all;}
 .device-card .dsc-meta{margin:4px 0 0;font-size:11.5px;color:#7b7699;line-height:1.55;word-break:keep-all;}
+/* #20 · 보호자 설정 태블릿 적용 상태 */
+.device-card .dsc-apply{margin:8px 0 0;font-size:12px;font-weight:700;color:#4b4680;line-height:1.55;word-break:keep-all;}
 .device-card .dsc-off{margin:9px 0 0;font-size:11.5px;color:#9a7a2f;background:#fff8e3;border:1px solid #f3e3ae;border-radius:12px;padding:8px 10px;line-height:1.5;}
 /* 머리말 안에서는 상태 배지와 '지금 화면 보기' 버튼을 한 줄에 나란히 */
 .app-head .device-card .dsc-actions{margin:0 0 0 auto;flex:0 0 auto;gap:6px;}
@@ -1112,6 +1114,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     </div>
     <p class="dsc-now" id="deviceNow">–</p>
     <p class="dsc-meta" id="deviceMeta">오늘 사용 – · 마지막 확인 –</p>
+    <p class="dsc-apply" id="deviceApply" hidden></p>
     <p class="dsc-off" id="deviceOff" hidden>태블릿이 꺼져 있거나 인터넷이 없어요. 마지막으로 본 상태를 보여 드려요.</p>
   </section>
 </header>
@@ -2349,6 +2352,23 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
 
   var settings = null;
   var book = null;
+  /* #20 · 보호자 설정 태블릿 적용 상태 ─────────────────────
+     serverSettingsT: 서버에 마지막으로 저장된 설정 시각(settings_updated_at)
+     pendingSettingsAt: 이 폰에서 저장한 뒤 아직 적용 확인이 안 된 설정 시각
+     (새로고침 뒤에도 남게 로컬에 둔다) */
+  var serverSettingsT = 0;
+  var PENDING_SETTINGS_KEY = 'byeol-pending-settings-v1';
+  var pendingSettingsAt = 0;
+  try {
+    var _ps = JSON.parse(localStorage.getItem(PENDING_SETTINGS_KEY) || 'null');
+    if (_ps && typeof _ps.at === 'number') pendingSettingsAt = Math.max(0, _ps.at);
+  } catch (e) {}
+  function savePendingSettings() {
+    try {
+      if (pendingSettingsAt > 0) localStorage.setItem(PENDING_SETTINGS_KEY, JSON.stringify({ at: pendingSettingsAt }));
+      else localStorage.removeItem(PENDING_SETTINGS_KEY);
+    } catch (e) {}
+  }
   var busy = false;
   /* 내 가족 연결 — family_members 에 저장된 {familyId, role, displayName}. 아빠·엄마는 각자 자기 계정으로 연결한다. */
   var member = null;
@@ -3044,6 +3064,50 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
           : '태블릿이 꺼져 있거나 인터넷이 없어요. 마지막으로 본 상태를 보여 드려요.';
       }
     }
+    renderSettingsApply();
+  }
+
+  /* ── #20 · 보호자 설정 태블릿 적용 상태 ───────────────────
+     저장한 설정(pendingSettingsAt) 또는 서버 최신 설정(serverSettingsT)을
+     태블릿의 book.settingsApplied.rev 와 비교한다.
+     저장됨: 태블릿이 저장 이후 아직 동기화하지 않음
+     적용 중: 태블릿이 동기화는 했지만 아직 적용 기록이 안 옴
+     적용됨: 태블릿이 같은 개정까지 적용함
+     연결 대기 중: 태블릿이 오프라인이라 확인할 수 없음
+     (재시도는 자동이다 — 태블릿이 10초마다 받아 가고, 같은 개정은 다시 적용하지 않는다) */
+  function renderSettingsApply() {
+    var el = $('deviceApply');
+    if (!el) return;
+    var applied = (book && book.settingsApplied && typeof book.settingsApplied === 'object') ? book.settingsApplied : null;
+    var appliedRev = applied ? Math.max(0, Number(applied.rev) || 0) : 0;
+    var appliedAt = applied ? Math.max(0, Number(applied.at) || 0) : 0;
+    var target = Math.max(pendingSettingsAt || 0, serverSettingsT || 0);
+    if (target > 0 && appliedRev > 0 && appliedRev >= target) {
+      if (pendingSettingsAt > 0 && pendingSettingsAt <= appliedRev) { pendingSettingsAt = 0; savePendingSettings(); }
+      el.hidden = false;
+      el.textContent = '설정 적용됨' + (appliedAt ? ' · ' + timeLabel(appliedAt) : '') + (cfg.lastSync ? ' · 마지막 확인 ' + timeLabel(cfg.lastSync) : '');
+      return;
+    }
+    if (target <= 0) {
+      if (appliedRev > 0) {
+        el.hidden = false;
+        el.textContent = '설정 적용됨' + (appliedAt ? ' · ' + timeLabel(appliedAt) : '');
+      } else el.hidden = true;
+      return;
+    }
+    /* 아직 적용 확인이 안 됨 — 태블릿 연결 상태로 구분한다 */
+    var v = null;
+    try { v = presenceView(); } catch (e) {}
+    var pres = (book && book.presence && typeof book.presence === 'object') ? book.presence : null;
+    var presT = pres ? Date.parse(String(pres.updatedAt || '')) : NaN;
+    el.hidden = false;
+    if (!v || v.kind === 'off' || v.stale) {
+      el.textContent = '설정 연결 대기 중 · 태블릿이 오프라인이에요 · 마지막 확인 ' + ((isFinite(presT) && presT > 0) ? timeLabel(presT) : '없음');
+    } else if (isFinite(presT) && presT > target) {
+      el.textContent = '설정 적용 중… · 태블릿이 받아 가고 있어요';
+    } else {
+      el.textContent = '설정 저장됨 · 태블릿이 아직 받아 가지 않았어요';
+    }
   }
 
   /* ── v0.9.22 · ⬆️ 태블릿 앱 업데이트 상태 ─────────────── */
@@ -3276,6 +3340,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     setAccBadge('mgmtBadge', settings.blockInstall ? '설치 차단' : '설치 허용',
       settings.blockInstall ? 'on' : 'off');
     renderBgPickers();
+    try { renderSettingsApply(); } catch (e) {}   /* #20 · 보호자 설정 적용 상태 */
   }
 
   /* ── 목소리 ───────────────────────────────────────────── */
@@ -4833,6 +4898,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
         }
         book = row.book || {};
         settings = normalize(row.settings || {});
+        serverSettingsT = Number(row.settings_updated_at) || 0;   /* #20 · 마지막으로 저장된 설정 시각 */
         cfg.lastSync = Date.now();
         save();
         render();
@@ -4859,6 +4925,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     var next = normalize(Object.assign({}, settings, patch || {}));
     next.syncedAt = Date.now();
     settings = next;
+    /* #20: 저장 시각을 한 번만 재서 PATCH·POST에 같은 값을 쓴다 — 적용 확인 비교 기준 */
+    var savedAt = Date.now();
     render();
     state('태블릿에 저장하는 중…');
     return ensureToken()
@@ -4883,17 +4951,21 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       })
       .then(function () {
         return req('PATCH', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()),
-          { settings: next, settings_updated_at: Date.now() },
+          { settings: next, settings_updated_at: savedAt },
           { 'Prefer': 'return=representation' });
       })
       .then(function (rows) {
         if (rows && rows.length === 0) {
           return req('POST', '/rest/v1/family_state',
-            { id: getFamilyId(), book: book || {}, settings: next, settings_updated_at: Date.now() },
+            { id: getFamilyId(), book: book || {}, settings: next, settings_updated_at: savedAt },
             { 'Prefer': 'return=minimal' });
         }
       })
       .then(function () {
+        /* #20: 저장한 설정이 태블릿에 적용됐는지 확인할 때까지 대기 표시를 남긴다 */
+        pendingSettingsAt = savedAt;
+        savePendingSettings();
+        try { renderSettingsApply(); } catch (e) {}
         state(okMsg || '저장했어요 · 태블릿이 10초 안에 받아 가요', 'ok');
         if (okMsg) toast(okMsg);
         return true;

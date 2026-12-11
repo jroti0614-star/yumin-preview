@@ -2753,7 +2753,7 @@
     if (window.ByeolI18n) { try { ByeolI18n.applyI18n(tab); } catch (e) {} }
     tab.addEventListener('click', function () { switchExplore(); });
     /* 아이가 가장 자주 쓰는 순서로 정리: 홈 → 차고 → 별 지도 → 소원 쿠폰 → 학습 */
-    var TAB_ORDER = ['home', 'explore', 'board', 'shop', 'learn', 'guardian'];
+    var TAB_ORDER = ['home', 'explore', 'board', 'shop', 'guardian']; /* 학습 탭 제거됨 */
     Array.prototype.slice.call(nav.children).sort(function (a, b) {
       var ia = TAB_ORDER.indexOf(a.getAttribute('data-tab')), ib = TAB_ORDER.indexOf(b.getAttribute('data-tab'));
       if (ia < 0) ia = 99;

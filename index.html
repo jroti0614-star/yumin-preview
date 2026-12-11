@@ -1347,6 +1347,12 @@ ot{flex-wrap:wrap;row-gap:5px}
 .launch-tile>*{position:relative;z-index:1}
 .launch-tile:hover{transform:translateY(-3px);box-shadow:0 18px 30px -22px rgba(23,24,40,.5)}
 .launch-tile:active{transform:translateY(0) scale(.99)}
+/* #16 · 연타 완화: 여는 중인 타일만 잠시 눌리지 않게 */
+.launch-tile.opening{pointer-events:none;opacity:.78}
+.launch-tile.opening .lt-go{color:#8a8fa8}
+/* #14 · 오프라인일 때만 홈에 보이는 마지막 동기화 알림 */
+.launch-net{margin:10px 2px 0;font-size:12px;font-weight:700;color:#8a6d1f;background:#fff6e0;border:1px solid #f3e3ae;border-radius:999px;padding:6px 12px;display:inline-block;line-height:1.4}
+.launch-net[hidden]{display:none}
 .lt-icon{
   width:68px;height:68px;border-radius:21px;display:grid;place-items:center;
   background:#ffffffcc;font-size:34px;box-shadow:0 8px 16px -12px rgba(23,24,40,.5);
@@ -2610,6 +2616,7 @@ ot{flex-wrap:wrap;row-gap:5px}
           <span class="launch-time" id="launchClock" aria-hidden="true">--:--</span>
         </div>
 
+        <p class="launch-net" id="launchNetPill" hidden></p>
         <div class="launch-grid" id="launchGrid"></div>
 
         <section class="external-study-card" id="externalStudyCard" aria-live="polite">
@@ -5229,6 +5236,7 @@ var ART_ORDER = [
         launcher: state.launcher,
         update: state.update,
         eye: state.eye,
+        settingsApplied: state.settingsApplied || undefined,   /* #20 · 보호자 설정 적용 확인 */
         book: state.book
       }));
     } catch (e) { /* 저장을 못 해도 화면은 그대로 동작합니다 */ }
@@ -5270,6 +5278,11 @@ var ART_ORDER = [
       /* v0.9.24: 태블릿이 마지막으로 확인한 눈 보호 상태 */
       if (s.eye && typeof s.eye === 'object' && typeof s.eye.at === 'number') {
         state.eye = s.eye;
+      }
+      /* #20: 태블릿이 마지막으로 적용한 보호자 설정 개정 */
+      if (s.settingsApplied && typeof s.settingsApplied === 'object') {
+        var saRev = Math.max(0, Number(s.settingsApplied.rev) || 0);
+        if (saRev > 0) state.settingsApplied = { rev: saRev, at: Math.max(0, Number(s.settingsApplied.at) || 0) };
       }
       if (s.age === 0 || s.age === 1 || s.age === 2) state.age = s.age;
       if (s.level === 0 || s.level === 1 || s.level === 2) state.level = s.level;
@@ -6566,7 +6579,100 @@ var ART_ORDER = [
     try { renderHomeWidgets(); } catch (e) {}
   };
 
+  /* ── #14 · 오프라인 고정 앱 실행 유지 ─────────────────────
+     마지막으로 정상 동기화한 고정 앱 타일을 state 전체와 별도 키에
+     스냅샷으로 둔다. state가 깨지거나 비어도 스냅샷만 살아 있으면
+     타일을 복원한다. 스냅샷은 '확인된' 슬롯만 담는다 — 빈 상태로는
+     절대 덮지 않고, 보호자가 연결을 끊은 뒤에는 clearedAt이 복원을 막는다. */
+  var LAUNCHER_SNAP_KEY = 'byeol-launcher-snapshot-v1';
+  function launcherHasApp(launcher) {
+    if (!launcher || typeof launcher !== 'object') return false;
+    var keys = LAUNCH_SLOTS.concat([REWARD_SLOT]).map(function (s) { return s.key; });
+    for (var i = 0; i < keys.length; i++) {
+      var v = launcher[keys[i]];
+      if (v && (String(v.name || '').trim() || String(v.pkg || '').trim())) return true;
+    }
+    return false;
+  }
+  function readLauncherSnapshot() {
+    try {
+      var raw = window.localStorage.getItem(LAUNCHER_SNAP_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || typeof s !== 'object' || !s.slots) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function saveLauncherSnapshot() {
+    if (!launcherHasApp(state.launcher)) return;
+    try {
+      window.localStorage.setItem(LAUNCHER_SNAP_KEY, JSON.stringify({
+        slots: state.launcher, at: Date.now(), clearedAt: 0
+      }));
+    } catch (e) {}
+  }
+  /* 보호자가 연결을 끈 시각 — 그 뒤에 만든 스냅샷만 복원 대상이다 */
+  function noteLauncherCleared() {
+    try {
+      var prev = readLauncherSnapshot() || { slots: {}, at: 0 };
+      window.localStorage.setItem(LAUNCHER_SNAP_KEY, JSON.stringify({
+        slots: prev.slots || {}, at: Number(prev.at) || 0, clearedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function restoreLauncherSnapshot() {
+    if (launcherHasApp(state.launcher)) return false;
+    var snap = readLauncherSnapshot();
+    if (!snap || !launcherHasApp(snap.slots)) return false;
+    if (Number(snap.clearedAt) > 0 && Number(snap.at) <= Number(snap.clearedAt)) return false;   /* 끊은 뒤 만든 스냅샷이 아니다 */
+    var clean = emptyLauncher();
+    LAUNCH_SLOTS.concat([REWARD_SLOT]).forEach(function (slot) {
+      var v = snap.slots[slot.key];
+      if (!v || typeof v !== 'object') return;
+      clean[slot.key] = {
+        name: String(v.name || '').slice(0, 24),
+        pkg: String(v.pkg || '').slice(0, 80)
+      };
+    });
+    state.launcher = clean;
+    try { saveState(); } catch (e) {}
+    return true;
+  }
+  /* 마지막 동기화 시각 — ByeolFamily 상태가 있으면 그 값을, 없으면 스냅샷 시각을 쓴다 */
+  function lastSyncAt() {
+    try {
+      if (window.ByeolFamily && typeof window.ByeolFamily.status === 'function') {
+        var ls = window.ByeolFamily.status().lastSync;
+        if (ls) return ls;
+      }
+    } catch (e) {}
+    var snap = readLauncherSnapshot();
+    return snap ? (Number(snap.at) || 0) : 0;
+  }
+  function fmtTimeHM(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    return padClock(d.getHours()) + ':' + padClock(d.getMinutes());
+  }
+  /* 오프라인일 때만 홈에 '오프라인 · 마지막 동기화 HH:MM'을 보여 준다 */
+  function renderLaunchNet() {
+    var pill = $('launchNetPill');
+    if (!pill) return;
+    if (navigator.onLine !== false) { pill.hidden = true; return; }
+    var at = lastSyncAt();
+    pill.textContent = '오프라인 · 마지막 동기화 ' + (at ? fmtTimeHM(at) : '없음');
+    pill.hidden = false;
+  }
+  window.addEventListener('online', function () { try { renderLaunchNet(); } catch (e) {} });
+  window.addEventListener('offline', function () {
+    try { restoreLauncherSnapshot(); } catch (e) {}
+    try { renderLauncher(); } catch (e) {}
+    try { renderLaunchNet(); } catch (e) {}
+  });
+
   function renderLauncher() {
+    /* #14: 타일이 비어 있으면 마지막 동기화 스냅샷에서 복원한다 */
+    try { restoreLauncherSnapshot(); } catch (e) {}
     var grid = $('launchGrid');
     grid.innerHTML = '';
     LAUNCH_SLOTS.forEach(function (slot) {
@@ -6607,6 +6713,7 @@ var ART_ORDER = [
     }
     renderHomeWidgets();
     syncAllowedPackages();
+    renderLaunchNet();
   }
 
   /* 열 수 있는 앱 목록(홈 4칸 + 보상 앱)과,
@@ -6765,6 +6872,39 @@ var ART_ORDER = [
     $('launchModal').hidden = false;
   }
 
+  /* ── #16 · 앱 타일 연속 탭 완화 ─────────────────────────
+     같은 타일을 연타해도 '여는 중…' 표시와 함께 해당 타일만 1.2초간 막는다.
+     다른 타일은 그대로 누를 수 있고, 앱 전환·복귀 또는 타임아웃 때 해제된다.
+     실패하면 바로 다시 누를 수 있게 즉시 해제한다. */
+  var LAUNCH_OPENING = {};   /* slot key -> 해제 시각(ms) */
+  var LAUNCH_OPENING_MS = 1200;
+  function markTileOpening(key) {
+    var tile = document.querySelector('.launch-tile[data-slot="' + key + '"]');
+    if (!tile) return;
+    tile.classList.add('opening');
+    var go = tile.querySelector('.lt-go');
+    if (go) go.textContent = '여는 중…';
+  }
+  function clearTileOpening(key) {
+    delete LAUNCH_OPENING[key];
+    var tile = document.querySelector('.launch-tile[data-slot="' + key + '"]');
+    if (!tile) return;
+    tile.classList.remove('opening');
+    var cfg = slotConfig(key);
+    var go = tile.querySelector('.lt-go');
+    if (go) go.textContent = (cfg.name || '').trim() ? '앱 열기 ›' : '연결하기 ›';
+  }
+  function releaseExpiredOpenings() {
+    var now = Date.now();
+    for (var k in LAUNCH_OPENING) {
+      if (Object.prototype.hasOwnProperty.call(LAUNCH_OPENING, k) && LAUNCH_OPENING[k] <= now) clearTileOpening(k);
+    }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { try { releaseExpiredOpenings(); } catch (e) {} }
+  });
+  window.addEventListener('pageshow', function () { try { releaseExpiredOpenings(); } catch (e) {} });
+
   function launchSlot(key) {
     if (sleepGuard()) return;            /* 사용 시간 제한: 잠금 중에는 앱을 열지 않는다 */
     if (famLocked()) { toast('지금은 쉬는 시간이에요'); return; }   /* 부모가 지금 잠금 */
@@ -6773,6 +6913,11 @@ var ART_ORDER = [
     var app = (cfg.name || '').trim();
     /* 미연결 칸을 누르면 안내 모달 대신 보호자 탭 > '앱 연결'로 바로 넘어간다 */
     if (!app) { jumpGuardian('launch', slot.key); return; }
+    /* #16: 같은 타일 연타는 1.2초간 막는다 (다른 타일은 그대로) */
+    if (Date.now() < (LAUNCH_OPENING[key] || 0)) return;
+    LAUNCH_OPENING[key] = Date.now() + LAUNCH_OPENING_MS;
+    markTileOpening(key);
+    setTimeout(function () { clearTileOpening(key); }, LAUNCH_OPENING_MS + 50);
     var bridge = window.YuminLauncherBridge;
     if (bridge && typeof bridge.launchApp === 'function') {
       /* 실행 전에 '앱 이용 중'을 먼저 알린다 — WebView 가 멈추기 전에 서버에 남는다 */
@@ -6790,6 +6935,7 @@ var ART_ORDER = [
       /* 앱이 설치되어 있지 않으면 브리지가 false 를 돌려준다(안드로이드 쪽에서 안내 토스트도 띄운다) */
       if (launched) { toast(app + ' 실행 중...'); return; }
       presenceLaunchFailed();
+      clearTileOpening(key);   /* 실패하면 바로 다시 누를 수 있게 */
       showLaunchMissing(slot, app);
       return;
     }
@@ -7191,6 +7337,7 @@ var ART_ORDER = [
   function connectLaunchApp(slot, app) {
     state.launcher[slot.key] = { name: app.label.slice(0, 24), pkg: app.pkg.slice(0, 80) };
     saveState();
+    try { saveLauncherSnapshot(); } catch (e) {}   /* #14: 태블릿에서 직접 연결한 앱도 스냅샷에 남긴다 */
     renderLauncher();
     renderLaunchAdmin();
     var fresh = document.querySelector('#launchAdmin .la-row[data-la="' + slot.key + '"] .la-msg');
@@ -7309,6 +7456,8 @@ var ART_ORDER = [
         off.addEventListener('click', function () {
           state.launcher[slot.key] = { name: '', pkg: '' };
           saveState();
+          /* #14: 연결을 전부 끊었으면 스냅샷 복원을 막는다 */
+          try { if (launcherHasApp(state.launcher)) saveLauncherSnapshot(); else noteLauncherCleared(); } catch (e) {}
           renderLauncher();
           renderLaunchAdmin();
           toast(slot.title + ' 칸 연결을 해제했어요.');
@@ -11153,6 +11302,8 @@ var ART_ORDER = [
       update: (state.update && state.update.checkedAt) ? state.update : undefined,
       /* v0.9.24: 태블릿이 확인한 눈 보호 상태 — 부모님 폰 '시간·취침' 탭 */
       eye: (state.eye && state.eye.at) ? state.eye : undefined,
+      /* #20: 태블릿이 적용한 보호자 설정 개정 — 부모님 폰 태블릿 상태 카드 */
+      settingsApplied: (state.settingsApplied && state.settingsApplied.rev) ? state.settingsApplied : undefined,
       /* 부모님 폰에서 앱을 고를 수 있게, 이 태블릿에 깔린 앱 목록을 함께 보낸다
          (목록이 없으면 브리지가 없는 웹 미리보기 — 보내지 않는다) */
       apps: (function () {
@@ -12147,12 +12298,15 @@ var ART_ORDER = [
     try { applyParentDeviceSettings(s); } catch (e) {}
     try { if (typeof renderAppDrawer === 'function') renderAppDrawer(); } catch (e) {}
     try {
-      if (s.remoteCommand && s.remoteCommand.kind === 'checkUpdate') {
-        applyUpdateCheckRequest(s.remoteCommand);
-      } else if (s.remoteCommand && s.remoteCommand.kind === 'autoUpdate') {
-        applyRemoteOtaRequest(s.remoteCommand);
-      } else if (s.remoteCommand) {
-        showRemoteCall(s.remoteCommand, s.voiceClip, voiceClipFor(s, s.remoteCommand));
+      /* #14: 오프라인 중에는 원격 호출을 임의로 재생하지 않는다 */
+      if (navigator.onLine !== false) {
+        if (s.remoteCommand && s.remoteCommand.kind === 'checkUpdate') {
+          applyUpdateCheckRequest(s.remoteCommand);
+        } else if (s.remoteCommand && s.remoteCommand.kind === 'autoUpdate') {
+          applyRemoteOtaRequest(s.remoteCommand);
+        } else if (s.remoteCommand) {
+          showRemoteCall(s.remoteCommand, s.voiceClip, voiceClipFor(s, s.remoteCommand));
+        }
       }
     } catch (e) {}
     applyingRemote = true;
@@ -12175,6 +12329,9 @@ var ART_ORDER = [
           try { renderLauncher(); } catch (e) {}
           try { renderLaunchAdmin(); } catch (e) {}
         }
+        /* #14: 확인된 슬롯을 스냅샷에 남긴다. 연결이 전부 끊겼으면 복원 금지 표시를 남긴다 */
+        if (launcherHasApp(state.launcher)) { try { saveLauncherSnapshot(); } catch (e) {} }
+        else { try { noteLauncherCleared(); } catch (e) {} }
       }
       /* 사용 시간 제한(잠금 시작·끝)은 기기 안의 잠금 설정에도 그대로 넣는다 */
       if (state.lock && typeof state.lock === 'object') {
@@ -12225,10 +12382,24 @@ var ART_ORDER = [
       if (state.placed >= CONFIG.stickerGoal) setTimeout(function () { try { checkMapComplete(); } catch (e) {} }, 0);
     }
   };
+  /* ── #20 · 보호자 설정 적용 상태 보고 ────────────────────
+     sync.js가 알려 주는 현재 설정 개정(rev = settings_updated_at)을 기록해 두면,
+     다음 동기화 때 book.settingsApplied 로 부모님 폰에 올라간다.
+     같은 개정은 다시 기록하지 않는다 — 재시도해도 중복 적용되지 않는다. */
+  function noteSettingsApplied(rev) {
+    rev = Math.max(0, Number(rev) || 0);
+    if (!rev) return;
+    var cur = state.settingsApplied;
+    if (cur && cur.rev === rev) return;
+    state.settingsApplied = { rev: rev, at: Date.now() };
+    try { saveState(); } catch (e) {}
+  }
+
   window.ByeolFamilyApp = {
     getBook: syncSnapshot,
     applyBook: applySyncBook,
     applySettings: applySyncSettings,
+    noteSettingsApplied: noteSettingsApplied,
     /* 태블릿 '기기 설정'에서 직접 바꾼 시간 제한을 부모 폰과 맞출 때 쓴다 */
     getLockSettings: function () {
       if (!state.lock || typeof state.lock !== 'object') return null;

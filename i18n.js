@@ -1860,18 +1860,11 @@
     return null;
   }
 
-  /* 학습 공간은 절대 건드리지 않는다 — 퀴즈·학습 패널 안의 글자는 번역 대상이 아니다 */
-  var LEARN_SEL = '#quizSheet,#panelLearn';
-  function inLearning(node) {
-    var el = node && node.nodeType === 1 ? node : (node ? node.parentNode : null);
-    return !!(el && el.closest && el.closest(LEARN_SEL));
-  }
 
   function trNode(node) {
     if (!node || node.nodeType !== 3) return;
     var p = node.parentNode;
     if (!p || /^(script|style|textarea|title)$/i.test(p.nodeName || '')) return;
-    if (inLearning(node)) return;
     var raw = node.nodeValue;
     if (!raw) return;
     var key = raw.trim();

@@ -1,11 +1,11 @@
 {
-  "versionCode": 61,
-  "versionName": "0.9.47",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.47-debug.apk",
-  "sha256": "9ee0690df1bdd9d6b8f223e07f88dab6e420c939e2e0b234c3d0b0c793fd3444",
-  "sizeBytes": 39969699,
-  "publishedAt": "2026-12-11T07:10:00+09:00",
-  "notes": "눈 보호를 다시 화면 전체를 덮는 터치 차단 덮개로 되돌렸습니다. 얼굴이 가까우면 도래가 나오고 한 걸음 물러나 거리가 확보될 때까지 화면이 눌리지 않으며, 12초 강제 닫기·20초 재표시 금지는 없앴습니다. 학습 앱에서 공부방(런처)으로 돌아올 때 '가까움' 상태가 남아 화면이 먹통이 되던 문제도 고쳤습니다. 차고 버그 5가지(바퀴 색 동기화·파란 도장·미리보기 비율·몬스터 휠 바닥선·지붕/경광등 터치 이동)와 2배 해상도 차체도 함께 들어갔습니다. · versionCode 61 / versionName 0.9.47 (웹 20261211-01)",
+  "versionCode": 62,
+  "versionName": "0.9.48",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.48-debug.apk",
+  "sha256": "a5622e0b7891217055fba68d4fdba0db430cd702c8ba537d97233da55aecbc23",
+  "sizeBytes": 39977875,
+  "publishedAt": "2026-12-11T12:41:30+09:00",
+  "notes": "플로팅 '← 공부방' 버튼을 꾹 누르기만 하면 나가지고, 이제 꾹 누른 뒤 보호자 확인(한 자리 덧셈 문제)까지 풀어야 런처(공부방)로 돌아갑니다. 42개월 유민이가 아빠 손동작을 따라 혼자 외부 학습 앱에서 빠져나가던 것을 막기 위한 변경입니다. 오답이거나 취소를 누르거나 12초 동안 입력이 없으면 관문만 닫히고 지금 쓰던 외부 앱에 그대로 남습니다. 문제는 화면 숫자 키패드로 답하고, 보호자 확인 화면에는 이모지를 넣지 않았습니다. · versionCode 62 / versionName 0.9.48",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.47-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.48-debug.apk"
 }

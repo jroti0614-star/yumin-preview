@@ -76,12 +76,8 @@ body{
   /* 고정 탭바 높이(약 53px) + 홈 인디케이터 영역만큼 항상 비워 둔다 */
   padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));
 }
-/* 학습 탭·퀴즈 화면은 예전과 똑같은 바탕을 그대로 쓴다 (유민이 학습 공간 — 배경 변경 제외) */
-body[data-tab="learn"]{background-color:#f5f6fb;background-image:none}
-#quizSheet{background-color:#f5f6fb;background-image:none}
 /* 2026-12-06 · 태블릿 배경색 6가지 (보호자 > 기기 설정 > 배경색)
-   html[data-bg] 값만 바꾸면 body 의 --bg-base/--bg-image 가 함께 바뀐다.
-   학습 탭·퀴즈 화면은 위 규칙이 더 세므로(body[data-tab=learn], #quizSheet) 어떤 색을 골라도 그대로다. */
+   html[data-bg] 값만 바꾸면 body 의 --bg-base/--bg-image 가 함께 바뀐다. */
 html[data-bg="mint"]{
   --bg-base:#e3f5ec;
   --bg-image:
@@ -957,40 +953,9 @@ h1,h2,h3,p{margin:0}
 .sheet-top{max-width:1080px;width:94%}
 .progress{max-width:1020px;width:94%}
 .sheet-body{max-width:1080px;width:94%}
-.q-card{padding:26px 26px 22px}
-.q-top{gap:12px}
-.q-tap{font-size:11.5px;color:#9aa0b3;flex:1 1 auto;text-align:right;min-width:0}
-.q-text{font-size:clamp(22px,2.5vw,30px);max-width:26em;margin:10px auto 20px}
-.q-art{font-size:clamp(56px,8vw,84px)}
-.opt{min-height:76px;font-size:21px;border-radius:18px;padding:16px 18px}
-.opt.pic{font-size:44px}
 .feedback{font-size:15px;padding:14px 16px}
 .feedback.shake{animation:pzShake .4s ease}
 
-.step-bar{display:flex;gap:8px;justify-content:center;max-width:1020px;width:94%;margin:0 auto 10px;flex-wrap:wrap}
-.step-chip{padding:7px 15px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;color:#8b90a3;white-space:nowrap}
-.step-chip.on{background:var(--purple);border-color:var(--purple);color:#fff;font-weight:700}
-.step-chip.done{background:#eafaf1;border-color:#c9ecd9;color:#0e7a4b}
-
-/* ── 획순 미니 애니메이션 ───────────────────────────── */
-.learn-page{display:flex;flex-direction:column;gap:14px}
-.anim-card{padding:18px 18px 16px;background:linear-gradient(160deg,#f7f4ff,#ffffff 70%);border-color:#e8e3ff}
-.anim-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.anim-head strong{font-family:var(--display);font-size:17px;font-weight:400}
-.anim-badge{padding:6px 12px;border-radius:999px;background:var(--purple-soft);color:var(--purple-d);font-size:11.5px;font-weight:700;white-space:nowrap}
-.anim-card.solo{padding:22px 20px 18px}
-.anim-card.solo .anim-head{justify-content:center;flex-wrap:wrap;gap:8px}
-.anim-card.solo .anim-head strong{font-size:19px}
-.anim-card.solo .anim-stage{width:min(420px,74vw);margin:16px auto 12px;border-radius:24px}
-.anim-card.solo .anim-word{font-size:21px}
-.anim-card.solo .anim-hint{font-size:12.5px;margin-top:6px}
-.anim-next{max-width:420px;margin:0 auto}
-.anim-next.ready{animation:nextPulse 1.15s ease-in-out infinite}
-@keyframes nextPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
-.anim-stage{position:relative;width:min(270px,62vw);aspect-ratio:1/1;margin:14px auto 8px;border-radius:20px;background:#fff;border:1.5px solid #e8e3ff;box-shadow:0 14px 30px -26px rgba(60,40,150,.8);overflow:hidden}
-.anim-stage canvas{display:block;width:100%;height:100%}
-.anim-word{text-align:center;font-family:var(--display);font-size:17px;color:#4a3f7a;cursor:pointer}
-.anim-hint{text-align:center;font-size:11.5px;color:var(--muted);margin-top:4px}
 
 /* ── 별 지도 ────────────────────────────────────────── */
 .board-card{padding:20px;max-width:1000px}
@@ -1339,17 +1304,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 @media (max-width:640px){
   .sheet-top,.sheet-body{width:100%}
   .progress{width:auto;margin:0 14px 10px}
-  .q-card{padding:18px 16px}
-  .q-text{font-size:21px}
-  .opt{min-height:62px;font-size:18px;padding:13px 14px}
-  .opt.pic{font-size:34px}
-  .q-art{font-size:56px}
-  .anim-stage{width:min(240px,66vw)}
-  .anim-card.solo .anim-stage{width:min(300px,80vw)}
-  .anim-card.solo .anim-head strong{font-size:17px}
-  .anim-card.solo .anim-word{font-size:19px}
-  .anim-head strong{font-size:15px}
-  .step-chip{font-size:11.5px;padding:6px 11px}
 }
 
 /* 소원 쿠폰 티켓 아이콘 */
@@ -1410,10 +1364,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 }
 .emo-run .emoji-3d{display:block;vertical-align:baseline}
 .sc-icon .emoji-3d{width:33px;height:33px;vertical-align:middle}
-.celeb-emoji .emoji-3d,
-.q-art .emoji-3d{width:1em;height:1em;vertical-align:middle}
-.q-art .emo-run{vertical-align:middle}
-.opt.pic .emoji-3d{width:1.05em;height:1.05em}
+.celeb-emoji .emoji-3d{width:1em;height:1em;vertical-align:middle}
 .hero-star .emoji-3d,
 .map-moon .emoji-3d,
 .tab span .emoji-3d,
@@ -3333,19 +3284,9 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
         <span class="sa-badge"></span>
       </summary>
       <div class="sa-body">
-        <p class="g-hint">아이가 지금까지 푼 강을 확인하고, 원하는 강을 바로 열어 볼 수 있어요.</p>
+        <p class="g-hint">아이가 지금까지 푼 강 기록을 확인할 수 있어요.</p>
         <div class="prog-rows" id="progRows"></div>
-        <div class="field">
-          <span>강 바로 열기</span>
-          <div class="jump-row">
-            <select id="jumpSub" aria-label="과목"></select>
-            <select id="jumpNo" aria-label="강 번호"></select>
-            <button class="btn" id="jumpGo" type="button">열기</button>
-          </div>
-        </div>
-        <div class="g-actions">
-          <button class="btn" id="previewToggle" type="button">모든 강 미리보기 열기</button>
-        </div>
+        <p class="g-hint">자체 학습 기능은 제거됐어요. 아래는 예전에 푼 강 기록만 보여 줘요.</p>
       </div>
     </details>
 
@@ -3539,7 +3480,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
     <div class="modal-actions">
       <button class="btn" id="celebOk" type="button">확인</button>
       <button class="btn" id="celebSticker" type="button">🌟 별 지도에 붙이러 가기</button>
-      <button class="btn primary" id="celebNext" type="button" hidden>▶ 다음 강</button>
     </div>
   </div>
 </div>
@@ -6573,7 +6513,7 @@ var ART_ORDER = [
         card.appendChild(make('b', 'hp-title', sub.title));
         /* 오늘 학습 별 진행(1/2·2/2)을 학습 버튼에 같이 보여 준다 — 2026-12-09 */
         card.appendChild(make('small', 'hp-meta', LEVELS[state.level].short + ' · ' + no + '강 · ⭐' + lessonStarProgress().label));
-        card.addEventListener('click', function () { openSubject(idx); });
+        card.addEventListener('click', function () { toast('자체 학습 기능은 제거됐어요. 외부 학습 앱은 홈에서 열 수 있어요.'); });
         picks.appendChild(card);
       });
     }
@@ -6627,7 +6567,7 @@ var ART_ORDER = [
       card.appendChild(top);
       card.appendChild(text);
       card.appendChild(foot);
-      card.addEventListener('click', function () { openSubject(index); });
+      card.addEventListener('click', function () { toast('자체 학습 기능은 제거됐어요. 외부 학습 앱은 홈에서 열 수 있어요.'); });
       grid.appendChild(card);
     });
   }
@@ -8403,8 +8343,6 @@ var ART_ORDER = [
   });
 
   function renderProgressPanel() {
-    $('previewToggle').textContent = state.preview ? '모든 강 미리보기 끄기' : '모든 강 미리보기 열기';
-    $('previewToggle').classList.toggle('on', state.preview);
 
     var caps = $('dailyCapChips').querySelectorAll('[data-cap]');
     for (var i = 0; i < caps.length; i++) caps[i].classList.toggle('on', Number(caps[i].getAttribute('data-cap')) === state.dailyCap);
@@ -8431,24 +8369,6 @@ var ART_ORDER = [
       rows.appendChild(row);
     });
 
-    var sel = $('jumpSub');
-    if (!sel.options.length) {
-      SUBJECTS.forEach(function (sub, i) {
-        var o = document.createElement('option');
-        o.value = String(i);
-        o.textContent = sub.title;
-        sel.appendChild(o);
-      });
-      var noSel = $('jumpNo');
-      for (var n = 1; n <= LESSON_MAX; n++) {
-        var op = document.createElement('option');
-        op.value = String(n);
-        op.textContent = n + '강';
-        noSel.appendChild(op);
-      }
-    }
-    sel.value = String(SESSION.sub || 0);
-    $('jumpNo').value = String(currentLesson(SUBJECTS[Number(sel.value) || 0].id));
   }
 
   /* ── 전체 렌더 ──────────────────────────────────────── */
@@ -8472,6 +8392,7 @@ var ART_ORDER = [
   var TABS = { home: 'panelHome', board: 'panelBoard', shop: 'panelShop' };
   function switchTab(name) {
     if (name === 'guardian') { guardianJump = null; enterGuardian(null, null); return; }
+    if (!TABS[name]) return; /* 알 수 없는 탭 이름이면 패널을 숨기지 않고 무시한다 (학습 탭 제거됨) */
     if (typeof clearHint === 'function') clearHint();
     /* 탐험 패널처럼 동적으로 추가된 패널도 포함해 항상 한 화면만 표시 */
     var activePanelId = TABS[name];
@@ -8561,8 +8482,6 @@ var ART_ORDER = [
     $('celebTitle').textContent = title;
     $('celebSub').textContent = sub;
     $('celebSticker').hidden = !showStickerBtn;
-    $('celebNext').hidden = !nextNo;
-    $('celebNext').setAttribute('data-next', nextNo ? String(nextNo) : '');
     $('celebrateModal').hidden = false;
     if (withFx !== false) { burstFx({ count: 24 }); fxRibbons(12); }
     $('celebOk').focus();
@@ -8570,437 +8489,18 @@ var ART_ORDER = [
   function closeCelebrate() { $('celebrateModal').hidden = true; }
   $('celebOk').addEventListener('click', closeCelebrate);
   $('celebSticker').addEventListener('click', function () { closeCelebrate(); switchTab('board'); });
-  $('celebNext').addEventListener('click', function () {
-    var n = Number(this.getAttribute('data-next')) || 0;
-    closeCelebrate();
-    if (n) { openSubject(SESSION.sub, n); }
-  });
 
-  /* ══════════════════════════════════════════════════════
-     강 세션
-     ══════════════════════════════════════════════════════ */
+  /* ── 자체 학습 강 세션 제거됨 (2026-12-11 정리) ──────────────────
+     openSubject/startLesson/showAnimPage/showQuizPage/renderQuestion/
+     armHint/showHint/nextQuestion/showPractice/finishLesson/closeQuiz 등
+     강 세션 함수는 삭제됐습니다. 아래 상태 선언만 남겨 두는 이유는
+     디버그 브리지와 presence 표시가 참조하기 때문입니다. */
   var SESSION = { sub: 0, no: 1, step: 'idle', ready: false };
   var quiz = { index: 0, correct: 0, wrongs: 0, locked: false, list: [] };
-
-  /* 과목을 누르면 1~24강 목록 없이 진행 중인 강이 곧바로 열린다 */
-  function openSubject(subIndex, lessonNo) {
-    if (!$('quizSheet')) return; /* 학습 화면 제거됨 — 강 진입 차단 */
-    if (sleepGuard()) return;            /* 사용 시간 제한: 잠금 중에는 학습을 시작하지 않는다 */
-    var sub = SUBJECTS[subIndex] || SUBJECTS[0];
-    SESSION.sub = subIndex;
-    $('quizTitle').textContent = sub.title;
-    $('quizSub').textContent = LEVELS[state.level].short + ' · ' + AGES[state.age].name;
-    $('quizSheet').hidden = false;
-    document.body.style.overflow = 'hidden';
-    $('quizSheet').scrollTop = 0;
-    var no = Number(lessonNo) || currentLesson(sub.id);
-    startLesson(Math.max(1, Math.min(LESSON_MAX, no)), true);
-    presenceRefresh();          /* 부모님 폰 배지: '한글 학습 중' */
-  }
-
-  function setCounter() {
-    $('quizCounter').textContent = SESSION.no + ' / ' + LESSON_MAX + '강';
-    $('quizProgress').setAttribute('aria-label', SESSION.no + '강 / ' + LESSON_MAX + '강');
-  }
-
-  function renderSteps() {
-    var id = SUBJECTS[SESSION.sub].id;
-    var steps = id === 'hangul' ? ['① 획순 배우기', '② 문제 풀기', '③ 따라쓰기']
-      : id === 'math' ? ['① 수학 퀴즈', '② 그림퍼즐']
-        : id === 'english' ? ['① 영어 퀴즈', '② 짝 맞추기']
-          : ['① 그림 퀴즈'];
-    var bar = $('stepBar');
-    bar.innerHTML = '';
-    bar.hidden = false;
-    var active = SESSION.step === 'anim' ? 0
-      : SESSION.step === 'practice' ? steps.length - 1
-        : (id === 'hangul' ? 1 : 0);
-    steps.forEach(function (txt, i) {
-      var s = make('span', 'step-chip' + (i === active ? ' on' : '') + (i < active ? ' done' : ''), txt);
-      bar.appendChild(s);
-    });
-  }
-
-  function startLesson(no, force) {
-    var sub = SUBJECTS[SESSION.sub], id = sub.id;
-    if (!force && lessonLocked(id, no)) { toast(no + '강은 아직 잠겨 있어요.'); return; }
-    SESSION.no = no;
-    quiz.list = lessonQuestions(id, no);
-    if (!quiz.list.length) { toast('이 강의 문제를 찾지 못했어요.'); return; }
-    var saved = lessonPart(id, no);
-    quiz.index = saved >= quiz.list.length ? 0 : saved;
-    quiz.correct = 0;
-    quiz.wrongs = 0;
-    quiz.locked = false;
-    ART.letter = id === 'hangul' ? Math.min(LETTERS.length - 1, no - 1) : 0;
-    ART.w = 0; ART.h = 0;
-    ART.userPts = [];
-    ART.cur = [];
-    ART.guide = [];
-    ART.covered = [];
-    ART.history = [];
-    ART.solved = false;
-    ART.eraser = false;
-    ART.strokes = 0;
-    ART.answered = false;
-    ART.puzzle.started = false;
-    ART.match.started = false;
-    resetRecorder();
-
-    clearAnimAdvance();
-    $('practiceBody').hidden = true;
-    $('quizSheet').scrollTop = 0;
-    setCounter();
-    $('quizBar').style.width = '0%';
-    $('quizSub').textContent = LEVELS[state.level].short + ' · ' + no + '강 · ' + lessonLabel(id, no, state.level);
-
-    if (id === 'hangul') {
-      showAnimPage();
-    } else {
-      showQuizPage();
-    }
-  }
-
-  /* ── 1페이지: 글자 배우기(획순) ────────────────────── */
-  function showAnimPage() {
-    SESSION.step = 'anim';
-    stopSpeak();
-    $('animPage').hidden = false;
-    $('quizPage').hidden = true;
-    $('practiceBody').hidden = true;
-    $('animNext').hidden = false;
-    $('animNext').classList.remove('ready');
-    renderSteps();
-    renderAnimCard();
-    $('quizSheet').scrollTop = 0;
-    setTimeout(function () { if (SESSION.step === 'anim') playStrokeAnim(); }, 300);
-  }
-
-  /* ── 2페이지: 퀴즈 ──────────────────────────────── */
-  function showQuizPage() {
-    clearAnimAdvance();
-    cancelAnim();
-    SESSION.step = 'learn';
-    $('animPage').hidden = true;
-    $('quizPage').hidden = false;
-    $('practiceBody').hidden = true;
-    renderSteps();
-    updateSpeakCard();
-    $('quizSheet').scrollTop = 0;
-    renderQuestion();
-  }
-
-  function renderQuestion() {
-    var q = quiz.list[quiz.index];
-    if (!q) return;
-    quiz.locked = false;
-    var id = SUBJECTS[SESSION.sub].id;
-    setCounter();
-    $('quizBar').style.width = (quiz.index / quiz.list.length * 100) + '%';
-    $('quizBadge').textContent = q.type || '문제';
-    $('quizArt').textContent = q.art || '';
-    $('quizQ').textContent = q.q;
-    $('speakWord').textContent = q.say || q.a;
-    var fb = $('quizFeedback');
-    fb.hidden = true;
-    fb.className = 'feedback';
-    fb.textContent = '';
-
-    var box = $('quizOptions');
-    box.innerHTML = '';
-    q.opts.forEach(function (txt, i) {
-      var isPic = txt.length <= 6 && !/[가-힣a-zA-Z0-9]/.test(txt);
-      var b = make('button', 'opt' + (isPic ? ' pic' : ''), txt);
-      b.type = 'button';
-      if (isPic) b.setAttribute('aria-label', '그림 보기 ' + (i + 1));
-      b.setAttribute('data-val', txt);
-      b.addEventListener('click', function () { answer(txt); });
-      box.appendChild(b);
-    });
-
-    updateSpeakCard();
-    /* 입문(3~4세) 단계: 문제 음성을 다 들려준 뒤 5초가 지나면 정답을 가리킨다 */
-    var said = q.q + '. ' + q.opts.join(', ');
-    var planHint = armHint(said);
-    if (SESSION.step === 'learn') {
-      setTimeout(function () {
-        if (SESSION.step !== 'learn') return;
-        speak(said, null, planHint);
-      }, 260);
-    }
-  }
-
-  /* ── 입문 단계 힌트 화살표 ─────────────────────────────── */
-  /* 문제 음성 안내가 끝난 뒤 5초가 지나야 정답에 손가락을 띄운다.
-     기기·TTS 엔진에 따라 onend 가 일찍 오거나 아예 안 오므로 글자 수로 최소 대기
-     (Math.max(1500ms, 글자수 × 140ms))를 잡고, onend 가 그보다 늦게 오면 그때부터
-     다시 5초를 센다. */
   var HINT_DELAY_MS = 5000;
   var hintTimer = null;
   var hintOn = false;
-  var hintAt = 0;            /* 힌트가 뜨도록 예약된 시각 (테스트·확인용) */
-
-  function clearHint() {
-    if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
-    var box = $('quizOptions');
-    if (box) {
-      var arrows = box.querySelectorAll('.hint-arrow');
-      for (var i = 0; i < arrows.length; i++) {
-        if (arrows[i].parentNode) arrows[i].parentNode.removeChild(arrows[i]);
-      }
-      var hs = box.querySelectorAll('.opt.hint');
-      for (var j = 0; j < hs.length; j++) hs[j].classList.remove('hint');
-    }
-    hintOn = false;
-  }
-
-  /* 화면에 뜬 음성 안내(speechText)가 끝난 뒤 5초 뒤로 힌트를 예약한다.
-     돌려주는 plan(끝난시각)을 speak 의 onEnd 에 넘기면, 음성이 더 길었을 때 다시 잡는다. */
-  function armHint(speechText) {
-    clearHint();
-    if (state.age !== 0) return null;            /* 입문(3~4세) 단계에서만 */
-    if (SESSION.step !== 'learn') return null;   /* 퀴즈 화면에서만 */
-    if ($('quizSheet').hidden || $('quizPage').hidden) return null;
-    var minMs = Math.max(1500, String(speechText || '').length * 140);
-    var startAt = Date.now();
-    var armedBase = 0;
-    var plan = function (endAt) {
-      var base = Math.max(Number(endAt) || 0, startAt + minMs);
-      if (armedBase && base <= armedBase) return;   /* 더 이른 시각으로는 되돌리지 않는다 */
-      armedBase = base;
-      if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
-      hintAt = base + HINT_DELAY_MS;
-      hintTimer = setTimeout(showHint, Math.max(0, hintAt - Date.now()));
-    };
-    plan(0);
-    return plan;
-  }
-
-  function showHint() {
-    hintTimer = null;
-    var q = quiz.list[quiz.index];
-    if (!q || quiz.locked || SESSION.step !== 'learn') return;
-    if ($('quizSheet').hidden || $('quizPage').hidden) return;
-    var box = $('quizOptions');
-    if (!box) return;
-    var btns = box.querySelectorAll('.opt');
-    var target = null;
-    for (var i = 0; i < btns.length; i++) {
-      if (btns[i].getAttribute('data-val') === q.a && !btns[i].disabled) target = btns[i];
-    }
-    if (!target || target.querySelector('.hint-arrow')) return;
-    target.classList.add('hint');
-    var finger = make('span', 'hint-arrow no-emoji');
-    finger.setAttribute('aria-hidden', 'true');
-    /* 기기마다 다르게 보이는 이모지 글자 대신 3D 손가락 그림(Fluent Emoji · MIT) */
-    var hand = document.createElement('img');
-    hand.className = 'hint-finger';
-    hand.alt = '';
-    hand.draggable = false;
-    hand.src = ASSET_3D_DATA['backhand_index_pointing_right'] || (ASSET_3D + 'backhand_index_pointing_right.webp');
-    finger.appendChild(hand);
-    /* 손가락 표시 자체를 눌러도 그 보기를 누른 것과 똑같이 정답 처리한다 */
-    finger.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      answer(target.getAttribute('data-val'));
-    });
-    target.appendChild(finger);
-    hintOn = true;
-  }
-
-  function updateSpeakCard() {
-    $('speakCard').hidden = state.level !== 2 || SESSION.step !== 'learn';
-  }
-
-  /* 문제·보기를 다시 들려주기 */
-  if ($('quizQ')) $('quizQ').addEventListener('click', function () {
-    var q = quiz.list[quiz.index];
-    if (!q) return;
-    var again = q.q + '. ' + q.opts.join(', ');
-    speak(again, null, armHint(again));
-    toast('🔊 다시 들려줘요');
-  });
-  if ($('quizArt')) $('quizArt').addEventListener('click', function () {
-    var q = quiz.list[quiz.index];
-    if (!q) return;
-    var again = q.q + '. ' + q.opts.join(', ');
-    speak(again, null, armHint(again));
-  });
-
-  function answer(val) {
-    if (quiz.locked) return;
-    if (sleepBlocked()) return;         /* 잠금 중에는 문제를 더 풀지 않는다(기록·별 소모 없음) */
-    clearHint();                       /* 보기를 누르면 힌트 타이머·화살표를 바로 정리한다 */
-    var q = quiz.list[quiz.index];
-    if (!q) return;
-    var btns = $('quizOptions').querySelectorAll('.opt');
-    var picked = null;
-    for (var i = 0; i < btns.length; i++) if (btns[i].getAttribute('data-val') === val) picked = btns[i];
-
-    if (val === q.a) {
-      quiz.locked = true;
-      quiz.correct++;
-      for (var j = 0; j < btns.length; j++) {
-        if (btns[j].getAttribute('data-val') === q.a) btns[j].classList.add('right');
-        else btns[j].classList.add('dim');
-        btns[j].disabled = true;
-      }
-      var fb = $('quizFeedback');
-      fb.hidden = false;
-      fb.className = 'feedback ok';
-      fb.textContent = '정답이에요! 반짝반짝 최고예요! ✨';
-      speak('정답이에요! 최고예요!');
-      setLessonPart(SUBJECTS[SESSION.sub].id, SESSION.no, quiz.index + 1);
-      saveState();
-      setTimeout(function () { quiz.locked = false; nextQuestion(); }, 1000);
-    } else {
-      if (picked) {
-        picked.classList.add('wrong');
-        picked.classList.remove('pic');
-        picked.disabled = true;
-      }
-      var fb2 = $('quizFeedback');
-      fb2.hidden = false;
-      fb2.className = 'feedback no';
-      fb2.textContent = '아쉬워요! 다시 한 번 골라 봐요 💪';
-      quiz.wrongs++;
-      var wrongSay = '아쉬워요. 다시 한 번 골라 봐요!';
-      /* 오답도 바로 힌트를 주지 않는다 — 오답 안내 음성이 끝난 뒤 5초 뒤에 띄운다 */
-      var planWrongHint = armHint(wrongSay);
-      speak(wrongSay, null, planWrongHint);
-      var box = $('quizFeedback');
-      box.classList.remove('shake');
-      void box.offsetWidth;
-      box.classList.add('shake');
-    }
-  }
-
-  function nextQuestion() {
-    clearHint();
-    if ($('quizSheet').hidden) return;
-    if (sleepBlocked()) { closeQuiz(true); return; }
-    quiz.index++;
-    if (quiz.index >= quiz.list.length) { afterQuiz(); return; }
-    renderQuestion();
-  }
-
-  function afterQuiz() {
-    var id = SUBJECTS[SESSION.sub].id;
-    if (id === 'hangul') { showPractice('draw'); return; }
-    if (id === 'math') { showPractice('puzzle'); return; }
-    if (id === 'english') { showPractice('match'); return; }
-    finishLesson();
-  }
-
-  function showPractice(kind) {
-    clearHint();
-    SESSION.step = 'practice';
-    $('animPage').hidden = true;
-    $('quizPage').hidden = true;
-    $('practiceBody').hidden = false;
-    $('drawBlock').hidden = kind !== 'draw';
-    $('puzzleBlock').hidden = kind !== 'puzzle';
-    $('matchBlock').hidden = kind !== 'match';
-    renderSteps();
-    updateSpeakCard();
-    $('quizSheet').scrollTop = 0;
-    setCounter();
-    $('quizBar').style.width = '100%';
-
-    if (kind === 'draw') {
-      $('quizSub').textContent = LEVELS[state.level].short + ' · ' + SESSION.no + '강 · ✏️ 따라쓰기';
-      ART.w = 0; ART.h = 0;
-      ART.userPts = [];
-      ART.cur = [];
-      ART.guide = [];
-      ART.covered = [];
-      ART.history = [];
-      ART.solved = false;
-      ART.eraser = false;
-      buildShapeRow();
-      buildDrawTools();
-      window.requestAnimationFrame(function () { setupDrawArea(); });
-      speak(LETTERS[ART.letter].name + '! 점선을 따라 천천히 써 봐요.');
-    } else if (kind === 'puzzle') {
-      startPuzzle(SESSION.no - 1);
-    } else if (kind === 'match') {
-      startMatch(SESSION.no);
-    }
-  }
-
-  function finishLesson() {
-    if (SESSION.step === 'done') return;
-    /* 사용 시간 제한: 잠금 시간이 되면 별·기록을 남기지 않고 강을 닫는다 */
-    if (sleepBlocked()) { closeQuiz(true); return; }
-    SESSION.step = 'done';
-    var sub = SUBJECTS[SESSION.sub], id = sub.id, no = SESSION.no;
-    var rec = curRec(id);
-    var already = !!rec.done[no];
-    rec.part[no] = 4;
-    var next = no < LESSON_MAX ? no + 1 : 0;
-    var earnedStar = false;
-    var starProg = lessonStarProgress();
-    if (!already) {
-      rec.done[no] = true;
-      /* 학습 2회를 채울 때마다 별 1개 (2026-12-09) */
-      var starNote = noteLessonForStar();
-      earnedStar = starNote.earned;
-      starProg = starNote.progress;
-    }
-    rewardNoteLesson();   // 오늘 완료한 학습 수를 세어 '유튜브 키즈' 보상을 연다
-    noteFocusDone(id);    // 과목별 오늘 완료 — 추천 카드의 '✓ 오늘 완료'
-    if (!already) bookEvent('learn');   // 오늘의 미션: 학습 1강
-    saveState();
-    closeQuiz(true);
-    renderAll();
-    stopSpeak();
-    if (!already) {
-      if (earnedStar) {
-        var pill = $('starPill');
-        pill.classList.remove('pop');
-        void pill.offsetWidth;
-        pill.classList.add('pop');
-        setTimeout(function () { pill.classList.remove('pop'); }, 420);
-        showCelebrate('🌟', no + '강 완료!',
-          sub.title + ' ' + LEVELS[state.level].short + ' · 학습 2회를 채워 별 1개를 받았어요!' +
-          (next ? ' 다음 ' + next + '강이 열렸어요!' : ' 24강을 모두 마쳤어요!'), true, next);
-        speak('축하합니다! 학습 두 번을 채워 별 한 개를 얻었어요!' + (next ? ' 다음 강이 열렸어요!' : ''));
-      } else if (state.dailyCap > 0 && lessonDaily().count >= state.dailyCap) {
-        showCelebrate('🌟', no + '강 완료!',
-          '오늘 모을 별 ' + state.dailyCap + '개를 다 모았어요. 별은 내일 또 모아요!' +
-          (next ? ' 다음 ' + next + '강이 열렸어요!' : ' 24강을 모두 마쳤어요!'), true, next);
-        speak('잘했어요! 오늘 별은 다 모았고, 다음 강이 열렸어요. 별은 내일 또 모아요!');
-      } else {
-        showCelebrate('🌟', no + '강 완료!',
-          sub.title + ' · 학습 ' + starProg.done + '/' + starProg.need + ' — 별 1개까지 ' + starProg.left + '번 더!' +
-          (next ? ' 다음 ' + next + '강이 열렸어요!' : ' 24강을 모두 마쳤어요!'), true, next);
-        speak('잘했어요! 한 번 더 하면 별을 받아요.');
-      }
-    } else {
-      showCelebrate('✅', no + '강 다시 완료!', '이미 별을 받은 강이에요. 별은 그대로예요.', true, next);
-      speak('다시 해도 정말 잘했어요!');
-    }
-  }
-
-  function closeQuiz(skipRender) {
-    clearHint();
-    clearAnimAdvance();
-    stopRecording();
-    cancelAnim();
-    ART.drawing = false;
-    ART.match.open = [];
-    ART.match.locked = false;
-    $('quizSheet').hidden = true;
-    document.body.style.overflow = '';
-    SESSION.step = 'idle';
-    if (!skipRender) renderAll();
-    presenceRefresh();          /* 학습을 끝내고 돌아온 화면으로 */
-  }
-  /* 뒤로 가기 = 홈으로 (강 목록은 보호자 탭의 '강 바로 열기'에서만) */
-  if ($('quizHome')) $('quizHome').addEventListener('click', function () {
-    closeQuiz();
-  });
+  var hintAt = 0;
 
   /* ══════════════════════════════════════════════════════
      🇰🇷 한글 24자 · 획순 애니메이션 · 따라쓰기
@@ -11107,22 +10607,6 @@ var ART_ORDER = [
       toast(state.dailyCap ? '퀴즈로 하루 별 ' + state.dailyCap + '개까지 모을 수 있어요' : '하루 제한 없이 별을 모을 수 있어요 (테스트용)');
     });
   }
-  $('previewToggle').addEventListener('click', function () {
-    state.preview = !state.preview;
-    saveState();
-    renderGuardian();
-    toast(state.preview ? '모든 강을 열었어요 (테스트용)' : '잠금 규칙으로 돌아갔어요');
-  });
-  $('jumpSub').addEventListener('change', function () {
-    var sub = SUBJECTS[Number(this.value) || 0];
-    $('jumpNo').value = String(currentLesson(sub.id));
-  });
-  $('jumpGo').addEventListener('click', function () {
-    var si = Number($('jumpSub').value) || 0;
-    var no = Number($('jumpNo').value) || 1;
-    closeGuardian();
-    openSubject(si, Math.max(1, Math.min(LESSON_MAX, no)));
-  });
 
   /* ── 보호자: 앱 업데이트 ───────────────── */
   /* 안드로이드 앱에서만 동작한다. 일반 브라우저에는 브리지가 없으니 안내만 보여 준다.
@@ -11717,7 +11201,6 @@ var ART_ORDER = [
     if ($('appPickModal') && !$('appPickModal').hidden) { closeAppPicker(); return; }
     if (!$('rewardModal').hidden) { closeRewardModal(); return; }
     if (!$('pinModal').hidden) { closePin(); return; }
-    var qsEsc = $('quizSheet'); if (qsEsc && !qsEsc.hidden) { closeQuiz(); return; }
     if (!$('guardianSheet').hidden) { closeGuardian(); }
   });
 
@@ -12227,7 +11710,6 @@ var ART_ORDER = [
 
   /* 잠금이 시작될 때 열려 있던 아이 화면을 닫는다 — 별·기록·쿠폰은 건드리지 않는다 */
   function sleepCloseChildScreens() {
-    if ($('quizSheet') && !$('quizSheet').hidden) closeQuiz(true);
     ['celebrateModal', 'launchModal', 'rewardModal'].forEach(function (id) {
       var el = $(id);
       if (el && !el.hidden) el.hidden = true;
@@ -12349,7 +11831,7 @@ var ART_ORDER = [
     var box = $('sleepCountdown');
     if (!box) return;
     /* 학습·축하 창이 떠 있으면 게이지를 감춘다 — 문제 버튼을 가리지 않게 */
-    var overlays = ['quizSheet', 'celebrateModal', 'launchModal', 'rewardModal', 'appPickModal', 'pinModal'];
+    var overlays = ['celebrateModal', 'launchModal', 'rewardModal', 'appPickModal', 'pinModal'];
     for (var oi = 0; oi < overlays.length; oi++) {
       var ov = $(overlays[oi]);
       if (ov && !ov.hidden) { cdHide(); return; }

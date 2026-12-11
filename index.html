@@ -1347,6 +1347,9 @@ ot{flex-wrap:wrap;row-gap:5px}
 .launch-tile>*{position:relative;z-index:1}
 .launch-tile:hover{transform:translateY(-3px);box-shadow:0 18px 30px -22px rgba(23,24,40,.5)}
 .launch-tile:active{transform:translateY(0) scale(.99)}
+/* #16 · 연타 완화: 여는 중인 타일만 잠시 눌리지 않게 */
+.launch-tile.opening{pointer-events:none;opacity:.78}
+.launch-tile.opening .lt-go{color:#8a8fa8}
 .lt-icon{
   width:68px;height:68px;border-radius:21px;display:grid;place-items:center;
   background:#ffffffcc;font-size:34px;box-shadow:0 8px 16px -12px rgba(23,24,40,.5);
@@ -6566,13 +6569,51 @@ var ART_ORDER = [
     try { renderHomeWidgets(); } catch (e) {}
   };
 
+  /* ── #16 · 앱 타일 연속 탭 완화 ─────────────────────────
+     같은 타일을 연타해도 '여는 중…' 표시와 함께 해당 타일만 1.2초간 막는다.
+     다른 타일은 그대로 누를 수 있고, 앱 전환/복귀·짧은 타임아웃 시 즉시 해제돼
+     기기가 느려도 재시도가 오래 막히지 않는다. */
+  var LAUNCH_OPENING = {};   /* slot key -> 해제 시각(ms) */
+  var LAUNCH_OPENING_MS = 1200;
+  function clearTileOpening(key) {
+    delete LAUNCH_OPENING[key];
+    var tile = document.querySelector('.launch-tile[data-slot="' + key + '"]');
+    if (!tile) return;
+    tile.classList.remove('opening');
+    var go = tile.querySelector('.lt-go');
+    if (go) go.textContent = (slotConfig(key).name || '').trim() ? '앱 열기 ›' : '연결하기 ›';
+  }
+  function clearAllTileOpenings() {
+    for (var k in LAUNCH_OPENING) {
+      if (Object.prototype.hasOwnProperty.call(LAUNCH_OPENING, k)) clearTileOpening(k);
+    }
+  }
+  /* 앱이 열려 화면을 떠났다 돌아오면, 남은 억제는 바로 푼다 */
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) clearAllTileOpenings(); });
+  window.addEventListener('pageshow', clearAllTileOpenings);
+  window.addEventListener('focus', clearAllTileOpenings);
+  /* 누른 타일에만 '여는 중…' 표시와 1.2초 입력 억제를 둔다. 이미 여는 중이면 false. */
+  function markTileOpening(key) {
+    if (Date.now() < (LAUNCH_OPENING[key] || 0)) return false;
+    LAUNCH_OPENING[key] = Date.now() + LAUNCH_OPENING_MS;
+    var tile = document.querySelector('.launch-tile[data-slot="' + key + '"]');
+    if (tile) {
+      tile.classList.add('opening');
+      var go = tile.querySelector('.lt-go');
+      if (go) go.textContent = '여는 중…';
+    }
+    setTimeout(function () { clearTileOpening(key); }, LAUNCH_OPENING_MS + 50);
+    return true;
+  }
+
   function renderLauncher() {
     var grid = $('launchGrid');
     grid.innerHTML = '';
     LAUNCH_SLOTS.forEach(function (slot) {
       var cfg = slotConfig(slot.key);
       var app = (cfg.name || '').trim();
-      var tile = make('button', 'launch-tile' + (app ? ' has-app' : ''));
+      var opening = (LAUNCH_OPENING[slot.key] || 0) > Date.now();
+      var tile = make('button', 'launch-tile' + (app ? ' has-app' : '') + (opening ? ' opening' : ''));
       tile.type = 'button';
       tile.setAttribute('data-slot', slot.key);
       tile.setAttribute('aria-label', slot.title + (app ? ' · ' + app + ' 열기' : ' · 연결된 앱 없음'));
@@ -6591,8 +6632,12 @@ var ART_ORDER = [
       line.appendChild(document.createTextNode(app || '미연결'));
       tile.appendChild(line);
 
-      tile.appendChild(make('span', 'lt-go', app ? '앱 열기 ›' : '연결하기 ›'));
-      tile.addEventListener('click', function () { launchSlot(slot.key); });
+      tile.appendChild(make('span', 'lt-go', opening ? '여는 중…' : (app ? '앱 열기 ›' : '연결하기 ›')));
+      tile.addEventListener('click', function () {
+        /* #16: 같은 타일 연타는 1.2초간 막는다 (다른 타일은 그대로) */
+        if (!markTileOpening(slot.key)) return;
+        launchSlot(slot.key);
+      });
       grid.appendChild(tile);
     });
 

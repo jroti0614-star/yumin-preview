@@ -1,11 +1,11 @@
 {
-  "versionCode": 63,
-  "versionName": "0.9.49",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.49-debug.apk",
-  "sha256": "2aae80a9819a5765e848d259b687a312b71cde07e981f4b5c797d3983f7aa2e8",
-  "sizeBytes": 39977927,
-  "publishedAt": "2026-12-12T06:50:00+09:00",
-  "notes": "가로로 눕혀 쓰는 태블릿(샤오신 패드 프로 13)에서 눈 보호가 '얼굴을 못 찾았어요'만 띄우던 문제를 고쳤습니다. 카메라 센서와 화면 방향이 90도 어긋난 기기에서는 사진을 바로 세운 방향과 180도 돌린 방향으로는 얼굴이 잡히지 않았는데, 그 두 방향에서 못 찾았을 때만 90도·270도 방향을 한 번씩 더 확인합니다. 정방향에서 바로 찾으면 예전처럼 한 번만 보고 끝나므로 측정 속도와 배터리 사용은 그대로입니다. · versionCode 63 / versionName 0.9.49",
+  "versionCode": 64,
+  "versionName": "0.9.50",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.50-debug.apk",
+  "sha256": "0d4c6eb060901a4fea146e4f6146fad6fae7f571526f8535c3770979a058871d",
+  "sizeBytes": 39978743,
+  "publishedAt": "2026-12-12T07:51:28+09:00",
+  "notes": "학습 앱이나 유튜브 키즈를 열면 1분을 기다리지 않고 2초 뒤 바로 눈 보호 거리를 측정하도록 개선했습니다. 평상시 1분 주기와 배터리 사용은 그대로입니다. · versionCode 64 / versionName 0.9.50",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.49-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.50-debug.apk"
 }

@@ -76,12 +76,8 @@ body{
   /* 고정 탭바 높이(약 53px) + 홈 인디케이터 영역만큼 항상 비워 둔다 */
   padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));
 }
-/* 학습 탭·퀴즈 화면은 예전과 똑같은 바탕을 그대로 쓴다 (유민이 학습 공간 — 배경 변경 제외) */
-body[data-tab="learn"]{background-color:#f5f6fb;background-image:none}
-#quizSheet{background-color:#f5f6fb;background-image:none}
 /* 2026-12-06 · 태블릿 배경색 6가지 (보호자 > 기기 설정 > 배경색)
-   html[data-bg] 값만 바꾸면 body 의 --bg-base/--bg-image 가 함께 바뀐다.
-   학습 탭·퀴즈 화면은 위 규칙이 더 세므로(body[data-tab=learn], #quizSheet) 어떤 색을 골라도 그대로다. */
+   html[data-bg] 값만 바꾸면 body 의 --bg-base/--bg-image 가 함께 바뀐다. */
 html[data-bg="mint"]{
   --bg-base:#e3f5ec;
   --bg-image:
@@ -1328,8 +1324,6 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
 .prog-info b{font-size:13px}
 .prog-info small{font-size:11.5px;color:var(--muted)}
 .btn.tiny{padding:7px 11px;font-size:11.5px}
-.jump-row{display:flex;gap:8px}
-.jump-row select{flex:1 1 0;min-width:0;padding:11px 10px;border-radius:12px;border:1.5px solid var(--line);background:#fbfbfe;font-size:13px;color:var(--ink)}
 .coupon-admin{margin-top:12px;display:flex;flex-direction:column;gap:4px}
 .coupon-admin-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f6f4fb}
 .ca-emoji{font-size:18px}
@@ -3335,14 +3329,7 @@ body[data-cd="1"] .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))
       <div class="sa-body">
         <p class="g-hint">아이가 지금까지 푼 강을 확인하고, 원하는 강을 바로 열어 볼 수 있어요.</p>
         <div class="prog-rows" id="progRows"></div>
-        <div class="field">
-          <span>강 바로 열기</span>
-          <div class="jump-row">
-            <select id="jumpSub" aria-label="과목"></select>
-            <select id="jumpNo" aria-label="강 번호"></select>
-            <button class="btn" id="jumpGo" type="button">열기</button>
-          </div>
-        </div>
+        <p class="g-hint">학습 화면이 제거되어 강을 바로 열 수 없어요. 학습은 외부 학습 앱에서 이어서 해 주세요.</p>
         <div class="g-actions">
           <button class="btn" id="previewToggle" type="button">모든 강 미리보기 열기</button>
         </div>
@@ -8431,24 +8418,7 @@ var ART_ORDER = [
       rows.appendChild(row);
     });
 
-    var sel = $('jumpSub');
-    if (!sel.options.length) {
-      SUBJECTS.forEach(function (sub, i) {
-        var o = document.createElement('option');
-        o.value = String(i);
-        o.textContent = sub.title;
-        sel.appendChild(o);
-      });
-      var noSel = $('jumpNo');
-      for (var n = 1; n <= LESSON_MAX; n++) {
-        var op = document.createElement('option');
-        op.value = String(n);
-        op.textContent = n + '강';
-        noSel.appendChild(op);
-      }
-    }
-    sel.value = String(SESSION.sub || 0);
-    $('jumpNo').value = String(currentLesson(SUBJECTS[Number(sel.value) || 0].id));
+    /* 강 바로 열기 제거됨: 학습 화면이 없어 보호자 카드에서는 진도만 확인한다. */
   }
 
   /* ── 전체 렌더 ──────────────────────────────────────── */
@@ -8472,6 +8442,7 @@ var ART_ORDER = [
   var TABS = { home: 'panelHome', board: 'panelBoard', shop: 'panelShop' };
   function switchTab(name) {
     if (name === 'guardian') { guardianJump = null; enterGuardian(null, null); return; }
+    if (!TABS[name]) return; /* 알 수 없는 탭(제거된 학습 탭 포함): 모든 패널이 숨겨지는 빈 화면 방지 — 현재 화면 유지 */
     if (typeof clearHint === 'function') clearHint();
     /* 탐험 패널처럼 동적으로 추가된 패널도 포함해 항상 한 화면만 표시 */
     var activePanelId = TABS[name];
@@ -8561,7 +8532,7 @@ var ART_ORDER = [
     $('celebTitle').textContent = title;
     $('celebSub').textContent = sub;
     $('celebSticker').hidden = !showStickerBtn;
-    $('celebNext').hidden = !nextNo;
+    $('celebNext').hidden = !nextNo || !$('quizSheet'); /* 학습 화면 제거됨 — 다음 강 버튼을 띄우지 않음 */
     $('celebNext').setAttribute('data-next', nextNo ? String(nextNo) : '');
     $('celebrateModal').hidden = false;
     if (withFx !== false) { burstFx({ count: 24 }); fxRibbons(12); }
@@ -8622,6 +8593,7 @@ var ART_ORDER = [
   }
 
   function startLesson(no, force) {
+    if (!$('quizSheet')) return; /* 학습 화면 제거됨 — 강 세션 진입 차단 */
     var sub = SUBJECTS[SESSION.sub], id = sub.id;
     if (!force && lessonLocked(id, no)) { toast(no + '강은 아직 잠겨 있어요.'); return; }
     SESSION.no = no;
@@ -8663,6 +8635,7 @@ var ART_ORDER = [
 
   /* ── 1페이지: 글자 배우기(획순) ────────────────────── */
   function showAnimPage() {
+    if (!$('quizSheet')) return; /* 학습 화면 제거됨 */
     SESSION.step = 'anim';
     stopSpeak();
     $('animPage').hidden = false;
@@ -8678,6 +8651,7 @@ var ART_ORDER = [
 
   /* ── 2페이지: 퀴즈 ──────────────────────────────── */
   function showQuizPage() {
+    if (!$('quizSheet')) return; /* 학습 화면 제거됨 */
     clearAnimAdvance();
     cancelAnim();
     SESSION.step = 'learn';
@@ -8691,6 +8665,7 @@ var ART_ORDER = [
   }
 
   function renderQuestion() {
+    if (!$('quizSheet')) return; /* 학습 화면 제거됨 */
     var q = quiz.list[quiz.index];
     if (!q) return;
     quiz.locked = false;
@@ -8760,7 +8735,8 @@ var ART_ORDER = [
     clearHint();
     if (state.age !== 0) return null;            /* 입문(3~4세) 단계에서만 */
     if (SESSION.step !== 'learn') return null;   /* 퀴즈 화면에서만 */
-    if ($('quizSheet').hidden || $('quizPage').hidden) return null;
+    var qsArm = $('quizSheet'), qpArm = $('quizPage');
+    if (!qsArm || !qpArm || qsArm.hidden || qpArm.hidden) return null;
     var minMs = Math.max(1500, String(speechText || '').length * 140);
     var startAt = Date.now();
     var armedBase = 0;
@@ -8780,7 +8756,8 @@ var ART_ORDER = [
     hintTimer = null;
     var q = quiz.list[quiz.index];
     if (!q || quiz.locked || SESSION.step !== 'learn') return;
-    if ($('quizSheet').hidden || $('quizPage').hidden) return;
+    var qsHint = $('quizSheet'), qpHint = $('quizPage');
+    if (!qsHint || !qpHint || qsHint.hidden || qpHint.hidden) return;
     var box = $('quizOptions');
     if (!box) return;
     var btns = box.querySelectorAll('.opt');
@@ -8878,7 +8855,8 @@ var ART_ORDER = [
 
   function nextQuestion() {
     clearHint();
-    if ($('quizSheet').hidden) return;
+    var qsNext = $('quizSheet');
+    if (!qsNext || qsNext.hidden) return;
     if (sleepBlocked()) { closeQuiz(true); return; }
     quiz.index++;
     if (quiz.index >= quiz.list.length) { afterQuiz(); return; }
@@ -8894,6 +8872,7 @@ var ART_ORDER = [
   }
 
   function showPractice(kind) {
+    if (!$('quizSheet')) return; /* 학습 화면 제거됨 */
     clearHint();
     SESSION.step = 'practice';
     $('animPage').hidden = true;
@@ -8930,6 +8909,7 @@ var ART_ORDER = [
   }
 
   function finishLesson() {
+    if (!$('quizSheet')) return; /* 학습 화면 제거됨 — 별·기록을 남기지 않음 */
     if (SESSION.step === 'done') return;
     /* 사용 시간 제한: 잠금 시간이 되면 별·기록을 남기지 않고 강을 닫는다 */
     if (sleepBlocked()) { closeQuiz(true); return; }
@@ -8991,7 +8971,8 @@ var ART_ORDER = [
     ART.drawing = false;
     ART.match.open = [];
     ART.match.locked = false;
-    $('quizSheet').hidden = true;
+    var qsClose = $('quizSheet');
+    if (qsClose) qsClose.hidden = true;
     document.body.style.overflow = '';
     SESSION.step = 'idle';
     if (!skipRender) renderAll();
@@ -11113,16 +11094,7 @@ var ART_ORDER = [
     renderGuardian();
     toast(state.preview ? '모든 강을 열었어요 (테스트용)' : '잠금 규칙으로 돌아갔어요');
   });
-  $('jumpSub').addEventListener('change', function () {
-    var sub = SUBJECTS[Number(this.value) || 0];
-    $('jumpNo').value = String(currentLesson(sub.id));
-  });
-  $('jumpGo').addEventListener('click', function () {
-    var si = Number($('jumpSub').value) || 0;
-    var no = Number($('jumpNo').value) || 1;
-    closeGuardian();
-    openSubject(si, Math.max(1, Math.min(LESSON_MAX, no)));
-  });
+  /* 강 바로 열기 제거됨: 학습 화면이 없어 보호자 카드에서는 진도만 확인한다. */
 
   /* ── 보호자: 앱 업데이트 ───────────────── */
   /* 안드로이드 앱에서만 동작한다. 일반 브라우저에는 브리지가 없으니 안내만 보여 준다.

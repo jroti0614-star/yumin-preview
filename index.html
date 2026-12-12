@@ -5861,7 +5861,7 @@ var ART_ORDER = [
   /* 알림 순간에 버벅이지 않게 미리 받아 둘 고정 멘트 (예고 알림 계열) */
   var FIXED_PRELOAD = [
     'fixed-yt-open.mp3', 'fixed-yt-5min.mp3', 'fixed-ending-soon.mp3',
-    'fixed-sleep-5min.mp3', 'fixed-sleep-30sec.mp3', 'fixed-yt-end.mp3'
+    'fixed-sleep-5min.mp3', 'fixed-sleep-30sec.mp3'
   ];
 
   function voiceSegments(t) {
@@ -7091,7 +7091,7 @@ var ART_ORDER = [
     if (announce && had) {
       $('rewardModal').hidden = true;
       showCelebrate('⏰', '유튜브 키즈 시간 끝!', rewardMinutes() + '분을 다 봤어요. 다음엔 학습 ' + rewardNeedNow() + '회를 마치면 또 볼 수 있어요.', false, 0, false);
-      speak('시간이 다 됐어요. 유튜브 키즈는 이제 그만 하고 다시 놀아 볼까요?');
+      speak('시간이 다 되었어요.');
     }
     return had;
   }

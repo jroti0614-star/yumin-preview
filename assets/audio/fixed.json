@@ -3,7 +3,7 @@
 "rate": "+6%",
 "pitch": "+8Hz",
 "generatedAt": "2026-12-01T13:29:00+09:00",
-"count": 40,
+"count": 39,
 "map": {
 "ko-KR|30초 남았어. 이제 마무리하자!": "fixed-sleep-30sec.mp3",
 "ko-KR|5분 뒤에 유튜브 키즈 시간이 끝나. 정리 준비하자!": "fixed-yt-5min.mp3",
@@ -19,7 +19,6 @@
 "ko-KR|보호자 확인으로 잠금을 잠깐 풀었어요. 다음 잠금 시간에는 다시 잠겨요.": "fixed-lock-unlock.mp3",
 "ko-KR|선 안에 예쁘게 다시 그려 봐요!": "fixed-write-outside.mp3",
 "ko-KR|소원 쿠폰이 발급됐어요!": "fixed-coupon-issued.mp3",
-"ko-KR|시간이 다 됐어요. 유튜브 키즈는 이제 그만 하고 다시 놀아 볼까요?": "fixed-yt-end.mp3",
 "ko-KR|식탁으로 출동할 시간이야!": "fixed-call-meal.mp3",
 "ko-KR|쏙! 잘했어요!": "fixed-puzzle-hit.mp3",
 "ko-KR|아빠가 음성 메시지를 보냈어. 들어 보자!": "fixed-voice-dad.mp3",

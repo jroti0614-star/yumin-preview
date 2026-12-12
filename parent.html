@@ -4132,12 +4132,52 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     { key: 'library', title: '도서관' },
     { key: 'reward', title: '유튜브 키즈 (보상)' }
   ];
+  var slotsRenderSig = null;
+  var slotsRenderPending = false;
+  var slotsFocusBound = false;
   function renderSlots() {
     var box = $('appSlots');
     if (!box) return;
-    box.innerHTML = '';
     var apps = (book && Array.isArray(book.apps)) ? book.apps : [];
     var slots = (settings && settings.slots) || {};
+    /* 10초 폴링마다 <select> DOM을 통째로 다시 만들면, iOS Safari에서
+       선택 피커를 열어 스크롤하는 중에 엘리먼트가 사라져 피커가 강제로 닫힌다.
+       앱 목록·연결 상태가 그대로면 다시 그리지 않고, 실제로 바뀌었더라도
+       포커스가 이 안에 있는 동안은 미뤄 두었다가 포커스가 풀릴 때 반영한다. */
+    var sig = JSON.stringify([
+      apps.map(function (a) { return [a && a.pkg, a && a.label]; }),
+      SLOTS.map(function (slot) {
+        var cur = slots[slot.key] || {};
+        return [slot.key, cur.pkg || '', cur.name || ''];
+      })
+    ]);
+    if ($('appState')) {
+      $('appState').textContent = apps.length
+        ? '태블릿이 보낸 앱 ' + apps.length + '개에서 고를 수 있어요.'
+        : '태블릿에서 앱 목록을 아직 받지 못했어요. 태블릿을 켜 두면 잠시 뒤 채워져요.';
+    }
+    var filledNow = 0;
+    SLOTS.forEach(function (slot) {
+      var cur = slots[slot.key];
+      if (cur && cur.pkg) filledNow++;
+    });
+    setAccBadge('slotBadge', filledNow ? filledNow + '/' + SLOTS.length + ' 연결' : '연결 전', filledNow ? 'on' : 'off');
+    if (sig === slotsRenderSig && box.childNodes.length) return;
+    if (box.contains(document.activeElement)) {
+      slotsRenderPending = true;
+      if (!slotsFocusBound) {
+        slotsFocusBound = true;
+        box.addEventListener('focusout', function () {
+          setTimeout(function () {
+            if (slotsRenderPending && !box.contains(document.activeElement)) renderSlots();
+          }, 0);
+        });
+      }
+      return;
+    }
+    slotsRenderPending = false;
+    slotsRenderSig = sig;
+    box.innerHTML = '';
     SLOTS.forEach(function (slot) {
       var cur = slots[slot.key] || { name: '', pkg: '' };
       var row = document.createElement('div');
@@ -4173,17 +4213,6 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       row.appendChild(body); row.appendChild(sel);
       box.appendChild(row);
     });
-    if ($('appState')) {
-      $('appState').textContent = apps.length
-        ? '태블릿이 보낸 앱 ' + apps.length + '개에서 고를 수 있어요.'
-        : '태블릿에서 앱 목록을 아직 받지 못했어요. 태블릿을 켜 두면 잠시 뒤 채워져요.';
-    }
-    var filled = 0;
-    SLOTS.forEach(function (slot) {
-      var cur = slots[slot.key];
-      if (cur && cur.pkg) filled++;
-    });
-    setAccBadge('slotBadge', filled ? filled + '/' + SLOTS.length + ' 연결' : '연결 전', filled ? 'on' : 'off');
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -4232,6 +4261,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   function tabletApps() {
     return (book && Object.prototype.toString.call(book.apps) === '[object Array]') ? book.apps : [];
   }
+  var appMgmtRenderSig = null;
   function renderAppMgmt() {
     var box = $('appMgmtList');
     if (!box || !settings) return;
@@ -4264,6 +4294,13 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
         return String(r.label).toLowerCase().indexOf(q) >= 0 || String(r.pkg).toLowerCase().indexOf(q) >= 0;
       });
     }
+    /* 검색 입력칸은 이 목록 밖에 있어 폴링에 닫히지 않지만, 목록이 그대로일 때
+       버튼 DOM까지 매번 다시 만들면 누르는 중인 버튼이 사라질 수 있어 건너뛴다. */
+    var mgmtSig = JSON.stringify([q, apps.length, rows.map(function (r) {
+      return [r.pkg, r.label, r.missing ? 1 : 0, hidden.indexOf(r.pkg) >= 0 ? 1 : 0];
+    })]);
+    if (mgmtSig === appMgmtRenderSig && box.childNodes.length) return;
+    appMgmtRenderSig = mgmtSig;
     box.innerHTML = '';
     if (!rows.length) {
       box.innerHTML = '<p class="hint" style="margin:6px 0 0;">' + (apps.length

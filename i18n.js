@@ -373,6 +373,8 @@
       'parent.rep.eyeOff': '태블릿에서 눈 보호를 켜면 알림 횟수가 여기에 쌓여요.',
       'parent.rep.eyeNoHist': '태블릿이 새 버전으로 기록을 보내면 여기에 쌓여요.',
       'parent.rep.eyeNow': '지금 화면 거리 약 {n}cm',
+      'parent.rep.eyeLast': '마지막으로 잰 화면 거리 약 {n}cm · {t} · {ago}',
+      'parent.rep.eyeLastNoTime': '마지막으로 잰 화면 거리 약 {n}cm',
       'parent.rep.eyePaused': '태블릿에서 눈 보호가 꺼져 있어요.',
       'parent.rep.eyePerm': '태블릿 카메라 권한이 없어 재지 못해요.'
     },
@@ -699,6 +701,8 @@
       'parent.rep.eyeOff': 'Turn on eye care on the tablet and the warnings will be counted here.',
       'parent.rep.eyeNoHist': 'They will appear here once the tablet sends the new record.',
       'parent.rep.eyeNow': 'About {n} cm from the screen now',
+      'parent.rep.eyeLast': 'Last measured screen distance: about {n} cm · {t} · {ago}',
+      'parent.rep.eyeLastNoTime': 'Last measured screen distance: about {n} cm',
       'parent.rep.eyePaused': 'Eye care is off on the tablet.',
       'parent.rep.eyePerm': 'No camera permission on the tablet, so it cannot measure.'
     }

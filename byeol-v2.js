@@ -64,12 +64,27 @@
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
+  /* 조사 자리표시자(을(를)·이(가)·은(는)·(으)로)를 앞 글자 받침에 맞게 바꾼다.
+     예: '소방차을(를) 붙였어요' → '소방차를 붙였어요', '물대포을(를)' → '물대포를'.
+     한글이 아닌 글자로 끝나면 받침 없는 쪽(를/가/는/로)을 쓴다. */
+  function fixJosa(s) {
+    return String(s == null ? '' : s).replace(/(.)(을\(를\)|이\(가\)|은\(는\)|\(으\)로)/g, function (m, ch, j) {
+      var code = ch.charCodeAt(0);
+      var batchim = code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 !== 0;
+      var rieul = code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 === 8;
+      var pick = j === '을(를)' ? (batchim ? '을' : '를')
+        : j === '이(가)' ? (batchim ? '이' : '가')
+        : j === '은(는)' ? (batchim ? '은' : '는')
+        : (batchim && !rieul ? '으로' : '로');
+      return ch + pick;
+    });
+  }
   /* 화면 문구는 i18n 사전을 먼저 본다. 사전에 없으면 넘겨준 한국어(fb). */
   function T(key, fb, vars) {
     try {
       if (window.ByeolI18n && typeof window.ByeolI18n.t === 'function') {
         var s = window.ByeolI18n.t(key, vars);
-        if (s && s !== key) return s;
+        if (s && s !== key) return fixJosa(s);
       }
     } catch (e) {}
     var out = fb == null ? key : fb;
@@ -78,7 +93,7 @@
         return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;
       });
     }
-    return out;
+    return fixJosa(out);
   }
   function completedLessons() {
     var lessons = state.lessons || {}, count = 0;
@@ -297,6 +312,10 @@
   }
   /* 차 위끝 — 지붕에 얹힌 경광등이 지붕보다 위로 솟으므로 그것까지 포함한 y */
   var LIGHT_ART_H = 264 / 920;   /* 경광등 그림(920×264) 세로/가로 */
+  /* 지붕 장비 그림 세로/가로 — 물대포(1808×1236)·프로펠러(1808×926)·짐칸(1040×434).
+     경광등보다 훨씬 키가 커서, 머리 공간 계산에 넣지 않으면 무대 위로 잘려
+     프로펠러 날개가 안 보이거나 물대포가 차체에 묻혀 보였다. */
+  var GEAR_ART_H = { cannon: 1236 / 1808, rotor: 926 / 1808, cargo: 434 / 1040 };
   function carHeadPx() {
     var t = carTopPx();
     var F = FRAMES[frameOf()] || FRAMES.patrol;
@@ -304,6 +323,13 @@
     if (lt && lt !== 'none' && F.light) {
       var wl = Math.round((LIGHT_W[lt] || 166) * (F.scale || 1));
       t = Math.min(t, F.light.by - wl * LIGHT_ART_H);
+    }
+    var gt = extra.car && extra.car.accRoof;
+    var pv = extra.car && extra.car.preview;
+    if (pv && pv.type === 'accRoof') gt = pv.value;
+    if (gt && gt !== 'none' && F.roof && GEAR.accRoof[gt]) {
+      var wg = Math.round(GEAR.accRoof[gt].w * (F.scale || 1));
+      t = Math.min(t, F.roof.by - wg * (GEAR_ART_H[gt] || 0.5));
     }
     return t;
   }
@@ -425,6 +451,8 @@
       .v2-stage::before{content:"";position:absolute;left:9%;right:9%;top:calc(var(--v2-gy, 88) * 1% - 3.2%);bottom:auto;height:6.4%;border-radius:50%;background:radial-gradient(ellipse at center,#3d337033,#3d337000 70%);z-index:1}
       .v2-stage::after{content:"";position:absolute;left:4%;right:4%;bottom:14%;height:3px;border-radius:99px;background:linear-gradient(90deg,#0000,#c9d3ea,#0000)}
       .v2-body{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none;user-select:none;-webkit-user-drag:none}
+      /* 색상 '없음'(투명 차체)은 윤곽 그림자를 줘서 깨진 그림이 아니라 유리 차로 읽히게 한다 */
+      .v2-stage[data-paint="none"] .v2-body{filter:contrast(1.15) saturate(1.1) drop-shadow(0 2px 3px #2b3a5e66) drop-shadow(0 0 1px #2b3a5e88)}
       .v2-lay{position:absolute;user-select:none;-webkit-user-drag:none;transition:filter .15s}
       .v2-lay img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;user-select:none}
       /* 2026-12-10 · 바퀴를 차체(z-index:3) 앞으로 올린다. 뒤에 있으면 아치 위쪽이 차체에 가려
@@ -812,7 +840,10 @@
           grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head head" "tray tray" "prev next";
           gap:9px;padding:12px;border-radius:24px;max-height:none;overflow:hidden}
         .v2-fs-dockhead{grid-area:head}
-        .v2-dock-tray{grid-area:tray;display:block;overflow-y:auto;overflow-x:hidden;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+        /* 위 세로 규칙(가로 스크롤 시절)의 양끝 페이드 마스크가 남아 있으면
+           세로 스크롤 트레이 내용이 검게/안 보이게 렌더링될 수 있어 여기서 끈다 */
+        .v2-dock-tray{grid-area:tray;display:block;overflow-y:auto;overflow-x:hidden;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+          -webkit-mask-image:none;mask-image:none}
         .v2-fs-dock .v2-part-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0;padding:0}
         .v2-fs-dock .v2-part-list.is-short,.v2-fs-dock .v2-part-list.is-note{width:auto;justify-content:stretch}
         .v2-fs-dock .v2-part-card{width:100%;aspect-ratio:1 / 1;border-radius:18px;padding:7px 5px 6px;touch-action:pan-y}
@@ -960,11 +991,16 @@
           grid-template-areas:"tray tray" "prev next";gap:8px;
           margin:7px 9px calc(8px + env(safe-area-inset-bottom,0px));padding:9px;
           border-radius:22px;height:44vh;max-height:44vh;overflow:hidden}
-        .v2-dock-tray{grid-area:tray;display:block;overflow-y:auto;overflow-x:hidden;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+        /* 위 세로 규칙(가로 스크롤 시절)의 양끝 페이드 마스크가 남아 있으면
+           세로 스크롤 트레이 내용이 검게/안 보이게 렌더링될 수 있어 여기서 끈다 */
+        .v2-dock-tray{grid-area:tray;display:block;overflow-y:auto;overflow-x:hidden;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+          -webkit-mask-image:none;mask-image:none}
         .v2-fs-dock .v2-part-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
           gap:8px;margin:0;padding:0}
         .v2-fs-dock .v2-part-list.is-short,.v2-fs-dock .v2-part-list.is-note{width:auto;justify-content:stretch}
-        .v2-fs-dock .v2-part-card{width:100%;aspect-ratio:1 / 1;border-radius:16px;padding:6px 4px 5px;touch-action:pan-y}
+        .v2-fs-dock .v2-part-card{width:100%;aspect-ratio:1 / 1;border-radius:16px;padding:6px 4px 5px;touch-action:pan-y;
+          background:#fff;color:#4a4468}
+        .v2-fs-dock .v2-pc-img{background:#eef2fb}
         .v2-fs-dock .v2-part-card b{font-size:11.5px}
         .v2-fs-dock .v2-swatch i{width:46px;height:46px}
         .v2-dock-prev{grid-area:prev;width:96px;flex-direction:row;gap:6px;

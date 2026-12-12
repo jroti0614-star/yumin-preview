@@ -453,7 +453,36 @@
     });
   }
 
+  /* 앱(네이티브)이 먼저 새 열쇠를 받아 왔으면 그것을 먼저 쓴다.
+     앱의 감시 서비스는 화면이 뒤에 있는 동안에도 하트비트를 보내려고 만료 직전에 열쇠를 새로 받는다.
+     그때 웹이 예전 refresh_token 으로 또 받으면 두 갈래로 갈라져 한쪽 로그인이 끊길 수 있어,
+     웹은 새로 받기 전에 항상 앱이 받아 둔 열쇠를 먼저 확인한다. */
+  function adoptNativeTokens() {
+    try {
+      if (typeof window === 'undefined') return false;
+      var bridge = window.YuminLauncherBridge;
+      if (!bridge || typeof bridge.familyWatchTokens !== 'function') return false;
+      var raw = bridge.familyWatchTokens();
+      var t = typeof raw === 'string' ? JSON.parse(raw || 'null') : raw;
+      if (!t || !t.access_token || !cfg.session) return false;
+      var theirs = num(t.expires_at, 0);
+      if (theirs <= nowMs() + 30000) return false;                 /* 앱 열쇠도 이미 만료됐다 */
+      if (theirs <= num(cfg.session.expires_at, 0) + 5000) return false;   /* 지금 것보다 새롭지 않다 */
+      var prevUser = cfg.session.user;
+      setSession({
+        access_token: t.access_token,
+        refresh_token: t.refresh_token || cfg.session.refresh_token,
+        expires_in: Math.max(60, Math.round((theirs - nowMs()) / 1000)),
+        user: prevUser
+      });
+      if (cfg.session && prevUser) cfg.session.user = prevUser;
+      saveCfg();
+      return true;
+    } catch (e) { return false; }
+  }
+
   function refreshSession() {
+    if (adoptNativeTokens()) return Promise.resolve(cfg.session);
     if (!cfg.session || !cfg.session.refresh_token) return Promise.reject(new Error('세션이 없어요'));
     return request('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: cfg.session.refresh_token })
       .then(function (tok) {

@@ -173,7 +173,7 @@
 
       /* 부모님 폰 · 로그인 */
       'parent.login.title': '부모님 로그인',
-      'parent.login.hint': '태블릿에서 처음 로그인한 것과 <b>같은 계정</b>으로 들어오면 유민이 기록이 바로 이어져요.',
+      'parent.login.hint': '태블릿에서 처음 로그인한 것과 <b>같은 계정</b>으로 들어오면 아이 기록이 바로 이어져요.',
       'parent.login.kakao': '카카오톡으로 로그인',
       'parent.login.google': 'Google로 로그인',
       'parent.login.orEmail': '또는 이메일로',
@@ -189,7 +189,7 @@
       'parent.childGate.title': '아이 정보를 알려 주세요',
       'parent.childGate.sub': '이름과 생년월일은 처음 한 번만 넣으면 돼요.',
       'parent.childGate.name': '아이 이름',
-      'parent.childGate.namePh': '유민',
+      'parent.childGate.namePh': '아이 이름',
       'parent.childGate.birth': '생년월일',
       'parent.childGate.yearAria': '태어난 연도',
       'parent.childGate.monthAria': '태어난 월',
@@ -500,7 +500,7 @@
 
       /* parent · login */
       'parent.login.title': 'Parent sign-in',
-      'parent.login.hint': 'Sign in with the <b>same account</b> first used on the tablet and Yumin\u2019s records continue here right away.',
+      'parent.login.hint': 'Sign in with the <b>same account</b> first used on the tablet and your child\u2019s records continue here right away.',
       'parent.login.kakao': 'Continue with KakaoTalk',
       'parent.login.google': 'Continue with Google',
       'parent.login.orEmail': 'or with email',
@@ -516,7 +516,7 @@
       'parent.childGate.title': 'Tell us about your child',
       'parent.childGate.sub': 'You only enter the name and birthday once.',
       'parent.childGate.name': 'Child\u2019s name',
-      'parent.childGate.namePh': 'Yumin',
+      'parent.childGate.namePh': 'Child\u2019s name',
       'parent.childGate.birth': 'Date of birth',
       'parent.childGate.yearAria': 'Birth year',
       'parent.childGate.monthAria': 'Birth month',
@@ -1613,7 +1613,7 @@
     "보호자 확인이 필요해요.": "A parent check is needed.",
     "학습 2회 완료 시 20분 열려요": "Opens for 20 min after 2 learning sessions",
     "로그인 전": "Signed out",
-    "부모님 계정으로 로그인하면 유민이 기록이 여기로 이어져요.": "Sign in with the parent account and Yumin’s records appear here.",
+    "부모님 계정으로 로그인하면 아이 기록이 여기로 이어져요.": "Sign in with the parent account and your child’s records appear here.",
     "바꾼 값은 태블릿이 화면에 떠 있는 동안 약 10초마다, 또는 앱을 다시 열 때 적용돼요.": "Changes apply on the tablet about every 10 seconds while its screen is on, or when the app reopens.",
     "태블릿이 꺼져 있어도 다음에 켜질 때 이 값으로 시작해요.": "If the tablet is off, it starts with these values next time.",
     "태블릿 설정에서": "In the tablet settings,",

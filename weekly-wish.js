@@ -11,6 +11,17 @@
   function settings(){
     try{return window.ByeolFamily&&typeof window.ByeolFamily.settings==='function'?window.ByeolFamily.settings():null;}catch(e){return null;}
   }
+  /* alert()는 태블릿 WebView/인앱 브라우저에서 조용히 막혀 '눌러도 무반응'으로 보인다.
+     런처 토스트(#toast)로 알려 준다. */
+  var noticeTimer=null;
+  function notice(text){
+    var box=document.getElementById('toast');
+    if(!box)return;
+    box.textContent=text;
+    box.classList.add('show');
+    if(noticeTimer)window.clearTimeout(noticeTimer);
+    noticeTimer=window.setTimeout(function(){box.classList.remove('show');},3200);
+  }
   function isChoice(x){return !!(x&&typeof x==='object'&&x.weekKey===currentWeek&&typeof x.title==='string'&&x.title&&Number(x.selectedAt||0)>0&&!x.clearedAt);}
   /* ── 이번 주 소원 카드 3장 = 부모님이 고른 일반 소원 2장 + '소원 쿠폰 1장 받기' 1장 ──
      · 일반 소원 카드를 고르면 별 지도 14칸 완주 때 소원 쿠폰이 쌓이지 않고 그 소원이 바로 이뤄진다.
@@ -189,7 +200,7 @@
       banner.querySelector('#weeklyWishOpen').addEventListener('click',function(){
         var cfg=settings(),wish=cfg&&cfg.weeklyWish;
         var list=lastCandidates||(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates)?wish.candidates:null);
-        if(list&&list.length)openPicker(list);else alert('부모 앱에 이번 주 소원 후보가 저장되어 있지 않아요.');
+        if(list&&list.length)openPicker(list);else notice('부모 앱에 이번 주 소원 후보가 저장되어 있지 않아요. 보호자 화면에서 후보를 먼저 등록해 주세요.');
       });
     }
     var modal=document.getElementById('weeklyWishModal');
@@ -353,7 +364,7 @@
     var ui=ensureUI();ui.goal.hidden=true;ui.banner.hidden=true;
     var cfg=settings(),wish=cfg&&cfg.weeklyWish;
     if(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates)&&wish.candidates.length){pickerShown=true;openPicker(wish.candidates);}
-    else alert('부모 앱에 이번 주 소원 후보가 저장되어 있지 않아요.');
+    else notice('부모 앱에 이번 주 소원 후보가 저장되어 있지 않아요. 보호자 화면에서 후보를 먼저 등록해 주세요.');
   }
   function maybePrompt(){
     if(picking)return;

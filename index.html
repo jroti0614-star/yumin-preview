@@ -884,7 +884,7 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .cp-name{font-family:var(--display);font-size:16px;font-weight:400;color:#4a2c4a}
 .cp-cost{font-size:11.5px;color:#8a6a9a}
 .cp-btn{flex:0 0 auto;padding:9px 13px;border-radius:999px;border:1.5px solid #ffb6d2;background:#fff;color:#c23b74;font-size:12px;font-weight:700;white-space:nowrap}
-.cp-btn:disabled{opacity:.45}
+.cp-btn:disabled{opacity:1;background:#f3eef7;border-color:#d9cfe8;color:#6f6488;cursor:default}
 .cp-btn:active{transform:scale(.97)}
 /* 2026-12-07 (v0.9.32) · 우리 집 약속 쿠폰도 같은 카드 모양으로 — 이름 옆 작은 표시와 진행 막대 */
 .cp-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -9725,6 +9725,11 @@ var ART_ORDER = [
   function obPaint() {
     var a = ageFromBirthdate(obBirth);
     obAge = a ? a.years : 0;
+    /* 생년월일을 제대로 고르면 시작하기를 누르기 전이라도 오류 문구를 지운다 */
+    if (a && a.months >= 24 && a.months <= 119 && $('obState')) {
+      $('obState').textContent = '';
+      $('obState').style.color = '#0e7a4b';
+    }
     var lab = $('obPick');
     if (lab) {
       lab.textContent = a
@@ -9972,6 +9977,9 @@ var ART_ORDER = [
     obMEl.addEventListener('change', onObBirth);
     obDEl.addEventListener('change', onObBirth);
   }
+  if ($('obName')) $('obName').addEventListener('input', function () {
+    if (this.value.trim() && $('obState')) { $('obState').textContent = ''; $('obState').style.color = '#0e7a4b'; }
+  });
   $('obStart').addEventListener('click', function () {
     var name = $('obName').value.trim();
     var birth = obBirth || readBirthSelects(obYEl, obMEl, obDEl);

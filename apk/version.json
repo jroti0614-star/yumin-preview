@@ -1,11 +1,11 @@
 {
-  "versionCode": 65,
-  "versionName": "0.9.51",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.51-debug.apk",
-  "sha256": "42ed6f3e5f8433fc81e23f7f6aa411e18daa3024442f3910b1f827881d4e18df",
-  "sizeBytes": 39979003,
-  "publishedAt": "2026-12-12T07:56:55+09:00",
-  "notes": "학습 앱이나 유튜브 키즈를 열면 1분을 기다리지 않고 2초 뒤 바로 눈 보호 거리를 측정하도록 개선했습니다. 평상시 1분 주기와 배터리 사용은 그대로입니다. 공부방으로 돌아올 때 재생 중이던 다른 앱 소리를 멈추도록 미디어 일시정지(MEDIA_PAUSE) 신호를 함께 보내도록 보완했습니다. · versionCode 65 / versionName 0.9.51",
+  "versionCode": 66,
+  "versionName": "0.9.52",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.52-debug.apk",
+  "sha256": "eb1ef57658efd34757f87931a84f5c1c2766667bc5a944e9e657991b2cfb9ad2",
+  "sizeBytes": 39975387,
+  "publishedAt": "2026-12-13T08:12:52+09:00",
+  "notes": "부모님 폰의 '업데이트 확인' 뒤에 학습 앱 위로 '도래가 부르고 있어!' 창이 잘못 뜨던 문제를 고쳤습니다. 플레이스토어에서 새로 설치한 앱(소중한글 등)이 부모님 폰 앱 목록에 바로 뜨도록 앱 목록을 앱 고르기 때와 5분마다 새로 읽습니다. 눈 보호는 학습 앱을 보는 동안 30초마다 거리를 재고, 얼굴을 놓치면 5초마다 찾을 때까지 다시 잽니다(가까우면 기존처럼 1초). 와이파이가 바뀌거나 끊겼다 돌아오면 부모님 연결이 스스로 다시 붙고, 학습 앱을 보는 동안에도 부모님 폰에 '온라인'이 유지됩니다. 앱서랍에서 연 앱에도 눈 보호와 '← 공부방' 버튼·학습 시간 집계가 함께 적용됩니다. · versionCode 66 / versionName 0.9.52",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.51-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.52-debug.apk"
 }

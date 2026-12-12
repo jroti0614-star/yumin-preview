@@ -613,7 +613,8 @@ main{padding:16px 16px 0;}
    기존 카드는 DOM 그대로 두고 화면에서만 감춘다(자바스크립트가 목록 줄을 만든다). */
 .ios-title{font-size:12px;font-weight:800;color:#8b86a6;margin:14px 4px 8px;letter-spacing:.01em;}
 .quick-title{margin:16px 4px 8px;}
-body.guest .quick-bar,body.guest .quick-title{display:none;}
+body.guest .quick-bar,body.guest .quick-title,body.guest .quick-off{display:none;}
+.quick-off{margin:8px 4px 0;padding:10px 12px;border:1px solid #f0dfae;border-radius:13px;background:#fff8e8;color:#7a5a12;font-size:12.5px;line-height:1.55;}
 .quick-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0;}
 .quick-bar>.qtile:last-child{grid-column:1/-1;}
 @media (min-width:520px){.quick-bar{grid-template-columns:repeat(3,minmax(0,1fr));}
@@ -810,7 +811,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
    · <span data-ico3d="gift"> → 화면이 열릴 때 그 자리에 그림을 채운다
    · 화면에 이미 보이는 이모지 글자(약속 추천·안내 문구·상태 줄)는 hydrateIco3d 가
      같은 그림으로 바꾼다. 팩에 없는 그림(🛝 놀이터·🍽️ 식기·📺 TV·🚒 소방차·🌠 별똥별)은
-     기존 이모지를 그대로 둔다.
+     부모 화면에 이모지가 남지 않도록 가장 가까운 기존 3D 아이콘으로 대신한다.
    ※ 아래 ICONS·EMOJI 표는 index.html 의 같은 이름 스크립트와 같은 내용이다.
      새 그림을 넣을 때는 assets/icons-3d/README.md 표와 두 파일의 표를 함께 고친다.
    ══════════════════════════════════════════════════════════════ */
@@ -936,7 +937,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     '❤': 'heart', '🏁': 'flag', '🍕': 'pizza', '🍔': 'burger', '🧁': 'cupcake', '🍩': 'donut', '🍓': 'strawberry',
     '🍌': 'banana', '🍭': 'lollipop', '🍿': 'popcorn', '🧱': 'blocks', '🎈': 'balloons', '🛹': 'skateboard',
     '⛺': 'tent', '🏕': 'tent', '🛟': 'swimring', '🧩': 'puzzle', '🪄': 'wand', '😊': 'happy', '👍': 'thumbsup',
-    '👑': 'crown', '🏅': 'medal', '🎖': 'medal', '💎': 'gem', '🧳': 'suitcase', '🕶': 'cinema', '🎉': 'party'
+    '👑': 'crown', '🏅': 'medal', '🎖': 'medal', '💎': 'gem', '🧳': 'suitcase', '🕶': 'cinema', '🎉': 'party', '🌠': 'weekly', '🛝': 'ferris', '🍽': 'burger',
+    '📺': 'video', '🚒': 'car', '🚗': 'car'
   };
 
   window.BYEOL_ICON_3D = ICONS;
@@ -1113,7 +1115,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       <span class="battery-pill" id="batteryBadge" role="status" hidden><span id="batteryText">배터리 –</span></span>
     </div>
     <p class="dsc-now" id="deviceNow">–</p>
-    <p class="dsc-meta" id="deviceMeta">오늘 사용 – · 마지막 확인 –</p>
+    <p class="dsc-meta" id="deviceMeta">오늘 사용 – · 태블릿 마지막 확인 –</p>
     <p class="dsc-apply" id="deviceApply" hidden></p>
     <p class="dsc-off" id="deviceOff" hidden>태블릿이 꺼져 있거나 인터넷이 없어요. 마지막으로 본 상태를 보여 드려요.</p>
   </section>
@@ -1149,6 +1151,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       <span class="qt-sub" data-i18n="parent.qtCallSub">6가지 중 골라 보내요</span>
     </button>
   </div>
+  <p class="quick-off" id="quickOffNotice" role="status" hidden></p>
 
   <!-- 로그인 -->
   <section class="panel on" id="loginPanel">
@@ -1212,7 +1215,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
 
     <!-- 2026-12-07 · 위쪽 퀵 타일(#qtCall)과 같은 카드라 목록 줄은 감춘다(data-ios-hide).
          카드 본문은 #qtCall 팝업이 그대로 쓰므로 DOM 에서 지우지 않는다. -->
-    <details class="card sec-acc" id="callCard" data-ios-hide="1" open>
+    <details class="card sec-acc" id="callCard" data-ios-hide="1" data-sheet-close="close" open>
       <summary>
         <span class="sa-title" data-i18n="parent.call.cardTitle">유민이 부르기</span>
         <span class="sa-badge" id="callBadge"></span>
@@ -1239,7 +1242,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
     </details>
 
-    <details class="card sec-acc praise-card">
+    <details class="card sec-acc praise-card" data-sheet-close="close">
       <summary>
         <span class="sa-title" data-i18n="parent.praise.title">칭찬 도장</span>
         <span class="sa-badge" id="praiseBadge">1개</span>
@@ -1260,7 +1263,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
     </details>
 
-    <details class="card sec-acc">
+    <details class="card sec-acc" data-sheet-close="close">
       <summary>
         <span class="sa-title" data-i18n="parent.voice.title">목소리 한마디 보내기</span>
         <span class="sa-badge" id="msgBadge"></span>
@@ -1328,6 +1331,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </summary>
       <div class="sa-body">
       <p class="hint" data-i18n-html="parent.hint.yt">학습을 마치면 열리는 보상이에요. 바꾼 값은 태블릿이 1분 안에 받아 가요.</p>
+      <p class="hint" id="ytOffNotice" role="status" hidden></p>
       <div class="row">
         <div class="label">한 번에 보는 시간<small>5분 단위로 조절</small></div>
         <div class="stepper">
@@ -1409,20 +1413,20 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
 
   <!-- ══════════ 3. 쿠폰 · 목소리 ══════════ -->
   <section class="panel" id="panelWish" hidden>
-    <details class="card sec-acc" id="weeklyWishCard" open><summary><span class="sa-title">이번 주 소원</span><span class="sa-badge">2개 + 쿠폰 1장</span></summary><div class="sa-body" style="padding:16px;">
-      <h3>🌠 이번 주 소원 후보</h3><p class="hint">이번 주에 실제로 해줄 수 있는 소원 <b>2개</b>를 골라 주세요. 유민이 태블릿에는 고른 2개와 함께 <b><span data-ico3d="ticket" aria-hidden="true"></span> 소원 쿠폰 1장 받기</b> 카드가 한 장 더 나와, 3장 중 하나를 직접 골라요.</p>
+    <details class="card sec-acc" id="weeklyWishCard" data-sheet-close="close" open><summary><span class="sa-title">이번 주 소원</span><span class="sa-badge" id="weeklyWishBadge">2개 + 쿠폰 1장</span></summary><div class="sa-body" style="padding:16px;">
+      <h3><span data-ico3d="weekly" aria-hidden="true"></span> 이번 주 소원 후보</h3><p class="hint">이번 주에 실제로 해줄 수 있는 소원 <b>2개</b>를 골라 주세요. 유민이 태블릿에는 고른 2개와 함께 <b><span data-ico3d="ticket" aria-hidden="true"></span> 소원 쿠폰 1장 받기</b> 카드가 한 장 더 나와, 3장 중 하나를 직접 골라요.</p>
       <p class="hint" style="margin-top:6px;">· 일반 소원 카드를 고르면 별 지도 14칸을 완주했을 때 그 소원이 바로 이뤄져요.<br>· 소원 쿠폰 카드를 고르면 완주 때 소원 쿠폰 1장을 받아, 쿠폰함에서 원하는 소원을 직접 골라요.</p>
       <div id="weeklyWishOptions" class="promise-preset-group" aria-label="주간 소원 후보">
         <button class="promise-preset" type="button" data-weekly-wish="snack"><span data-ico3d="icecream" aria-hidden="true"></span> 간식 직접 고르기<small>편의점에서 하나 고르기</small></button>
         <button class="promise-preset" type="button" data-weekly-wish="tent"><span data-ico3d="tent" aria-hidden="true"></span> 이불 텐트 놀이<small>거실에서 함께 놀기</small></button>
         <button class="promise-preset" type="button" data-weekly-wish="book"><span data-ico3d="books" aria-hidden="true"></span> 그림책 더 읽기<small>자기 전 책 3권</small></button>
-        <button class="promise-preset" type="button" data-weekly-wish="park">🛝 놀이터 더 놀기<small>주말에 30분 더</small></button>
+        <button class="promise-preset" type="button" data-weekly-wish="park"><span data-ico3d="ferris" aria-hidden="true"></span> 놀이터 더 놀기<small>주말에 30분 더</small></button>
         <button class="promise-preset" type="button" data-weekly-wish="game"><span data-ico3d="dice" aria-hidden="true"></span> 가족 보드게임<small>함께 게임 한 판</small></button>
-        <button class="promise-preset" type="button" data-weekly-wish="menu">🍽️ 저녁 메뉴 고르기<small>주말 메뉴 직접 선택</small></button>
+        <button class="promise-preset" type="button" data-weekly-wish="menu"><span data-ico3d="burger" aria-hidden="true"></span> 저녁 메뉴 고르기<small>주말 메뉴 직접 선택</small></button>
       </div>
       <p class="hint" id="weeklyWishCount">0 / 2개 선택</p><button class="btn primary" id="weeklyWishSave" type="button" style="width:100%;">이번 주 소원 후보 저장</button><p class="hint" id="weeklyWishChildStatus">유민이가 아직 소원을 선택하지 않았어요.</p><p class="state" id="weeklyWishState" role="status"></p>
     </div></details>
-    <details class="card sec-acc" id="promiseCard" open>
+    <details class="card sec-acc" id="promiseCard" data-sheet-close="close" open>
       <summary>
         <span class="sa-title" data-i18n="parent.wish.promiseTitle">약속 쿠폰</span>
         <span class="sa-badge" id="promiseBadge"></span>
@@ -1443,14 +1447,14 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
           아래 추천을 누르면 이름과 필요한 소원 쿠폰 장수가 자동으로 입력돼요. 소원 쿠폰은 별 지도 14칸을 완주할 때 1장씩 생겨요.
         </div>
         <div class="promise-preset-group" aria-label="주간 소원 쿠폰 추천">
-          <button class="promise-preset" type="button" data-preset-title="📚 자기 전 그림책 3권 더" data-preset-tickets="1" data-preset-emoji="📚"><span data-ico3d="books" aria-hidden="true"></span> 그림책 3권 더<small>시간·특권 · 소원 쿠폰 1장</small></button>
-          <button class="promise-preset" type="button" data-preset-title="⛺ 거실 이불 텐트 놀이" data-preset-tickets="1" data-preset-emoji="⛺"><span data-ico3d="tent" aria-hidden="true"></span> 이불 텐트 놀이<small>시간·특권 · 소원 쿠폰 1장</small></button>
-          <button class="promise-preset" type="button" data-preset-title="📺 유튜브 키즈 30분 더" data-preset-tickets="1" data-preset-emoji="📺">📺 영상 30분 더<small>시간·특권 · 소원 쿠폰 1장</small></button>
-          <button class="promise-preset" type="button" data-preset-title="🍦 편의점 간식 1개 고르기" data-preset-tickets="1" data-preset-emoji="🍦"><span data-ico3d="icecream" aria-hidden="true"></span> 간식 1개 고르기<small>소소한 간식 · 소원 쿠폰 1장</small></button>
-          <button class="promise-preset" type="button" data-preset-title="🍽️ 주말 저녁 메뉴 정하기" data-preset-tickets="1" data-preset-emoji="🍽️">🍽️ 저녁 메뉴 정하기<small>소소한 선택 · 소원 쿠폰 1장</small></button>
-          <button class="promise-preset" type="button" data-preset-title="🚒 경찰차·소방차 구경 가기" data-preset-tickets="2" data-preset-emoji="🚒">🚒 경찰차·소방차 구경<small>주말 특별 외출 · 소원 쿠폰 2장</small></button>
-          <button class="promise-preset" type="button" data-preset-title="🛝 놀이터에서 30분 더 놀기" data-preset-tickets="1" data-preset-emoji="🛝">🛝 놀이터 30분 더<small>주말 특별 외출 · 소원 쿠폰 1장</small></button>
-          <button class="promise-preset" type="button" data-preset-title="🚗 미니카·스티커 1개 고르기" data-preset-tickets="2" data-preset-emoji="🚗">🚗 작은 선물 고르기<small>작은 장난감 · 소원 쿠폰 2장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="자기 전 그림책 3권 더" data-preset-tickets="1" data-preset-emoji="📚"><span data-ico3d="books" aria-hidden="true"></span> 그림책 3권 더<small>시간·특권 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="거실 이불 텐트 놀이" data-preset-tickets="1" data-preset-emoji="⛺"><span data-ico3d="tent" aria-hidden="true"></span> 이불 텐트 놀이<small>시간·특권 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="유튜브 키즈 30분 더" data-preset-tickets="1" data-preset-emoji="📺"><span data-ico3d="video" aria-hidden="true"></span> 영상 30분 더<small>시간·특권 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="편의점 간식 1개 고르기" data-preset-tickets="1" data-preset-emoji="🍦"><span data-ico3d="icecream" aria-hidden="true"></span> 간식 1개 고르기<small>소소한 간식 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="주말 저녁 메뉴 정하기" data-preset-tickets="1" data-preset-emoji="🍽️"><span data-ico3d="burger" aria-hidden="true"></span> 저녁 메뉴 정하기<small>소소한 선택 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="경찰차·소방차 구경 가기" data-preset-tickets="2" data-preset-emoji="🚒"><span data-ico3d="car" aria-hidden="true"></span> 경찰차·소방차 구경<small>주말 특별 외출 · 소원 쿠폰 2장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="놀이터에서 30분 더 놀기" data-preset-tickets="1" data-preset-emoji="🛝"><span data-ico3d="ferris" aria-hidden="true"></span> 놀이터 30분 더<small>주말 특별 외출 · 소원 쿠폰 1장</small></button>
+          <button class="promise-preset" type="button" data-preset-title="미니카·스티커 1개 고르기" data-preset-tickets="2" data-preset-emoji="🚗"><span data-ico3d="car" aria-hidden="true"></span> 작은 선물 고르기<small>작은 장난감 · 소원 쿠폰 2장</small></button>
         </div>
       </div>
       <div class="promise-form">
@@ -1483,7 +1487,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
     </details>
 
-    <details class="card sec-acc" id="voiceCard">
+    <details class="card sec-acc" id="voiceCard" data-sheet-close="close">
       <summary>
         <span class="sa-title" id="voiceTitle" data-i18n="parent.wish.voiceTitle">엄마 · 아빠 목소리</span>
         <span class="sa-badge" id="voiceBadge"></span>
@@ -1579,7 +1583,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
     </details>
 
-    <details class="card sec-acc" id="pushCard">
+    <details class="card sec-acc" id="pushCard" data-sheet-close="close">
       <summary>
         <span class="sa-title" data-i18n="parent.acct.pushTitle">잠금화면 알림</span>
         <span class="sa-badge" id="pushBadge"></span>
@@ -1607,7 +1611,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
     </details>
 
-    <details class="card sec-acc" id="updCard">
+    <details class="card sec-acc" id="updCard" data-sheet-close="close">
       <summary>
         <span class="sa-title" data-i18n="parent.acct.updTitle">태블릿 앱 업데이트</span>
         <span class="sa-badge" id="updBadge"></span>
@@ -1701,7 +1705,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
     </details>
 
-    <details class="card sec-acc" id="acctCard">
+    <details class="card sec-acc" id="acctCard" data-sheet-close="close">
       <summary>
         <span class="sa-title" data-i18n="parent.acct.cardTitle">계정</span>
         <span class="sa-badge" id="acctBadge"></span>
@@ -1731,7 +1735,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   <!-- ══════════ 5. 사용 리포트 ══════════ -->
   <section class="panel" id="panelReport" hidden>
     <!-- 2026-12-05 · 리포트 보강 (web-build 20261205-45) — 이번 주 한눈에 · 앱별 시간 · 또래 기준 -->
-    <details class="card sec-acc" id="repWeekCard" open>
+    <details class="card sec-acc" id="repWeekCard" data-sheet-close="close" open>
       <summary>
         <span class="sa-title" data-i18n="parent.rep.weekTitle">이번 주 한눈에</span>
         <span class="sa-badge" id="repWeekBadge"></span>
@@ -1759,7 +1763,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
     </details>
 
-    <details class="card sec-acc" id="repBenchCard" open>
+    <details class="card sec-acc" id="repBenchCard" data-sheet-close="close" open>
       <summary>
         <span class="sa-title" data-i18n="parent.rep.benchTitle">또래 권장 기준과 비교</span>
         <span class="sa-badge" id="repBenchBadge"></span>
@@ -1771,7 +1775,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
     </details>
 
-    <details class="card sec-acc" id="repAppsCard" open>
+    <details class="card sec-acc" id="repAppsCard" data-sheet-close="close" open>
       <summary>
         <span class="sa-title" data-i18n="parent.rep.appsTitle">앱별 사용 시간</span>
         <span class="sa-badge" id="repAppsBadge"></span>
@@ -1786,7 +1790,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
     </details>
 
-    <details class="card sec-acc" id="repEyeCard">
+    <details class="card sec-acc" id="repEyeCard" data-sheet-close="close">
       <summary>
         <span class="sa-title" data-i18n="parent.rep.eyeTitle">눈 보호 기록</span>
         <span class="sa-badge" id="repEyeBadge"></span>
@@ -1799,7 +1803,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
     </details>
 
-    <details class="card sec-acc" id="repCard">
+    <details class="card sec-acc" id="repCard" data-sheet-close="close">
       <summary>
         <span class="sa-title" data-i18n="parent.rep.monthTitle">이번 달 사용</span>
         <span class="sa-badge" id="repMonthBadge"></span>
@@ -1824,7 +1828,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
     </details>
 
-    <details class="card sec-acc" id="repDaysCard">
+    <details class="card sec-acc" id="repDaysCard" data-sheet-close="close">
       <summary>
         <span class="sa-title" data-i18n="parent.rep.daysTitle">날짜별 자세히</span>
         <span class="sa-badge" id="repDaysBadge"></span>
@@ -1839,7 +1843,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
     </details>
 
-    <details class="card sec-acc" id="repMonthsCard">
+    <details class="card sec-acc" id="repMonthsCard" data-sheet-close="close">
       <summary>
         <span class="sa-title" data-i18n="parent.rep.monthsTitle">월별</span>
         <span class="sa-badge" id="repMonthsBadge"></span>
@@ -1894,7 +1898,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       <button class="ios-x" type="button" data-ios-close aria-label="닫기">✕</button>
     </div>
     <div class="ios-body" id="iosSheetBody"></div>
-    <div class="ios-foot"><button class="btn primary" type="button" data-ios-close data-i18n="common.saveClose">저장하고 닫기</button></div>
+    <div class="ios-foot"><button class="btn primary" id="iosFootBtn" type="button" data-ios-close data-i18n="common.saveClose">저장하고 닫기</button></div>
   </div>
 </div>
 
@@ -1919,7 +1923,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
       <p class="pm-h3" data-i18n="parent.premium.roadmap">프리미엄 기능 로드맵</p>
       <div class="pm-list">
-        <div class="pm-li"><span>자녀 보호 고급 설정<small>요일별 시간표 · 앱별 제한 · 원격 잠금</small></span><b>준비 중</b></div>
+        <div class="pm-li"><span>자녀 보호 고급 설정<small>요일별 시간표 · 앱별 제한</small></span><b>준비 중</b></div>
         <div class="pm-li"><span>기기 상태 모니터링<small>배터리 · 저장공간 · 네트워크</small></span><b>준비 중</b></div>
         <div class="pm-li"><span>원격 관리<small>화면 공유 · 권한 기반 원격 지원</small></span><b>개발 예정</b></div>
         <div class="pm-li"><span>업데이트 관리<small>OTA 확인 · 원격 자동 설치</small></span><b>지원</b></div>
@@ -2142,6 +2146,17 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   function openSheet(src) {
     var b = directBody(src);
     if (!b) return;
+    /* 저장할 것이 없는 시트(리포트·호출·칭찬·한 번만 보내는 목소리 등)는
+       하단 버튼을 '저장하고 닫기'가 아니라 '닫기'로 보여 준다. */
+    var footBtn = document.getElementById('iosFootBtn');
+    if (footBtn) {
+      var closeOnly = src.getAttribute('data-sheet-close') === 'close';
+      footBtn.setAttribute('data-i18n', closeOnly ? 'common.close' : 'common.saveClose');
+      footBtn.textContent = closeOnly ? '닫기' : '저장하고 닫기';
+      if (window.ByeolI18n && window.ByeolI18n.applyI18n && footBtn.parentNode) {
+        try { window.ByeolI18n.applyI18n(footBtn.parentNode); } catch (e) {}
+      }
+    }
     if (pending) { clearTimeout(pendingTimer); restore(pending); pending = null; }
     if (open) { restore(open); open = null; }
     var liveTitle = src.__iosTitleEl ? plainText(src.__iosTitleEl) : '';
@@ -2626,7 +2641,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     for (var i = 0; i < list.length && out.length < 8; i++) {
       var p = list[i];
       if (!p || typeof p !== 'object') continue;
-      var id = String(p.id || '').slice(0, 40), title = String(p.title || '').slice(0, 40);
+      var id = String(p.id || '').slice(0, 40), title = String(p.title || '').replace(/함께소원/g, '함께 소원').slice(0, 40);
       if (!id || !title || seen[id]) continue;
       seen[id] = 1;
       out.push({
@@ -2689,8 +2704,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       var w=s.weeklyWish, out={weekKey:'',candidates:[]}; if(!w||typeof w!=='object')return out;
             out.weekKey=/^\d{4}-\d{2}-\d{2}$/.test(String(w.weekKey||''))?String(w.weekKey):'';
       var list=Array.isArray(w.candidates)?w.candidates:[],seen={};
-      for(var i=0;i<list.length&&out.candidates.length<3;i++){var c=list[i];if(!c||typeof c!=='object')continue;
-        var id=String(c.id||'').slice(0,24),title=String(c.title||'').slice(0,40);
+      for(var i=0;i<list.length&&out.candidates.length<2;i++){var c=list[i];if(!c||typeof c!=='object')continue;
+        var id=String(c.id||'').slice(0,24),title=String(c.title||'').replace(/함께소원/g,'함께 소원').slice(0,40);
         if(!id||!title||seen[id])continue;seen[id]=1;
         out.candidates.push({id:id,title:title,emoji:String(c.emoji||'🌟').slice(0,8),detail:String(c.detail||'').slice(0,80)});   /* 금액(cost)은 쓰지 않는다 */
       } return out;
@@ -2996,6 +3011,25 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     }
     return { kind: 'off', text: '오프라인 (' + presenceAgo(ago) + ')', at: t };
   }
+  function tabletOffline(v) {
+    var view = v || presenceView();
+    return !view || view.kind === 'off' || !!view.stale;
+  }
+  function renderOfflineNotices(v) {
+    var off = !!cfg.session && tabletOffline(v);
+    var ago = (v && v.at) ? presenceAgo(Math.max(0, Date.now() - v.at)) : '';
+    var quick = $('quickOffNotice');
+    if (quick) {
+      quick.hidden = !off;
+      if (off) quick.textContent = '태블릿이 오프라인이에요' + (ago ? ' (태블릿 마지막 확인 ' + ago + ')' : '') +
+        '. 지금 누른 제어는 바로 닿지 않고, 태블릿이 다시 연결될 때 전달돼요.';
+    }
+    var yt = $('ytOffNotice');
+    if (yt) {
+      yt.hidden = !off;
+      if (off) yt.textContent = '지금 태블릿이 오프라인이라, 바꾼 값은 바로 받아 가지 못하고 태블릿이 다시 연결될 때 적용돼요.';
+    }
+  }
   function renderPresence() {
     var pill = $('presenceBadge'), txt = $('presenceText');
     var card = $('deviceStatusCard');
@@ -3003,6 +3037,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     if (!cfg.session) {
       pill.hidden = true;
       if (card) card.hidden = true;
+      renderOfflineNotices(null);
       return;
     }
     pill.hidden = false;
@@ -3010,6 +3045,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     var v = presenceView();
     pill.setAttribute('data-kind', v ? (v.stale ? 'stale' : v.kind) : 'off');
     txt.textContent = v ? v.text : '오프라인 (기록 없음)';
+    renderOfflineNotices(v);
     renderDeviceStatus(v);
     renderBattery();
   }
@@ -3049,8 +3085,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     parts.push(total == null ? '오늘 사용 기록 없음' : ('오늘 화면 사용 ' + fmtDur(total)));
     if (p && t) {
       parts.push(stale
-        ? ('마지막 확인 ' + timeLabel(t) + ' · ' + presenceAgo(ago))
-        : ('마지막 확인 ' + presenceAgo(ago)));
+        ? ('태블릿 마지막 확인 ' + timeLabel(t) + ' · ' + presenceAgo(ago))
+        : ('태블릿 마지막 확인 ' + presenceAgo(ago)));
     }
     if (u && u.hasUsageAccess === false) parts.push('사용 정보 접근 꺼짐');
     if (p && p.app && p.app.versionName) parts.push('앱 v' + String(p.app.versionName));
@@ -3085,13 +3121,13 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     if (target > 0 && appliedRev > 0 && appliedRev >= target) {
       if (pendingSettingsAt > 0 && pendingSettingsAt <= appliedRev) { pendingSettingsAt = 0; savePendingSettings(); }
       el.hidden = false;
-      el.textContent = '설정 적용됨' + (appliedAt ? ' · ' + timeLabel(appliedAt) : '') + (cfg.lastSync ? ' · 마지막 확인 ' + timeLabel(cfg.lastSync) : '');
+      el.textContent = '설정 적용됨' + (appliedAt ? ' · 적용 ' + timeLabel(appliedAt) : '') + (cfg.lastSync ? ' · 부모앱 새로고침 ' + timeLabel(cfg.lastSync) : '');
       return;
     }
     if (target <= 0) {
       if (appliedRev > 0) {
         el.hidden = false;
-        el.textContent = '설정 적용됨' + (appliedAt ? ' · ' + timeLabel(appliedAt) : '');
+        el.textContent = '설정 적용됨' + (appliedAt ? ' · 적용 ' + timeLabel(appliedAt) : '');
       } else el.hidden = true;
       return;
     }
@@ -3102,7 +3138,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     var presT = pres ? Date.parse(String(pres.updatedAt || '')) : NaN;
     el.hidden = false;
     if (!v || v.kind === 'off' || v.stale) {
-      el.textContent = '설정 연결 대기 중 · 태블릿이 오프라인이에요 · 마지막 확인 ' + ((isFinite(presT) && presT > 0) ? timeLabel(presT) : '없음');
+      el.textContent = '설정 연결 대기 중 · 태블릿이 오프라인이에요 · 태블릿 마지막 확인 ' + ((isFinite(presT) && presT > 0) ? timeLabel(presT) : '없음');
     } else if (isFinite(presT) && presT > target) {
       el.textContent = '설정 적용 중… · 태블릿이 받아 가고 있어요';
     } else {
@@ -3114,12 +3150,24 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   /* ── v0.9.22 · ⬆️ 태블릿 앱 업데이트 상태 (v0.9.23: 원격 자동 업데이트 진행률) ── */
   /* 자동 업데이트 명령을 보낸 시각 — 태블릿의 새 진행 상황이 올 때까지 '보냈어요'를 보여 준다 */
   var UPD_SENT = 0;
-  function updatePhaseText(u) {
+  function compareVersions(a, b) {
+    var pa = String(a || '').replace(/^v/i, '').split(/[^0-9]+/).filter(Boolean).map(Number);
+    var pb = String(b || '').replace(/^v/i, '').split(/[^0-9]+/).filter(Boolean).map(Number);
+    var n = Math.max(pa.length, pb.length);
+    for (var i = 0; i < n; i++) {
+      var d = (pa[i] || 0) - (pb[i] || 0);
+      if (d) return d;
+    }
+    return 0;
+  }
+  function updatePhaseText(u, cur) {
     if (!u) return '';
     var ph = String(u.phase || '');
     var pct = Math.max(0, Math.min(100, Math.round(Number(u.percent) || 0)));
     if (ph === 'checking') return '태블릿이 새 버전을 확인하는 중이에요…';
-    if (ph === 'found') return '새 버전 v' + (u.latest || '?') + '을(를) 찾았어요 · 내려받을게요';
+    if (ph === 'found') return (cur && u.latest && compareVersions(u.latest, cur) <= 0)
+        ? '지금이 최신이에요 (v' + cur + ')'
+        : '새 버전을 찾았어요: v' + (u.latest || '?') + ' · 내려받을게요';
     if (ph === 'downloading') return '태블릿이 새 버전을 내려받는 중이에요… ' + pct + '%';
     if (ph === 'installing') return '태블릿에 설치하는 중이에요… 확인 창 없이 설치해요';
     if (ph === 'installed') return '업데이트를 마쳤어요' + (u.current ? ' · 지금 v' + u.current : '') + ' · 앱이 다시 켜져요';
@@ -3137,7 +3185,9 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     var cur = appv || (u && u.current ? String(u.current) : '');
     var verEl = $('updVer'), line = $('updLine'), btn = $('updCheckBtn'), autoBtn = $('updAutoBtn');
     var age = u ? (Date.now() - (Number(u.checkedAt) || 0)) : 0;
-    var phText = updatePhaseText(u);
+    var latest = (u && u.latest) ? String(u.latest) : '';
+    var hasNew = !!(u && u.hasUpdate && latest && (!cur || compareVersions(latest, cur) > 0));
+    var phText = updatePhaseText(u, cur);
     var busyPhase = !!(u && (u.phase === 'checking' || u.phase === 'downloading' || u.phase === 'installing'));
     var pct = u ? Math.max(0, Math.min(100, Math.round(Number(u.percent) || 0))) : 0;
     if (verEl) verEl.textContent = cur ? ('태블릿 앱 v' + cur) : '버전 확인 전';
@@ -3149,7 +3199,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       else if (u.pending && age < 60000) line.textContent = '태블릿이 업데이트를 확인하는 중이에요…';
       else if (u.pending) line.textContent = '태블릿이 아직 답하지 않았어요 · 태블릿이 켜져 있고 인터넷이 되는지 확인해 주세요.';
       else if (u.ok === false) line.textContent = u.error || '업데이트를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
-      else if (u.hasUpdate) line.textContent = '새 버전 v' + (u.latest || '?') + '이 있어요 · 태블릿 자동 업데이트 실행을 눌러 주세요.';
+      else if (hasNew) line.textContent = '새 버전이 있어요: v' + latest + ' · 태블릿 자동 업데이트 실행을 눌러 주세요.';
       else line.textContent = '지금이 최신이에요' + (u.checkedAt ? ' · ' + timeLabel(u.checkedAt) + ' 확인' : '');
     }
     if (btn) {
@@ -3158,11 +3208,11 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       btn.textContent = waiting ? '확인 중…' : '업데이트 확인';
     }
     if (autoBtn) {
-      autoBtn.disabled = busyPhase;
+      autoBtn.disabled = busyPhase || !!(u && cur && latest && !hasNew);
       autoBtn.textContent = busyPhase
         ? (u.phase === 'downloading' ? '내려받는 중… ' + pct + '%'
           : (u.phase === 'installing' ? '설치하는 중…' : '확인 중…'))
-        : '태블릿 자동 업데이트 실행';
+        : ((u && cur && latest && !hasNew) ? '최신 버전이에요' : '태블릿 자동 업데이트 실행');
     }
   }
 
@@ -4676,6 +4726,17 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     }
   }
 
+  function eyeDistanceText(eye) {
+    var cm = Math.round(Number(eye && eye.cm) || 0);
+    if (!cm) return '';
+    var at = Math.max(0, Number(eye.at) || 0);
+    var age = at ? Math.max(0, Date.now() - at) : 0;
+    var stale = !at || age > EYE_STALE_MS || tabletOffline();
+    if (!stale) return repT('parent.rep.eyeNow', { n: cm }, '지금 화면 거리 약 {n}cm');
+    if (at) return repT('parent.rep.eyeLast', { n: cm, t: timeLabel(at), ago: presenceAgo(age) },
+      '마지막으로 잰 화면 거리 약 {n}cm · {t} · {ago}');
+    return repT('parent.rep.eyeLastNoTime', { n: cm }, '마지막으로 잰 화면 거리 약 {n}cm');
+  }
   function renderEyeReport() {
     var eye = (book && book.eye && typeof book.eye === 'object') ? book.eye : null;
     var hist = (eye && eye.hist && typeof eye.hist === 'object' && Object.keys(eye.hist).length) ? eye.hist : null;
@@ -4717,11 +4778,11 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
         stEl.textContent = repT('parent.rep.eyeOff', null, '태블릿에서 눈 보호를 켜면 알림 횟수가 여기에 쌓여요.');
       } else if (!hist) {
         stEl.textContent = repT('parent.rep.eyeNoHist', null, '태블릿이 새 버전으로 기록을 보내면 여기에 쌓여요.') +
-          (Number(eye.cm) ? ' ' + repT('parent.rep.eyeNow', { n: Math.round(Number(eye.cm)) }, '지금 화면 거리 약 {n}cm') : '');
+          (eyeDistanceText(eye) ? ' ' + eyeDistanceText(eye) : '');
       } else {
         var bits = [];
         if (eye.on === false) bits.push(repT('parent.rep.eyePaused', null, '태블릿에서 눈 보호가 꺼져 있어요.'));
-        if (Number(eye.cm)) bits.push(repT('parent.rep.eyeNow', { n: Math.round(Number(eye.cm)) }, '지금 화면 거리 약 {n}cm'));
+        if (eyeDistanceText(eye)) bits.push(eyeDistanceText(eye));
         if (String(eye.perm || '') !== 'granted') bits.push(repT('parent.rep.eyePerm', null, '태블릿 카메라 권한이 없어 재지 못해요.'));
         stEl.textContent = bits.join(' · ');
       }
@@ -4877,8 +4938,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
 
   /* ── 서버 ─────────────────────────────────────────────── */
   function pull(silent) {
-    if (busy) return Promise.resolve();
-    if (!cfg.session) return Promise.resolve();
+    if (busy) return Promise.resolve(false);
+    if (!cfg.session) return Promise.resolve(false);
     busy = true;
     if (!silent) state('불러오는 중…');
     return ensureToken()
@@ -4894,7 +4955,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
           busy = false;
           /* 가족 기록이 아직 없어도 이 계정에 아이 정보가 없으면 한 번 받는다 */
           try { maybeChildGate(); } catch (e) {}
-          return;
+          return false;
         }
         book = row.book || {};
         settings = normalize(row.settings || {});
@@ -4907,16 +4968,18 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
         try { renderReport(); renderDeviceLines(); renderAppMgmt(); } catch (e) {}
         try { renderHabits(); } catch (e) {}
         try { renderUpdate(); } catch (e) {}
-        $('syncLine').textContent = '마지막 확인 ' + timeLabel(cfg.lastSync) + ' · 태블릿과 같은 계정으로 보고 있어요';
+        $('syncLine').textContent = '부모앱 새로고침 ' + timeLabel(cfg.lastSync) + ' · 태블릿과 같은 계정으로 보고 있어요';
         if ($('saveState')) state('');
         busy = false;
         /* 새 계정이면 아이 정보를 한 번 받고, 기기에만 저장된 정보가 있으면 서버로 올린다 */
         try { maybeChildGate(); cgSyncPending(); } catch (e) {}
+        return true;
       })
       .catch(function (e) {
         busy = false;
         if (e && (e.status === 401 || e.expired)) expireSession('로그인이 만료됐어요. 다시 로그인해 주세요.');
         else state('불러오지 못했어요 (인터넷을 확인해 주세요).', 'err');
+        return false;
       });
   }
 
@@ -5157,7 +5220,20 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     setTab('call');
     toast('로그아웃했어요');
   });
-  $('refreshBtn').addEventListener('click', function () { pull(false); });
+  $('refreshBtn').addEventListener('click', function () {
+    var btn = this;
+    if (busy) { toast('이미 새로고침하고 있어요'); return; }
+    if (!cfg.session) { toast('먼저 로그인해 주세요'); return; }
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '새로고침 중…';
+    toast('새로고침하고 있어요…');
+    pull(false).then(function (ok) {
+      btn.disabled = false;
+      btn.textContent = label || '새로고침';
+      toast(ok ? '새로고침했어요' : '새로고침하지 못했어요. 인터넷을 확인해 주세요.');
+    });
+  });
 
   /* ══════════════════════════════════════════════════════════
      가족 연결 (아빠·엄마 각자 아이디 — 2026-12-02)
@@ -5671,7 +5747,9 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   });
   $('remoteToggle').addEventListener('click', function () {
     if (!settings) return;
-    push({ remoteLock: !settings.remoteLock }, settings.remoteLock ? '잠금을 풀었어요' : '지금 태블릿을 잠갔어요');
+    push({ remoteLock: !settings.remoteLock }, tabletOffline()
+      ? (settings.remoteLock ? '잠금 해제를 저장했어요 · 태블릿이 다시 연결되면 풀려요' : '잠금 설정을 저장했어요 · 태블릿이 다시 연결되면 잠겨요')
+      : (settings.remoteLock ? '잠금을 풀었어요' : '지금 태블릿을 잠갔어요'));
   });
   /* 🌙 태블릿 화면 끄기 — 잠금(remoteLock)과 별개로, 태블릿이 다음 확인 때 화면만 끈다.
      같은 시각 값이 두 번 가지 않도록 누를 때마다 새 시각을 찍는다. */
@@ -5680,7 +5758,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     var btn = this;
     btn.disabled = true;
     setTimeout(function () { btn.disabled = false; }, 4000);
-    push({ screenOffAt: Date.now() }, '태블릿 화면을 껐어요');
+    push({ screenOffAt: Date.now() }, tabletOffline() ? '화면 끄기를 저장했어요 · 태블릿이 다시 연결되면 전달돼요' : '태블릿 화면을 껐어요');
   });
   var updBtn = $('updCheckBtn');
   if (updBtn) updBtn.addEventListener('click', function () {
@@ -5756,9 +5834,9 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       sendCommand({
         kind: 'preset', preset: this.getAttribute('data-call'),
         text: phrase, emoji: this.getAttribute('data-emoji') || '🐶'
-      }, '호출을 태블릿으로 보냈어요').then(function (ok) {
+      }, tabletOffline() ? '호출을 저장했어요 · 태블릿이 다시 연결되면 전달돼요' : '호출을 태블릿으로 보냈어요').then(function (ok) {
         btn.disabled = false;
-        $('callState').textContent = ok ? draft.sender + ' 호출을 보냈어요. 태블릿이 온라인이면 10초 안에 울려요.' : '';
+        $('callState').textContent = ok ? draft.sender + (tabletOffline() ? ' 호출을 저장했어요. 태블릿이 다시 연결되면 전달돼요.' : ' 호출을 보냈어요. 태블릿이 온라인이면 10초 안에 울려요.') : '';
         $('callState').className = 'state' + (ok ? ' ok' : ' err');
       });
     });
@@ -5771,10 +5849,10 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     sendCommand({
       kind: 'praise', emoji: '🏅', stars: draft.praiseStars,
       text: draft.sender + '가 칭찬 도장을 쾅 찍었어!'
-    }, '칭찬 도장을 보냈어요').then(function (ok) {
+    }, tabletOffline() ? '칭찬 도장을 저장했어요 · 태블릿이 다시 연결되면 전달돼요' : '칭찬 도장을 보냈어요').then(function (ok) {
       btn.disabled = false;
       $('praiseState').textContent = ok
-        ? '칭찬 도장을 보냈어요' + (draft.praiseStars ? ' · 별 +' + draft.praiseStars : '')
+        ? (tabletOffline() ? '칭찬 도장을 저장했어요. 태블릿이 다시 연결되면 전달돼요.' : '칭찬 도장을 보냈어요') + (draft.praiseStars ? ' · 별 +' + draft.praiseStars : '')
         : '';
       $('praiseState').className = 'state' + (ok ? ' ok' : ' err');
     });
@@ -5794,9 +5872,9 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       id: makeCommandId(), kind: 'voice', emoji: '💌', sender: draft.sender,
       useVoice: '', stars: 0, createdAt: Date.now(),
       text: draft.sender + '가 음성 메시지를 보냈어. 들어 보자!'
-    } }, '음성 메시지를 보냈어요').then(function (ok) {
+    } }, tabletOffline() ? '음성 메시지를 저장했어요 · 태블릿이 다시 연결되면 전달돼요' : '음성 메시지를 보냈어요').then(function (ok) {
       btn.disabled = !ok;
-      $('recState').textContent = ok ? '음성 메시지를 보냈어요. 태블릿이 10초 안에 들려줘요.' : '전송에 실패했어요. 다시 보내 주세요.';
+      $('recState').textContent = ok ? (tabletOffline() ? '음성 메시지를 저장했어요. 태블릿이 다시 연결되면 들려줘요.' : '음성 메시지를 보냈어요. 태블릿이 10초 안에 들려줘요.') : '전송에 실패했어요. 다시 보내 주세요.';
       $('recState').className = 'rec-state' + (ok ? ' ok' : ' rec');
     });
   });
@@ -5858,8 +5936,14 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       weeklyWishLoadedWeek=wk;weeklyWishLoadedSig=sig;
       weeklyWishDraft=sig?sig.split(','):[];
     }
+    /* 예전 저장값이 3개이거나 알 수 없는 후보가 섞여 있어도 화면·저장 모두 2개로 맞춘다. */
+    var validWish={}, cleanDraft=[];
+    WEEKLY_WISH_PRESETS.forEach(function(x){validWish[x.id]=1;});
+    weeklyWishDraft.forEach(function(id){if(validWish[id]&&cleanDraft.indexOf(id)<0&&cleanDraft.length<2)cleanDraft.push(id);});
+    weeklyWishDraft=cleanDraft;
     box.querySelectorAll('[data-weekly-wish]').forEach(function(btn){var id=btn.getAttribute('data-weekly-wish'),on=weeklyWishDraft.indexOf(id)>=0;btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on?'true':'false');});
     if($('weeklyWishCount'))$('weeklyWishCount').textContent=weeklyWishDraft.length+' / 2개 선택';
+    if($('weeklyWishBadge'))$('weeklyWishBadge').textContent=weeklyWishDraft.length+'개 + 쿠폰 1장';
     if($('weeklyWishSave'))$('weeklyWishSave').disabled=weeklyWishDraft.length!==2;
     if($('weeklyWishState')){
       var draftSig=weeklyWishDraft.join(',');
@@ -5885,11 +5969,11 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
         ? '유민이가 아직 소원을 선택하지 않았어요.'
         : (cwTicket
           ? (cwTicketAt
-            ? '🎟️ 유민이가 소원 쿠폰 1장을 받았어요. 소원 쿠폰함에서 원하는 소원을 고르면 아래 ‘아이가 연 약속’에 떠요.'
-            : '⭐ 유민이가 "소원 쿠폰 1장 받기" 카드를 골랐어요. 별 지도를 완주하면 소원 쿠폰 1장이 생겨요.')
+            ? '유민이가 소원 쿠폰 1장을 받았어요. 소원 쿠폰함에서 원하는 소원을 고르면 아래 ‘아이가 연 약속’에 떠요.'
+            : '유민이가 "소원 쿠폰 1장 받기" 카드를 골랐어요. 별 지도를 완주하면 소원 쿠폰 1장이 생겨요.')
           : (cwDone
-            ? '🎉 유민이가 "'+childWish.title+'" 소원을 이뤘어요. 아래 ‘아이가 연 약속’에서 확인하고 약속을 이뤄 주세요.'
-            : '⭐ 유민이가 "'+childWish.title+'" 소원을 골랐어요. 별 지도를 완주하면 이 소원이 바로 이뤄져요.'));
+            ? '유민이가 "'+String(childWish.title).replace(/함께소원/g,'함께 소원')+'" 소원을 이뤘어요. 아래 ‘아이가 연 약속’에서 확인하고 약속을 이뤄 주세요.'
+            : '유민이가 "'+String(childWish.title).replace(/함께소원/g,'함께 소원')+'" 소원을 골랐어요. 별 지도를 완주하면 이 소원이 바로 이뤄져요.'));
     }
   }
   $('weeklyWishOptions').addEventListener('click',function(ev){

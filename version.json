@@ -1,11 +1,11 @@
 {
-  "versionCode": 66,
-  "versionName": "0.9.52",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.52-debug.apk",
-  "sha256": "eb1ef57658efd34757f87931a84f5c1c2766667bc5a944e9e657991b2cfb9ad2",
-  "sizeBytes": 39975387,
-  "publishedAt": "2026-12-13T08:12:52+09:00",
-  "notes": "부모님 폰의 '업데이트 확인' 뒤에 학습 앱 위로 '도래가 부르고 있어!' 창이 잘못 뜨던 문제를 고쳤습니다. 플레이스토어에서 새로 설치한 앱(소중한글 등)이 부모님 폰 앱 목록에 바로 뜨도록 앱 목록을 앱 고르기 때와 5분마다 새로 읽습니다. 눈 보호는 학습 앱을 보는 동안 30초마다 거리를 재고, 얼굴을 놓치면 5초마다 찾을 때까지 다시 잽니다(가까우면 기존처럼 1초). 와이파이가 바뀌거나 끊겼다 돌아오면 부모님 연결이 스스로 다시 붙고, 학습 앱을 보는 동안에도 부모님 폰에 '온라인'이 유지됩니다. 앱서랍에서 연 앱에도 눈 보호와 '← 공부방' 버튼·학습 시간 집계가 함께 적용됩니다. · versionCode 66 / versionName 0.9.52",
+  "versionCode": 67,
+  "versionName": "0.9.53",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.53-debug.apk",
+  "sha256": "6155e5b816e87b87e1b64f35d4e60066a1ddd10428ca9d1daf22d9976cd8d230",
+  "sizeBytes": 39983695,
+  "publishedAt": "2026-12-14T08:05:00+09:00",
+  "notes": "아이가 화면에 얼굴을 바짝 대도 눈 보호 경고가 뜨지 않던 문제를 고쳤습니다. 얼굴을 놓친 순간을 '뒤돌아선 것'으로 처리하던 판단을 바꿔, 최근에 얼굴을 본 적이 있고 화면 가운데를 얼굴이 크게 덮으면 가까운 것으로 보고 경고를 띄웁니다(얼굴을 못 찾았다는 것만으로 가깝다고 단정하지는 않습니다). 아주 가까워 20초 넘게 얼굴을 못 잡으면 덮개를 풀어 화면이 막히지 않게 했습니다. 부모님 폰의 눈 보호 '마지막 확인'이 학습 앱을 보는 동안 11분씩 멈춰 보이던 문제를 고쳤습니다. 앱이 뒤에 있어도 앱이 직접 상태를 올리고, 3분이 지난 거리는 '모름'으로 보내 '화면 꺼짐 · 약 36cm'처럼 오래된 거리가 지금 값으로 보이지 않습니다. 로드맵 13번 태블릿 저전력 알림: 부모님 폰에서 배터리가 기준(기본 20%, 5~50% 조절) 아래로 내려가면 충전하라고 한 번 알려 줍니다. · versionCode 67 / versionName 0.9.53 (웹 20261213-05)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.52-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.53-debug.apk"
 }

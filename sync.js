@@ -906,6 +906,16 @@
       updatedAt: new Date(t).toISOString()
     };
     if (battery) out.battery = battery;
+    /* 로드맵 #13: 저전력 보호자 알림 인터페이스 — 새 필드만 와도 버리지 않고 보존한다.
+       (기존 battery 없이 batteryPct/isCharging/batteryUpdatedAt 만 있는 보고도
+        부모님 화면 renderBattery()까지 그대로 닿아야 한다.) */
+    var pct = num(p.batteryPct, -1);
+    if (pct >= 0) {
+      out.batteryPct = Math.min(100, Math.max(0, Math.round(pct)));
+      out.isCharging = !!p.isCharging;
+      var bat = presenceTime(p.batteryUpdatedAt);
+      out.batteryUpdatedAt = bat || t;
+    }
     /* v0.9.34: 유튜브 키즈 시청 시작·끝 시각 — 부모님 폰이 '시청 중 · N분째 (M분 남음)'을 센다 */
     if (p.watch && typeof p.watch === 'object') {
       var ws = presenceTime(p.watch.startedAt), we = presenceTime(p.watch.endsAt);

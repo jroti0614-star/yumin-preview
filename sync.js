@@ -49,6 +49,7 @@
     slots: null,              /* 부모 폰에서 고른 런처 앱 연결 {hangul,math,lang,library,reward} */
     /* v0.9.21 부모관리 4종 */
     maxVolumePct: 0,          /* 부모님이 정한 최대 볼륨 상한(%) — 0 이면 해제 */
+    batteryAlertThresholdPct: 20, /* 로드맵 #13: 저전력 보호자 알림 임계값(%) — 기본 20 */
     blockInstall: false,      /* 새 앱 설치·구매 차단 (기기 소유자일 때만 실제로 걸린다) */
     hiddenApps: null,         /* 런처에서 숨긴 앱 패키지 목록 */
     uninstallReq: null,       /* 부모님이 보낸 앱 제거 요청 {id,pkg,at} — 1회만 처리 */
@@ -563,6 +564,8 @@
             duration: Math.min(3.5, Math.max(0, num(vc.duration, 0))), updatedAt: num(vc.updatedAt, 0) } : null;
       /* v0.9.21: 최대 볼륨 상한 · 설치 차단 · 숨긴 앱 · 앱 제거 요청 */
       out.maxVolumePct = Math.min(100, Math.max(0, Math.round(num(s.maxVolumePct, 0))));
+      /* 로드맵 #13: 태블릿이 설정을 올려도 저전력 알림 임계값이 지워지지 않게 보존 (5~50%) */
+      out.batteryAlertThresholdPct = Math.min(50, Math.max(5, Math.round(num(s.batteryAlertThresholdPct, 20))));
       out.blockInstall = !!s.blockInstall;
       var ur = s.uninstallReq;
       if (ur && typeof ur === 'object') {
@@ -903,6 +906,16 @@
       updatedAt: new Date(t).toISOString()
     };
     if (battery) out.battery = battery;
+    /* 로드맵 #13: 저전력 보호자 알림 인터페이스 — 새 필드만 와도 버리지 않고 보존한다.
+       (기존 battery 없이 batteryPct/isCharging/batteryUpdatedAt 만 있는 보고도
+        부모님 화면 renderBattery()까지 그대로 닿아야 한다.) */
+    var pct = num(p.batteryPct, -1);
+    if (pct >= 0) {
+      out.batteryPct = Math.min(100, Math.max(0, Math.round(pct)));
+      out.isCharging = !!p.isCharging;
+      var bat = presenceTime(p.batteryUpdatedAt);
+      out.batteryUpdatedAt = bat || t;
+    }
     /* v0.9.34: 유튜브 키즈 시청 시작·끝 시각 — 부모님 폰이 '시청 중 · N분째 (M분 남음)'을 센다 */
     if (p.watch && typeof p.watch === 'object') {
       var ws = presenceTime(p.watch.startedAt), we = presenceTime(p.watch.endsAt);

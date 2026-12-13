@@ -49,6 +49,7 @@
     slots: null,              /* 부모 폰에서 고른 런처 앱 연결 {hangul,math,lang,library,reward} */
     /* v0.9.21 부모관리 4종 */
     maxVolumePct: 0,          /* 부모님이 정한 최대 볼륨 상한(%) — 0 이면 해제 */
+    batteryAlertThresholdPct: 20, /* 로드맵 #13: 저전력 보호자 알림 임계값(%) — 기본 20 */
     blockInstall: false,      /* 새 앱 설치·구매 차단 (기기 소유자일 때만 실제로 걸린다) */
     hiddenApps: null,         /* 런처에서 숨긴 앱 패키지 목록 */
     uninstallReq: null,       /* 부모님이 보낸 앱 제거 요청 {id,pkg,at} — 1회만 처리 */
@@ -563,6 +564,8 @@
             duration: Math.min(3.5, Math.max(0, num(vc.duration, 0))), updatedAt: num(vc.updatedAt, 0) } : null;
       /* v0.9.21: 최대 볼륨 상한 · 설치 차단 · 숨긴 앱 · 앱 제거 요청 */
       out.maxVolumePct = Math.min(100, Math.max(0, Math.round(num(s.maxVolumePct, 0))));
+      /* 로드맵 #13: 태블릿이 설정을 올려도 저전력 알림 임계값이 지워지지 않게 보존 (5~50%) */
+      out.batteryAlertThresholdPct = Math.min(50, Math.max(5, Math.round(num(s.batteryAlertThresholdPct, 20))));
       out.blockInstall = !!s.blockInstall;
       var ur = s.uninstallReq;
       if (ur && typeof ur === 'object') {

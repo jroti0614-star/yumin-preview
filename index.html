@@ -2305,7 +2305,7 @@ ot{flex-wrap:wrap;row-gap:5px}
   #guardianSheet .g-ios-card{max-width:min(720px,90vw)}
 }
 </style>
-<script src="sync.js?v=20261213-02"></script>
+<script src="sync.js?v=20261213-04"></script>
 <script src="i18n.js?v=20261213-01"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
@@ -11159,7 +11159,13 @@ var ART_ORDER = [
       };
     }
     var battery = readBattery();
-    if (battery) snap.battery = { level: battery.level, charging: battery.charging };
+    if (battery) {
+      snap.battery = { level: battery.level, charging: battery.charging };
+      /* 로드맵 #13: 부모님 저전력 알림 인터페이스 — 기존 battery 와 함께 새 필드도 싣는다 */
+      snap.batteryPct = battery.level;
+      snap.isCharging = !!battery.charging;
+      snap.batteryUpdatedAt = PRESENCE.batteryAt || Date.now();
+    }
     /* v0.9.22: 태블릿에 깔린 앱 버전 — 부모님 폰 상태 카드에 '앱 v0.9.22'로 보인다 */
     var ver = readAppVersion();
     if (ver) snap.app = { versionName: ver.versionName, versionCode: ver.versionCode };

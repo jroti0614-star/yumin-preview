@@ -210,8 +210,8 @@
 
       /* 부모님 폰 · 가족 연결 */
       'parent.join.title': '우리 집 태블릿 연결',
-      'parent.join.hint': '태블릿 <b>보호자 → 기기 설정 → 가족 연결</b>에 있는 6자리를 넣고, 내가 <b>엄마</b>인지 <b>아빠</b>인지 골라 주세요. 한 번만 하면 다음부터는 내 아이디로 들어와도 자동으로 이어져요.',
-      'parent.join.code': '가족 연결 코드 (6자리)',
+      'parent.join.hint': '태블릿 <b>보호자 → 기기 설정 → 가족 연결</b>에 있는 8자리 코드(15분 안에)를 넣고, 내가 <b>엄마</b>인지 <b>아빠</b>인지 골라 주세요. 한 번만 하면 다음부터는 내 아이디로 들어와도 자동으로 이어져요.',
+      'parent.join.code': '가족 연결 코드 (8자리)',
       'parent.join.role': '내 역할',
       'parent.join.name': '이름 (선택)',
       'parent.join.connect': '연결하기',
@@ -539,8 +539,8 @@
 
       /* parent · family link */
       'parent.join.title': 'Connect our tablet',
-      'parent.join.hint': 'Enter the 6-digit code from the tablet under <b>Parents → Device settings → Family link</b>, then choose whether you are <b>Mom</b> or <b>Dad</b>. You only do this once; next time your account connects automatically.',
-      'parent.join.code': 'Family code (6 digits)',
+      'parent.join.hint': 'Enter the 8-digit code from the tablet under <b>Parents → Device settings → Family link</b> (it lasts 15 minutes), then choose whether you are <b>Mom</b> or <b>Dad</b>. You only do this once; next time your account connects automatically.',
+      'parent.join.code': 'Family code (8 digits)',
       'parent.join.role': 'My role',
       'parent.join.name': 'Name (optional)',
       'parent.join.connect': 'Connect',
@@ -1495,7 +1495,7 @@
     "새로고침": "Refresh",
     "엄마·아빠가": "Mom and Dad",
     "각자 자기 아이디": "each with their own account",
-    "로 부모님 폰에서 parent.html 을 열고 아래 6자리 코드를 넣으면 이 태블릿에 연결돼요. 연결하면 호출·목소리·알림이": " open parent.html on their phone and enter the 6-digit code below to link this tablet. Then calls, voice and alerts are",
+    "로 부모님 폰에서 parent.html 을 열고 아래 8자리 코드를 넣으면 이 태블릿에 연결돼요. 코드는 15분 동안만 쓸 수 있어요. 연결하면 호출·목소리·알림이": " open parent.html on their phone and enter the 8-digit code below to link this tablet. The code works for 15 minutes. Then calls, voice and alerts are",
     "아빠/엄마로 자동 구분": "marked Mom or Dad automatically",
     "되고, 유민이 요청 알림이 두 폰 모두에 와요.": ", and Yumin’s requests reach both phones.",
     "복사": "Copy",

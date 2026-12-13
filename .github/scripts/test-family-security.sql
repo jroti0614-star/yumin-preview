@@ -141,3 +141,10 @@ end
 $test$;
 
 reset role;
+
+-- ── 가족 연결 코드 강화(2026-12-13) ────────────────────────────────
+--  워크플로 파일에는 workflows 권한이 필요한 관계로, 이 테스트 파일에서
+--  마이그레이션을 두 번 적용(두 번째는 반복 실행 안전성 확인)하고 회귀 테스트를 돌린다.
+\ir ../../supabase/sql/2026-12-13-family-invite-hardening.sql
+\ir ../../supabase/sql/2026-12-13-family-invite-hardening.sql
+\ir test-family-invite-hardening.sql

@@ -161,6 +161,23 @@ async function encryptPayload(payload: Uint8Array, p256dh: Uint8Array, authSecre
 /* ── 구독 하나로 발송 ──────────────────────────────────── */
 type Sub = { endpoint: string; keys: { p256dh: string; auth: string }; at?: number; ua?: string };
 
+/* 한 가족이 짧은 시간에 알림을 너무 많이 부르지 않게 한다.
+   (함수 인스턴스 안에서만 세는 간단한 제한 — 여러 인스턴스에 걸치면 각각 따로 센다.) */
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX = 12;
+const rateHits = new Map<string, number[]>();
+function rateOk(key: string): boolean {
+  const now = Date.now();
+  const hits = (rateHits.get(key) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (hits.length >= RATE_MAX) { rateHits.set(key, hits); return false; }
+  hits.push(now);
+  rateHits.set(key, hits);
+  if (rateHits.size > 500) {
+    for (const [k, v] of rateHits) { if (!v.some((t) => now - t < RATE_WINDOW_MS)) rateHits.delete(k); }
+  }
+  return true;
+}
+
 async function sendOne(sub: Sub, text: string, keys: { privateKey: CryptoKey; publicBytes: Uint8Array }) {
   const body = await encryptPayload(
     utf8(text), b64uToBytes(sub.keys.p256dh), b64uToBytes(sub.keys.auth),
@@ -175,6 +192,8 @@ async function sendOne(sub: Sub, text: string, keys: { privateKey: CryptoKey; pu
       "Urgency": "high",
     },
     body: ownedBuffer(body),
+    redirect: "manual",              /* 허용된 호스트가 다른 곳으로 넘기더라도 따라가지 않는다 */
+    signal: AbortSignal.timeout(8000), /* 푸시 서비스가 응답하지 않아도 이 함수가 매달리지 않게 */
   });
   return { status: res.status, ok: res.ok, gone: res.status === 404 || res.status === 410 };
 }
@@ -299,6 +318,7 @@ Deno.serve(async (req: Request) => {
   // This remains a second authorization boundary even if legacy family_state
   // SELECT policies have accumulated permissive rules.
   const id = familyId || (callerId === "fff6a68c-2ee3-40d1-8ace-1c29d6e200a2" ? "family" : callerId);
+  if (!rateOk(id)) return json({ ok: false, reason: "rate-limited" }, 429, origin);
   const ownerAccess = callerId === "fff6a68c-2ee3-40d1-8ace-1c29d6e200a2" && id === "family";
   const role = ownerAccess ? "owner" : await readFamilyRole(auth, id, callerId);
   if (!role) return json({ ok: false, reason: "not-family-member" }, 403, origin);

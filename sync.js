@@ -1780,31 +1780,27 @@
   }
 
   /* ── 가족 연결 코드 (아빠·엄마 각자 아이디) ─────────────────
-     2026-12-02: 태블릿이 6자리 코드를 만들고, 엄마·아빠가 각자 자기 계정으로
-     parent.html 에 로그인해 그 코드를 넣으면 같은 가족 기록에 연결된다.
-     역할(mom/dad)은 family_members 에 저장되어 호출·목소리·알림을 구분한다. */
+     2026-12-02: 태블릿이 만든 코드를 엄마·아빠가 각자 자기 계정으로
+     parent.html 에 로그인해 넣으면 같은 가족 기록에 연결된다.
+     역할(mom/dad)은 family_members 에 저장되어 호출·목소리·알림을 구분한다.
+     2026-12-13 보안 강화: 코드는 서버 함수(byeol_create_invite)가 무작위 8자리로 만들고
+     15분 뒤 만료된다. 태블릿은 family_invites 에 직접 insert 하지 않는다(권한·정책으로 막혀 있다).
+     supabase/sql/2026-12-13-family-invite-hardening.sql 을 먼저 실행해야 새 코드가 만들어진다. */
   var famCode = { code: '', loading: false, members: [], err: '', at: 0 };
   var ROLE_LABEL = { mom: '👩 엄마', dad: '👨 아빠' };
-
-  function newSixDigit() {
-    var n = 0;
-    try { n = crypto.getRandomValues(new Uint32Array(1))[0]; } catch (e) { n = Math.floor(Math.random() * 900000); }
-    return String(100000 + (n % 900000));
-  }
+  /* 서버 만료(15분)보다 짧게 잡아, 화면에 보여 준 코드가 곧바로 만료되지 않게 한다 */
+  var FAM_CODE_REUSE_MS = 8 * 60 * 1000;
   function famRows(path) { return request('GET', path); }
 
-  function createFamCode(tries) {
+  function createFamCode() {
     var uid = (sessionUser() && sessionUser().id) || '';
     if (!uid) return Promise.resolve('');
-    var code = newSixDigit();
-    return request('POST', '/rest/v1/family_invites',
-      { code: code, family_id: getFamilyId(), created_by: uid },
-      { 'Prefer': 'return=minimal' })
-      .then(function () { return code; })
-      .catch(function (e) {
-        /* 같은 6자리가 이미 있으면 다른 번호로 다시 (409) */
-        if (httpStatus(e) === 409 && num(tries, 0) < 5) return createFamCode(num(tries, 0) + 1);
-        throw e;
+    return request('POST', '/rest/v1/rpc/byeol_create_invite', { p_family_id: getFamilyId() })
+      .then(function (res) {
+        var r = Array.isArray(res) ? res[0] : res;
+        var code = r && r.ok && /^[0-9]{6,8}$/.test(String(r.code)) ? String(r.code) : '';
+        if (!code) throw Object.assign(new Error('가족 연결 코드를 만들지 못했어요'), { status: 500, reason: String((r && r.reason) || 'no-code') });
+        return code;
       });
   }
 
@@ -1821,9 +1817,12 @@
     return request('GET', '/rest/v1/family_invites?family_id=eq.' + fid + '&select=code,created_at&order=created_at.desc&limit=1')
       .then(function (rows) {
         var row = rows && rows[0];
-        var code = row && /^[0-9]{6}$/.test(String(row.code)) ? String(row.code) : '';
-        if (code) { famCode.code = code; return null; }
-        return createFamCode(0).then(function (c) { famCode.code = c || ''; });
+        var code = row && /^[0-9]{6,8}$/.test(String(row.code)) ? String(row.code) : '';
+        /* 서버에서 15분 뒤 만료되므로, 8분 넘은 코드는 새로 만든다 */
+        var born = row && row.created_at ? Date.parse(row.created_at) : 0;
+        var fresh = born > 0 && (nowMs() - born) < FAM_CODE_REUSE_MS;
+        if (code && fresh) { famCode.code = code; return null; }
+        return createFamCode().then(function (c) { famCode.code = c || ''; });
       })
       .then(function () {
         return request('GET', '/rest/v1/family_members?family_id=eq.' + fid + '&select=role,display_name,created_at&order=created_at');
@@ -1852,14 +1851,14 @@
     var copy = document.getElementById('famCodeCopy');
     if (!val) return;
     var on = signedIn();
-    val.textContent = famCode.code ? famCode.code.split('').join(' ') : (on ? (famCode.loading ? '· · · · · ·' : '－ － － － － －') : '－ － － － － －');
+    val.textContent = famCode.code ? famCode.code.split('').join(' ') : (on ? (famCode.loading ? '· · · · · · · ·' : '－ － － － － － － －') : '－ － － － － － － －');
     val.setAttribute('data-on', famCode.code ? '1' : '0');
     if (copy) copy.disabled = !famCode.code;
     if (st) {
       st.textContent = !on
         ? '먼저 이 태블릿에서 로그인하면 코드가 만들어져요.'
         : (famCode.err || (famCode.code
-            ? '엄마·아빠 폰에서 parent.html 을 열고 이 코드를 넣어 주세요. 코드는 이 태블릿에만 보여요.'
+            ? '엄마·아빠 폰에서 parent.html 을 열고 이 코드를 넣어 주세요. 코드는 15분 동안만 쓸 수 있고 이 태블릿에만 보여요.'
             : '코드를 만드는 중…'));
     }
     if (list) {
@@ -1893,7 +1892,7 @@
   /* ── 가족 연결 끊기 (v0.9.30) ───────────────────────────
      이 태블릿(가족 기록의 주인)에 붙은 부모님 계정과 초대 코드를 지운다.
      · family_members: 이 family_id 의 구성원 행 삭제 (RLS: 주인 계정 + 'family' 만 허용)
-     · family_invites: 지금까지 만든 6자리 코드 삭제
+     · family_invites: 지금까지 만든 가족 연결 코드 삭제
      그 뒤 loadFamCode() 가 새 코드를 만들어 다시 연결할 수 있게 한다. */
   function disconnectFamily() {
     if (!signedIn()) return Promise.resolve(false);
@@ -1926,8 +1925,8 @@
     cardBuilt = true;
     host.innerHTML = [
       '<h3>🔑 가족 연결 코드</h3>',
-      '<p class="g-hint">엄마·아빠가 <b>각자 자기 아이디</b>로 부모님 폰에서 parent.html 을 열고 아래 6자리 코드를 넣으면 이 태블릿에 연결돼요. 연결하면 호출·목소리·알림이 <b>아빠/엄마로 자동 구분</b>되고, 유민이 요청 알림이 두 폰 모두에 와요.</p>',
-      '<div class="fam-code-box"><b id="famCodeVal" data-on="0">－ － － － － －</b><button class="btn soft" id="famCodeCopy" type="button">복사</button></div>',
+      '<p class="g-hint">엄마·아빠가 <b>각자 자기 아이디</b>로 부모님 폰에서 parent.html 을 열고 아래 8자리 코드를 넣으면 이 태블릿에 연결돼요. 코드는 15분 동안만 쓸 수 있어요. 연결하면 호출·목소리·알림이 <b>아빠/엄마로 자동 구분</b>되고, 유민이 요청 알림이 두 폰 모두에 와요.</p>',
+      '<div class="fam-code-box"><b id="famCodeVal" data-on="0">－ － － － － － － －</b><button class="btn soft" id="famCodeCopy" type="button">복사</button></div>',
       '<ul class="fam-members" id="famMemberList"></ul>',
       '<p class="g-hint" id="famCodeState">먼저 이 태블릿에서 로그인하면 코드가 만들어져요.</p>',
       /* 2026-12-06 · 연결된 부모님 폰을 끊고 새 코드로 다시 연결할 수 있게 */
@@ -2258,7 +2257,7 @@
     syncNow: syncNow,
     /* 부모님 폰 잠금화면 푸시: notifyParent('habit'|'coupon'|'promise'|'test', {title,body,url}) */
     notifyParent: notifyParent,
-    /* 가족 연결 코드(6자리) 다시 읽기/만들기 — 보호자 화면을 열 때 부른다 */
+    /* 가족 연결 코드(8자리, 15분 유효) 다시 읽기/만들기 — 보호자 화면을 열 때 부른다 */
     refreshFamilyCard: function () { return loadFamCode(); },
     /* 부모관리 v0.9.21: 외부 앱을 열기 직전 presence 즉시 올리기 */
     pushPresenceNow: pushPresenceNow,

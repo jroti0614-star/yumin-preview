@@ -1,11 +1,11 @@
 {
-  "versionCode": 67,
-  "versionName": "0.9.53",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.53-debug.apk",
-  "sha256": "6155e5b816e87b87e1b64f35d4e60066a1ddd10428ca9d1daf22d9976cd8d230",
-  "sizeBytes": 39983695,
-  "publishedAt": "2026-12-14T08:05:00+09:00",
-  "notes": "아이가 화면에 얼굴을 바짝 대도 눈 보호 경고가 뜨지 않던 문제를 고쳤습니다. 얼굴을 놓친 순간을 '뒤돌아선 것'으로 처리하던 판단을 바꿔, 최근에 얼굴을 본 적이 있고 화면 가운데를 얼굴이 크게 덮으면 가까운 것으로 보고 경고를 띄웁니다(얼굴을 못 찾았다는 것만으로 가깝다고 단정하지는 않습니다). 아주 가까워 20초 넘게 얼굴을 못 잡으면 덮개를 풀어 화면이 막히지 않게 했습니다. 부모님 폰의 눈 보호 '마지막 확인'이 학습 앱을 보는 동안 11분씩 멈춰 보이던 문제를 고쳤습니다. 앱이 뒤에 있어도 앱이 직접 상태를 올리고, 3분이 지난 거리는 '모름'으로 보내 '화면 꺼짐 · 약 36cm'처럼 오래된 거리가 지금 값으로 보이지 않습니다. 로드맵 13번 태블릿 저전력 알림: 부모님 폰에서 배터리가 기준(기본 20%, 5~50% 조절) 아래로 내려가면 충전하라고 한 번 알려 줍니다. · versionCode 67 / versionName 0.9.53 (웹 20261213-05)",
+  "versionCode": 68,
+  "versionName": "0.9.54",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.54-debug.apk",
+  "sha256": "c2ecbc424eff5632c2e62fb23451b523c27bd9000329156eae03f4f416ec4d3a",
+  "sizeBytes": 39984143,
+  "publishedAt": "2026-12-14T20:10:00+09:00",
+  "notes": "눈 보호가 첫 경고만 뜨고 두 번째부터 뜨지 않던 문제를 고쳤습니다. 얼굴을 놓친 채 20초가 지나 덮개를 한 번 풀 때 내부 기준 시각을 되돌리지 않아 그 뒤로는 경고가 영영 뜨지 않았는데, 이제 풀 때 기준을 되돌리고 8초 뒤부터 다시 근접을 봅니다(잠갔다 풀었다 깜빡이지 않게). 실내 조명·안경·그림자로 얼굴을 놓친 사진도 경고로 이어지게 근접 판단 점유 기준을 42%에서 32%로 낮췄습니다. 앱서랍에서 앱을 연 직후 새 앱이 올라오기 전에 임시 감시가 지워져 그 앱이 눈 보호를 못 받던 문제도 고쳐, 앱을 연 지 10초가 지난 뒤에 정리합니다. · versionCode 68 / versionName 0.9.54 (웹 20261213-05)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.53-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.54-debug.apk"
 }

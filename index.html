@@ -2310,7 +2310,7 @@ ot{flex-wrap:wrap;row-gap:5px}
   #guardianSheet .g-ios-card{max-width:min(720px,90vw)}
 }
 </style>
-<script src="sync.js?v=20261213-05"></script>
+<script src="sync.js?v=20261214-02"></script>
 <script src="i18n.js?v=20261213-04"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
@@ -9085,7 +9085,8 @@ var ART_ORDER = [
   function flashGuardianTarget(el) {
     if (!el) return;
     el.classList.add('g-jump-hit');
-    setTimeout(function () { el.classList.remove('g-jump-hit'); }, 1800);
+    /* 안내 토스트(2.4초)가 사라진 뒤에도 잠깐 더 남겨, 어느 줄인지 눈으로 따라갈 수 있게 한다 */
+    setTimeout(function () { el.classList.remove('g-jump-hit'); }, 3200);
   }
 
   /* 기기 설정의 접이식 섹션 중 하나만 펼친다 */
@@ -9098,19 +9099,49 @@ var ART_ORDER = [
     }
   }
 
+  /* 앱 연결 안내로 들어오는 길 — 'apps'는 launch와 같은 뜻으로 본다.
+     device는 예전 '기기 설정' 탭 이름인데 지금은 기기 설정이 core 한 장이라 같이 묶는다. */
+  var APP_JUMP_TABS = ['launch', 'apps', 'device'];
+
+  /* 점프에 실린 칸(key)의 이름 — '한글' 칸이면 '한글 칸'이라고 알려 준다 */
+  function jumpSlotTitle(key) {
+    if (!key) return '';
+    var slots = LAUNCH_SLOTS.concat([REWARD_SLOT]);
+    for (var i = 0; i < slots.length; i++) if (slots[i].key === key) return slots[i].title || '';
+    return '';
+  }
+
   function applyGuardianJump(jump) {
     if (!jump) return;
     /* 2026-12-06 · 앱 서랍은 없어졌다 — 어떤 길로 들어와도 기기 설정 한 장으로 보낸다 */
     setGuardianTab('core', true);
     var sheet = $('guardianSheet');
     if (sheet) sheet.scrollTop = 0;
-    if (jump.tab === 'launch' || jump.tab === 'apps') {
-      toast('앱 연결은 부모님 폰(parent.html) > 앱·계정에서 바꿔요');
+    /* 2026-12-14 · 앱 연결은 부모님 폰에서 한다 — 가족 연결 줄을 강조하고 안내를 띄운다.
+       기기 설정은 '한 줄 목록 + 팝업' 구조라 카드(#gSecFam)는 숨겨져 있다 → 목록 줄을 강조한다. */
+    if (APP_JUMP_TABS.indexOf(jump.tab) >= 0) {
+      var fam = $('gSecFam');
+      if (fam) {
+        var lit = null;
+        var rows = document.querySelectorAll('#gPanelCore .g-row');
+        for (var r = 0; r < rows.length; r++) {
+          if (rows[r].__giosCard === fam) { lit = rows[r]; break; }
+        }
+        flashGuardianTarget(lit || fam);
+        /* 강조한 줄이 안내 토스트에 가리지 않게 화면 가운데로 올린다 */
+        try { (lit || fam).scrollIntoView({ block: 'center' }); } catch (e) {}
+      }
+      var title = jumpSlotTitle(jump.key);
+      toast((title ? title + ' 칸 ' : '') + '앱 연결은 부모님 폰(parent.html) > 앱·계정에서 바꿔요');
     }
   }
 
   function jumpGuardian(tab, key) {
-    var jump = { tab: 'core' };
+    /* 2026-12-14 · 넘겨받은 tab·key를 버리지 않는다(B-1). 예전에는 'core'로 고정해
+       위 안내(toast)와 가족 연결 카드 강조가 늘 죽어 있었다. */
+    var t = tab || 'core';
+    if (APP_JUMP_TABS.indexOf(t) < 0) t = 'core';
+    var jump = { tab: t, key: key || null };
     if (!$('guardianSheet').hidden) { applyGuardianJump(jump); return; }
     enterGuardian('보호자 확인이 필요해요.', jump);
   }

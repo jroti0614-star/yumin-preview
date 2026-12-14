@@ -2123,8 +2123,10 @@
       '.fam-line b{color:#332f52;font-weight:700;text-align:right;}',
       '.fam-sep{height:1px;background:#ece8f7;margin:14px 0 10px;}',
       '.fam-code-box{display:flex;align-items:center;gap:10px;margin:8px 0 6px;}',
-      '.fam-code-box b{flex:1 1 auto;font-family:var(--display,inherit);font-size:27px;letter-spacing:3px;color:#3a3268;background:#f4f1ff;border:1.5px dashed #cfc4f5;border-radius:14px;padding:12px 10px;text-align:center;font-variant-numeric:tabular-nums;}',
-      '.fam-code-box b[data-on="0"]{color:#9a95b0;}',
+      /* 2026-12-14 · 390 폭에서 전각 대시 자리표시자가 두 줄로 깨지지 않게(B-3):
+         한 줄 고정 + 화면 폭에 따라 글자 크기·자간을 줄인다(태블릿은 지금 크기 그대로). */
+      '.fam-code-box b{flex:1 1 auto;min-width:0;font-family:var(--display,inherit);font-size:clamp(17px,4.6vw,27px);letter-spacing:clamp(1px,0.8vw,3px);white-space:nowrap;color:#3a3268;background:#f4f1ff;border:1.5px dashed #cfc4f5;border-radius:14px;padding:12px 10px;text-align:center;font-variant-numeric:tabular-nums;}',
+      '.fam-code-box b[data-on="0"]{color:#9a95b0;font-size:clamp(14px,3.9vw,25px);letter-spacing:clamp(0px,0.45vw,2px);}',
       '.fam-code-box .btn{flex:0 0 auto;}',
       '.fam-members{list-style:none;margin:2px 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:6px;}',
       '.fam-members .fam-member{display:flex;align-items:center;gap:5px;background:#eefaf3;border:1px solid #cfeedd;color:#1f7a52;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:700;}',

@@ -4741,7 +4741,10 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
         repT('parent.rep.weekNoData', null, '이번 주 기록이 아직 없어요. 태블릿을 켜 두면 채워져요.') + '</p>';
       return;
     }
-    var avgTotal = st.total / REP_WEEK, avgVideo = st.video / REP_WEEK;
+    /* 2026-12-14 · 하루 평균은 '기록이 있는 날 수'로 나눈다(B-2).
+       7로 고정하면 기록 2일짜리에 '하루 14분'처럼 실제보다 적게 보인다. */
+    var avgDays = Math.max(1, st.recordDays || 0);
+    var avgTotal = st.total / avgDays, avgVideo = st.video / avgDays;
     var learnPct = st.total > 0 ? Math.round(st.edu / st.total * 100) : 0;
     var rows = [
       { label: repT('parent.rep.benchScreen', null, '하루 화면 시간'), kind: 'sec',

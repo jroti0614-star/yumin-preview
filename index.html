@@ -837,6 +837,11 @@ h1,h2,h3,p{margin:0}
 .map-node.next{border-color:rgba(255,216,107,.95);animation:nodePulse 1.8s infinite}
 .map-node.next .mn-star{opacity:.6;color:#ffe27a}
 .map-node.hot{transform:translate(-50%,-50%) scale(1.2);border-color:#fff;box-shadow:0 0 24px rgba(255,255,255,.85)}
+/* 2026-12-14 · 지금 놓을 다음 칸이 아닌 곳에 별을 끌어오면 '놓을 수 없음'으로 보인다 */
+.map-node.nope{transform:translate(-50%,-50%) scale(.9);border-color:rgba(255,255,255,.16);opacity:.5}
+/* 2026-12-14 · 먼 칸·이미 채운 칸을 눌렀을 때 — 별을 쓰지 않고 다음 칸을 부드럽게 밝힌다 */
+.map-node.nudge{animation:nodeNudge .9s ease}
+@keyframes nodeNudge{0%,100%{box-shadow:0 0 0 0 rgba(255,216,107,0);transform:translate(-50%,-50%) scale(1)}30%{box-shadow:0 0 0 9px rgba(255,216,107,.55);border-color:#ffe9a8;transform:translate(-50%,-50%) scale(1.2)}62%{box-shadow:0 0 0 15px rgba(255,216,107,0);transform:translate(-50%,-50%) scale(1)}}
 .map-node.pop{animation:nodePop .4s ease}
   .star-flight{position:fixed;z-index:1000000;left:0;top:0;width:42px;height:42px;display:grid;place-items:center;pointer-events:none;font-size:34px;line-height:1;filter:drop-shadow(0 0 8px rgba(255,218,91,.95));will-change:left,top,transform,opacity}
   .star-flight::after{content:'✦';position:absolute;right:-7px;top:-7px;color:#fff4a8;font-size:15px;animation:starFlightTwinkle .38s ease-in-out infinite alternate}
@@ -845,7 +850,7 @@ h1,h2,h3,p{margin:0}
   @keyframes starFlightTwinkle{from{opacity:.35;transform:scale(.7) rotate(0)}to{opacity:1;transform:scale(1.25) rotate(35deg)}}
   @keyframes starLandPop{0%{transform:translate(-50%,-50%) scale(.55);filter:brightness(1.8)}65%{transform:translate(-50%,-50%) scale(1.35);filter:brightness(1.5)}100%{transform:translate(-50%,-50%) scale(1);filter:brightness(1)}}
   @keyframes starArrivePop{0%{transform:scale(1)}45%{transform:scale(1.24)}100%{transform:scale(1)}}
-  @media(prefers-reduced-motion:reduce){.star-flight,.map-node.star-land,#starPill.star-arrive{animation:none!important;transition:none!important}}
+  @media(prefers-reduced-motion:reduce){.star-flight,.map-node.star-land,#starPill.star-arrive{animation:none!important;transition:none!important}.map-node.nudge{animation:none!important;border-color:#ffe9a8;box-shadow:0 0 0 6px rgba(255,216,107,.4)}}
 @keyframes nodePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,216,107,.5)}50%{box-shadow:0 0 0 11px rgba(255,216,107,0)}}
 @keyframes nodePop{0%{transform:translate(-50%,-50%) scale(.55)}60%{transform:translate(-50%,-50%) scale(1.25)}100%{transform:translate(-50%,-50%) scale(1)}}
 .map-moon{position:absolute;right:5%;top:7%;font-size:22px;opacity:.9}
@@ -5542,7 +5547,9 @@ var ART_ORDER = [
     var flyer=document.createElement('div');
     flyer.className='star-flight'; flyer.setAttribute('aria-hidden','true'); flyer.textContent='⭐';
     flyer.style.left=x1+'px'; flyer.style.top=y1+'px'; document.body.appendChild(flyer);
-    var finish=function(){ if(flyer.parentNode) flyer.parentNode.removeChild(flyer); if(onDone) onDone(); };
+    /* onfinish·oncancel이 겹쳐도 끝맺음은 한 번만 — 별이 두 번 빠지는 길을 막는다 */
+    var settled=false;
+    var finish=function(){ if(settled) return; settled=true; if(flyer.parentNode) flyer.parentNode.removeChild(flyer); if(onDone) onDone(); };
     if(typeof flyer.animate==='function'){
       var anim=flyer.animate([
         {left:x1+'px',top:y1+'px',transform:'translate(-50%,-50%) scale(.55) rotate(-18deg)',opacity:0},
@@ -5650,8 +5657,11 @@ var ART_ORDER = [
     } catch (e) {}
     return true;
   }
+  var MAP_COMPLETE_LOCK = false;   /* 완주 보상 중복 지급 방어(2026-12-14) */
   function checkMapComplete() {
+    if (MAP_COMPLETE_LOCK) return false;
     if (state.placed < CONFIG.stickerGoal) return false;
+    MAP_COMPLETE_LOCK = true;
     /* 별 지도 14칸 완주 보상 — 고른 이번 주 소원 카드에 따라 갈린다.
        · '소원 쿠폰 1장 받기' 카드(또는 카드를 고르지 않음) → 소원 쿠폰 1장
        · 일반 소원 카드 → 소원 쿠폰은 쌓지 않고 그 소원이 바로 이뤄져 부모님께 전달된다 */
@@ -5663,11 +5673,15 @@ var ART_ORDER = [
       }
     } catch (e) {}
     var wishGranted = false;
-    if (outcome === 'wish' && wishNow && !weeklyWishIsTicket(wishNow)) wishGranted = grantWeeklyWish(wishNow);
-    if (!wishGranted) state.tickets += 1;
-    state.placed = 0;
-    saveState();
-    renderAll();
+    try {
+      if (outcome === 'wish' && wishNow && !weeklyWishIsTicket(wishNow)) wishGranted = grantWeeklyWish(wishNow);
+      if (!wishGranted) state.tickets += 1;
+      state.placed = 0;
+      saveState();
+      renderAll();
+    } finally {
+      MAP_COMPLETE_LOCK = false;     /* 지급이 끝나면 풀고, 지도는 이미 새 판(placed=0)이다 */
+    }
     setTimeout(function () {
       if (wishGranted) {
         showCelebrate('🎉', '이번 주 소원 달성!', '별 지도를 다 채워 "' + String(wishNow.title || '') + '" 소원을 부모님께 전했어요!', true);
@@ -7625,19 +7639,49 @@ var ART_ORDER = [
   }
 
   var MAP_STAR_FLIGHT = false;
+  /* ══ 2026-12-14 · 별 지도 먼 칸 오탭 방지 (web-build 20261214-01) ══════════════
+     불변조건(Pachat 별별 탐험대 seq 319~320):
+       1) '지금 놓을 다음 칸' 하나만 별 1개로 붙일 수 있다.
+       2) 먼 미래 칸·이미 채운 칸·잠금 중인 지도는 누르거나 끌어다 놓아도 별을
+          하나도 쓰지 않는다. 대신 다음 칸을 부드럽게 밝히고 짧게 안내한다.
+       3) '한 번에 붙이기'는 명시적 일괄 배치로 그대로 둔다.
+       4) 연타·중복 입력에는 비행 연출·커밋 양쪽에서 한 번만 처리한다. */
+  function mapNextNodeNo() {
+    return Math.min(CONFIG.stickerGoal, Math.max(1, state.placed + 1));
+  }
+  function nudgeNextNode(msg) {
+    var el = document.querySelector('#mapNodes .map-node[data-node="' + mapNextNodeNo() + '"]');
+    if (el) {
+      el.classList.remove('nudge');
+      void el.offsetWidth;          /* 같은 칸을 다시 눌러도 애니메이션이 다시 돈다 */
+      el.classList.add('nudge');
+      setTimeout(function () { el.classList.remove('nudge'); }, 950);
+    }
+    if (msg) toast(msg);
+    return false;
+  }
   function placeAt(nodeNo) {
     if (MAP_STAR_FLIGHT) return false;
     if (sleepGuard()) return false;
-    var idx=nodeNo-1;
-    if(idx<state.placed){toast('이미 붙인 별이에요!');return false;}
-    var need=idx-state.placed+1;
-    if(availableStars()<need){toast('별이 모자라요! 퀴즈로 별을 모아요 ⭐');speak('별이 모자라요. 퀴즈로 별을 모아 봐요!');return false;}
+    var goal = CONFIG.stickerGoal;
+    var idx = nodeNo - 1;
+    if (state.placed >= goal) { toast('별 지도를 다 채웠어요! 🎁'); return false; }
+    if (!(idx >= 0) || idx >= goal) return false;
+    /* ① 이미 채운 칸 — 별을 쓰지 않는다 */
+    if (idx < state.placed) return nudgeNextNode('이미 붙인 칸이에요! 다음은 ' + mapNextNodeNo() + '번이에요 ⭐');
+    /* ② 먼 미래 칸 — 별을 한꺼번에 쓰지 않는다 */
+    if (idx > state.placed) return nudgeNextNode(mapNextNodeNo() + '번 칸부터 차례로 붙여요! ⭐');
+    /* ③ 지금 놓을 다음 칸 하나 — 별 1개 */
+    if (availableStars() < 1) { toast('별이 모자라요! 퀴즈로 별을 모아요 ⭐'); speak('별이 모자라요. 퀴즈로 별을 모아 봐요!'); return false; }
     var target=document.querySelector('#mapNodes .map-node[data-node="'+nodeNo+'"]');
     var source=document.querySelector('#starTray .star-chip');
     var fromRect=source?source.getBoundingClientRect():null;
     var commit=function(){
-      state.placed=Math.min(CONFIG.stickerGoal,idx+1);
-      useStarsForPlace(need);
+      /* 연타·비동기 중복 입력 방어 — 그사이 상태가 바뀌었으면 아무것도 하지 않는다 */
+      if (state.placed !== idx) return;
+      if (availableStars() < 1) return;
+      state.placed=idx+1;
+      useStarsForPlace(1);
       bookEvent('board');
       saveState();
       renderAll();
@@ -7651,6 +7695,10 @@ var ART_ORDER = [
       flyStarBetween(fromRect,target,function(){MAP_STAR_FLIGHT=false;commit();});
     }else commit();
     return true;
+  }
+  /* 별을 끌어다 놓을 수 있는 칸인지 — 다음 칸 하나뿐 */
+  function mapDropAllowed(el) {
+    return !!el && Number(el.getAttribute('data-node')) === state.placed + 1 && availableStars() > 0;
   }
 
   $('starTray').addEventListener('pointerdown', function (e) {
@@ -7679,6 +7727,7 @@ var ART_ORDER = [
       if (state.placed >= CONFIG.stickerGoal) { toast('별 지도를 다 채웠어요! 🎁'); return; }
       toast('붙일 별이 없어요. 퀴즈로 별을 모아 보세요!'); return;
     }
+    /* 명시적 일괄 배치 — 이 버튼만 여러 칸을 한 번에 붙인다(회귀 금지) */
     state.placed += n;
     useStarsForPlace(n);                 /* 붙인 별은 영구 소모 · 선물 별도 함께 쓴다 */
     saveState();
@@ -7722,9 +7771,10 @@ var ART_ORDER = [
     moveGhost(e.clientX, e.clientY);
     var hot = DRAG.findHot ? DRAG.findHot(e.clientX, e.clientY) : null;
     if (hot !== DRAG.hot) {
-      if (DRAG.hot) DRAG.hot.classList.remove('hot');
+      if (DRAG.hot) { DRAG.hot.classList.remove('hot'); DRAG.hot.classList.remove('nope'); }
       DRAG.hot = hot;
-      if (hot) hot.classList.add('hot');
+      /* 다음 칸만 '놓을 수 있음'으로 밝히고, 먼 칸·이미 채운 칸은 '놓을 수 없음'으로 보인다 */
+      if (hot) hot.classList.add(mapDropAllowed(hot) ? 'hot' : 'nope');
     }
     try { e.preventDefault(); } catch (err) {}
   }
@@ -7744,7 +7794,7 @@ var ART_ORDER = [
     document.removeEventListener('pointercancel', dragUp);
     if (DRAG.ghost && DRAG.ghost.parentNode) DRAG.ghost.parentNode.removeChild(DRAG.ghost);
     DRAG.ghost = null;
-    if (DRAG.hot) { DRAG.hot.classList.remove('hot'); DRAG.hot = null; }
+    if (DRAG.hot) { DRAG.hot.classList.remove('hot'); DRAG.hot.classList.remove('nope'); DRAG.hot = null; }
     DRAG.on = false;
     document.body.classList.remove('dragging');
   }

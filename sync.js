@@ -457,40 +457,96 @@
   /* 앱(네이티브)이 먼저 새 열쇠를 받아 왔으면 그것을 먼저 쓴다.
      앱의 감시 서비스는 화면이 뒤에 있는 동안에도 하트비트를 보내려고 만료 직전에 열쇠를 새로 받는다.
      그때 웹이 예전 refresh_token 으로 또 받으면 두 갈래로 갈라져 한쪽 로그인이 끊길 수 있어,
-     웹은 새로 받기 전에 항상 앱이 받아 둔 열쇠를 먼저 확인한다. */
-  function adoptNativeTokens() {
+     웹은 새로 받기 전에 항상 앱이 받아 둔 열쇠를 먼저 확인한다.
+
+     2026-12-15 · 태블릿 로그인 풀림 수정:
+     태블릿이 밤새 잠들면 앱이 받아 둔 열쇠의 만료 시각도 이미 지나 있다. 예전에는 그때
+     false 로 돌아가며 새 refresh_token 까지 함께 버렸고, 웹은 앱이 이미 써 버린 옛
+     refresh_token 으로 갱신을 시도해 400(이미 쓴 토큰)을 받고 로그아웃됐다. 그래서
+       · 앱 열쇠가 지금 것보다 새롭기만 하면 refresh_token 은 만료 여부와 상관없이 이어받고,
+       · 그 access_token 이 아직 살아 있으면 그대로 쓰고('live'),
+       · 이미 만료됐으면 만료 시각을 실제(과거) 값으로 두어 곧바로 서버 갱신으로 넘긴다('stale').
+     돌려주는 값: 'live' | 'stale' | false */
+  function adoptTokenSet(t) {
+    if (!t || !t.access_token || !cfg.session) return false;
+    var theirs = num(t.expires_at, 0);
+    if (theirs <= num(cfg.session.expires_at, 0) + 5000) return false;   /* 지금 것보다 새롭지 않다 */
+    cfg.session = {
+      /* 만료된 access_token 을 살아 있는 것처럼 부풀리지 않는다 — 만료 시각은 넘겨받은 값 그대로 */
+      access_token: String(t.access_token),
+      refresh_token: String(t.refresh_token || cfg.session.refresh_token || ''),
+      expires_at: theirs,
+      user: cfg.session.user || null
+    };
+    cfg.expired = false;   /* 이어받을 열쇠가 있으니 '만료' 표시를 지운다 */
+    saveCfg();
+    return theirs > nowMs() + 30000 ? 'live' : 'stale';
+  }
+
+  /* 앱이 받아 둔 열쇠(문자열 또는 객체). 없거나 앱이 아니면 null */
+  function nativeTokenSet() {
     try {
-      if (typeof window === 'undefined') return false;
+      if (typeof window === 'undefined') return null;
       var bridge = window.YuminLauncherBridge;
-      if (!bridge || typeof bridge.familyWatchTokens !== 'function') return false;
+      if (!bridge || typeof bridge.familyWatchTokens !== 'function') return null;
       var raw = bridge.familyWatchTokens();
       var t = typeof raw === 'string' ? JSON.parse(raw || 'null') : raw;
-      if (!t || !t.access_token || !cfg.session) return false;
-      var theirs = num(t.expires_at, 0);
-      if (theirs <= nowMs() + 30000) return false;                 /* 앱 열쇠도 이미 만료됐다 */
-      if (theirs <= num(cfg.session.expires_at, 0) + 5000) return false;   /* 지금 것보다 새롭지 않다 */
-      var prevUser = cfg.session.user;
-      setSession({
-        access_token: t.access_token,
-        refresh_token: t.refresh_token || cfg.session.refresh_token,
-        expires_in: Math.max(60, Math.round((theirs - nowMs()) / 1000)),
-        user: prevUser
+      return t && t.access_token ? t : null;
+    } catch (e) { return null; }
+  }
+
+  /* 앱이 받아 둔 열쇠가 지금 것보다 새로우면 채택한다.
+     true  = 아직 살아 있는 열쇠를 그대로 쓴다(네트워크 갱신 불필요)
+     false = 채택할 것이 없거나, 앱 열쇠가 이미 만료됐다.
+             만료된 경우에도 새 refresh_token 은 adoptTokenSet 이 이미 세션에 넣어 두었다. */
+  function adoptNativeTokens() {
+    return adoptTokenSet(nativeTokenSet()) === 'live';
+  }
+
+  /* 웹이 새 열쇠를 받았으니 앱(감시 서비스)에도 알린다 — 두 곳이 같은 열쇠를 쓰게.
+     index.html 이 이 신호를 받아 setFamilyWatch 로 최신 열쇠를 넘긴다.
+     (앱이 옛 refresh_token 을 들고 있다가 갱신에 실패하는 일을 막는다) */
+  function announceTokens() {
+    try {
+      if (typeof document === 'undefined' || !document.dispatchEvent) return;
+      var Ev = (typeof window !== 'undefined' && window.CustomEvent)
+        || (typeof CustomEvent !== 'undefined' ? CustomEvent : null);
+      if (!Ev) return;
+      document.dispatchEvent(new Ev('byeol:session-tokens'));
+    } catch (e) { /* 알리지 못해도 로그인은 계속 */ }
+  }
+
+  function refreshOnce(rt) {
+    var prevUser = cfg.session ? cfg.session.user : null;
+    return request('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: rt })
+      .then(function (tok) {
+        if (!tok || !tok.access_token) throw new Error('세션을 이어 가지 못했어요');
+        setSession(tok);
+        /* 응답에 사용자 정보가 없어도 보던 계정을 잃지 않게 (가족 행 id 가 비면 동기화가 멈춘다) */
+        if (cfg.session && !cfg.session.user && prevUser) { cfg.session.user = prevUser; saveCfg(); }
+        announceTokens();
+        return tok;
       });
-      if (cfg.session && prevUser) cfg.session.user = prevUser;
-      saveCfg();
-      return true;
-    } catch (e) { return false; }
   }
 
   function refreshSession() {
     if (adoptNativeTokens()) return Promise.resolve(cfg.session);
     if (!cfg.session || !cfg.session.refresh_token) return Promise.reject(new Error('세션이 없어요'));
-    return request('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: cfg.session.refresh_token })
-      .then(function (tok) {
-        if (!tok || !tok.access_token) throw new Error('세션을 이어 가지 못했어요');
-        setSession(tok);
-        return tok;
-      });
+    var used = cfg.session.refresh_token;
+    return refreshOnce(used).catch(function (e) {
+      /* 서버가 '이미 쓴 토큰'이라며 거절했다 — 앱이 그사이 더 새 refresh_token 을 받아 두었을 수 있다.
+         그 열쇠로 딱 한 번만 다시 시도하고, 그것도 안 될 때만 로그아웃한다. */
+      if (!tokenRejected(e)) throw e;
+      if (!cfg.session) throw e;
+      var t = nativeTokenSet();
+      var alt = t && t.refresh_token ? String(t.refresh_token) : '';
+      if (!alt || alt === used) throw e;
+      if (num(t.expires_at, 0) <= num(cfg.session && cfg.session.expires_at, 0)) throw e;
+      cfg.session.refresh_token = alt;
+      cfg.expired = false;
+      saveCfg();
+      return refreshOnce(alt);
+    });
   }
 
   /* 세션에 사용자 id 가 아직 없으면(SNS 로그인 직후) 서버에서 한 번 받아 온다.
@@ -2297,16 +2353,9 @@
     adoptTokens: function (tok) {
       var t = tok;
       try { if (typeof t === 'string') t = JSON.parse(t); } catch (e) { t = null; }
-      if (!t || !t.access_token || !cfg.session) return false;
-      var mine = num(cfg.session.expires_at, 0), theirs = num(t.expires_at, 0);
-      if (theirs <= mine + 5000) return false;
-      setSession({
-        access_token: t.access_token,
-        refresh_token: t.refresh_token || cfg.session.refresh_token,
-        expires_in: Math.max(60, Math.round((theirs - nowMs()) / 1000)),
-        user: cfg.session.user
-      });
-      return true;
+      /* 앱 열쇠가 이미 만료됐어도 새 refresh_token 은 세션에 넣어 둔다(adoptTokenSet).
+         그때는 아직 쓸 수 있는 열쇠가 아니므로 false — 다음 동기화가 서버에서 갱신한다. */
+      return adoptTokenSet(t) === 'live';
     },
     locked: locked,
     remoteLocked: remoteLocked,

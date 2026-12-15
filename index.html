@@ -2312,7 +2312,7 @@ ot{flex-wrap:wrap;row-gap:5px}
   #guardianSheet .g-ios-card{max-width:min(720px,90vw)}
 }
 </style>
-<script src="sync.js?v=20261214-02"></script>
+<script src="sync.js?v=20261215-02"></script>
 <script src="i18n.js?v=20261213-04"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
@@ -11824,6 +11824,12 @@ var ART_ORDER = [
      그래서 앱(네이티브)의 작은 감시 서비스가 같은 설정을 직접 확인하도록
      서버 주소·공개 열쇠·가족 행 id·로그인 열쇠를 넘겨 둔다(service_role 키는 절대 넣지 않는다). */
   var FAM_WATCH_LAST = '';
+  /* 2026-12-15 · 웹이 새 열쇠를 받으면(sync.js 의 byeol:session-tokens 신호) 앱 감시 서비스에도
+     바로 넘긴다. 웹만 새 열쇠를 들고 있으면 앱이 옛 refresh_token 으로 갱신을 시도해 실패하고,
+     그사이 태블릿이 밤새 잠들면 웹도 옛 토큰으로 갱신하다 로그아웃되던 문제를 줄인다.
+     pushFamilyWatch 는 같은 내용이면 보내지 않으므로 신호가 겹쳐도 한 번만 간다. */
+  function onSessionTokens() { try { pushFamilyWatch(); } catch (e) {} }
+  if (typeof document !== 'undefined') document.addEventListener('byeol:session-tokens', onSessionTokens);
   function hasBridge(name) {
     var b = window.YuminLauncherBridge;
     return !!(b && typeof b[name] === 'function');

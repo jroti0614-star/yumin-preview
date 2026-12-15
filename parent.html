@@ -1498,10 +1498,19 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
         <span class="sa-badge" id="eyeBadge">켜짐</span>
       </summary>
       <div class="sa-body">
-      <p class="hint" data-i18n-html="parent.hint.eye">태블릿 전면 카메라로 <b>1분에 한 번</b> 얼굴이 얼마나 크게 보이는지만 살펴보고, <b>30cm 안쪽</b>으로 너무 가까워지면 도래가 나와 <b>“너무 가까워요! 한 걸음 뒤로 물러나 볼까요?”</b> 하고 알려 줘요. 사진은 <b>저장하거나 보내지 않고</b> 바로 지워요.</p>
+      <p class="hint" data-i18n-html="parent.hint.eye">태블릿 전면 카메라로 얼마나 가까이 붙었는지만 살펴보고(사진은 저장하지 않아요), <b>고른 거리보다 가까워지면</b> 도래가 나와 <b>“너무 가까워요! 한 걸음 뒤로 물러나 볼까요?”</b> 하고 알려 줘요. 사진은 <b>저장하거나 보내지 않고</b> 바로 지워요.</p>
       <div class="row">
         <div class="label">눈 보호 켜기<small>기본 켜짐 · 화면이 꺼져 있거나 취침 시간에는 쉬어요</small></div>
         <button class="toggle" id="eyeToggle" type="button" aria-pressed="true" aria-label="눈 보호"><i></i></button>
+      </div>
+      <!-- v0.9.55 · 거리 감도 3단계 — 아이 얼굴 크기에 맞춰 기준을 바꿔 잡을 수 있다 -->
+      <div class="row stack">
+        <div class="label"><span data-i18n="parent.eye.nearLabel">거리 기준</span><small data-i18n="parent.eye.nearHint">가까울수록 얼굴을 더 가까이 대야 경고해요</small></div>
+        <div class="chiprow" id="eyeNearChips" role="group" aria-label="눈 보호 거리 기준">
+          <button class="chipbtn" type="button" data-eyenear="25" data-i18n="parent.eye.near25">가까이 25cm</button>
+          <button class="chipbtn" type="button" data-eyenear="30" data-i18n="parent.eye.near30">보통 30cm</button>
+          <button class="chipbtn" type="button" data-eyenear="35" data-i18n="parent.eye.near35">멀리 35cm</button>
+        </div>
       </div>
       <div class="eye-state"><span class="eye-chip" id="eyeStateChip" data-tone="off">상태 확인 불가</span><span class="eye-when" id="eyeStateWhen"></span></div>
       <p class="badge-line" id="eyeLine">태블릿 상태 확인 중…</p>
@@ -3001,7 +3010,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       remoteCommand: null, voiceClip: null, voices: { mom: null, dad: null },
       promises: [], weeklyWish: null, slots: null, syncedAt: 0, pushSubs: [],
       maxVolumePct: 0, blockInstall: false, hiddenApps: [], batteryAlertThresholdPct: 20,
-      eyeProtection: true, tabletBgTheme: 'mint'
+      eyeProtection: true, eyeNearCm: 30, tabletBgTheme: 'mint'
     };
     if (!s || typeof s !== 'object') return d;
     d.ytMinutes = clamp(num(s.ytMinutes, 20), 5, 180);
@@ -3046,6 +3055,11 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     d.blockInstall = !!s.blockInstall;
     /* v0.9.24: 👀 눈 보호(화면 거리 경고) — 기본 켜짐, false 일 때만 끔 */
     d.eyeProtection = s.eyeProtection !== false;
+    /* v0.9.55: 눈 보호 거리 기준 — 25(가까이)·30(보통)·35(멀리)만 받고 그 밖은 30 */
+    d.eyeNearCm = (function () {
+      var v = Math.round(num(s.eyeNearCm, 30));
+      return (v === 25 || v === 35) ? v : 30;
+    })();
     /* 2026-12-06: 태블릿 배경색 — 목록 안의 값만 받는다 (기본 mint) */
     d.tabletBgTheme = BG_THEME_OK[s.tabletBgTheme] ? s.tabletBgTheme : d.tabletBgTheme;
     d.hiddenApps = (function () {
@@ -3679,6 +3693,11 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       if (qt) qt.classList.toggle('qt-on', !!settings.remoteLock);
     }
     setToggle($('eyeToggle'), settings.eyeProtection !== false);
+    /* v0.9.55 · 눈 보호 거리 기준 — 고른 단계만 진하게 */
+    var eyeNearChips = document.querySelectorAll('#eyeNearChips [data-eyenear]');
+    for (var en = 0; en < eyeNearChips.length; en++) {
+      eyeNearChips[en].classList.toggle('on', Number(eyeNearChips[en].getAttribute('data-eyenear')) === (settings.eyeNearCm || 30));
+    }
     renderEyeLine();
     $('ytMinutesVal').textContent = settings.ytMinutes + '분';
     $('rewardNeedVal').textContent = settings.rewardNeed + '회';
@@ -6352,6 +6371,17 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     var next = settings.eyeProtection === false;
     push({ eyeProtection: next }, next ? '눈 보호를 켰어요' : '눈 보호를 껐어요');
   });
+  /* v0.9.55 · 눈 보호 거리 기준 3단계 — 가까이 25cm · 보통 30cm · 멀리 35cm */
+  var eyeNearBtns = document.querySelectorAll('#eyeNearChips [data-eyenear]');
+  for (var eb = 0; eb < eyeNearBtns.length; eb++) {
+    eyeNearBtns[eb].addEventListener('click', function () {
+      if (!settings) return;
+      var v = Number(this.getAttribute('data-eyenear')) || 30;
+      if ((settings.eyeNearCm || 30) === v) return;
+      var label = v === 25 ? '가까이' : (v === 35 ? '멀리' : '보통');
+      push({ eyeNearCm: v }, label + ' ' + v + 'cm로 저장했어요');
+    });
+  }
   $('remoteToggle').addEventListener('click', function () {
     if (!settings) return;
     push({ remoteLock: !settings.remoteLock }, tabletOffline()

@@ -12178,7 +12178,9 @@ var ART_ORDER = [
     var payload = {
       on: eyeWanted(),
       lockOn: !!c.on, lockStart: c.start, lockEnd: c.end,
-      remoteLock: !!(fam && fam.remoteLock)
+      remoteLock: !!(fam && fam.remoteLock),
+      /* v0.9.55 · 눈 보호 거리 기준(cm) — 부모님 앱에서 고른 25(가까이)·30(보통)·35(멀리) */
+      eyeNearCm: (fam && (fam.eyeNearCm === 25 || fam.eyeNearCm === 35)) ? fam.eyeNearCm : 30
     };
     var key = JSON.stringify(payload);
     if (!force && key === EYE.last) return null;

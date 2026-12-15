@@ -36,6 +36,8 @@
     remoteLock: false,      /* 부모가 지금 잠금 */
     /* v0.9.24: 👀 눈 보호(화면 거리 경고) — 기본 켜짐 */
     eyeProtection: true,
+    /* v0.9.55: 눈 보호 거리 기준(cm) — 25(가까이)·30(보통)·35(멀리) */
+    eyeNearCm: 30,
     /* 2026-12-06: 태블릿 배경색 — 보호자 설정·부모님 폰에서 고른 파스텔 테마 */
     tabletBgTheme: 'mint',
     screenOffAt: 0,         /* 부모가 보낸 '화면 끄기' 시각(epoch ms) — 2분 안의 새 값만 1회 처리 */
@@ -598,6 +600,9 @@
       out.lockEnd = /^\d\d:\d\d$/.test(s.lockEnd) ? s.lockEnd : out.lockEnd;
       out.remoteLock = !!s.remoteLock;
       out.eyeProtection = s.eyeProtection !== false;   /* v0.9.24 기본 켜짐 */
+      /* v0.9.55: 눈 보호 거리 기준 — 25(가까이)·30(보통)·35(멀리)만 받고 그 밖은 30 */
+      var enCm = Math.round(num(s.eyeNearCm, DEFAULTS.eyeNearCm));
+      out.eyeNearCm = (enCm === 25 || enCm === 35) ? enCm : DEFAULTS.eyeNearCm;
       /* 2026-12-06: 태블릿 배경색은 목록 안의 값만 받는다 */
       out.tabletBgTheme = BG_THEME_OK[s.tabletBgTheme] ? s.tabletBgTheme : out.tabletBgTheme;
       out.screenOffAt = Math.max(0, Math.round(num(s.screenOffAt, 0)));

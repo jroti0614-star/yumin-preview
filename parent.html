@@ -847,6 +847,39 @@ body.pm-open{overflow:hidden;}
 .promise-guide-title .ico3d{width:1.2em;height:1.2em;vertical-align:-.22em}
 h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
 .hint .ico3d,.ios-sub .ico3d,.state .ico3d,.ptitle .ico3d,.psub .ico3d,.claim-row .ico3d{width:1.1em;height:1.1em;vertical-align:-.18em}
+
+/* ── 2026-12-15 · 웹 안정화 (web-build 20261215-01) ───────────────────
+   ① 저장하지 못한 보호자 설정 초안 배너·결과 공지
+   ② 잠금 시작=끝 무효 상태 안내
+   ③ 숨기기 전 연결 칸 확인 시트
+   ⑥ 사용 리포트 오래된 표본 배지 */
+.draft-banner{margin:8px 0 0;padding:12px 14px;border:1px solid #f2d6a8;border-radius:16px;
+  background:linear-gradient(180deg,#fffaf0,#fff6e6);}
+.draft-banner b{display:block;font-size:13.5px;font-weight:800;color:#7a5514;letter-spacing:-.01em;}
+.draft-banner p{margin:4px 0 0;font-size:12px;line-height:1.5;color:#8a6a2c;word-break:keep-all;}
+.draft-banner .btns{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap;}
+.draft-banner .btns .btn{flex:1 1 auto;min-width:120px;}
+.draft-banner .state{margin:6px 0 0;min-height:0;font-size:11.5px;}
+.draft-banner[hidden]{display:none;}
+.settings-notice{margin:8px 0 0;padding:10px 12px;border-radius:14px;background:#fff5e9;
+  border:1px solid #f2ddc0;color:#8a5f1f;font-size:12px;line-height:1.5;font-weight:600;word-break:keep-all;}
+.settings-notice[hidden]{display:none;}
+.lock-same-hint{margin:6px 0 0;padding:9px 11px;border-radius:12px;background:#fff5e9;
+  border:1px solid #f2ddc0;font-size:12px;line-height:1.5;color:#8a5f1f;font-weight:600;}
+.lock-same-hint[hidden]{display:none;}
+.confirm-sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:16px;}
+.confirm-sheet[hidden]{display:none;}
+.confirm-sheet .cs-bg{position:absolute;inset:0;background:rgba(24,20,50,.42);}
+.confirm-sheet .cs-card{position:relative;width:100%;max-width:520px;background:#fff;border-radius:20px;
+  padding:18px 18px 14px;box-shadow:0 18px 50px rgba(24,20,50,.24);}
+.confirm-sheet .cs-card b{display:block;font-size:15.5px;font-weight:800;color:#2a2542;letter-spacing:-.01em;}
+.confirm-sheet .cs-card p{margin:6px 0 0;font-size:12.5px;line-height:1.55;color:#6d6885;word-break:keep-all;}
+.confirm-sheet .cs-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;}
+@media (min-width:640px){.confirm-sheet{align-items:center;}}
+.rep-stale{display:inline-flex;align-items:center;gap:5px;margin:0 0 8px;padding:6px 10px;
+  border-radius:99px;background:#fff4e8;border:1px solid #f3d9b8;color:#8a5b1c;
+  font-size:11.5px;font-weight:800;}
+.rep-stale[hidden]{display:none;}
 </style>
 <script src="i18n.js?v=20261213-04"></script>
 <script id="byeol-icons-3d">
@@ -1156,6 +1189,18 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     <div class="sum"><b id="sumCoupon">–</b><span data-i18n="parent.sumCoupon">소원 쿠폰</span></div>
   </div>
   <p class="sync-line" id="syncLine">부모님 계정으로 로그인하면 아이 기록이 여기로 이어져요.</p>
+  <!-- 2026-12-15 · 저장하지 못한 설정 변경은 임시 초안으로 남겨 두고 다시 저장/버리기를 고른다 -->
+  <section class="draft-banner" id="settingsDraftCard" role="alert" aria-live="polite" hidden>
+    <b id="settingsDraftTitle">저장하지 못한 변경이 있어요</b>
+    <p id="settingsDraftSub"></p>
+    <div class="btns">
+      <button class="btn primary" id="settingsDraftRetry" type="button">다시 저장</button>
+      <button class="btn" id="settingsDraftDiscard" type="button">변경 버리기</button>
+    </div>
+    <p class="state" id="settingsDraftState"></p>
+  </section>
+  <!-- 충돌·버리기 같은 결과는 10초 폴링이 지우지 않는 줄로 남긴다 -->
+  <p class="settings-notice" id="settingsNotice" role="status" hidden></p>
   <!-- 태블릿 상태(부모앱에서만 보는 기기 상태) — 모든 탭 공통이라 탭 바 바로 위에 둔다 -->
   <section class="card device-card" id="deviceStatusCard" aria-label="태블릿 상태" hidden>
     <div class="dsc-head">
@@ -1354,6 +1399,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
         <div class="label" data-i18n="parent.time.lockEnd">제한 끝</div>
         <input id="lockEnd" type="time" style="width:132px;" value="07:00">
       </div>
+      <!-- 2026-12-15 · 시작=끝이면 태블릿이 잠그지 않는다 — 화면 설정과 실제 동작을 맞춘다 -->
+      <p class="lock-same-hint" id="lockSameHint" role="status" hidden>같은 시각이면 시간 제한이 적용되지 않아요</p>
       <p class="hint" style="margin:6px 0 0;"><b>화면 끄기</b>와 <b>지금 바로 잠금</b>은 위쪽 <b>지금 바로 제어</b>에서 한 번에 할 수 있어요. 둘은 달라요 — 화면 끄기는 학습을 막지 않고 화면만 끄고, 잠금은 학습·앱 실행을 막아요.</p>
       <p class="state" id="timeState"></p>
       </div>
@@ -1794,6 +1841,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
 
   <!-- ══════════ 5. 사용 리포트 ══════════ -->
   <section class="panel" id="panelReport" hidden>
+    <!-- 2026-12-15 · 표본이 태블릿 수집 주기(약 10분)보다 오래됐으면 숫자는 그대로 두고 배지만 붙인다 -->
+    <p class="rep-stale" id="repStaleBadge" role="status" hidden></p>
     <!-- 2026-12-05 · 리포트 보강 (web-build 20261205-45) — 이번 주 한눈에 · 앱별 시간 · 또래 기준 -->
     <details class="card sec-acc" id="repWeekCard" data-sheet-close="close" open>
       <summary>
@@ -1944,6 +1993,19 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
 </div>
 
 <div id="pToast" role="status" aria-live="polite"></div>
+
+<!-- 2026-12-15 · 앱 숨기기 전에 연결된 런처 칸을 알리고 취소/계속을 고른다 (자동 연결 해제 없음) -->
+<div class="confirm-sheet" id="slotHideConfirm" role="dialog" aria-modal="true" aria-labelledby="slotHideTitle" hidden>
+  <div class="cs-bg" data-shc-cancel aria-hidden="true"></div>
+  <div class="cs-card">
+    <b id="slotHideTitle">이 앱은 런처 칸에 연결되어 있어요</b>
+    <p id="slotHideText"></p>
+    <div class="cs-btns">
+      <button class="btn" id="slotHideCancel" type="button">취소</button>
+      <button class="btn primary" id="slotHideGo" type="button">숨기기 계속</button>
+    </div>
+  </div>
+</div>
 
 <!-- 2026-12-04 · 세부 설정 팝업(바텀시트) — 목록에서 고른 카드 본문이 이리로 옮겨 온다 -->
 <div class="ios-modal" id="iosModal" role="dialog" aria-modal="true" aria-labelledby="iosSheetTitle" hidden>
@@ -2443,6 +2505,211 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       if (pendingSettingsAt > 0) localStorage.setItem(PENDING_SETTINGS_KEY, JSON.stringify({ at: pendingSettingsAt }));
       else localStorage.removeItem(PENDING_SETTINGS_KEY);
     } catch (e) {}
+  }
+  /* ══ 2026-12-15 · 보호자 설정 저장 실패 복구 (Pachat seq 333·335·337 합의) ═══
+     push() 는 서버 응답 전에 settings 를 next 로 바꾸므로, 저장이 실패하면 화면·메모리
+     값이 서버와 갈라진 채 남는다. 실패한 변경 필드만 가족 계정별 임시 초안(localStorage)에
+     보관하고 '다시 저장'·'변경 버리기' 배너를 준다.
+     · 다시 저장은 최신 서버 설정을 읽어 실패한 필드만 병합해 보낸다 — 전체 설정을 옛 값으로
+       되쏘아 다른 보호자의 변경을 덮지 않는다.
+     · 같은 필드를 서버가 이미 다른 값으로 바꿨어다면 자동 덮어쓰기 대신 충돌을 알리고
+       그 필드는 보내지 않는다.
+     · 저장 성공·로그아웃·가족 계정 전환에서 초안을 지운다.
+     한계: 서버 측 원자 병합·버전 비교(CAS)가 없어 GET–PATCH 사이 경합은 남는다. */
+  var SETTINGS_DRAFT_KEY = 'byeol-settings-draft-v1';
+  var settingsDraft = null;     /* { famId, at, reason, fields: { key: { base, want } } } */
+  var SETTING_LABELS = {
+    lockOn: '시간 제한', lockStart: '제한 시작 시각', lockEnd: '제한 끝 시각',
+    remoteLock: '태블릿 화면 잠금', ytMinutes: '유튜브 시간', ytDailySessions: '유튜브 하루 횟수',
+    rewardNeed: '보상 조건', dailyCap: '하루 별 상한', bonusMinutes: '오늘만 연장', bonusDate: '오늘만 연장',
+    screenOffAt: '화면 끄기', eyeProtection: '눈 보호', tabletBgTheme: '태블릿 배경',
+    maxVolumePct: '소리 크기', blockInstall: '설치 차단', hiddenApps: '앱 숨기기',
+    slots: '앱 칸 연결', voices: '목소리', voiceClip: '목소리 한마디', promises: '약속 쿠폰',
+    weeklyWish: '이번 주 소원 후보', pushSubs: '알림 구독',
+    batteryAlertThresholdPct: '배터리 알림 기준'
+  };
+  function draftFieldLabel(k) { return SETTING_LABELS[k] || k; }
+  function stableJson(v) {
+    if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+    if (Object.prototype.toString.call(v) === '[object Array]') return '[' + v.map(stableJson).join(',') + ']';
+    var ks = Object.keys(v).sort(), out = [];
+    for (var i = 0; i < ks.length; i++) out.push(JSON.stringify(ks[i]) + ':' + stableJson(v[ks[i]]));
+    return '{' + out.join(',') + '}';
+  }
+  function cloneJson(v) { try { return v === undefined ? null : JSON.parse(JSON.stringify(v)); } catch (e) { return v; } }
+  function famDraftKey() { return getFamilyId() || 'anon'; }
+  function readDraftStore() {
+    try { var o = JSON.parse(localStorage.getItem(SETTINGS_DRAFT_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+  }
+  function writeDraftStore(store) { try { localStorage.setItem(SETTINGS_DRAFT_KEY, JSON.stringify(store)); } catch (e) {} }
+  function loadSettingsDraft() {
+    var d = readDraftStore()[famDraftKey()];
+    settingsDraft = (d && typeof d === 'object' && d.fields && typeof d.fields === 'object') ? d : null;
+    renderSettingsDraft();
+  }
+  function saveSettingsDraft(d) {
+    settingsDraft = d;
+    var store = readDraftStore();
+    if (d) store[famDraftKey()] = d; else delete store[famDraftKey()];
+    writeDraftStore(store);
+    renderSettingsDraft();
+  }
+  function clearSettingsDraft() { saveSettingsDraft(null); setDraftBusy(false, ''); }
+  /* 로그아웃·가족 계정 전환 — 다른 계정 앞으로 남은 초안까지 지운다 */
+  function clearAllSettingsDrafts() {
+    try { localStorage.removeItem(SETTINGS_DRAFT_KEY); } catch (e) {}
+    settingsDraft = null;
+    renderSettingsDraft();
+  }
+  function setDraftBusy(on, msg) {
+    var a = $('settingsDraftRetry'), b = $('settingsDraftDiscard'), s = $('settingsDraftState');
+    if (a) a.disabled = !!on;
+    if (b) b.disabled = !!on;
+    if (s && msg !== undefined) { s.textContent = msg || ''; s.className = 'state' + (msg ? '' : ''); }
+  }
+  /* 충돌·버리기 결과는 10초 폴링이 지우지 않는 별도 줄에 남긴다 */
+  function settingsNotice(msg) {
+    var el = $('settingsNotice');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+  function draftKeys() { return settingsDraft ? Object.keys(settingsDraft.fields || {}) : []; }
+  function renderSettingsDraft() {
+    var card = $('settingsDraftCard');
+    if (!card) return;
+    var keys = draftKeys();
+    if (!keys.length) { card.hidden = true; return; }
+    card.hidden = false;
+    if ($('settingsDraftTitle')) $('settingsDraftTitle').textContent = '저장하지 못한 변경: ' + keys.map(draftFieldLabel).join(', ');
+    var why = settingsDraft.reason === 'auth'
+      ? '로그인이 만료되어 서버에 보내지 못했어요. 다시 로그인한 뒤 저장해 주세요.'
+      : settingsDraft.reason === 'server'
+        ? '서버가 저장을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.'
+        : '인터넷이 끊겨 서버에 보내지 못했어요. 연결을 확인한 뒤 다시 저장해 주세요.';
+    if ($('settingsDraftSub')) {
+      $('settingsDraftSub').textContent = why + ' 화면에 보이는 값은 아직 태블릿에 적용되지 않았어요.' +
+        (settingsDraft.at ? ' (' + timeLabel(settingsDraft.at) + ' 시도)' : '');
+    }
+  }
+  /* push() 실패 — 실패한 필드만 초안에 모은다 (같은 필드를 다시 바꿨으면 최신 값으로) */
+  function rememberSettingsDraftFailure(famId, base, patch, err) {
+    var fam = famId || famDraftKey();
+    var d = (settingsDraft && settingsDraft.famId === fam) ? settingsDraft : { famId: fam, fields: {} };
+    if (!d.fields || typeof d.fields !== 'object') d.fields = {};
+    for (var k in patch) {
+      if (!Object.prototype.hasOwnProperty.call(patch, k)) continue;
+      if (!d.fields[k]) d.fields[k] = { base: cloneJson(base[k]), want: cloneJson(patch[k]) };
+      else d.fields[k].want = cloneJson(patch[k]);
+    }
+    d.at = Date.now();
+    d.reason = (err && (err.status === 401 || err.expired)) ? 'auth' : ((err && err.status) ? 'server' : 'offline');
+    settingsDraft = d;
+    var store = readDraftStore();
+    store[fam] = d;
+    writeDraftStore(store);
+    renderSettingsDraft();
+    setDraftBusy(false, '');
+  }
+  /* 같은 필드가 서버에서 이미 바뀌었는지 — 저장 당시 기준값(base)과 지금 서버값을 견준다 */
+  function normField(k, v) {
+    var o = {};
+    o[k] = v;
+    try { return normalize(o)[k]; } catch (e) { return v; }
+  }
+  function retrySettingsDraft() {
+    if (!settingsDraft) return Promise.resolve(false);
+    var d = settingsDraft;
+    var fam = d.famId || famDraftKey();
+    var keys = Object.keys(d.fields || {});
+    if (!keys.length) { clearSettingsDraft(); return Promise.resolve(false); }
+    setDraftBusy(true, '최신 설정을 확인하는 중…');
+    var savedAt = Date.now();
+    var merged = null, conflicts = [];
+    return ensureToken()
+      .then(ensureIdentity)
+      .then(function () {
+        return req('GET', '/rest/v1/family_state?id=eq.' + encodeURIComponent(fam) + '&select=settings');
+      })
+      .then(function (rows) {
+        var row = rows && rows[0];
+        var server = normalize((row && row.settings) || {});
+        var send = {};
+        keys.forEach(function (k) {
+          var baseV = normField(k, d.fields[k].base);
+          var curV = normField(k, server[k]);
+          if (stableJson(curV) === stableJson(baseV)) send[k] = d.fields[k].want;
+          else conflicts.push(k);   /* 다른 보호자가 먼저 바꿈 — 자동 덮어쓰기 없음 */
+        });
+        merged = normalize(Object.assign({}, server, send));
+        merged.syncedAt = Date.now();
+        return { send: send, server: server };
+      })
+      .then(function (st) {
+        if (!Object.keys(st.send).length) return null;   /* 보낼 필드가 없다 — 충돌만 */
+        return req('PATCH', '/rest/v1/family_state?id=eq.' + encodeURIComponent(fam),
+          { settings: merged, settings_updated_at: savedAt },
+          { 'Prefer': 'return=representation' })
+          .then(function (rows) {
+            if (rows && rows.length === 0) {
+              return req('POST', '/rest/v1/family_state',
+                { id: fam, book: book || {}, settings: merged, settings_updated_at: savedAt },
+                { 'Prefer': 'return=minimal' });
+            }
+          });
+      })
+      .then(function () {
+        settings = merged;
+        pendingSettingsAt = savedAt;
+        savePendingSettings();
+        clearSettingsDraft();
+        try { render(); } catch (e) {}
+        try { renderSettingsApply(); } catch (e) {}
+        var done = '저장했어요 · 태블릿이 10초 안에 받아 가요';
+        if (conflicts.length) {
+          var names = conflicts.map(draftFieldLabel).join(', ');
+          state(done, 'ok');
+          settingsNotice(names + ' 항목은 다른 보호자가 먼저 바꿔서 덮어쓰지 않았어요. 화면에는 지금 서버 값을 보여 드려요.');
+          toast('다른 보호자가 먼저 바꾼 항목은 덮어쓰지 않았어요: ' + names);
+        } else {
+          state(done, 'ok');
+          settingsNotice('');
+          toast('저장하지 못했던 변경을 다시 저장했어요');
+        }
+        setDraftBusy(false, '');
+        return true;
+      })
+      .catch(function (e) {
+        if (e && (e.status === 401 || e.expired)) {
+          settingsDraft.reason = 'auth';
+          renderSettingsDraft();
+          setDraftBusy(false, '로그인이 만료됐어요. 다시 로그인한 뒤 저장해 주세요.');
+        } else {
+          settingsDraft.reason = (e && e.status) ? 'server' : 'offline';
+          renderSettingsDraft();
+          setDraftBusy(false, '아직 저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+        }
+        return false;
+      });
+  }
+  function discardSettingsDraft() {
+    if (!settingsDraft) return;
+    /* 버릴 때는 화면도 실패 전 값(초안의 base)으로 되돌린다 —
+       폴링 조회가 이미 진행 중이면 pull 이 건너뛰어 화면만 틀어진 채 남기 때문이다. */
+    var fields = settingsDraft.fields || {};
+    if (settings) {
+      var back = {};
+      for (var k in fields) {
+        if (Object.prototype.hasOwnProperty.call(fields, k)) back[k] = cloneJson(fields[k].base);
+      }
+      settings = normalize(Object.assign({}, settings, back));
+    }
+    clearSettingsDraft();
+    try { render(); } catch (e) {}
+    state('저장하지 않은 변경을 버렸어요. 태블릿에 저장된 값으로 돌아가요.', 'ok');
+    settingsNotice('저장하지 않은 변경을 버리고 태블릿에 저장된 값으로 돌아갔어요.');
+    toast('저장하지 않은 변경을 버렸어요');
+    pull(true).then(function () { settingsNotice('저장하지 않은 변경을 버리고 태블릿에 저장된 값으로 돌아갔어요.'); });
   }
   var busy = false;
   /* 내 가족 연결 — family_members 에 저장된 {familyId, role, displayName}. 아빠·엄마는 각자 자기 계정으로 연결한다. */
@@ -3418,6 +3685,10 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     $('dailyCapVal').textContent = settings.dailyCap ? settings.dailyCap + '개' : '제한 없음';
     if (document.activeElement !== $('lockStart')) $('lockStart').value = settings.lockStart;
     if (document.activeElement !== $('lockEnd')) $('lockEnd').value = settings.lockEnd;
+    /* 2026-12-15 · 태블릿은 잠금 시작=끝이면 잠그지 않는다(index.html sleepWindow) —
+       설정 화면에서도 같은 시각이면 제한이 적용되지 않음을 알린다. */
+    var lockSame = !!(settings.lockOn && settings.lockStart === settings.lockEnd);
+    if ($('lockSameHint')) $('lockSameHint').hidden = !lockSame;
     var chips = document.querySelectorAll('#ytMaxChips [data-ytmax]');
     for (var i = 0; i < chips.length; i++) {
       chips[i].classList.toggle('on', Number(chips[i].getAttribute('data-ytmax')) === settings.ytDailySessions);
@@ -3442,9 +3713,10 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     if ($('recSend')) $('recSend').disabled = !hasClip || !!rec.active;
 
     /* ── 아코디언 헤더 상태 배지 (접힌 목록에서도 현재 설정이 보이게) ── */
-    setAccBadge('sleepBadge', settings.remoteLock ? '태블릿 화면 잠금'
-      : (settings.lockOn ? (settings.lockStart + '~' + settings.lockEnd) : '꺼짐'),
-      settings.remoteLock ? 'warn' : (settings.lockOn ? 'on' : 'off'));
+    setAccBadge('sleepBadge', lockSame ? '시간 제한 적용 안 됨'
+      : (settings.remoteLock ? '태블릿 화면 잠금'
+      : (settings.lockOn ? (settings.lockStart + '~' + settings.lockEnd) : '꺼짐')),
+      (lockSame || settings.remoteLock) ? 'warn' : (settings.lockOn ? 'on' : 'off'));
     setAccBadge('ytBadge', settings.ytMinutes + '분' +
       (settings.ytDailySessions ? ' · 하루 ' + settings.ytDailySessions + '회' : ' · 무제한'));
     setAccBadge('mapBadge', '별 ' + num(book && book.placed, 0) + '/14' +
@@ -4451,6 +4723,61 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
 
   function toggleHiddenApp(pkg, hide) {
     if (!settings) return;
+    /* 2026-12-15 · 숨기기 전에 런처 칸에 연결되어 있으면 먼저 알린다 (Pachat seq 357~359)
+       · book.device.isDeviceOwner === true 로 확인된 경우에만 (비소유자·미확인은 경고 없음)
+       · 런처 칸 설정(slots)의 패키지가 대상 패키지와 정확히 같을 때만
+       · 연결을 자동으로 풀지 않고, 숨김을 막지도 않는다
+       · 보이기 동작에는 띄우지 않는다 */
+    if (hide) {
+      var titles = linkedSlotTitles(pkg);
+      if (titles.length && deviceOwnerConfirmed()) {
+        var label = '';
+        var apps = tabletApps();
+        for (var i = 0; i < apps.length; i++) {
+          if (apps[i] && String(apps[i].pkg) === String(pkg)) { label = apps[i].label || ''; break; }
+        }
+        askHideApp(pkg, label, titles);
+        return;
+      }
+    }
+    applyHiddenApp(pkg, hide);
+  }
+  /* 이 앱이 연결된 런처 칸 이름 — 패키지가 정확히 같을 때만 */
+  function linkedSlotTitles(pkg) {
+    var slots = (settings && settings.slots) || {};
+    var out = [];
+    SLOTS.forEach(function (slot) {
+      var cur = slots[slot.key];
+      if (cur && cur.pkg && String(cur.pkg) === String(pkg)) out.push(slot.title);
+    });
+    return out;
+  }
+  function deviceOwnerConfirmed() {
+    var dev = (book && book.device && typeof book.device === 'object') ? book.device : null;
+    return !!(dev && dev.isDeviceOwner === true);
+  }
+  var pendingHidePkg = '';
+  function askHideApp(pkg, label, titles) {
+    var card = $('slotHideConfirm');
+    if (!card) { applyHiddenApp(pkg, true); return; }
+    pendingHidePkg = pkg;
+    var who = titles.join('·') + ' 칸';
+    if ($('slotHideTitle')) $('slotHideTitle').textContent = '이 앱은 런처 ' + who + '에 연결되어 있어요';
+    if ($('slotHideText')) {
+      $('slotHideText').textContent = (label ? label + ' — ' : '') +
+        '지금 숨기면 이 앱은 실제로 숨겨져 열리지 않을 수 있는데, 런처 ' + who + '의 연결은 그대로 남아요. ' +
+        '연결은 자동으로 풀지 않아요. 숨기기를 계속할까요?';
+    }
+    card.hidden = false;
+    if ($('slotHideCancel')) $('slotHideCancel').focus();
+  }
+  function closeHideConfirm() {
+    var card = $('slotHideConfirm');
+    if (card) card.hidden = true;
+    pendingHidePkg = '';
+  }
+  function applyHiddenApp(pkg, hide) {
+    if (!settings) return;
     var list = (settings.hiddenApps || []).slice();
     var i = list.indexOf(pkg);
     if (hide && i < 0) list.push(pkg);
@@ -4980,9 +5307,34 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       stEl.className = 'state';
     }
   }
+  /* ── 사용 리포트 표본 최신성 (2026-12-15 · Pachat seq 341) ─────
+     태블릿은 사용량 표본을 약 10분마다 만든다. 그보다 오래된 표본(30분 기준)에는
+     '오래된 기록' 배지를 붙이고 기존 숫자는 그대로 유지한다 — 지금 사용량으로
+     오해하지 않게 하되, 이 화면의 새로고침이 새 측정을 만들지는 않는다.
+     기록 없음·사용 정보 권한 꺼짐은 각각의 기존 안내 문구가 맡고,
+     서버 조회가 실패하면 pull 이 book 을 지우지 않으므로 마지막 표본과 시각이 남는다. */
+  var USAGE_STALE_MS = 30 * 60 * 1000;
+  function renderUsageFreshness(u) {
+    var el = $('repStaleBadge');
+    if (!el) return;
+    var genAt = (u && typeof u.generatedAt === 'number') ? u.generatedAt : 0;
+    var hasAccess = !!(u && u.hasUsageAccess);
+    if (!u || !genAt || !hasAccess) { el.hidden = true; el.textContent = ''; return; }
+    var age = Date.now() - genAt;
+    if (age <= USAGE_STALE_MS) { el.hidden = true; el.textContent = ''; return; }
+    var mins = Math.max(1, Math.round(age / 60000));
+    el.hidden = false;
+    el.textContent = '오래된 기록 · 마지막 표본 ' + (age > 12 * 60 * 60 * 1000 ? ymdShort(ymdOfTs(genAt)) + ' ' : '') +
+      timeLabel(genAt) + ' (' + mins + '분 전)';
+    el.title = '태블릿이 꺼져 있거나 사용량을 보내지 못했어요. 위 숫자는 마지막으로 받은 표본이에요.';
+  }
+
   function renderReport() {
     var u = (book && book.usage && typeof book.usage === 'object') ? book.usage : null;
     var stateEl = $('repState');
+    /* 2026-12-15 · 표본이 태블릿 수집 주기(약 10분)보다 오래됐으면 숫자는 지우지 않고 배지만 붙인다
+       기록 없음·권한 꺼진 경우는 아래 state 문구가 따로 안내하고, 조회 실패 때는 이전 book 을 그대로 둔다. */
+    renderUsageFreshness(u);
     var days = (u && Object.prototype.toString.call(u.days) === '[object Array]') ? u.days.slice() : [];
     var months = (u && Object.prototype.toString.call(u.months) === '[object Array]') ? u.months.slice() : [];
     days.sort(function (a, b) { return String(b.d).localeCompare(String(a.d)); });
@@ -5151,6 +5503,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
         book = row.book || {};
         settings = normalize(row.settings || {});
         serverSettingsT = Number(row.settings_updated_at) || 0;   /* #20 · 마지막으로 저장된 설정 시각 */
+        /* 가족 연결이 확인된 뒤에는 그 계정 앞으로 남은 저장 실패 초안을 다시 읽는다 */
+        try { loadSettingsDraft(); } catch (e) {}
         cfg.lastSync = Date.now();
         save();
         render();
@@ -5176,7 +5530,12 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
 
   function push(patch, okMsg) {
     if (!settings) return Promise.resolve(false);
-    var next = normalize(Object.assign({}, settings, patch || {}));
+    patch = patch || {};
+    /* 실패했을 때 되살릴 원래 값과 어느 가족 계정의 변경인지를 먼저 적어 둔다 */
+    var pushFamId = famDraftKey();
+    var pushBase = {};
+    for (var bk in patch) if (Object.prototype.hasOwnProperty.call(patch, bk)) pushBase[bk] = cloneJson(settings[bk]);
+    var next = normalize(Object.assign({}, settings, patch));
     next.syncedAt = Date.now();
     settings = next;
     /* #20: 저장 시각을 한 번만 재서 PATCH·POST에 같은 값을 쓴다 — 적용 확인 비교 기준 */
@@ -5220,11 +5579,22 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
         pendingSettingsAt = savedAt;
         savePendingSettings();
         try { renderSettingsApply(); } catch (e) {}
+        /* 저장 성공 — 이번에 저장한 필드의 초안만 지우고, 실패한 다른 필드는 배너로 남긴다 */
+        if (settingsDraft) {
+          var savedKeys = Object.keys(patch);
+          for (var si = 0; si < savedKeys.length; si++) {
+            if (settingsDraft.fields) delete settingsDraft.fields[savedKeys[si]];
+          }
+          if (!draftKeys().length) clearSettingsDraft(); else saveSettingsDraft(settingsDraft);
+        }
         state(okMsg || '저장했어요 · 태블릿이 10초 안에 받아 가요', 'ok');
+        settingsNotice('');
         if (okMsg) toast(okMsg);
         return true;
       })
       .catch(function (e) {
+        /* 실패한 필드만 초안으로 남겨 '다시 저장'·'변경 버리기'를 고를 수 있게 한다 */
+        rememberSettingsDraftFailure(pushFamId, pushBase, patch, e);
         if (e && (e.status === 401 || e.expired)) expireSession('로그인이 만료됐어요. 다시 로그인한 뒤 바꿔 주세요.');
         else state('저장하지 못했어요. 다시 눌러 주세요.', 'err');
         return false;
@@ -5399,6 +5769,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
 
   $('logoutBtn').addEventListener('click', function () {
     setSession(null);
+    /* 가족 계정을 떠나므로 저장 실패 초안도 함께 지운다 */
+    try { clearAllSettingsDrafts(); } catch (e) {}
     settings = null; book = null; member = null;
     try { resetChildGate(); } catch (e) {}
     draft.sender = '엄마';
@@ -5410,6 +5782,22 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     lgBusy(false);
     setTab('call');
     toast('로그아웃했어요');
+  });
+  /* 저장 실패 초안 · 숨기기 전 연결 칸 확인 (2026-12-15) */
+  if ($('settingsDraftRetry')) $('settingsDraftRetry').addEventListener('click', function () { retrySettingsDraft(); });
+  if ($('settingsDraftDiscard')) $('settingsDraftDiscard').addEventListener('click', function () { discardSettingsDraft(); });
+  if ($('slotHideCancel')) $('slotHideCancel').addEventListener('click', function () { closeHideConfirm(); });
+  if ($('slotHideGo')) $('slotHideGo').addEventListener('click', function () {
+    var pkg = pendingHidePkg;
+    closeHideConfirm();
+    if (pkg) applyHiddenApp(pkg, true);
+  });
+  var shcBg = document.querySelector('#slotHideConfirm [data-shc-cancel]');
+  if (shcBg) shcBg.addEventListener('click', function () { closeHideConfirm(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var card = $('slotHideConfirm');
+    if (card && !card.hidden) closeHideConfirm();
   });
   $('refreshBtn').addEventListener('click', function () {
     var btn = this;
@@ -5543,6 +5931,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
           return;
         }
         member = { familyId: String(r.familyId), role: r.role === 'mom' ? 'mom' : 'dad', displayName: String(r.displayName || '') };
+        /* 다른 가족으로 연결되면 이전 계정 앞으로 남은 초안은 지운다 */
+        try { clearAllSettingsDrafts(); } catch (e) {}
         applyRoleToDraft();
         renderRole();
         joinState('');
@@ -6684,6 +7074,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   initLockUI();
   reloadLock();
   renderLockSettings();
+  try { loadSettingsDraft(); } catch (e) {}
   checkBio().then(function (ok) { bioAvailable = ok; renderLockSettings(); });
   renderLogin();
   setTab(curTab);

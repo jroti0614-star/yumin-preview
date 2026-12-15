@@ -78,6 +78,95 @@
   var rendering = false;
   var booted = false;
 
+  /* ══ 2026-12-15 · 생활 미션 이어 하기 (Pachat seq 327·328·329 합의) ══════════
+     진행 중이던 미션은 메모리에만 있어 앱을 다시 열면 사라진다. 미션 ID·시작/끝 시각만
+     기기에 임시 저장해 두고, 같은 날·같은 아이·지금도 있는 미션일 때만
+     '계속하기 / 처음부터'를 고르게 한다. 완료 요청이 실제로 저장된 뒤에만 지운다.
+     (오프라인·재시도에서 진행을 잃거나 별이 두 번 들어가지 않게) */
+  var RUN_KEY = 'byeol-life-run-v1';
+  var REDO_SEEN_KEY = 'byeol-life-redo-v1';   /* '다시 하기' 안내를 이미 지나간 미션 */
+  function lsGet(key) { try { return JSON.parse(window.localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+  function lsSet(key, v) {
+    try { if (v == null) window.localStorage.removeItem(key); else window.localStorage.setItem(key, JSON.stringify(v)); } catch (e) {}
+  }
+  function bkmP2(n) { return n < 10 ? '0' + n : '' + n; }
+  function localDate(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + bkmP2(d.getMonth() + 1) + '-' + bkmP2(d.getDate());
+  }
+  function todayKey() { try { return br() ? String(br().today() || '') : ''; } catch (e) { return ''; } }
+  function childKey() { try { return (br() && br().name) ? String(br().name() || '') : ''; } catch (e) { return ''; } }
+  function saveRunSnapshot() {
+    if (!run) { lsSet(RUN_KEY, null); return; }
+    lsSet(RUN_KEY, {
+      id: run.id, total: num(run.total, 0), startAt: num(run.startAt, 0), endAt: num(run.endAt, 0),
+      finished: !!run.finished, date: todayKey(), child: childKey(), savedAt: Date.now()
+    });
+  }
+  /* 되살릴 수 있는 진행 상태인지 — 아니면 버린다 */
+  function savedRun() {
+    var s = lsGet(RUN_KEY);
+    if (!s || typeof s !== 'object') return null;
+    var drop = function () { lsSet(RUN_KEY, null); return null; };
+    var m = LIFE_BY_ID[s.id];
+    if (!m) return drop();                                   /* 없어진 미션 */
+    var today = todayKey();
+    if (!today || s.date !== today) return drop();           /* 날짜가 바뀜 */
+    if (String(s.child || '') !== childKey()) return drop(); /* 다른 아이 프로필 */
+    var now = Date.now();
+    var startAt = num(s.startAt, 0), endAt = num(s.endAt, 0);
+    if (!startAt || !endAt) return drop();
+    if (startAt > now + 5 * 60 * 1000) return drop();        /* 기기 시계가 뒤로 감 */
+    if (now - startAt > 24 * 60 * 60 * 1000) return drop();  /* 너무 오래된 상태 */
+    if (num(s.total, 0) !== m.seconds) return drop();        /* 미션 정의가 바뀜 */
+    if (pendingHabit(s.id)) return drop();                   /* 이미 확인 대기 — 완료 확정 전 */
+    return { id: s.id, total: m.seconds, startAt: startAt, endAt: endAt, finished: !!s.finished || endAt <= now };
+  }
+  function resumeLife() {
+    var s = savedRun();
+    if (!s) { renderLife(true); return; }
+    noteRedoSeen(s.id);
+    run = { id: s.id, total: s.total, startAt: s.startAt, endAt: s.endAt, finished: s.finished };
+    if (runTimer) window.clearInterval(runTimer);
+    runTimer = window.setInterval(tickLife, 250);
+    renderLife(true);
+    try { if (br()) br().speak('하던 미션을 이어서 해 볼까요?'); } catch (e) {}
+  }
+  function startLifeFresh(id) {
+    lsSet(RUN_KEY, null);
+    startLife(id);
+  }
+  /* 보호자가 '다시 하기'로 돌려보낸 결과 — 가장 최근 것만, 같은 날·새 시작 전까지만 보여 준다 */
+  function redoSeenMap() {
+    var o = lsGet(REDO_SEEN_KEY);
+    return (o && typeof o === 'object') ? o : {};
+  }
+  function redoHint(id) {
+    if (run && run.id === id) return null;                   /* 이미 새 시도 중 */
+    if (pendingHabit(id)) return null;                       /* 새 확인 대기 요청이 우선 */
+    var b = book();
+    var list = (b && Array.isArray(b.habitReqs)) ? b.habitReqs : [];
+    var hit = null;
+    for (var i = list.length - 1; i >= 0; i--) {
+      var r = list[i];
+      if (!r || r.habit !== id || r.state !== 'redo') continue;
+      hit = r; break;
+    }
+    if (!hit) return null;
+    var at = num(hit.at, 0);
+    if (!at || localDate(at) !== todayKey()) return null;    /* 날짜가 바뀌면 정리 */
+    var seen = redoSeenMap();
+    if (seen[id] && Number(seen[id]) >= Number(hit.decidedAt || hit.handledAt || at)) return null;
+    return hit;
+  }
+  function noteRedoSeen(id) {
+    var r = redoHint(id);
+    if (!r) return;
+    var seen = redoSeenMap();
+    seen[id] = Number(r.decidedAt || r.handledAt || r.at) || Date.now();
+    lsSet(REDO_SEEN_KEY, seen);
+  }
+
   function br() { return window.ByeolBookBridge || null; }
   function book() { var b = br(); return b ? b.get() : null; }
   function esc(s) {
@@ -397,7 +486,12 @@
     var box = document.getElementById('bkLife');
     if (!box) return;
     var b = book(); rollPeriods();
-    var sig = [run ? 'run:' + run.id + ':' + (run.finished ? 1 : 0) + ':' + (runReady() ? 1 : 0) : 'idle', JSON.stringify(b.life.counts), b.life.stars,
+    var saved = run ? null : savedRun();
+    var redoSig = LIFE.map(function (m) { return m.id + ':' + (redoHint(m.id) ? 1 : 0); }).join(',');
+    var sig = [run ? 'run:' + run.id + ':' + (run.finished ? 1 : 0) + ':' + (runReady() ? 1 : 0) : 'idle',
+      saved ? 'saved:' + saved.id + ':' + saved.endAt + ':' + (saved.finished ? 1 : 0) : '',
+      redoSig,
+      JSON.stringify(b.life.counts), b.life.stars,
       (Array.isArray(b.habitReqs) ? b.habitReqs.map(function (r) { return r && (r.id + ':' + r.state); }).join(',') : '')].join('|');
     if (!force && box.dataset.sig === sig) return;
     box.dataset.sig = sig;
@@ -425,14 +519,31 @@
         + '</div>';
       return;
     }
+    /* 앱을 다시 열었는데 하던 미션이 남아 있으면 이어할지 묻는다 (2026-12-15) */
+    if (saved) {
+      var sm = LIFE_BY_ID[saved.id] || LIFE[0];
+      var leftNote = saved.finished
+        ? '시간은 다 됐어요. 이어서 [다 했어요]를 누를 수 있어요.'
+        : '남은 시간 ' + fmtLeft(Math.max(0, saved.endAt - Date.now())) + ' · 처음부터 다시 해도 돼요.';
+      box.innerHTML = head
+        + '<div class="bk-run bk-resume" data-resume="' + sm.id + '">'
+        + '<div class="bk-run-top"><span class="bk-run-emoji" aria-hidden="true">' + ico3d(sm.icon3d, sm.emoji) + '</span>'
+        + '<div class="bk-run-copy"><b>하던 ' + esc(sm.name) + ' 미션이 있었어요</b><small>' + leftNote + '</small></div></div>'
+        + '<div class="bk-run-btns"><button class="btn primary" type="button" data-life-resume="' + sm.id + '">계속하기</button>'
+        + '<button class="btn" type="button" data-life-fresh="' + sm.id + '">처음부터</button></div>'
+        + '</div>';
+      return;
+    }
     box.innerHTML = head + '<div class="bk-lifegrid">' + LIFE.map(function (m) {
       var n = Math.max(0, num(b.life.counts[m.id], 0));
+      var pending = !!pendingHabit(m.id);
       return '<div class="bk-life-card">'
         + '<span class="bk-life-emoji" aria-hidden="true">' + ico3d(m.icon3d, m.emoji) + '</span>'
         + '<b>' + esc(m.name) + '</b>'
         + '<small>' + Math.round(m.seconds / 60 * 10) / 10 + '분' + (n ? ' · 오늘 ' + n + '번' : '')
-        + (pendingHabit(m.id) ? ' · 확인 대기' : '') + '</small>'
-        + '<button type="button" class="bk-life-start" data-life-start="' + m.id + '">' + (pendingHabit(m.id) ? '확인 대기' : '시작') + '</button>'
+        + (pending ? ' · 확인 대기' : '') + '</small>'
+        + (!pending && redoHint(m.id) ? '<p style="margin:2px 0 6px;font-size:11.5px;line-height:1.45;font-weight:700;color:#a8641c;">부모님이 다시 해 보자고 했어요</p>' : '')
+        + '<button type="button" class="bk-life-start" data-life-start="' + m.id + '">' + (pending ? '확인 대기' : '시작') + '</button>'
         + '</div>';
     }).join('') + '</div>';
   }
@@ -470,6 +581,7 @@
     if (doneBtn && doneBtn.disabled && runReady()) renderLife(true);
     if (leftMs() <= 0 && !run.finished) {
       run.finished = true;
+      saveRunSnapshot();
       try { if (br()) br().speak('우와! 시간이 다 됐어요! 다 했으면 다 했어요를 눌러요!'); } catch (e) {}
       renderLife(true);
       try { if (br()) br().burst(); } catch (e) {}
@@ -480,7 +592,9 @@
     var m = LIFE_BY_ID[id];
     if (!m) return;
     var now = Date.now();
+    noteRedoSeen(id);
     run = { id: id, total: m.seconds, startAt: now, endAt: now + m.seconds * 1000, finished: false };
+    saveRunSnapshot();
     if (runTimer) window.clearInterval(runTimer);
     runTimer = window.setInterval(tickLife, 250);
     renderLife(true);
@@ -489,9 +603,11 @@
     var el = document.querySelector('.bk-run');
     if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
-  function stopLife() {
+  /* keepSnapshot: 완료 요청이 기기에 저장되지 못했으면 진행 상태를 남겨 둔다 */
+  function stopLife(keepSnapshot) {
     if (runTimer) { window.clearInterval(runTimer); runTimer = 0; }
     run = null;
+    if (!keepSnapshot) lsSet(RUN_KEY, null);
     renderLife(true);
   }
   /* ── 생활 미션 확인 요청 (v0.9.21) ───────────────────
@@ -541,9 +657,12 @@
       while (b.habitReqs.length > 12) b.habitReqs.shift();
     }
     b.t = Date.now();
-    stopLife();
+    /* 완료 요청이 기기에 저장된 뒤에만 이어 하기 상태를 지운다 — 저장 전에 앱이 꺼지면
+       진행을 잃지 않게, 실패하면 스냅샷을 남긴다. */
+    var reqSaved = true;
+    try { br().save(); } catch (e) { reqSaved = false; }
+    stopLife(!reqSaved);
     renderLife(true);
-    try { br().save(); } catch (e) {}
     try {
       br().celebrate('📨', '부모님께 확인 요청!', m.name + ' 완료를 부모님께 보냈어요. 오늘 미션 ' + lifeTodayDone(b) + ' / ' + LIFE.length + ' — 모두 하면 별 1개를 받아요!');
       br().speak('부모님께 확인을 부탁했어요! 오늘 미션을 다 하면 별을 받아요.');
@@ -905,6 +1024,8 @@
       if (t.hasAttribute('data-life-start')) startLife(t.getAttribute('data-life-start'));
       else if (t.hasAttribute('data-life-done')) requestHabit();
       else if (t.hasAttribute('data-life-stop')) stopLife();
+      else if (t.hasAttribute('data-life-resume')) resumeLife();
+      else if (t.hasAttribute('data-life-fresh')) startLifeFresh(t.getAttribute('data-life-fresh'));
     });
   }
 

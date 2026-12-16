@@ -1,11 +1,11 @@
 {
-  "versionCode": 69,
-  "versionName": "0.9.55",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.55-debug.apk",
-  "sha256": "189032c1cada24836e177bf589d1cf7eed602eaa6d299d4f802ab4d6bfdd4e3a",
-  "sizeBytes": 40001311,
-  "publishedAt": "2026-12-15T21:12:00+09:00",
-  "notes": "최대 볼륨 제한이 다른 앱을 보는 동안에도 지켜집니다. 예전에는 런처 화면이 뒤로 밀리면(아이가 소중한글·유튜브 키즈를 보는 동안) 볼륨 감시가 멈춰 부모님이 정한 소리 크기를 넘겨도 그대로였는데, 이제 가족 감시 서비스가 백그라운드에서 1.2초마다 확인해 상한을 넘지 않게 되돌립니다. 부모님 폰에서 상한을 바꾸면 화면으로 돌아오지 않아도 바로 적용됩니다. 눈 보호 창이 떠 있는 동안 아래 영상·소리가 멈추고, 아이가 뒤로 물러나 창이 닫히면 멈췄던 영상이 다시 재생됩니다. 눈 보호 거리 기준을 부모님 앱에서 3단계(가까이 25cm · 보통 30cm · 멀리 35cm)로 고를 수 있습니다. 42개월 아이 얼굴 크기에 맞춰 얼굴 폭 기준을 11.5cm에서 10.2cm로 바꿔, 실제 26~28cm에 있어도 31~34cm로 계산돼 경고가 늦게 뜨던 문제를 고쳤고, 센서가 없을 때의 보조 기준도 같은 비율로 낮췄습니다(0.42→0.37 / 0.32→0.28). · versionCode 69 / versionName 0.9.55 (웹 20261215-03)",
+  "versionCode": 70,
+  "versionName": "0.9.56",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.56-debug.apk",
+  "sha256": "f44de49275dc4b506da2d1fda3e9669d0090aff5c965518d792709d108ecf9cf",
+  "sizeBytes": 40003403,
+  "publishedAt": "2026-12-16T19:58:54+09:00",
+  "notes": "눈 보호 덮개를 터치해도 사라지지 않습니다. 덮개가 떠 있을 때 아이가 손을 뻗어 화면을 만지면 그 손이 전면 카메라를 가려 얼굴이 잡히지 않는데, 예전에는 이를 '거리가 확보됐다'로 보고 0.35초 만에 덮개를 닫아 버렸습니다. 이제 얼굴이 안 보이는 동안에는 2.8초를 기다린 뒤에 닫습니다. 얼굴을 못 보는 동안 매 초마다 닫기 예약을 다시 걸지 않게 해서, 태블릿을 내려놓아 얼굴이 계속 안 보여도 2.8초 뒤에는 확실히 닫힙니다. 얼굴이 보이고 거리가 괜찮을 때는 그대로 0.35초 뒤 닫힙니다. 닫는 시점 판단을 EyeHidePolicy 한 곳으로 모으고 단위 테스트 11건을 붙였습니다. · versionCode 70 / versionName 0.9.56 (웹 20261215-03)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.55-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.56-debug.apk"
 }

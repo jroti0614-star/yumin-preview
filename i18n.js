@@ -80,6 +80,18 @@
       'kid.external.title': '📚 외부 앱 학습 보상',
       'kid.external.hint': '학습 앱에서 공부한 뒤 돌아오면 사용 시간을 확인해요.',
       'kid.reward.title': '유튜브 키즈',
+      /* 2026-12-18 · 영어 모드에 한국어가 남던 곳 (C-1) */
+      'kid.home.lessonDone': '학습 {label} · 별 +1',
+      'kid.home.lessonNext': '학습 {label} → 별 1개',
+      'kid.home.lessonTitle': '학습 2회를 채우면 별 1개를 받아요',
+      'kid.shop.couponHint': '부모님과 정한 약속도, 내가 직접 고른 소원도 모은 소원 쿠폰으로 열 수 있어요.',
+      'kid.book.lifeSub': '오늘 미션 {done} / {total}',
+      'kid.book.lifeStarGot': ' · 별 받았어요 ⭐',
+      'kid.book.lifeNoteAll': '부모님이 확인해 주면 오늘 미션에 세어요. 다섯 개를 모두 하면 별 1개를 받아요!',
+      'kid.book.lifeNoteStar': '부모님이 확인해 주면 별 1개를 받아요!',
+      'kid.book.lifeNoteFull': '오늘 생활 별은 다 모았어요. 미션은 계속 할 수 있어요!',
+      'kid.wish.bannerTitle': '이번 주 소원 카드를 골라 주세요',
+      'kid.wish.bannerBtn': '이번 주 소원 카드 고르기',
 
       /* 태블릿 · 하단 탭 */
       'kid.tab.home': '홈',
@@ -317,7 +329,7 @@
       'parent.rep.other': '<i style="background:#cfc9e8"></i>기타',
       'parent.rep.more': '지난 30일 모두 보기',
       /* 2026-12-05 · 리포트 보강 — 이번 주 · 또래 기준 · 앱별 · 눈 보호 */
-      'parent.rep.weekTitle': '이번 주 한눈에',
+      'parent.rep.weekTitle': '최근 7일 한눈에',
       'parent.rep.weekHint': '최근 7일 동안의 기록이에요. 막대 하나가 하루고, 점선은 하루 60분 기준이에요.',
       'parent.rep.weekTotalLabel': '최근 7일 모두 쓴 시간',
       'parent.rep.weekLearnDays': '학습한 날',
@@ -414,6 +426,18 @@
       'kid.external.title': '📚 Learning reward from other apps',
       'kid.external.hint': 'Come back after studying in a learning app and we will check the time.',
       'kid.reward.title': 'YouTube Kids',
+      /* 2026-12-18 · Korean text that stayed in English mode (C-1) */
+      'kid.home.lessonDone': 'Learning {label} · +1 star',
+      'kid.home.lessonNext': 'Learning {label} → 1 star',
+      'kid.home.lessonTitle': 'Finish 2 learning sessions to get 1 star',
+      'kid.shop.couponHint': 'Open a promise you set with your parents or a wish you picked yourself with the wish coupons you collect.',
+      'kid.book.lifeSub': 'Today\u2019s missions {done} / {total}',
+      'kid.book.lifeStarGot': ' · star collected ⭐',
+      'kid.book.lifeNoteAll': 'It counts once a parent checks it. Finish all five and you get 1 star!',
+      'kid.book.lifeNoteStar': 'You get 1 star once a parent checks it!',
+      'kid.book.lifeNoteFull': 'You collected all of today\u2019s daily stars. You can keep doing missions!',
+      'kid.wish.bannerTitle': 'Pick this week\u2019s wish card',
+      'kid.wish.bannerBtn': 'Choose this week\u2019s wish card',
 
       /* tablet · tabs */
       'kid.tab.home': 'Home',
@@ -650,7 +674,7 @@
       'parent.rep.video': '<i style="background:#f4765c"></i>Video',
       'parent.rep.other': '<i style="background:#cfc9e8"></i>Other',
       'parent.rep.more': 'Show all 30 days',
-      'parent.rep.weekTitle': 'This week at a glance',
+      'parent.rep.weekTitle': 'Last 7 days at a glance',
       'parent.rep.weekHint': 'The last 7 days. Each bar is one day and the dashed line is the 60-minute-a-day guide.',
       'parent.rep.weekTotalLabel': 'Total time in the last 7 days',
       'parent.rep.weekLearnDays': 'Learning days',

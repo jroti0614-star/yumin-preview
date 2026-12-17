@@ -2313,7 +2313,7 @@ ot{flex-wrap:wrap;row-gap:5px}
 }
 </style>
 <script src="sync.js?v=20261215-02"></script>
-<script src="i18n.js?v=20261213-04"></script>
+<script src="i18n.js?v=20261218-01"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -2746,7 +2746,7 @@ ot{flex-wrap:wrap;row-gap:5px}
         <span>🎟️ 소원 쿠폰</span>
         <strong id="shopStars">소원 쿠폰 <b>0</b>장</strong>
       </div>
-      <p class="hint" style="margin:2px 0 0;">부모님과 정한 약속도, 내가 직접 고른 소원도 모은 소원 쿠폰으로 열 수 있어요.</p>
+      <p class="hint" style="margin:2px 0 0;" data-i18n="kid.shop.couponHint">부모님과 정한 약속도, 내가 직접 고른 소원도 모은 소원 쿠폰으로 열 수 있어요.</p>
       <div class="coupon-list" id="wishList"></div>
     </div>
   </section>
@@ -6192,14 +6192,37 @@ var ART_ORDER = [
   }
 
   /* ── 토스트 ─────────────────────────────────────────── */
+  /* i18n 문구 — 사전에 없으면 한국어 그대로 (다른 파일의 T() 와 같은 규칙, 2026-12-18 C-1) */
+  function uiT(key, fallback, vars) {
+    try {
+      if (window.ByeolI18n && typeof ByeolI18n.t === 'function') {
+        var s = ByeolI18n.t(key, vars);
+        if (s && s !== key) return s;
+      }
+    } catch (e) {}
+    var out = String(fallback == null ? '' : fallback);
+    if (vars) out = out.replace(/\{(\w+)\}/g, function (m, k) {
+      return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;
+    });
+    return out;
+  }
   var toastTimer = null;
+  var toastSeq = 0;
   function toast(text) {
     var box = $('toast');
     if (!box) return;
+    var seq = ++toastSeq;
     box.textContent = text;
     box.classList.add('show');
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { box.classList.remove('show'); }, 2400);
+    toastTimer = setTimeout(function () {
+      box.classList.remove('show');
+      /* 2026-12-18(C-4) · 사라진 뒤에는 글자도 비운다 —
+         role="status" 라 화면탐색기가 지난 문구를 다시 읽지 않게. 새 토스트가 오면 seq 로 취소된다. */
+      toastTimer = setTimeout(function () {
+        if (seq === toastSeq) box.textContent = '';
+      }, 320);   /* opacity .2s 전이 뒤 */
+    }, 2400);
   }
 
   /* ── 축하 이펙트: 별·컨페티가 팡 ───────────────────── */
@@ -6559,9 +6582,12 @@ var ART_ORDER = [
     var lp = lessonStarProgress();
     var hsLesson = $('hsLesson');
     if (hsLesson) {
-      hsLesson.textContent = '학습 ' + lp.label + (lp.done >= lp.need ? ' · 별 +1' : ' → 별 1개');
-      hsLesson.setAttribute('data-done', lp.done >= lp.need ? '1' : '0');
-      hsLesson.title = '학습 2회를 채우면 별 1개를 받아요';
+      var lpDone = lp.done >= lp.need;
+      hsLesson.textContent = lpDone
+        ? uiT('kid.home.lessonDone', '학습 ' + lp.label + ' · 별 +1', { label: lp.label })
+        : uiT('kid.home.lessonNext', '학습 ' + lp.label + ' → 별 1개', { label: lp.label });
+      hsLesson.setAttribute('data-done', lpDone ? '1' : '0');
+      hsLesson.title = uiT('kid.home.lessonTitle', '학습 2회를 채우면 별 1개를 받아요');
     }
     var bar = $('hsBar');
     if (bar) {
@@ -12657,8 +12683,8 @@ var ART_ORDER = [
   });
 })();
 </script>
-<script src="byeol-v2.js?v=2.5.1"></script>
-<script src="byeol-book.js?v=20261215-01"></script>
+<script src="byeol-v2.js?v=20261218-01"></script>
+<script src="byeol-book.js?v=20261218-01"></script>
 <script>
 /* ── 🐶 도래: 홈 화면에서 아장아장 걸어다니고, 만지면 대답해요 ───────────── */
 (function () {
@@ -13249,6 +13275,6 @@ document.addEventListener('byeor:langchange', function () {
   try { if (window.__byeolLangRefresh) window.__byeolLangRefresh(); } catch (e) {}
 });
 </script>
-  <script src="weekly-wish.js?v=20261213-01"></script>
+  <script src="weekly-wish.js?v=20261218-01"></script>
 </body>
 </html>

@@ -881,7 +881,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   font-size:11.5px;font-weight:800;}
 .rep-stale[hidden]{display:none;}
 </style>
-<script src="i18n.js?v=20261213-04"></script>
+<script src="i18n.js?v=20261218-01"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -1855,7 +1855,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     <!-- 2026-12-05 · 리포트 보강 (web-build 20261205-45) — 이번 주 한눈에 · 앱별 시간 · 또래 기준 -->
     <details class="card sec-acc" id="repWeekCard" data-sheet-close="close" open>
       <summary>
-        <span class="sa-title" data-i18n="parent.rep.weekTitle">이번 주 한눈에</span>
+        <span class="sa-title" data-i18n="parent.rep.weekTitle">최근 7일 한눈에</span>
         <span class="sa-badge" id="repWeekBadge"></span>
       </summary>
       <div class="sa-body">
@@ -1971,7 +1971,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
     </details>
 
-    <p class="foot">태블릿 설정에서 <b>사용 정보 접근</b>을 허용해야 시간이 쌓여요.<br>허용하지 않으면 리포트가 비어 있어요.</p>
+    <!-- 2026-12-18(C-6) · 사용 기록이 이미 쌓였거나 권한이 확인되면 이 안내는 숨긴다(renderReport 가 토글) -->
+    <p class="foot" id="repPermNote">태블릿 설정에서 <b>사용 정보 접근</b>을 허용해야 시간이 쌓여요.<br>허용하지 않으면 리포트가 비어 있어요.</p>
   </section>
 
 
@@ -2498,6 +2499,10 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
 
   var settings = null;
   var book = null;
+  /* 2026-12-18(B-1) · 서버에서 마지막으로 읽은 settings 스냅샷.
+     push() 가 '내가 이번에 바꾼 필드'만 골라 보낼 때 기준이 된다 —
+     엄마·아빠 폰이 동시에 다른 항목을 바꿔도 상대 값을 되쏘지 않게. */
+  var lastServerSettings = null;
   /* #20 · 보호자 설정 태블릿 적용 상태 ─────────────────────
      serverSettingsT: 서버에 마지막으로 저장된 설정 시각(settings_updated_at)
      pendingSettingsAt: 이 폰에서 저장한 뒤 아직 적용 확인이 안 된 설정 시각
@@ -2546,6 +2551,17 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     return '{' + out.join(',') + '}';
   }
   function cloneJson(v) { try { return v === undefined ? null : JSON.parse(JSON.stringify(v)); } catch (e) { return v; } }
+  /* 두 설정 스냅샷에서 실제로 값이 달라진 필드만 뽑는다 (2026-12-18 B-1) */
+  function settingsDiff(base, target) {
+    var out = {}, k, keys = {};
+    if (target && typeof target === 'object') for (k in target) if (Object.prototype.hasOwnProperty.call(target, k)) keys[k] = 1;
+    if (base && typeof base === 'object') for (k in base) if (Object.prototype.hasOwnProperty.call(base, k)) keys[k] = 1;
+    for (k in keys) if (Object.prototype.hasOwnProperty.call(keys, k)) {
+      var a = base ? base[k] : undefined, b = target ? target[k] : undefined;
+      if (stableJson(a) !== stableJson(b)) out[k] = cloneJson(b);
+    }
+    return out;
+  }
   function famDraftKey() { return getFamilyId() || 'anon'; }
   function readDraftStore() {
     try { var o = JSON.parse(localStorage.getItem(SETTINGS_DRAFT_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
@@ -2669,6 +2685,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       })
       .then(function () {
         settings = merged;
+        lastServerSettings = cloneJson(merged);   /* B-1 · 다시 저장한 뒤 병합 기준도 맞춘다 */
         pendingSettingsAt = savedAt;
         savePendingSettings();
         clearSettingsDraft();
@@ -5348,12 +5365,23 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     el.title = '태블릿이 꺼져 있거나 사용량을 보내지 못했어요. 위 숫자는 마지막으로 받은 표본이에요.';
   }
 
+  function renderUsagePermissionNote(u) {
+    /* 2026-12-18(C-6) · 권한이 확인됐거나 기록이 이미 쌓였으면 안내를 숨긴다 */
+    var el = $('repPermNote');
+    if (!el) return;
+    var hasAccess = !!(u && u.hasUsageAccess);
+    var genAt = (u && typeof u.generatedAt === 'number') ? u.generatedAt : 0;
+    var days = (u && Object.prototype.toString.call(u.days) === '[object Array]') ? u.days : [];
+    el.hidden = !!(hasAccess || genAt || days.length);
+  }
+
   function renderReport() {
     var u = (book && book.usage && typeof book.usage === 'object') ? book.usage : null;
     var stateEl = $('repState');
     /* 2026-12-15 · 표본이 태블릿 수집 주기(약 10분)보다 오래됐으면 숫자는 지우지 않고 배지만 붙인다
        기록 없음·권한 꺼진 경우는 아래 state 문구가 따로 안내하고, 조회 실패 때는 이전 book 을 그대로 둔다. */
     renderUsageFreshness(u);
+    renderUsagePermissionNote(u);
     var days = (u && Object.prototype.toString.call(u.days) === '[object Array]') ? u.days.slice() : [];
     var months = (u && Object.prototype.toString.call(u.months) === '[object Array]') ? u.months.slice() : [];
     days.sort(function (a, b) { return String(b.d).localeCompare(String(a.d)); });
@@ -5521,6 +5549,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
         }
         book = row.book || {};
         settings = normalize(row.settings || {});
+        lastServerSettings = cloneJson(settings);   /* B-1 · 병합 기준 스냅샷 */
         serverSettingsT = Number(row.settings_updated_at) || 0;   /* #20 · 마지막으로 저장된 설정 시각 */
         /* 가족 연결이 확인된 뒤에는 그 계정 앞으로 남은 저장 실패 초안을 다시 읽는다 */
         try { loadSettingsDraft(); } catch (e) {}
@@ -5559,44 +5588,85 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     settings = next;
     /* #20: 저장 시각을 한 번만 재서 PATCH·POST에 같은 값을 쓴다 — 적용 확인 비교 기준 */
     var savedAt = Date.now();
+    /* 2026-12-18(B-1) · settings 전체를 통째로 PATCH 하던 것을 '이번에 내가 바꾼 필드'만 보내도록.
+       기준은 서버에서 마지막으로 읽은 스냅샷(lastServerSettings)이다.
+       엄마·아빠가 동시에 다른 항목을 바꿔도 나중 저장이 먼저 저장된 값을 옛 값으로 되돌리지 않는다.
+       (실패 뒤 다시 저장하는 retrySettingsDraft 와 같은 규칙) */
+    var snapshot = lastServerSettings ? cloneJson(lastServerSettings) : null;
+    var mine = settingsDiff(snapshot, next);       /* 이번에 내가 바꾼 필드 */
+    var mergedSend = null;                          /* 실제로 보낼 settings 전체 */
+    var conflicts = [];                             /* 다른 보호자가 먼저 바꿔 건너뛴 필드 */
+    var sendCount = 0;
     render();
     state('태블릿에 저장하는 중…');
     return ensureToken()
       .then(ensureIdentity)
       .then(function () {
-        /* 잠금화면 알림 구독은 아빠 폰·엄마 폰이 함께 쓴다 —
-           내가 마지막으로 받은 설정으로 덮어쓰면 다른 폰의 구독이 사라진다.
-           저장 직전 서버 값과 endpoint 로 합차 둔다. */
+        /* 저장 직전 서버 최신 설정을 읽어 두 가지를 맞춘다.
+           ① 잠금화면 알림 구독은 아빠 폰·엄마 폰이 함께 쓴다 —
+              내가 마지막으로 받은 설정으로 덮어쓰면 다른 폰의 구독이 사라진다. endpoint 로 합쳐 둔다.
+           ② 서버에서 그사이 다른 보호자가 바꾼 필드는 서버 값을 남기고, 내가 바꾼 필드만 병합한다. */
         return req('GET', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()) + '&select=settings')
           .then(function (rows) {
             var server = normalize((rows && rows[0] && rows[0].settings) || {});
             var map = {}, k;
             normalizePushSubs(server.pushSubs).forEach(function (s) { map[s.endpoint] = s; });
             normalizePushSubs(next.pushSubs).forEach(function (s) { map[s.endpoint] = s; });
-            var merged = [];
-            for (k in map) if (Object.prototype.hasOwnProperty.call(map, k)) merged.push(map[k]);
-            merged.sort(function (a, b) { return num(a.at, 0) - num(b.at, 0); });
-            next.pushSubs = merged.slice(0, 5);
+            var subs = [];
+            for (k in map) if (Object.prototype.hasOwnProperty.call(map, k)) subs.push(map[k]);
+            subs.sort(function (a, b) { return num(a.at, 0) - num(b.at, 0); });
+            next.pushSubs = subs.slice(0, 5);
             settings = normalize(Object.assign({}, settings, { pushSubs: next.pushSubs }));
+            /* 구독 병합으로 값이 달라졌으면 그것도 내가 보낼 필드에 넣는다 */
+            if (!snapshot || stableJson(normField('pushSubs', next.pushSubs)) !== stableJson(normField('pushSubs', snapshot.pushSubs))) {
+              mine.pushSubs = cloneJson(next.pushSubs);
+            }
+            var send = {};
+            /* syncedAt 은 저장 시각 표시용, pushSubs 는 이미 서버 값과 합쳐 둔 목록이다 —
+               둘은 '다른 보호자와 겹침'으로 볼 수 없으니 늘 보낸다. */
+            var ALWAYS_SEND = { syncedAt: 1, pushSubs: 1 };
+            for (var mk in mine) {
+              if (!Object.prototype.hasOwnProperty.call(mine, mk)) continue;
+              var srvVal = normField(mk, server[mk]);
+              /* 내가 마지막으로 본 값과 서버 값이 갈라졌고, 내가 보내려는 값과도 다르면 남의 변경이다 —
+                 그 필드는 서버 값을 남기고 보내지 않는다(자동 덮어쓰기 없음, retrySettingsDraft 와 같은 규칙). */
+              if (!ALWAYS_SEND[mk] && snapshot && stableJson(normField(mk, snapshot[mk])) !== stableJson(srvVal)
+                  && stableJson(srvVal) !== stableJson(normField(mk, mine[mk]))) {
+                conflicts.push(mk);
+                continue;
+              }
+              send[mk] = mine[mk];
+            }
+            sendCount = Object.keys(send).length;
+            mergedSend = normalize(Object.assign({}, server, send));
+            mergedSend.syncedAt = savedAt;
           })
-          .catch(function () {});   /* 못 읽어도 저장은 그대로 진행 */
+          .catch(function () {
+            /* 서버 값을 못 읽어도 저장은 그대로 진행 (종전과 같은 동작: 내 화면 값 전체) */
+            mergedSend = normalize(Object.assign({}, next));
+            mergedSend.syncedAt = savedAt;
+            sendCount = Object.keys(mine).length;
+          });
       })
       .then(function () {
+        /* 보낼 필드가 없으면(모두 다른 보호자가 먼저 바꿈) PATCH 를 생략한다 */
+        if (!sendCount) return null;
         return req('PATCH', '/rest/v1/family_state?id=eq.' + encodeURIComponent(getFamilyId()),
-          { settings: next, settings_updated_at: savedAt },
-          { 'Prefer': 'return=representation' });
-      })
-      .then(function (rows) {
-        if (rows && rows.length === 0) {
-          return req('POST', '/rest/v1/family_state',
-            { id: getFamilyId(), book: book || {}, settings: next, settings_updated_at: savedAt },
-            { 'Prefer': 'return=minimal' });
-        }
+          { settings: mergedSend, settings_updated_at: savedAt },
+          { 'Prefer': 'return=representation' })
+          .then(function (rows) {
+            if (rows && rows.length === 0) {
+              return req('POST', '/rest/v1/family_state',
+                { id: getFamilyId(), book: book || {}, settings: mergedSend, settings_updated_at: savedAt },
+                { 'Prefer': 'return=minimal' });
+            }
+          });
       })
       .then(function () {
+        settings = mergedSend ? normalize(mergedSend) : settings;
+        lastServerSettings = cloneJson(settings);
         /* #20: 저장한 설정이 태블릿에 적용됐는지 확인할 때까지 대기 표시를 남긴다 */
-        pendingSettingsAt = savedAt;
-        savePendingSettings();
+        if (sendCount) { pendingSettingsAt = savedAt; savePendingSettings(); }
         try { renderSettingsApply(); } catch (e) {}
         /* 저장 성공 — 이번에 저장한 필드의 초안만 지우고, 실패한 다른 필드는 배너로 남긴다 */
         if (settingsDraft) {
@@ -5605,6 +5675,16 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
             if (settingsDraft.fields) delete settingsDraft.fields[savedKeys[si]];
           }
           if (!draftKeys().length) clearSettingsDraft(); else saveSettingsDraft(settingsDraft);
+        }
+        if (conflicts.length) {
+          /* 다른 폰이 먼저 바꾼 항목 — 화면도 지금 서버 값으로 맞춰 보여 준다 */
+          var names = conflicts.map(draftFieldLabel).join(', ');
+          try { render(); } catch (e) {}
+          if (sendCount) state(okMsg || '저장했어요 · 태블릿이 10초 안에 받아 가요', 'ok');
+          else state('다른 보호자가 먼저 바꾼 항목이라 저장하지 않았어요.', 'err');
+          settingsNotice(names + ' 항목은 다른 보호자가 먼저 바꿔서 덮어쓰지 않았어요. 화면에는 지금 서버 값을 보여 드려요.');
+          toast('다른 보호자가 먼저 바꾼 항목은 덮어쓰지 않았어요: ' + names);
+          return true;
         }
         state(okMsg || '저장했어요 · 태블릿이 10초 안에 받아 가요', 'ok');
         settingsNotice('');
@@ -5674,6 +5754,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     setSession(null);
     settings = null;
     book = null;
+    lastServerSettings = null;
     member = null;
     busy = false;
     try { resetChildGate(); } catch (e) {}
@@ -5791,6 +5872,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     /* 가족 계정을 떠나므로 저장 실패 초안도 함께 지운다 */
     try { clearAllSettingsDrafts(); } catch (e) {}
     settings = null; book = null; member = null;
+    lastServerSettings = null;
     try { resetChildGate(); } catch (e) {}
     draft.sender = '엄마';
     applyRoleUI();

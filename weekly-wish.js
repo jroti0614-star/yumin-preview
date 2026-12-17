@@ -195,7 +195,8 @@
     var banner=document.getElementById('weeklyWishBanner');
     if(!banner){
       banner=el('div','ww-banner');banner.id='weeklyWishBanner';banner.hidden=true;
-      banner.innerHTML='<span class="ww-banner-icon" aria-hidden="true">🌠</span><b>이번 주 소원 카드를 골라 주세요</b><button type="button" id="weeklyWishOpen">이번 주 소원 카드 고르기</button>';
+      banner.innerHTML='<span class="ww-banner-icon" aria-hidden="true">🌠</span><b data-i18n="kid.wish.bannerTitle">이번 주 소원 카드를 골라 주세요</b><button type="button" id="weeklyWishOpen" data-i18n="kid.wish.bannerBtn">이번 주 소원 카드 고르기</button>';
+      if(window.ByeolI18n){try{window.ByeolI18n.applyI18n(banner);}catch(e){}}   /* 2026-12-18(C-1) 영어 모드 */
       if(board)board.insertBefore(banner,goal.nextSibling);
       banner.querySelector('#weeklyWishOpen').addEventListener('click',function(){
         var cfg=settings(),wish=cfg&&cfg.weeklyWish;
@@ -399,6 +400,11 @@
     if(count&&window.MutationObserver)new MutationObserver(function(){if(selected)renderGoal(selected);}).observe(count,{childList:true,characterData:true,subtree:true});
     window.addEventListener('focus',refresh);
     document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});
+    /* 2026-12-18(C-1) · 배너는 한 번만 그리니 언어를 바꾸면 다시 적용한다 */
+    document.addEventListener('byeor:langchange',function(){
+      var b=document.getElementById('weeklyWishBanner');
+      if(b&&window.ByeolI18n){try{window.ByeolI18n.applyI18n(b);}catch(e){}}
+    });
     setInterval(refresh,3000);
   }
   window.ByeolWeeklyWish={

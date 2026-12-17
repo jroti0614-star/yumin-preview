@@ -1649,6 +1649,12 @@
     if (model === 'robot') return ASSET + 'police-robot.webp';
     return '';
   }
+  /* 2026-12-18(C-3) · 그림이 없는 차종은 <img> 를 아예 그리지 않는다.
+     src="" 는 브라우저가 현재 페이지를 그림으로 다시 받아 오는 헛요청을 만든다. */
+  function heroImgMarkup(model) {
+    var src = heroSrc(model);
+    return src ? '<img class="v2-stage-hero-img" src="' + src + '" alt="">' : '';
+  }
   var modelLast = 'patrol';
   function evolveFlash(stage) {
     if (!stage) return;
@@ -1732,7 +1738,8 @@
     var hero = document.getElementById('v2HeroImg');
     if (hero) {
       var hs = heroSrc(model);
-      if (hs && hero.getAttribute('src') !== hs) hero.setAttribute('src', hs);
+      if (hs) { if (hero.getAttribute('src') !== hs) hero.setAttribute('src', hs); }
+      else if (hero.hasAttribute('src')) hero.removeAttribute('src');   /* 빈 그림으로 되돌릴 때는 속성을 지운다(C-3) */
     }
     var badge = document.getElementById('v2StageBadge');
     if (badge) badge.textContent = modelLabel(model);
@@ -2652,14 +2659,14 @@
     if (model === 'special') {
       return '<div class="v2-mini v2-stage" data-scene="' + esc(s.scene || 'base') + '" data-police="' + model + '" aria-hidden="true">'
         + sceneMarkup(s.scene)
-        + '<div class="v2-stage-hero"><img class="v2-stage-hero-img" src="' + heroSrc(model) + '" alt=""></div>'
+        + '<div class="v2-stage-hero">' + heroImgMarkup(model) + '</div>'
         + crewBoxMarkup(s.crew, MODEL_CABIN.special, null, HERO_SPECIAL_IMG)
         + '</div>';
     }
     if (model !== 'patrol') {
       return '<div class="v2-mini v2-stage" data-scene="' + esc(s.scene || 'base') + '" data-police="' + model + '" aria-hidden="true">'
         + sceneMarkup(s.scene)
-        + '<div class="v2-stage-hero"><img class="v2-stage-hero-img" src="' + heroSrc(model) + '" alt=""></div>'
+        + '<div class="v2-stage-hero">' + heroImgMarkup(model) + '</div>'
         + crewStandMarkup(s.crew)
         + '</div>';
     }
@@ -2767,7 +2774,7 @@
           <div class="v2-hub">
             <div class="v2-stage-wrap" id="v2HubStage"><div class="v2-stage" id="v2Stage">${stageMarkup()}</div></div>
             <button class="v2-open-garage" id="v2OpenGarage" type="button" data-i18n="kid.garage.openGarage">🎨 차고 꾸미기</button>
-            <p class="v2-car-message" id="v2CarMessage" aria-live="polite">완성한 내 차를 한 단계씩 바꿔 볼 수 있어요.</p>
+            <p class="v2-car-message" id="v2CarMessage" aria-live="polite" data-i18n="kid.garage.hubMsg">완성한 내 차를 한 단계씩 바꿔 볼 수 있어요.</p>
             <div class="v2-car-actions" hidden>
               <button class="v2-btn" id="v2CarAction" type="button">부품을 골라 차에 붙여 보세요</button>
               <button class="v2-btn secondary" id="v2CarReset" type="button" disabled>미리보기 취소</button>

@@ -50,6 +50,21 @@
   ];
   var LIFE_BY_ID = {};
   LIFE.forEach(function (m) { LIFE_BY_ID[m.id] = m; });
+  /* 2026-12-18(C-1) · 화면 문구를 고른 언어로 — 사전에 없으면 한국어 그대로 */
+  function t18(key, fb, vars) {
+    try {
+      if (window.ByeolI18n && typeof window.ByeolI18n.t === 'function') {
+        var s = window.ByeolI18n.t(key, vars);
+        if (s && s !== key) return s;
+      }
+    } catch (e) {}
+    var out = String(fb == null ? '' : fb);
+    if (vars) out = out.replace(/\{(\w+)\}/g, function (m, k) {
+      return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;
+    });
+    return out;
+  }
+  function curLang() { try { return (window.ByeolI18n && window.ByeolI18n.getLang()) || 'ko'; } catch (e) { return 'ko'; } }
 
   var DAILY = [
     { id: 'learn', icon: '📚', icon3d: 'books', label: '오늘 학습 1강 마치기', goal: 1 },
@@ -488,7 +503,7 @@
     var b = book(); rollPeriods();
     var saved = run ? null : savedRun();
     var redoSig = LIFE.map(function (m) { return m.id + ':' + (redoHint(m.id) ? 1 : 0); }).join(',');
-    var sig = [run ? 'run:' + run.id + ':' + (run.finished ? 1 : 0) + ':' + (runReady() ? 1 : 0) : 'idle',
+    var sig = [curLang(), run ? 'run:' + run.id + ':' + (run.finished ? 1 : 0) + ':' + (runReady() ? 1 : 0) : 'idle',
       saved ? 'saved:' + saved.id + ':' + saved.endAt + ':' + (saved.finished ? 1 : 0) : '',
       redoSig,
       JSON.stringify(b.life.counts), b.life.stars,
@@ -497,8 +512,8 @@
     box.dataset.sig = sig;
     var starsToday = Math.min(LIFE_STAR_CAP, Math.max(0, num(b.life.stars, 0)));
     var lifeDone = lifeTodayDone(b);
-    var head = '<div class="bk-head"><h3>🪥 생활 출동 미션</h3><span class="bk-sub">오늘 미션 ' + lifeDone + ' / ' + LIFE.length +
-      (starsToday > 0 ? ' · 별 받았어요 ⭐' : '') + '</span></div>'
+    var head = '<div class="bk-head"><h3>🪥 생활 출동 미션</h3><span class="bk-sub">' + t18('kid.book.lifeSub', '오늘 미션 {done} / {total}', { done: lifeDone, total: LIFE.length }) +
+      (starsToday > 0 ? t18('kid.book.lifeStarGot', ' · 별 받았어요 ⭐') : '') + '</span></div>'
       + '<p class="bk-note">도래가 같이 응원해요. 30초만 지나면 <b>다 했어요</b>를 누를 수 있어요!</p>'
       + pendingHabitNote(b);
     if (run) {
@@ -514,8 +529,8 @@
         + (runReady() ? '' : ' disabled') + '>' + (runReady() ? '다 했어요! ⭐' : '⏳ ' + readyWaitSec() + '초 후 완료 가능') + '</button>'
         + '<button class="btn" type="button" data-life-stop="1">그만하기</button></div>'
         + '<p class="bk-note bk-run-note">' + (starsToday < LIFE_STAR_CAP
-          ? (stillLifeLeft > 0 ? '부모님이 확인해 주면 오늘 미션에 세어요. 다섯 개를 모두 하면 별 1개를 받아요!' : '부모님이 확인해 주면 별 1개를 받아요!')
-          : '오늘 생활 별은 다 모았어요. 미션은 계속 할 수 있어요!') + '</p>'
+          ? (stillLifeLeft > 0 ? t18('kid.book.lifeNoteAll', '부모님이 확인해 주면 오늘 미션에 세어요. 다섯 개를 모두 하면 별 1개를 받아요!') : t18('kid.book.lifeNoteStar', '부모님이 확인해 주면 별 1개를 받아요!'))
+          : t18('kid.book.lifeNoteFull', '오늘 생활 별은 다 모았어요. 미션은 계속 할 수 있어요!')) + '</p>'
         + '</div>';
       return;
     }
@@ -1315,6 +1330,10 @@
     /* 부모님 폰에서 확인해 준 생활 미션 결과를 지금 바로 반영 */
     applyRemote: function () { return applyHabitDecisions(); }
   };
+  /* 2026-12-18(C-1) · 언어를 바꾸면 생활 미션 문구도 새 언어로 다시 그린다 */
+  document.addEventListener('byeor:langchange', function () {
+    try { renderLife(true); } catch (e) {}
+  });
 
   /* 차고 탭(#panelExplore)은 byeol-v2.js 가 만든다 — 그 패널이 생기면 도감을 그 안에 넣고,
      혹시 만들어지지 않으면 3초 뒤에는 나머지 화면이라도 그린다. */

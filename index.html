@@ -2313,7 +2313,7 @@ ot{flex-wrap:wrap;row-gap:5px}
 }
 </style>
 <script src="sync.js?v=20261218-03"></script>
-<script src="i18n.js?v=20261218-05"></script>
+<script src="i18n.js?v=20261219-01"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -3214,7 +3214,7 @@ ot{flex-wrap:wrap;row-gap:5px}
         <span class="sa-badge" id="guardBadge"></span>
       </summary>
       <div class="sa-body">
-        <p class="g-hint">보호자 탭은 태블릿의 <b>지문</b>이나 <b>화면 잠금(PIN·패턴)</b>으로 열어요. 기기에 지문·화면 잠금이 없거나 컴퓨터 브라우저에서 열면 예전처럼 어른 확인 문제로 열려요.</p>
+        <p class="g-hint">보호자 탭은 태블릿에서도 매번 새로 나오는 <b>어른 확인 산수 문제</b>(두 자릿수 덧셈·구구단)로 열려요. 아이가 스스로 풀기 어려워 보호자 화면에 들어오지 못해요.</p>
         <div class="upd-line">
           <span class="upd-ver">지금 방식<small id="guardAuthLabel">확인 중…</small></span>
         </div>
@@ -8901,79 +8901,22 @@ var ART_ORDER = [
   if (/[?&]quiz=0(&|$)/.test(location.search)) TEMP_SKIP_GUARDIAN_QUIZ = true;
   if (/[?&]quiz=1(&|$)/.test(location.search)) TEMP_SKIP_GUARDIAN_QUIZ = false;
 
-  /* ── 보호자 잠금: 안드로이드 지문·기기 잠금 ─────────────────────
-     태블릿 앱(YuminLauncherBridge)에서는 산수 문제 대신 안드로이드 지문·기기 잠금 창
-     (BiometricPrompt)으로 보호자 화면을 엽니다. 지문·화면 잠금이 등록돼 있지 않거나,
-     컴퓨터 브라우저·구버전 앱처럼 앱 다리가 없으면 예전처럼 산수 문제로 조용히 넘어갑니다.
+  /* ── 보호자 잠금: 어른 확인 산수 문제 ─────────────────────────────
+     2026-12-19 · 정준영 님 지시로 태블릿 앱의 안드로이드 지문·기기 잠금 창
+     (BiometricPrompt)을 쓰지 않고, 태블릿 앱(YuminLauncherBridge)에서도
+     예전처럼 항상 산수 문제로 보호자 화면을 엽니다. authenticateGuardian 은 부르지 않습니다.
      (?quiz=0 시험 모드는 그대로 — 문제 없이 바로 열립니다) */
-  var guardianReason = '';        // 문제로 넘어갈 때 보여 줄 안내
-  var guardianBioWaiting = false; // 안드로이드 인증 창의 답을 기다리는 중
-
-  /** 앱 다리(YuminLauncherBridge) 중 보호자 인증에 쓸 수 있는 것만 돌려줍니다. */
-  function guardianBridge() {
-    try {
-      var b = window.YuminLauncherBridge;
-      if (!b) return null;
-      if (typeof b.biometricState === 'function' || typeof b.authenticateGuardian === 'function') return b;
-    } catch (e) {}
-    return null;
-  }
-
-  /** 'ready' | 'none_enrolled' | 'unavailable' | 'none'(웹 브라우저·구버전 앱) */
-  function guardianBioState() {
-    var b = guardianBridge();
-    if (!b) return 'none';
-    try {
-      if (typeof b.biometricState === 'function') {
-        var s = String(b.biometricState() || '');
-        if (s === 'ready' || s === 'none_enrolled' || s === 'unavailable') return s;
-      }
-      /* biometricState 가 없는 예전 앱은 true/false 만 알려 줍니다. */
-      if (typeof b.isBiometricAvailable === 'function') return b.isBiometricAvailable() ? 'ready' : 'unavailable';
-    } catch (e) {}
-    return 'none';
-  }
-
-  function guardianAuthLabelText(st) {
-    if (st === 'ready') return '지문 / 기기 잠금 사용 중';
-    if (st === 'none_enrolled') return '지문·화면 잠금이 없어 문제로 열어요';
-    if (st === 'unavailable') return '이 기기에서는 문제로 열어요';
-    return '웹에서 열어 문제로 열어요';
-  }
-
   function renderGuardianAuth() {
     var el = $('guardAuthLabel');
     if (!el) return;
     el.textContent = TEMP_SKIP_GUARDIAN_QUIZ
       ? '시험 모드(?quiz=0) · 잠금 없이 열림'
-      : guardianAuthLabelText(guardianBioState());
-  }
-
-  /** 안드로이드 지문·기기 잠금 창을 띄웁니다. 창을 띄웠으면 true. */
-  function startGuardianBio() {
-    var b = guardianBridge();
-    if (!b || typeof b.authenticateGuardian !== 'function') return false;
-    try {
-      guardianBioWaiting = true;
-      b.authenticateGuardian('__onGuardianBioResult');
-      return true;
-    } catch (e) {
-      guardianBioWaiting = false;
-      return false;
-    }
-  }
-
-  function openGuardianQuizFallback() {
-    var reason = guardianReason;
-    guardianReason = '';
-    openPin(reason);
+      : '어른 확인 문제로 열림';
   }
 
   function openGuardianNow(jump) {
     var j = jump || guardianJump || null;
     guardianJump = null;
-    guardianReason = '';
-    guardianBioWaiting = false;
     if (!$('guardianSheet').hidden) {
       if (j) applyGuardianJump(j);
       return;
@@ -8981,24 +8924,8 @@ var ART_ORDER = [
     openGuardian(j);
   }
 
-  /** 안드로이드 인증 창의 결과 (MainActivity 가 부름) */
-  window.__onGuardianBioResult = function (ok, detail) {
-    guardianBioWaiting = false;
-    if (ok) { openGuardianNow(null); return; }
-    var why = detail == null ? '' : String(detail);
-    if (why === 'canceled' || why === 'user_canceled') {
-      /* 사용자가 스스로 닫은 것이니 화면을 열지 않고 짧게만 알려 줍니다. */
-      guardianJump = null;
-      guardianReason = '';
-      toast('보호자 인증을 취소했어요');
-      return;
-    }
-    /* 지문·화면 잠금 미등록이거나 그 밖의 오류 — 아무도 갇히지 않도록 기존 문제로 넘어갑니다. */
-    openGuardianQuizFallback();
-  };
-
   /** 보호자 화면으로 들어갑니다.
-   *  태블릿 앱이면 지문·기기 잠금 창을 먼저 띄우고, 그 밖에는 산수 문제를 냅니다. */
+   *  태블릿 앱·웹 구분 없이 항상 산수 문제를 냅니다(?quiz=0 만 문제 없이 바로). */
   function enterGuardian(reason, jump) {
     if (TEMP_SKIP_GUARDIAN_QUIZ) {
       openGuardianNow(jump || null);
@@ -9009,9 +8936,7 @@ var ART_ORDER = [
       return;
     }
     guardianJump = jump || null;
-    guardianReason = reason || '';
-    if (guardianBioState() === 'ready' && startGuardianBio()) return;
-    openGuardianQuizFallback();
+    openPin(reason || '');
   }
 
   function openPin(reason, action) {
@@ -9463,8 +9388,7 @@ var ART_ORDER = [
     t = accTxt('drawerCount') || accTxt('appDrawerCount');
     accBadge('drawerBadge', t, '');
     t = accTxt('guardAuthLabel');
-    if (/지문/.test(t)) accBadge('guardBadge', '지문', 'on');
-    else if (/시험/.test(t)) accBadge('guardBadge', '잠금 없음', 'warn');
+    if (/시험/.test(t)) accBadge('guardBadge', '잠금 없음', 'warn');
     else if (/문제/.test(t)) accBadge('guardBadge', '어른 확인 문제', 'on');
     else accBadge('guardBadge', '', '');
     t = accTxt('sleepState');
@@ -10287,7 +10211,7 @@ var ART_ORDER = [
     guardianQuiz: function () { return pinQuiz ? { text: pinQuiz.text, answer: pinQuiz.answer } : null; },
     guardianQuizSkipped: function () { return !!TEMP_SKIP_GUARDIAN_QUIZ; },
     guardianAuth: function () {
-      return { state: guardianBioState(), waiting: !!guardianBioWaiting, skipped: !!TEMP_SKIP_GUARDIAN_QUIZ };
+      return { state: TEMP_SKIP_GUARDIAN_QUIZ ? 'none' : 'quiz', waiting: false, skipped: !!TEMP_SKIP_GUARDIAN_QUIZ };
     },
     speak: function (t, l) { speak(t, l); },
     speakEn: function (t) { speakEn(t); },
@@ -10905,7 +10829,7 @@ var ART_ORDER = [
       : '부모님 폰에서 시간 제한을 끄거나 시간을 바꾸면 풀려요.';
     var parentBtn = $('sleepParent');
     if (parentBtn) {
-      /* 부모님이 잠근 동안에는 어른이 기기 설정으로 들어갈 길을 남긴다(지문·기기 잠금으로 확인).
+      /* 부모님이 잠근 동안에는 어른이 기기 설정으로 들어갈 길을 남긴다(어른 확인 문제로 확인).
          잠금 자체는 부모님 폰에서 풀어야 한다. */
       parentBtn.textContent = remote ? '보호자 화면' : '보호자 해제';
       parentBtn.hidden = remote ? false : !SLEEP_LOCK_PARENT_UNLOCK;

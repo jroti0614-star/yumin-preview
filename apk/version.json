@@ -1,11 +1,11 @@
 {
-  "versionCode": 70,
-  "versionName": "0.9.56",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.56-debug.apk",
-  "sha256": "f44de49275dc4b506da2d1fda3e9669d0090aff5c965518d792709d108ecf9cf",
-  "sizeBytes": 40003403,
-  "publishedAt": "2026-12-16T19:58:54+09:00",
-  "notes": "눈 보호 덮개를 터치해도 사라지지 않습니다. 덮개가 떠 있을 때 아이가 손을 뻗어 화면을 만지면 그 손이 전면 카메라를 가려 얼굴이 잡히지 않는데, 예전에는 이를 '거리가 확보됐다'로 보고 0.35초 만에 덮개를 닫아 버렸습니다. 이제 얼굴이 안 보이는 동안에는 2.8초를 기다린 뒤에 닫습니다. 얼굴을 못 보는 동안 매 초마다 닫기 예약을 다시 걸지 않게 해서, 태블릿을 내려놓아 얼굴이 계속 안 보여도 2.8초 뒤에는 확실히 닫힙니다. 얼굴이 보이고 거리가 괜찮을 때는 그대로 0.35초 뒤 닫힙니다. 닫는 시점 판단을 EyeHidePolicy 한 곳으로 모으고 단위 테스트 11건을 붙였습니다. · versionCode 70 / versionName 0.9.56 (웹 20261215-03)",
+  "versionCode": 71,
+  "versionName": "0.9.57",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.57-debug.apk",
+  "sha256": "8ca3c0b7f653f385a5cffff1ed5e1b87ca2c936f285dcc3c87857147a8f06ce7",
+  "sizeBytes": 40066514,
+  "publishedAt": "2026-12-18T20:10:00+09:00",
+  "notes": "오늘 반영한 웹·안드로이드 수정을 한 번에 실은 v0.9.57입니다. 내장 웹이 web-build 20261218-04로 갱신돼 부모님 앱 설정 저장이 다른 보호자의 변경을 덮어쓰지 않게 필드 단위로 병합되고, 영어 모드에 남던 한국어 5곳·빈 이미지 요청·토스트 문구·리포트 문구가 고쳐졌으며, 부모님 앱에서 설치 앱 목록을 마지막으로 받은 시각과 개수를 보고 '목록 다시 받기'를 누를 수 있습니다. 태블릿은 앱이 설치·삭제·교체되면 설치 앱 목록을 스스로 다시 올리고, 부모님 앱의 '목록 다시 받기' 요청에는 화면이 꺼져 있어도 응답하며, 오프라인 중 누른 요청도 24시간까지 받아 연결되면 반영합니다. 앱 실행 실패·눈 보호 카메라 오류·감시 동기화 실패 같은 네이티브 오류는 app_telemetry에 조용히 기록해 원인 파악에 씁니다(실패는 삼키고 개인정보 없음). 내부적으로 presence 응답 확인·15초 재시도와 볼륨 감시 타이머 정리도 들어갔습니다. · versionCode 71 / versionName 0.9.57 (웹 20261218-04)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.56-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.57-debug.apk"
 }

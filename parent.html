@@ -667,8 +667,26 @@ main{padding:16px 16px 0;}
    기존 카드는 DOM 그대로 두고 화면에서만 감춘다(자바스크립트가 목록 줄을 만든다). */
 .ios-title{font-size:12px;font-weight:800;color:#8b86a6;margin:14px 4px 8px;letter-spacing:.01em;}
 .quick-title{margin:16px 4px 8px;}
-body.guest .quick-bar,body.guest .quick-title,body.guest .quick-off{display:none;}
+body.guest .quick-bar,body.guest .quick-title,body.guest .quick-off,body.guest .screen-off-confirm{display:none;}
 .quick-off{margin:8px 4px 0;padding:10px 12px;border:1px solid #f0dfae;border-radius:13px;background:#fff8e8;color:#7a5a12;font-size:12.5px;line-height:1.55;}
+/* 2026-12-18 · 화면 끄기 5초 취소 — 누르자마자 보내지 않고 5초 뒤에 보낸다 */
+.qtile.qt-dark.counting{opacity:.62;}
+.screen-off-confirm{margin:9px 0 0;padding:13px 14px;border:1px solid #d8d2f7;border-radius:16px;
+  background:linear-gradient(150deg,#f7f4ff,#fff);box-shadow:0 4px 14px rgba(75,63,192,.10);}
+.screen-off-confirm[hidden]{display:none;}
+.soc-head{display:flex;align-items:center;gap:10px;}
+.soc-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
+  font-size:19px;background:#ece8ff;}
+.soc-text{min-width:0;flex:1 1 auto;}
+.soc-text b{display:block;font-size:16px;font-weight:900;letter-spacing:-.01em;color:#2f2a63;line-height:1.3;}
+.soc-text small{display:block;margin-top:3px;font-size:11.5px;line-height:1.45;color:#6b6590;}
+.soc-offline{margin:9px 0 0;padding:8px 10px;border:1px solid #f0dfae;border-radius:11px;background:#fff8e8;
+  color:#7a5a12;font-size:11.5px;line-height:1.5;}
+.soc-offline[hidden]{display:none;}
+.soc-cancel{width:100%;min-height:54px;margin-top:10px;border:0;border-radius:14px;
+  background:linear-gradient(135deg,#332e5e,#4b3fc0);color:#fff;font-size:17px;font-weight:900;letter-spacing:-.01em;
+  display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(75,63,192,.22);}
+.soc-cancel:active{transform:translateY(2px);box-shadow:0 1px 6px rgba(75,63,192,.22);}
 .quick-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0;}
 .quick-bar>.qtile:last-child{grid-column:1/-1;}
 @media (min-width:520px){.quick-bar{grid-template-columns:repeat(3,minmax(0,1fr));}
@@ -887,7 +905,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   font-size:11.5px;font-weight:800;}
 .rep-stale[hidden]{display:none;}
 </style>
-<script src="i18n.js?v=20261218-02"></script>
+<script src="i18n.js?v=20261218-05"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -1239,7 +1257,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   <div class="quick-bar" id="quickBar" role="group" aria-label="지금 바로 제어">
     <button class="qtile qt-dark" id="screenOffBtn" type="button">
       <span class="qt-top"><span class="qt-name" data-i18n="parent.qtScreenOff">화면 끄기</span></span>
-      <span class="qt-sub" data-i18n="parent.qtScreenOffSub">태블릿 화면만 꺼요</span>
+      <span class="qt-sub" id="screenOffSubNormal" data-i18n="parent.qtScreenOffSub">태블릿 화면만 꺼요</span>
+      <span class="qt-sub" id="screenOffSubCount" hidden></span>
     </button>
     <div class="qtile qt-lock" id="qtLockTile" role="group" aria-label="태블릿 화면 잠금">
       <div class="qt-top"><span class="qt-name" data-i18n="parent.qtLock">태블릿 화면 잠금</span></div>
@@ -1253,6 +1272,18 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       <span class="qt-top"><span class="qt-name" data-i18n="parent.qtCall">유민이 부르기</span></span>
       <span class="qt-sub" data-i18n="parent.qtCallSub">6가지 중 골라 보내요</span>
     </button>
+  </div>
+  <!-- 2026-12-18 · 화면 끄기 5초 취소 — 5초가 끝나야 서버에 쓰고, 그 전에는 큰 취소 버튼으로 되돌린다 -->
+  <div class="screen-off-confirm" id="screenOffConfirm" role="group" aria-label="화면 끄기 확인" hidden>
+    <div class="soc-head">
+      <span class="soc-ico" aria-hidden="true">🌙</span>
+      <span class="soc-text">
+        <b id="screenOffCountdown" role="status">화면 끄기까지 5초</b>
+        <small id="screenOffCountdownSub">5초가 지나면 태블릿 화면을 꺼요 · 지금 누르면 취소돼요</small>
+      </span>
+    </div>
+    <p class="soc-offline" id="screenOffOfflineNote" data-i18n="parent.qtScreenOffOffline" hidden>오프라인 상태에서는 2분이 지난 요청이 태블릿에서 실행되지 않을 수 있어요. 연결된 뒤 다시 눌러 주세요.</p>
+    <button class="soc-cancel" id="screenOffCancel" type="button" data-i18n="parent.qtScreenOffCancel">취소</button>
   </div>
   <p class="quick-off" id="quickOffNotice" role="status" hidden></p>
 
@@ -6749,13 +6780,76 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       : (settings.remoteLock ? '잠금을 풀었어요' : '지금 태블릿을 잠갔어요'));
   });
   /* 🌙 태블릿 화면 끄기 — 잠금(remoteLock)과 별개로, 태블릿이 다음 확인 때 화면만 끈다.
-     같은 시각 값이 두 번 가지 않도록 누를 때마다 새 시각을 찍는다. */
+     같은 시각 값이 두 번 가지 않도록 누를 때마다 새 시각을 찍는다.
+     2026-12-18 · 실수로 눌러도 되돌릴 수 있게 5초 취소를 먼저 받는다 — 5초가 끝나야 서버에 쓴다. */
+  var SCREEN_OFF_WAIT_MS = 5000;
+  var screenOffTimer = null, screenOffUntil = 0, screenOffLeft = 0;
+  function screenOffT(key, fallback, vars) {
+    try { if (window.ByeolI18n && window.ByeolI18n.has(key)) return window.ByeolI18n.t(key, vars); } catch (e) {}
+    if (fallback && vars) {
+      return String(fallback).replace(/\{(\w+)\}/g, function (m, k) {
+        return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;
+      });
+    }
+    return fallback || '';
+  }
+  function paintScreenOffCountdown() {
+    var box = $('screenOffConfirm'), cd = $('screenOffCountdown'), sub = $('screenOffCountdownSub');
+    var tileSub = $('screenOffSubCount'), tileNormal = $('screenOffSubNormal');
+    var offNote = $('screenOffOfflineNote'), btn = $('screenOffBtn');
+    if (!box || !cd) return;
+    var left = screenOffLeft;
+    if (!left) {
+      box.hidden = true;
+      if (tileSub) tileSub.hidden = true;
+      if (tileNormal) tileNormal.hidden = false;
+      if (btn) { btn.classList.remove('counting'); btn.removeAttribute('aria-disabled'); }
+      return;
+    }
+    box.hidden = false;
+    cd.textContent = screenOffT('parent.qtScreenOffCountdown', '화면 끄기까지 {n}초', { n: left });
+    if (sub) sub.textContent = screenOffT('parent.qtScreenOffCountdownSub', '5초가 지나면 태블릿 화면을 꺼요 · 지금 누르면 취소돼요');
+    if (tileSub) {
+      tileSub.textContent = screenOffT('parent.qtScreenOffCounting', '{n}초 뒤 꺼져요…', { n: left });
+      tileSub.hidden = false;
+      if (tileNormal) tileNormal.hidden = true;
+    }
+    if (btn) { btn.classList.add('counting'); btn.setAttribute('aria-disabled', 'true'); }
+    if (offNote) offNote.hidden = !(settings && tabletOffline());
+  }
+  function endScreenOffCountdown(send) {
+    if (screenOffTimer) { clearInterval(screenOffTimer); screenOffTimer = null; }
+    screenOffUntil = 0; screenOffLeft = 0;
+    paintScreenOffCountdown();
+    if (!send) return;
+    push({ screenOffAt: Date.now() }, tabletOffline()
+      ? '화면 끄기를 저장했어요 · 태블릿이 2분 안에 연결되면 전달돼요'
+      : '태블릿 화면을 껐어요');
+  }
+  function screenOffTick() {
+    var left = Math.max(0, Math.ceil((screenOffUntil - Date.now()) / 1000));
+    if (left <= 0) { endScreenOffCountdown(true); return; }
+    if (left !== screenOffLeft) { screenOffLeft = left; paintScreenOffCountdown(); }
+  }
+  function startScreenOffCountdown() {
+    if (!settings || screenOffUntil) return;   /* 이미 세는 중이면 처음부터 다시 세지 않는다 */
+    screenOffUntil = Date.now() + SCREEN_OFF_WAIT_MS;
+    screenOffLeft = Math.ceil(SCREEN_OFF_WAIT_MS / 1000);
+    paintScreenOffCountdown();
+    screenOffTimer = setInterval(screenOffTick, 200);
+  }
   $('screenOffBtn').addEventListener('click', function () {
     if (!settings) return;
-    var btn = this;
-    btn.disabled = true;
-    setTimeout(function () { btn.disabled = false; }, 4000);
-    push({ screenOffAt: Date.now() }, tabletOffline() ? '화면 끄기를 저장했어요 · 태블릿이 다시 연결되면 전달돼요' : '태블릿 화면을 껐어요');
+    startScreenOffCountdown();
+  });
+  var screenOffCancelBtn = $('screenOffCancel');
+  if (screenOffCancelBtn) screenOffCancelBtn.addEventListener('click', function () {
+    if (!screenOffUntil) return;
+    endScreenOffCountdown(false);
+    toast(screenOffT('parent.qtScreenOffCancelled', '화면 끄기를 취소했어요'));
+  });
+  document.addEventListener('byeor:langchange', function () {
+    if (screenOffUntil) paintScreenOffCountdown();
   });
   var updBtn = $('updCheckBtn');
   if (updBtn) updBtn.addEventListener('click', function () {

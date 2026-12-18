@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="별별 탐험대 통계">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<meta name="description" content="별별 탐험대 운영 통계 — 사용자·메뉴 클릭·오류·버전 현황 (관리자 전용)">
+<title>별별 탐험대 통계</title>
+<link rel="icon" type="image/png" href="assets/admin-icon-192.png?v=20261218-04">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/admin-apple-touch-icon.png?v=20261218-04">
+<link rel="manifest" href="admin-manifest.json?v=20261218-04">
+<style>
+:root{
+  --ground:#F6F7F9; --card:#FFFFFF; --fill:#F3F4F6; --line:#E5E7EB;
+  --text:#111214; --quiet:#6B7078; --faint:#9AA0A8;
+  --key:#000000; --on-key:#FFFFFF;
+  --red:#C0392B; --soft-red:rgba(192,57,43,.09); --amber:#A8641C; --green:#1E7A4D;
+  --bar:rgba(0,0,0,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#101114; --card:#1B1D22; --fill:rgba(255,255,255,.07); --line:rgba(255,255,255,.14);
+    --text:#F4F5F7; --quiet:#B6BAC4; --faint:#7E8490;
+    --key:#F4F5F7; --on-key:#111214;
+    --red:#FF8A7A; --soft-red:rgba(255,138,122,.14); --amber:#F2B25C; --green:#7BD8A6;
+    --bar:rgba(255,255,255,.14);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%; background:var(--ground)}
+body{
+  margin:0; background:var(--ground); color:var(--text); min-height:100vh; min-height:100dvh;
+  font-family:Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-variant-numeric:tabular-nums; word-break:keep-all; overflow-wrap:break-word;
+  -webkit-tap-highlight-color:transparent;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+}
+
+/* ── 로그인 화면 ─────────────────────────────────────────────── */
+.login-wrap{
+  min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center;
+  padding:24px 18px calc(24px + env(safe-area-inset-bottom));
+}
+.login-card{
+  width:100%; max-width:390px; background:var(--card); border-radius:24px; padding:28px 22px 20px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.05);
+}
+.login-icon{display:block; width:56px; height:56px; border-radius:14px; margin:0 auto 14px}
+.login-card h1{margin:0; text-align:center; font-size:22px; line-height:1.25; letter-spacing:-.02em}
+.login-sub{margin:6px 0 22px; text-align:center; font-size:13px; color:var(--quiet)}
+.field{display:block; margin:0 0 12px}
+.field span{display:block; font-size:12.5px; font-weight:700; color:var(--quiet); margin:0 0 6px 2px}
+.field input{
+  width:100%; min-height:50px; padding:0 14px; border-radius:14px; border:1.5px solid var(--line);
+  background:var(--fill); color:var(--text); font:inherit; font-size:16px; outline:none;
+  transition:border-color .12s ease-out, background .12s ease-out;
+}
+.field input:focus{border-color:var(--key); background:var(--card)}
+.field input[readonly]{color:var(--quiet)}
+.login-error{
+  margin:2px 0 10px; padding:10px 12px; border-radius:12px; background:var(--soft-red); color:var(--red);
+  font-size:13px; line-height:1.45;
+}
+.login-btn{width:100%; border:0; font:inherit; font-size:15px; font-weight:800; cursor:pointer}
+.login-btn:disabled{opacity:.6; transform:none}
+.cap.login-note{margin:14px 2px 0; text-align:center}
+
+/* ── 대시보드 ────────────────────────────────────────────────── */
+.wrap{max-width:1040px; margin:0 auto; padding:18px 14px 0}
+header.head{display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px 12px; padding:6px 4px 14px}
+header.head .head-main{min-width:0; flex:1 1 auto}
+header.head h1{margin:0; font-size:24px; line-height:1.2; letter-spacing:-.02em; text-wrap:balance}
+header.head .sub{margin:5px 0 0; font-size:12.5px; color:var(--quiet)}
+.head-actions{display:flex; gap:6px; flex:0 0 auto; margin-left:auto}
+.ghost{
+  appearance:none; border:0; background:var(--fill); color:var(--text);
+  font:inherit; font-size:13px; font-weight:700; border-radius:12px; min-height:44px; padding:0 14px;
+  cursor:pointer; transition:transform .12s ease-out; flex:0 0 auto;
+}
+.ghost:active{transform:scale(.97)}
+.ghost:disabled{opacity:.5}
+main{display:grid; gap:14px}
+@media (min-width:760px){
+  main{grid-template-columns:1fr 1fr; align-items:start}
+  section.card.full{grid-column:1 / -1}
+}
+section.card{background:var(--card); border-radius:20px; padding:18px 16px 16px; min-width:0}
+section.card h2{margin:0 0 12px; font-size:16.5px; line-height:1.25; letter-spacing:-.01em; text-wrap:balance}
+section.card h3{margin:16px 0 8px; font-size:13px; font-weight:700; color:var(--quiet)}
+.cap{margin:0; font-size:12.5px; color:var(--quiet); line-height:1.45}
+.hero{display:flex; align-items:baseline; gap:8px; margin:0 0 4px}
+.hero b{font-size:38px; font-weight:800; line-height:1.1; letter-spacing:-.02em}
+.hero span{font-size:14px; color:var(--quiet)}
+.grid3{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:12px}
+.grid2{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px}
+.fill{background:var(--fill); border-radius:12px; padding:10px 11px; min-width:0}
+.fill .k{display:block; font-size:12px; color:var(--quiet); margin-bottom:3px}
+.fill b{display:block; font-size:21px; font-weight:800; line-height:1.15; letter-spacing:-.01em}
+.fill small{display:block; font-size:11.5px; color:var(--quiet); margin-top:2px}
+.chips{display:flex; gap:6px; margin:0 0 10px}
+.chip{
+  appearance:none; border:0; background:var(--fill); color:var(--text);
+  font:inherit; font-size:13px; font-weight:700; min-height:44px; padding:0 16px;
+  border-radius:999px; cursor:pointer; transition:transform .12s ease-out;
+}
+.chip:active{transform:scale(.97)}
+.chip.on{background:var(--key); color:var(--on-key)}
+.list{display:flex; flex-direction:column; gap:2px}
+.row{
+  display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:7px 6px;
+  background:none; border:0; border-radius:12px; color:inherit; font:inherit; text-align:left; cursor:pointer;
+}
+.row.static{cursor:default}
+.row.sel{background:var(--fill)}
+.row:active{background:var(--fill)}
+.row .name{flex:1 1 auto; min-width:0; font-size:14px; font-weight:600; line-height:1.3}
+.row .name small{display:block; font-size:11.5px; font-weight:500; color:var(--quiet)}
+.row .num{flex:0 0 auto; font-size:14px; font-weight:800; text-align:right}
+.row .num small{display:block; font-size:11.5px; font-weight:600; color:var(--quiet)}
+.pct{flex:0 0 44px; text-align:right; font-size:12.5px; color:var(--quiet)}
+.bar{height:6px; border-radius:999px; background:var(--fill); overflow:hidden; margin:2px 0 0}
+.bar i{display:block; height:100%; border-radius:999px; background:var(--key)}
+.tag{
+  display:inline-flex; align-items:center; gap:4px; padding:4px 9px; border-radius:999px;
+  background:var(--fill); font-size:12px; font-weight:700; color:var(--quiet);
+}
+.tag.rowtag{display:inline-block; margin:0 0 3px}
+.tags{display:flex; flex-wrap:wrap; gap:6px}
+.chart{height:96px; display:flex; align-items:flex-end; gap:3px; padding-top:6px}
+.chart .col{flex:1 1 0; min-width:2px; display:flex; flex-direction:column; justify-content:flex-end; height:100%; position:relative}
+.chart .col i{display:block; width:100%; border-radius:4px 4px 0 0; background:var(--key); opacity:.82; min-height:2px}
+.chart .col.zero i{background:var(--bar); opacity:1}
+.chart .col.pick i{background:var(--amber); opacity:1}
+.chart-axis{display:flex; justify-content:space-between; font-size:11px; color:var(--quiet); margin-top:4px}
+.err-item{padding:9px 6px; border-radius:12px}
+.err-item+.err-item{margin-top:2px}
+.err-top{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:3px}
+.err-top b{font-size:13.5px; font-weight:700}
+.err-top span{font-size:11.5px; color:var(--quiet)}
+.err-msg{font-size:12.5px; color:var(--text); line-height:1.45; overflow-wrap:anywhere}
+.err-meta{font-size:11.5px; color:var(--quiet); margin-top:2px; overflow-wrap:anywhere}
+.notice{
+  background:var(--fill); border-radius:16px; padding:12px 14px; font-size:13px; line-height:1.5;
+  color:var(--text); margin-bottom:2px;
+}
+.notice.warn{color:var(--amber)}
+.empty{padding:10px 6px; font-size:13px; color:var(--quiet)}
+@media (min-width:760px){ .notice{grid-column:1 / -1} }
+footer.foot{padding:18px 4px calc(10px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:10px; align-items:stretch}
+a.cta{
+  display:flex; align-items:center; justify-content:center; min-height:50px; padding:0 18px;
+  border-radius:16px; background:var(--key); color:var(--on-key); text-decoration:none;
+  font-size:14.5px; font-weight:800; text-align:center; transition:transform .12s ease-out;
+}
+a.cta:active{transform:scale(.98)}
+button.cta{
+  display:flex; align-items:center; justify-content:center; min-height:50px; padding:0 18px;
+  border-radius:16px; background:var(--key); color:var(--on-key); text-decoration:none;
+  font-size:14.5px; font-weight:800; text-align:center; transition:transform .12s ease-out;
+  appearance:none; border:0;
+}
+button.cta:active{transform:scale(.98)}
+footer.foot .cap{text-align:center}
+.dim{color:var(--quiet); font-weight:500}
+.badge{font-weight:700; color:var(--quiet); font-size:11.5px; margin-left:4px}
+.keytag{display:inline-block; font-size:11.5px; font-weight:700; color:var(--quiet); margin-left:6px}
+</style>
+</head>
+<body>
+
+<!-- ── 로그인 화면 (로그인 전에는 대시보드·데이터가 보이지 않는다) ── -->
+<div class="login-wrap" id="loginView">
+  <form class="login-card" id="loginForm" novalidate>
+    <img class="login-icon" src="assets/admin-apple-touch-icon.png?v=20261218-04" width="56" height="56" alt="">
+    <h1>별별 탐험대 통계</h1>
+    <p class="login-sub">관리자만 볼 수 있는 비공개 화면이에요.</p>
+    <label class="field">
+      <span>이메일</span>
+      <input id="loginEmail" name="email" type="email" value="thskek11@naver.com" readonly autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false">
+    </label>
+    <label class="field">
+      <span>비밀번호</span>
+      <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="관리자 비밀번호" required>
+    </label>
+    <p class="login-error" id="loginError" role="alert" hidden></p>
+    <button class="cta login-btn" id="loginBtn" type="submit">로그인</button>
+    <p class="cap login-note">로그인하면 이 기기의 브라우저에만 세션이 저장돼요.</p>
+  </form>
+</div>
+
+<!-- ── 대시보드 (로그인 후에만 표시) ── -->
+<div class="wrap" id="appView" hidden>
+  <header class="head">
+    <div class="head-main">
+      <h1>별별 탐험대 통계</h1>
+      <p class="sub" id="stamp">불러오는 중…</p>
+    </div>
+    <div class="head-actions">
+      <button class="ghost" id="reloadBtn" type="button">새로고침</button>
+      <button class="ghost" id="logoutBtn" type="button">로그아웃</button>
+    </div>
+  </header>
+  <main id="main">
+    <div class="notice" id="notice" hidden></div>
+
+    <section class="card" id="secUsers">
+      <h2>사용자 현황</h2>
+      <div class="hero"><b id="famTotal">0</b><span>가족</span></div>
+      <p class="cap">가족 기록·구성원 기준 · 전체 기기 <b id="devAll">0</b>대 · 전체 기록 <span id="evAll">0</span>건</p>
+      <div class="grid3">
+        <div class="fill"><span class="k">오늘 (DAU)</span><b id="dauFam">0</b><small>가족 · <span id="dauDev">0</span>기기</small></div>
+        <div class="fill"><span class="k">7일 (WAU)</span><b id="wauFam">0</b><small>가족 · <span id="wauDev">0</span>기기</small></div>
+        <div class="fill"><span class="k">30일 (MAU)</span><b id="mauFam">0</b><small>가족 · <span id="mauDev">0</span>기기</small></div>
+      </div>
+      <h3>일별 활성 기기 · 기록 (최근 30일)</h3>
+      <div class="chart" id="activeChart" aria-label="일별 활성 기기와 기록 수"></div>
+      <div class="chart-axis" id="activeAxis"></div>
+    </section>
+
+    <section class="card" id="secClicks">
+      <h2>메뉴 클릭·사용 빈도</h2>
+      <div class="chips" role="group" aria-label="기간 선택">
+        <button class="chip on" type="button" data-range="7">7일</button>
+        <button class="chip" type="button" data-range="30">30일</button>
+      </div>
+      <div class="list" id="clickList"></div>
+      <h3 id="trendTitle">일별 클릭 추이 — 전체</h3>
+      <div class="chart" id="clickChart"></div>
+      <div class="chart-axis" id="clickAxis"></div>
+      <p class="cap" id="trendSum" style="margin-top:6px"></p>
+    </section>
+
+    <section class="card" id="secErrors">
+      <h2>오류 로그</h2>
+      <div class="grid2">
+        <div class="fill"><span class="k">최근 7일 오류</span><b id="err7">0</b></div>
+        <div class="fill"><span class="k">최근 30일 오류</span><b id="err30">0</b></div>
+      </div>
+      <h3>버전별 오류</h3>
+      <div class="list" id="errVer"></div>
+      <h3>오류 종류</h3>
+      <div class="tags" id="errNames"></div>
+      <h3>최근 오류 <span class="keytag">최신 40건</span></h3>
+      <div id="errList"></div>
+    </section>
+
+    <section class="card" id="secVersions">
+      <h2>버전 분포 &amp; 핵심 흐름</h2>
+      <h3>접속 세션 기준 · 버전 분포</h3>
+      <div class="list" id="verList"></div>
+      <h3>핵심 흐름</h3>
+      <div class="list" id="flowList"></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p class="cap">비공개 관리자 화면 · 관리자 계정으로만 볼 수 있어요</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* sync.js 와 같은 Supabase 프로젝트 · 공개용 publishable key 만 쓴다.
+     관리자 비밀번호·비밀 토큰은 이 파일에 없다. 데이터 잠금은 서버 RPC(byeol_admin_overview)가
+     auth.jwt() 의 관리자 이메일을 확인해 거부하는 방식이다. */
+  var SUPABASE_URL = 'https://bwdawpcdqqurfjtdnvux.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable_owTr_uL0zLT8pmG-3M_Nkg_sH_CjyMS';
+  var ADMIN_EMAIL = 'thskek11@naver.com';
+  var SESSION_KEY = 'byeol-admin-session-v1';
+
+  var EVENT_KO = {
+    kid_tab_home: '홈 탭', kid_tab_explore: '차고 탭', kid_tab_board: '별 지도 탭', kid_tab_shop: '소원 쿠폰 탭',
+    kid_dorae_tap: '도래 쓰다듬기', kid_app_launch: '허용 앱 실행', kid_drawer_launch: '앱 서랍 실행',
+    kid_reward_start: '유튜브 키즈 시작', kid_reward_resume: '유튜브 키즈 다시 열기',
+    kid_life_start: '생활 미션 시작', kid_life_done: '생활 미션 완료 요청', kid_guardian_open: '보호자 화면 열기',
+    kid_eye_warn: '눈 보호 경고', kid_eye_clear: '눈 보호 해제',
+    parent_tab_call: '호출·칭찬', parent_tab_time: '시간·취침', parent_tab_wish: '쿠폰·목소리',
+    parent_tab_acct: '앱·계정', parent_tab_report: '리포트',
+    parent_sheet_open: '설정 시트 열기', parent_setting_save: '설정 저장', parent_apps_refresh: '앱 목록 다시 받기',
+    parent_premium_open: '프리미엄 열기', parent_command: '호출·명령 보내기',
+    app_open: '앱 열기 (세션)',
+    js_error: '스크립트 오류', promise_error: '처리 안 된 오류', sync_error: '동기화 오류',
+    app_launch_fail: '앱 실행 실패', eye_camera_error: '눈 보호 카메라 오류',
+    eye_analyze_error: '눈 보호 사진 인식 오류', watch_sync_error: '백그라운드 동기화 오류'
+  };
+  var SURFACE_KO = { child: '아이 화면', parent: '부모앱', android: '안드로이드' };
+  function surfaceKo(s) { return SURFACE_KO[s] || s || '기타'; }
+  function eventKo(e) {
+    if (EVENT_KO[e]) return EVENT_KO[e];
+    if (e && e.indexOf('parent_tab_') === 0) return '부모앱 탭 ' + e.slice(11);
+    return e || '(이름 없음)';
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function n(v) { var x = Number(v); return isFinite(x) ? x : 0; }
+  function fmt(v) { return n(v).toLocaleString('ko-KR'); }
+  function pct(part, total) { if (!total) return '0%'; var p = part / total * 100; return (p >= 10 ? Math.round(p) : (Math.round(p * 10) / 10)) + '%'; }
+
+  var state = { range: 7, pick: '', busy: false, loginBusy: false };
+  var DATA = null;
+  var session = null;
+
+  function emptyData() {
+    return {
+      ok: true, generatedAt: '', lastAt: '', families: 0, familiesState: 0, members: 0,
+      active: { today: {}, '7d': {}, '30d': {}, devicesAll: 0 }, events: {},
+      activeDaily: [], clicks: [], clickDaily: [], clickEventDaily: [],
+      errors: { total7: 0, total30: 0, byVersion: [], byName: [], recent: [] },
+      versions: [], flows: []
+    };
+  }
+  function normalize(d) {
+    if (!d || typeof d !== 'object') return { ok: false, error: 'empty' };
+    return d;
+  }
+
+  function notice(msg, warn) {
+    var el = $('notice');
+    if (!msg) { el.hidden = true; el.textContent = ''; return; }
+    el.hidden = false; el.textContent = msg;
+    el.className = 'notice' + (warn ? ' warn' : '');
+  }
+
+  /* ── 세션 (localStorage) ─────────────────────────────────────── */
+  function loadSession() {
+    try {
+      var raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || typeof s.access_token !== 'string' || !s.access_token) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function saveSession(s) {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function clearSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+  function sessionFromToken(js, prevRefresh) {
+    var now = Math.floor(Date.now() / 1000);
+    return {
+      access_token: js.access_token,
+      refresh_token: js.refresh_token || prevRefresh || '',
+      expires_at: Number(js.expires_at) || (now + (Number(js.expires_in) || 3600))
+    };
+  }
+
+  function authCall(path, body, token) {
+    var h = { 'apikey': SUPABASE_ANON_KEY, 'Content-Type': 'application/json' };
+    if (token) h['Authorization'] = 'Bearer ' + token;
+    return fetch(SUPABASE_URL + path, {
+      method: 'POST', headers: h, cache: 'no-store',
+      body: body == null ? undefined : JSON.stringify(body)
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var js = null;
+        try { js = txt ? JSON.parse(txt) : null; } catch (e) {}
+        return { status: res.status, ok: res.ok, json: js, text: txt };
+      });
+    });
+  }
+
+  function loginErrorText(r) {
+    if (r.status === 429) return '시도가 너무 많아요. 잠시 후 다시 시도해 주세요.';
+    var code = r.json && (r.json.error_code || r.json.error || r.json.msg) || '';
+    if (r.status === 400 && /invalid/i.test(String(code))) return '비밀번호가 올바르지 않아요.';
+    if (r.status === 400) return '로그인하지 못했어요. 비밀번호를 확인해 주세요.';
+    return '로그인하지 못했어요. 잠시 후 다시 시도해 주세요.';
+  }
+
+  function signIn(password) {
+    return authCall('/auth/v1/token?grant_type=password', { email: ADMIN_EMAIL, password: password })
+      .then(function (r) {
+        if (!r.ok || !r.json || !r.json.access_token) {
+          var e = new Error(loginErrorText(r)); e.code = 'login'; throw e;
+        }
+        var s = sessionFromToken(r.json, '');
+        saveSession(s);
+        return s;
+      }, function () {
+        var e = new Error('인터넷 연결을 확인해 주세요.'); e.code = 'network'; throw e;
+      });
+  }
+
+  function refreshSession(s) {
+    if (!s || !s.refresh_token) {
+      var e0 = new Error('no_refresh'); e0.code = 'auth'; return Promise.reject(e0);
+    }
+    return authCall('/auth/v1/token?grant_type=refresh_token', { refresh_token: s.refresh_token })
+      .then(function (r) {
+        if (!r.ok || !r.json || !r.json.access_token) {
+          var e = new Error('refresh_failed'); e.code = 'auth'; throw e;
+        }
+        var ns = sessionFromToken(r.json, s.refresh_token);
+        saveSession(ns);
+        return ns;
+      }, function () {
+        var e = new Error('network'); e.code = 'network'; throw e;
+      });
+  }
+
+  /* ── 서버 RPC ───────────────────────────────────────────────── */
+  function rpcOverview(s) {
+    var h = {
+      'apikey': SUPABASE_ANON_KEY,
+      'Authorization': 'Bearer ' + s.access_token,
+      'Content-Type': 'application/json'
+    };
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/byeol_admin_overview', {
+      method: 'POST', headers: h, cache: 'no-store',
+      body: JSON.stringify({ p_days: state.range })
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var js = null;
+        try { js = txt ? JSON.parse(txt) : null; } catch (e) {}
+        return { status: res.status, ok: res.ok, json: js, text: txt };
+      });
+    });
+  }
+
+  function isForbidden(r) {
+    return r.status === 403 ||
+      (r.json && (String(r.json.code || '') === '42501' || /forbidden/i.test(String(r.json.message || '')))) ||
+      /forbidden/i.test(r.text || '');
+  }
+
+  function handleRpcResult(r, retried) {
+    if (r.ok && r.json && typeof r.json === 'object') {
+      if (r.json.ok === false) { notice('통계를 불러오지 못했어요. (' + (r.json.error || 'error') + ')', true); return null; }
+      DATA = normalize(r.json);
+      renderAll();
+      return true;
+    }
+    if (isForbidden(r)) { onForbidden(); return null; }
+    if (r.status === 401 && !retried) {
+      return refreshSession(session).then(function (ns) {
+        session = ns;
+        return rpcOverview(session).then(function (r2) { return handleRpcResult(r2, true); });
+      });
+    }
+    if (r.status === 401) { onAuthLost(); return null; }
+    notice('통계를 불러오지 못했어요. 잠시 후 다시 시도해 주세요. (' + r.status + ')', true);
+    return null;
+  }
+
+  function setLoading(busy) {
+    var btn = $('reloadBtn');
+    if (btn) btn.disabled = !!busy;
+  }
+
+  function loadOverview() {
+    if (state.busy || !session) return;
+    state.busy = true;
+    setLoading(true);
+    rpcOverview(session).then(function (r) {
+      return handleRpcResult(r, false);
+    }).catch(function (e) {
+      if (e && e.code === 'auth') onAuthLost();
+      else notice('인터넷에 연결되지 않아 최신 통계를 받지 못했어요.', true);
+    }).then(function () {
+      state.busy = false;
+      setLoading(false);
+    });
+  }
+
+  /* ── 화면 전환 ──────────────────────────────────────────────── */
+  function showLoginError(msg) {
+    var el = $('loginError');
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function hideLoginError() { $('loginError').hidden = true; $('loginError').textContent = ''; }
+
+  function clearDashboard() {
+    ['famTotal', 'devAll', 'evAll', 'dauFam', 'dauDev', 'wauFam', 'wauDev', 'mauFam', 'mauDev', 'err7', 'err30']
+      .forEach(function (id) { $(id).textContent = '0'; });
+    ['activeChart', 'activeAxis', 'clickList', 'clickChart', 'clickAxis', 'errVer', 'errNames', 'errList', 'verList', 'flowList']
+      .forEach(function (id) { $(id).innerHTML = ''; });
+    $('trendTitle').textContent = '일별 클릭 추이 — 전체';
+    $('trendSum').textContent = '';
+    $('stamp').textContent = '';
+    notice('');
+    state.pick = '';
+  }
+
+  function showLogin(msg) {
+    $('appView').hidden = true;
+    $('loginView').hidden = false;
+    $('loginPassword').value = '';
+    clearDashboard();
+    if (msg) showLoginError(msg); else hideLoginError();
+  }
+
+  function showApp() {
+    hideLoginError();
+    $('loginView').hidden = true;
+    $('appView').hidden = false;
+    $('loginPassword').value = '';
+    $('stamp').textContent = '불러오는 중…';
+  }
+
+  function signOutLocal() {
+    session = null;
+    DATA = null;
+    clearSession();
+  }
+  function onForbidden() {
+    signOutLocal();
+    showLogin('관리자 계정으로만 볼 수 있어요.');
+  }
+  function onAuthLost() {
+    signOutLocal();
+    showLogin('로그인이 만료됐어요. 다시 로그인해 주세요.');
+  }
+
+  function logout() {
+    var s = session;
+    signOutLocal();
+    if (s && s.access_token) {
+      fetch(SUPABASE_URL + '/auth/v1/logout', {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + s.access_token }
+      }).catch(function () {});
+    }
+    showLogin('');
+  }
+
+  /* ── 렌더링 (byeol-analytics 미니앱과 같은 구성) ────────────── */
+  function lastDays(count) {
+    var out = [], now = new Date(new Date().getTime() + 9 * 3600 * 1000);
+    for (var i = count - 1; i >= 0; i--) {
+      var t = new Date(now.getTime() - i * 86400000);
+      var y = t.getUTCFullYear(), m = t.getUTCMonth() + 1, d = t.getUTCDate();
+      out.push(y + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d);
+    }
+    return out;
+  }
+
+  function bars(el, series, axisEl, pickName) {
+    var days = series.map(function (s) { return s.day; });
+    var vals = series.map(function (s) { return n(s.n); });
+    var max = Math.max.apply(null, vals.concat([1]));
+    var html = '';
+    for (var i = 0; i < series.length; i++) {
+      var v = vals[i], h = Math.max(2, Math.round(v / max * 100));
+      html += '<div class="col' + (v ? '' : ' zero') + (pickName && series[i].pick ? ' pick' : '') + '" title="' +
+        esc(days[i] + ' · ' + fmt(v)) + '">' + (v ? '<i style="height:' + h + '%"></i>' : '<i style="height:2px"></i>') + '</div>';
+    }
+    el.innerHTML = html;
+    if (axisEl) {
+      var first = days.length ? days[0].slice(5).replace('-', '/') : '';
+      var last = days.length ? days[days.length - 1].slice(5).replace('-', '/') : '';
+      axisEl.innerHTML = '<span>' + esc(first) + '</span><span>' + esc(last) + '</span>';
+    }
+  }
+
+  function rangeSeriesFromDaily(daily) {
+    var days = lastDays(state.range);
+    var map = {};
+    (daily || []).forEach(function (r) { map[r.day] = r; });
+    return days.map(function (d) { return { day: d, n: map[d] ? map[d].n : 0 }; });
+  }
+
+  function renderUsers() {
+    var a = DATA.active || {};
+    var t = a.today || {}, w = a['7d'] || {}, m = a['30d'] || {};
+    $('famTotal').textContent = fmt(DATA.families);
+    $('devAll').textContent = fmt(a.devicesAll);
+    $('evAll').textContent = fmt((DATA.events || {}).all);
+    $('dauFam').textContent = fmt(t.families);
+    $('dauDev').textContent = fmt(t.devices);
+    $('wauFam').textContent = fmt(w.families);
+    $('wauDev').textContent = fmt(w.devices);
+    $('mauFam').textContent = fmt(m.families);
+    $('mauDev').textContent = fmt(m.devices);
+
+    var days = lastDays(30);
+    var by = {};
+    (DATA.activeDaily || []).forEach(function (r) { by[r.day] = r; });
+    var series = days.map(function (d) { return { day: d, n: by[d] ? by[d].devices : 0 }; });
+    bars($('activeChart'), series, $('activeAxis'));
+  }
+
+  function renderErrors() {
+    var e = DATA.errors || {};
+    $('err7').textContent = fmt(e.total7);
+    $('err30').textContent = fmt(e.total30);
+    var use7 = state.range === 7;
+
+    var ver = (e.byVersion || []).slice().sort(function (x, y) {
+      return (use7 ? n(y.n7) : n(y.n30)) - (use7 ? n(x.n7) : n(x.n30)) || n(y.n30) - n(x.n30);
+    });
+    var total = ver.reduce(function (s, r) { return s + (use7 ? n(r.n7) : n(r.n30)); }, 0);
+    var vh = '';
+    ver.forEach(function (r) {
+      var cnt = use7 ? n(r.n7) : n(r.n30);
+      if (!cnt && !n(r.n30)) return;
+      var label = surfaceKo(r.surface) + ' · v' + (r.appVersion || '웹') + (r.webBuild ? ' (' + r.webBuild + ')' : '');
+      vh += '<div class="row static"><div class="name">' + esc(label) +
+        '<div class="bar"><i style="width:' + (total ? Math.max(3, Math.round(cnt / total * 100)) : 0) + '%"></i></div>' +
+        '<small>마지막 ' + esc(r.lastAt || '-') + '</small></div>' +
+        '<div class="num">' + fmt(cnt) + '<small>' + pct(cnt, total) + '</small></div></div>';
+    });
+    $('errVer').innerHTML = vh || '<div class="empty">오류가 없어요.</div>';
+
+    var names = (e.byName || []).slice().sort(function (x, y) { return (use7 ? n(y.n7) : n(y.n30)) - (use7 ? n(x.n7) : n(x.n30)); });
+    var nh = '';
+    names.forEach(function (r) {
+      var cnt = use7 ? n(r.n7) : n(r.n30);
+      if (!cnt && use7) return;
+      nh += '<span class="tag">' + esc(eventKo(r.event)) + ' ' + fmt(cnt) + '</span>';
+    });
+    $('errNames').innerHTML = nh || '<span class="cap">최근 오류가 없어요.</span>';
+
+    var recent = e.recent || [];
+    var rh = '';
+    recent.forEach(function (r) {
+      var bits = [];
+      if (r.appVersion) bits.push('v' + r.appVersion);
+      if (r.webBuild) bits.push(r.webBuild);
+      if (r.where) bits.push(r.where);
+      if (r.status) bits.push('HTTP ' + r.status);
+      if (r.loc) bits.push(r.loc);
+      rh += '<div class="err-item">' +
+        '<div class="err-top"><span class="tag">' + esc(surfaceKo(r.surface)) + '</span><b>' + esc(eventKo(r.event)) + '</b><span>' + esc(r.at || '') + '</span></div>' +
+        (r.msg ? '<div class="err-msg">' + esc(r.msg) + '</div>' : '') +
+        (bits.length ? '<div class="err-meta">' + esc(bits.join(' · ')) + '</div>' : '') +
+        '</div>';
+    });
+    $('errList').innerHTML = rh || '<div class="empty">아직 기록된 오류가 없어요.</div>';
+  }
+
+  function renderClicks() {
+    var use7 = state.range === 7;
+    var clicks = (DATA.clicks || []).slice().sort(function (a, b) {
+      return (use7 ? n(b.n7) : n(b.n30)) - (use7 ? n(a.n7) : n(a.n30)) || n(b.n30) - n(a.n30);
+    });
+    var total = clicks.reduce(function (s, r) { return s + (use7 ? n(r.n7) : n(r.n30)); }, 0);
+    var max = clicks.length ? (use7 ? n(clicks[0].n7) : n(clicks[0].n30)) : 1;
+    if (state.pick) {
+      var found = clicks.some(function (r) { return r.event === state.pick && (use7 ? n(r.n7) : n(r.n30)) > 0; });
+      if (!found) state.pick = '';
+    }
+    var h = '';
+    clicks.forEach(function (r) {
+      var cnt = use7 ? n(r.n7) : n(r.n30);
+      if (!cnt && use7) return;
+      h += '<button type="button" class="row' + (state.pick === r.event ? ' sel' : '') + '" data-pick="' + esc(r.event) + '">' +
+        '<div class="name">' + esc(eventKo(r.event)) + '<span class="badge">' + esc(surfaceKo(r.surface)) + '</span>' +
+        '<div class="bar"><i style="width:' + (max ? Math.max(3, Math.round(cnt / max * 100)) : 0) + '%"></i></div>' +
+        '<small>' + esc(r.event) + ' · 마지막 ' + esc(r.lastAt || '-') + '</small></div>' +
+        '<div class="num">' + fmt(cnt) + '<small>' + pct(cnt, total) + '</small></div>' +
+        '</button>';
+    });
+    $('clickList').innerHTML = h || '<div class="empty">아직 클릭 기록이 없어요.</div>';
+
+    var series;
+    if (state.pick) {
+      var map = {};
+      (DATA.clickEventDaily || []).forEach(function (r) { if (r.event === state.pick) map[r.day] = r.n; });
+      if (Object.keys(map).length > 0) {
+        series = lastDays(state.range).map(function (d) { return { day: d, n: map[d] || 0 }; });
+      }
+    }
+    if (!series) series = rangeSeriesFromDaily(DATA.clickDaily || []);
+    $('trendTitle').textContent = '일별 클릭 추이 — ' + (state.pick ? eventKo(state.pick) : '전체');
+    bars($('clickChart'), series, $('clickAxis'));
+    var tot = series.reduce(function (s, r) { return s + n(r.n); }, 0);
+    $('trendSum').textContent = '최근 ' + state.range + '일 합계 ' + fmt(tot) + '회';
+  }
+
+  function renderVersions() {
+    var use7 = state.range === 7;
+    var vers = DATA.versions || [];
+    var total = vers.reduce(function (s, r) { return s + (use7 ? n(r.n7) : n(r.n)); }, 0);
+    var h = '';
+    vers.forEach(function (r) {
+      var cnt = use7 ? n(r.n7) : n(r.n);
+      if (!cnt && use7) return;
+      var label = surfaceKo(r.surface) + ' · ' + (r.surface === 'child' && r.appVersion ? '앱 v' + r.appVersion : (r.appVersion ? 'v' + r.appVersion : '웹 빌드')) +
+        (r.webBuild ? ' · ' + r.webBuild : '');
+      h += '<div class="row static"><div class="name">' + esc(label) +
+        '<div class="bar"><i style="width:' + (total ? Math.max(3, Math.round(cnt / total * 100)) : 0) + '%"></i></div>' +
+        '<small>기기 ' + fmt(r.devices) + '대 · 마지막 ' + esc(r.lastAt || '-') + '</small></div>' +
+        '<div class="num">' + fmt(cnt) + '<small>' + pct(cnt, total) + '</small></div></div>';
+    });
+    $('verList').innerHTML = h || '<div class="empty">아직 접속 기록이 없어요.</div>';
+
+    var flows = (DATA.flows || []).slice().sort(function (a, b) {
+      return (use7 ? n(b.n7) : n(b.n30)) - (use7 ? n(a.n7) : n(a.n30));
+    });
+    var ft = 0;
+    flows.forEach(function (r) { ft += use7 ? n(r.n7) : n(r.n30); });
+    var fh = '';
+    flows.forEach(function (r) {
+      var cnt = use7 ? n(r.n7) : n(r.n30);
+      if (!cnt && use7) return;
+      fh += '<div class="row static"><div class="name">' + esc(eventKo(r.event)) +
+        '<div class="bar"><i style="width:' + (ft ? Math.max(3, Math.round(cnt / ft * 100)) : 0) + '%"></i></div></div>' +
+        '<div class="num">' + fmt(cnt) + '<small>' + pct(cnt, ft) + '</small></div></div>';
+    });
+    $('flowList').innerHTML = fh || '<div class="empty">아직 흐름 기록이 없어요.</div>';
+  }
+
+  function renderAll() {
+    if (!DATA || DATA.ok === false) {
+      var code = DATA && DATA.error ? DATA.error : 'unknown';
+      notice('통계를 불러오지 못했어요. (' + code + ')', true);
+      DATA = emptyData();
+    } else {
+      notice('');
+    }
+    $('stamp').textContent = DATA.generatedAt
+      ? '기준 ' + DATA.generatedAt + (DATA.lastAt ? ' · 마지막 기록 ' + DATA.lastAt : '')
+      : '기준 시각 없음';
+    renderUsers(); renderErrors(); renderClicks(); renderVersions();
+  }
+
+  /* ── 이벤트 ─────────────────────────────────────────────────── */
+  $('loginForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (state.loginBusy) return;
+    var pw = $('loginPassword').value;
+    hideLoginError();
+    if (!pw) {
+      showLoginError('비밀번호를 입력해 주세요.');
+      try { $('loginPassword').focus(); } catch (e) {}
+      return;
+    }
+    state.loginBusy = true;
+    var btn = $('loginBtn');
+    btn.disabled = true;
+    btn.textContent = '로그인 중…';
+    signIn(pw).then(function (s) {
+      session = s;
+      state.loginBusy = false;
+      btn.disabled = false;
+      btn.textContent = '로그인';
+      $('loginPassword').value = '';
+      showApp();
+      loadOverview();
+    }, function (e) {
+      state.loginBusy = false;
+      btn.disabled = false;
+      btn.textContent = '로그인';
+      showLoginError(e && e.message ? e.message : '로그인하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      try { $('loginPassword').focus(); $('loginPassword').select(); } catch (e2) {}
+    });
+  });
+
+  $('reloadBtn').addEventListener('click', function () { loadOverview(); });
+  $('logoutBtn').addEventListener('click', function () { logout(); });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.chip[data-range]'), function (c) {
+    c.addEventListener('click', function () {
+      state.range = Number(this.getAttribute('data-range')) === 30 ? 30 : 7;
+      Array.prototype.forEach.call(document.querySelectorAll('.chip[data-range]'), function (x) {
+        x.classList.toggle('on', x === this);
+      }, this);
+      if (DATA) { renderClicks(); renderErrors(); renderVersions(); }
+      if (session) loadOverview();
+    });
+  });
+
+  $('clickList').addEventListener('click', function (ev) {
+    var row = ev.target && ev.target.closest ? ev.target.closest('[data-pick]') : null;
+    if (!row) return;
+    var name = row.getAttribute('data-pick');
+    state.pick = (state.pick === name) ? '' : name;
+    renderClicks();
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && session) loadOverview();
+  });
+
+  function boot() {
+    session = loadSession();
+    if (!session) { showLogin(''); return; }
+    showApp();
+    var now = Math.floor(Date.now() / 1000);
+    if (session.expires_at && Number(session.expires_at) - 45 < now) {
+      state.busy = true; setLoading(true);
+      refreshSession(session).then(function (ns) {
+        session = ns; state.busy = false; setLoading(false); loadOverview();
+      }, function (e) {
+        state.busy = false; setLoading(false);
+        if (e && e.code === 'auth') onAuthLost();
+        else notice('인터넷에 연결되지 않아 최신 통계를 받지 못했어요.', true);
+      });
+    } else {
+      loadOverview();
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -612,7 +612,8 @@
       out.remoteCommand = (rc && typeof rc === 'object' && typeof rc.id === 'string' && rc.id.length <= 90)
         ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : (rc.kind === 'praise' ? 'praise'
               : (rc.kind === 'checkUpdate' ? 'checkUpdate'
-                : (rc.kind === 'autoUpdate' ? 'autoUpdate' : 'preset'))),
+                : (rc.kind === 'autoUpdate' ? 'autoUpdate'
+                  : (rc.kind === 'appsRefresh' ? 'appsRefresh' : 'preset')))),
             preset: String(rc.preset || '').slice(0, 16), sender: String(rc.sender || '').slice(0, 10),
             useVoice: (rc.useVoice === 'mom' || rc.useVoice === 'dad') ? rc.useVoice : '',
             text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
@@ -1159,10 +1160,18 @@
     };
   }
 
-  function mergeApps(a, b) {
-    function clean(list) {
-      if (!Array.isArray(list)) return null;
-      var out = [], seen = {};
+  /* ── 태블릿 설치 앱 목록 (2026-12-18) ──────────────────────
+     목록과 함께 '언제 받은 목록인지'(appsUpdatedAt) · '몇 개인지'(appsCount)를 남긴다.
+     부모님 폰은 이 값으로 빈 목록·오래된 목록의 원인을 구분해 안내한다.
+     · 예전 기록에는 두 값이 없다(0) — 목록만 있으면 목록을 살린다.
+     · 목록을 보낼 때마다 태블릿 웹(index.html)·앱(FamilyWatchService)이 appsUpdatedAt 을 그 시각으로 바꾼다.
+     · 고르는 순서: appsUpdatedAt 이 더 나중인 문서 → 같으면 book.t 가 더 나중인 문서 → 목록이 있는 쪽.
+       목록 없는 기기(웹 미리보기·부모 폰)가 목록을 지우지 않는 규칙은 그대로다. */
+  function cleanAppsDoc(d) {
+    if (!d || typeof d !== 'object') return null;
+    var list = Array.isArray(d.apps) ? d.apps : null;
+    var out = [], seen = {};
+    if (list) {
       for (var i = 0; i < list.length && out.length < 120; i++) {
         var it = list[i];
         if (!it || typeof it !== 'object') continue;
@@ -1171,11 +1180,27 @@
         seen[pkg] = 1;
         out.push({ pkg: pkg, label: label });
       }
-      return out.length ? out : null;
     }
-    /* 태블릿이 마지막으로 보낸 목록을 쓴다. 목록 없는 기기(웹)가 덮어쓰지 않는다. */
-    var na = docT(a) >= docT(b) ? clean(a && a.apps) : clean(b && b.apps);
-    return na || clean(a && a.apps) || clean(b && b.apps) || undefined;
+    var atRaw = d.appsUpdatedAt;
+    var at = typeof atRaw === 'string' ? Date.parse(atRaw) : num(atRaw, 0);
+    if (!isFinite(at) || at < 0) at = 0;
+    var cnt = Math.max(0, Math.floor(num(d.appsCount, 0)));
+    if (!out.length && !at && !cnt) return null;
+    return { apps: out.length ? out : null, updatedAt: at, count: out.length || cnt };
+  }
+  function mergeApps(a, b) {
+    var da = cleanAppsDoc(a), db = cleanAppsDoc(b);
+    if (!da) return db;
+    if (!db) return da;
+    var pick, other;
+    /* 앱이 직접 목록을 올리면 book.t 는 건드리지 않으므로 appsUpdatedAt 을 먼저 본다 */
+    if (da.updatedAt !== db.updatedAt) pick = da.updatedAt > db.updatedAt ? da : db;
+    else pick = docT(a) >= docT(b) ? da : db;
+    other = pick === da ? db : da;
+    /* 태블릿이 마지막으로 보낸 목록을 쓴다. 목록 없는 기기(웹)가 목록을 지우지 않는다. */
+    if (pick.apps) return pick;
+    if (other.apps) return other;
+    return pick;
   }
 
   /* ── 책(레벨·도감·캡슐뽑기·미션·보물상자) 기록 ──────────────
@@ -1473,8 +1498,12 @@
     var collect = mergeCollect(local.book, remote.book);
     if (collect) book.book = collect;   /* 레벨·도감·캡슐뽑기·미션·보물상자 기록 */
     if (garage) book.garage = garage;   /* 차고를 한 번도 안 바꿨으면 키를 아예 넣지 않는다 */
-    var apps = mergeApps(local, remote);
-    if (apps) book.apps = apps;   /* 부모님 폰에서 앱을 고를 때 쓰는 설치 앱 목록 */
+    var appsDoc = mergeApps(local, remote);
+    if (appsDoc) {   /* 부모님 폰에서 앱을 고를 때 쓰는 설치 앱 목록 + 받은 시각·개수 */
+      if (appsDoc.apps) book.apps = appsDoc.apps;
+      if (appsDoc.updatedAt) book.appsUpdatedAt = appsDoc.updatedAt;
+      book.appsCount = appsDoc.count;
+    }
     var presence = mergePresence(local.presence, remote.presence);
     if (presence) book.presence = presence;   /* 부모님 폰 상단의 태블릿 상태 배지 */
     var usage = mergeUsage(local.usage, remote.usage);

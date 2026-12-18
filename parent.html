@@ -428,6 +428,12 @@ main{padding:16px 16px 0;}
 .mg-row small{display:block;font-size:10.5px;color:#9a95b5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .badge-line{font-size:11.5px;color:var(--sub);margin:6px 0 0;line-height:1.55;word-break:keep-all;}
 .badge-line.warn{color:#b3701d;}
+/* ── 2026-12-18 · 앱 목록 상태 · 목록 다시 받기 ───────────────── */
+.apps-sync{margin:2px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfaff;}
+.apps-sync-line{font-size:12.5px;font-weight:700;color:var(--ink);margin:0;line-height:1.5;word-break:keep-all;}
+.apps-sync .badge-line{margin-top:4px;}
+.apps-sync-btn{margin-top:8px;}
+.apps-sync .state{margin-top:6px;min-height:0;}
 /* ── 2026-12-11 · 눈 보호 작동 상태 (로드맵 #17) ────────── */
 .eye-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;}
 .eye-state .eye-chip{flex:0 0 auto;font-size:12px;font-weight:800;letter-spacing:-.01em;
@@ -881,7 +887,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   font-size:11.5px;font-weight:800;}
 .rep-stale[hidden]{display:none;}
 </style>
-<script src="i18n.js?v=20261218-01"></script>
+<script src="i18n.js?v=20261218-02"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -1714,6 +1720,12 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </summary>
       <div class="sa-body">
       <p class="hint" data-i18n-html="parent.hint.slot">태블릿 홈의 <b>한글 · 수학 · 언어 · 도서관</b> 칸과 <b>유튜브 키즈</b> 보상에 열 앱을 골라요. 태블릿이 보낸 설치 앱 목록에서 고르면 1분 안에 적용돼요.</p>
+      <div class="apps-sync" data-apps-sync>
+        <p class="apps-sync-line" data-apps-line></p>
+        <p class="badge-line warn" data-apps-warn hidden></p>
+        <button class="mini apps-sync-btn" type="button" data-apps-refresh data-i18n="parent.apps.refresh">목록 다시 받기</button>
+        <p class="state" data-apps-state role="status"></p>
+      </div>
       <div id="appSlots"></div>
       <p class="state" id="appState"></p>
       </div>
@@ -1760,6 +1772,12 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       <details class="app-mgmt" id="appMgmtBox">
         <summary><b id="appMgmtSummary">설치된 앱 관리</b><small>숨기기</small></summary>
         <p class="hint" data-i18n-html="parent.hint.mgmt"><b>숨기기</b>는 아이 화면(홈·앱 서랍)에서만 감춰요. 앱 설치는 태블릿 설정에서 해 주세요.</p>
+        <div class="apps-sync" data-apps-sync>
+          <p class="apps-sync-line" data-apps-line></p>
+          <p class="badge-line warn" data-apps-warn hidden></p>
+          <button class="mini apps-sync-btn" type="button" data-apps-refresh data-i18n="parent.apps.refresh">목록 다시 받기</button>
+          <p class="state" data-apps-state role="status"></p>
+        </div>
         <label class="field" style="margin-top:10px;"><span>앱 찾기</span><input id="appMgmtSearch" type="text" placeholder="앱 이름이나 패키지 이름"></label>
         <div id="appMgmtList"></div>
         <p class="state" id="appMgmtState"></p>
@@ -3044,7 +3062,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     d.remoteCommand = (rc && typeof rc === 'object' && typeof rc.id === 'string' && rc.id.length <= 90)
       ? { id: rc.id, kind: rc.kind === 'voice' ? 'voice' : (rc.kind === 'praise' ? 'praise'
             : (rc.kind === 'checkUpdate' ? 'checkUpdate'
-              : (rc.kind === 'autoUpdate' ? 'autoUpdate' : 'preset'))),
+              : (rc.kind === 'autoUpdate' ? 'autoUpdate'
+                : (rc.kind === 'appsRefresh' ? 'appsRefresh' : 'preset')))),
           preset: String(rc.preset || '').slice(0, 16), sender: String(rc.sender || '').slice(0, 10),
           useVoice: (rc.useVoice === 'mom' || rc.useVoice === 'dad') ? rc.useVoice : '',
           text: String(rc.text || '').slice(0, 140), emoji: String(rc.emoji || '').slice(0, 12),
@@ -3740,6 +3759,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     renderBattery();
     renderDeviceLines();
     renderAppMgmt();
+    renderAppListStatus();
     renderReport();
     renderHabits();
     renderRole();    renderUpdate();
@@ -4681,6 +4701,147 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   function tabletApps() {
     return (book && Object.prototype.toString.call(book.apps) === '[object Array]') ? book.apps : [];
   }
+
+  /* ── 앱 목록 상태 · 목록 다시 받기 (2026-12-18) ───────────────
+     태블릿이 보낸 설치 앱 목록(book.apps)과 그 시각·개수(book.appsUpdatedAt·appsCount)로
+     '언제 받은 목록인지'를 보여 주고, 빈 목록·오래된 목록(24시간 이상)은 원인을 구분해 경고한다.
+     '목록 다시 받기'는 기존 remoteCommand 채널(kind:'appsRefresh')로 태블릿에 재전송을 요청한다.
+     태블릿이 오프라인이면 요청은 서버에 남아 연결되면 자동 반영된다. */
+  var APP_LIST_STALE_MS = 24 * 60 * 60 * 1000;
+  var APP_REFRESH = { sentAt: 0, before: 0, msg: '', tone: '', timer: 0 };
+  function appListMeta() {
+    var apps = tabletApps();
+    var count = apps.length;
+    if (!count) count = Math.max(0, Math.round(num(book && book.appsCount, 0)));
+    var atRaw = book && book.appsUpdatedAt;
+    var at = typeof atRaw === 'string' ? Date.parse(atRaw) : num(atRaw, 0);
+    if (!isFinite(at) || at < 0) at = 0;
+    var age = at ? Math.max(0, Date.now() - at) : 0;
+    var kind = 'none';
+    if (count > 0) {
+      if (!at) kind = 'legacy';
+      else if (age > APP_LIST_STALE_MS) kind = 'stale';
+      else kind = 'ok';
+    } else if (at) kind = 'empty';
+    return { count: count, updatedAt: at, age: age, kind: kind };
+  }
+  function appListTimeText(ts) {
+    var d = new Date(Number(ts) || 0);
+    if (!ts || !isFinite(d.getTime())) return '';
+    var now = new Date();
+    var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    if (repEn()) {
+      var en = p2(d.getHours()) + ':' + p2(d.getMinutes());
+      return sameDay ? en : ((REP_MON_EN[d.getMonth()] || '') + ' ' + d.getDate() + ', ' + en);
+    }
+    var ko = d.getHours() + '시 ' + p2(d.getMinutes()) + '분';
+    return sameDay ? ko : ((d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + ko);
+  }
+  function appListInfo(meta) {
+    var m = meta || appListMeta();
+    if (m.kind === 'ok' || m.kind === 'stale') {
+      var when = appListTimeText(m.updatedAt);
+      return {
+        line: repT('parent.apps.lastAt', { time: when, n: m.count },
+          '태블릿에서 마지막으로 받은 목록: ' + when + ' · 앱 ' + m.count + '개'),
+        warn: m.kind === 'stale' ? repT('parent.apps.warnStale', null,
+          '24시간 넘게 새 목록을 받지 못했어요. 태블릿이 꺼져 있거나 인터넷에 연결돼 있지 않을 수 있어요 — 아래 ‘목록 다시 받기’를 눌러 주세요.') : ''
+      };
+    }
+    if (m.kind === 'legacy') {
+      return {
+        line: repT('parent.apps.lastAtNoTime', { n: m.count },
+          '태블릿에서 받은 목록: 앱 ' + m.count + '개 · 받은 시각은 아직 없어요'),
+        warn: repT('parent.apps.warnNoTime', null,
+          '받은 시각을 아직 알 수 없어요. 태블릿이 연결되면 새 시각으로 채워져요.')
+      };
+    }
+    if (m.kind === 'empty') {
+      var when2 = appListTimeText(m.updatedAt);
+      return {
+        line: repT('parent.apps.emptyLine', { time: when2 },
+          '태블릿에서 받은 목록이 비어 있어요 · ' + when2),
+        warn: repT('parent.apps.warnEmpty', null,
+          '태블릿이 보낸 목록이 비어 있어요. 태블릿에 실행할 수 있는 앱이 있는지 확인해 주세요.')
+      };
+    }
+    return {
+      line: repT('parent.apps.noneLine', null, '태블릿에서 앱 목록을 아직 받지 못했어요.'),
+      warn: repT('parent.apps.warnNone', null,
+        '태블릿에서 앱 목록을 아직 받지 못했어요. 태블릿이 이 계정에 로그인·가족 연결돼 있는지, 앱이 켜져 있는지 확인하고 ‘목록 다시 받기’를 눌러 주세요.')
+    };
+  }
+  function renderAppListStatus() {
+    var meta = appListMeta();
+    var info = appListInfo(meta);
+    /* '목록 다시 받기' 뒤 결과 안내 */
+    var msg = APP_REFRESH.msg, tone = APP_REFRESH.tone;
+    if (APP_REFRESH.sentAt) {
+      if (meta.updatedAt && meta.updatedAt > APP_REFRESH.before) {
+        msg = repT('parent.apps.msgDone', { n: meta.count }, '목록을 새로 받았어요 · 앱 ' + meta.count + '개');
+        tone = 'ok';
+      } else if (Date.now() - APP_REFRESH.sentAt > 90000) {
+        msg = ''; tone = '';
+      }
+    }
+    var lines = document.querySelectorAll('[data-apps-line]');
+    for (var i = 0; i < lines.length; i++) lines[i].textContent = info.line;
+    var warns = document.querySelectorAll('[data-apps-warn]');
+    for (var j = 0; j < warns.length; j++) {
+      warns[j].hidden = !info.warn;
+      warns[j].textContent = info.warn || '';
+    }
+    var states = document.querySelectorAll('[data-apps-state]');
+    for (var k = 0; k < states.length; k++) {
+      states[k].textContent = msg || '';
+      states[k].className = 'state' + (tone ? ' ' + tone : '');
+    }
+    var btns = document.querySelectorAll('[data-apps-refresh]');
+    var waiting = !!(APP_REFRESH.sentAt && (Date.now() - APP_REFRESH.sentAt < 12000));
+    for (var b = 0; b < btns.length; b++) btns[b].disabled = waiting;
+  }
+  function requestAppListRefresh() {
+    if (!settings) { toast(repT('parent.apps.needLogin', null, '먼저 로그인해 주세요')); return; }
+    var offline = tabletOffline();
+    var meta = appListMeta();
+    APP_REFRESH.sentAt = Date.now();
+    APP_REFRESH.before = meta.updatedAt || 0;
+    APP_REFRESH.msg = offline
+      ? repT('parent.apps.msgOffline', null, '태블릿이 지금 오프라인이에요 · 태블릿 연결 후 자동 반영돼요')
+      : repT('parent.apps.msgSent', null, '태블릿에 목록을 다시 보내 달라고 했어요 · 잠시 기다려 주세요…');
+    APP_REFRESH.tone = offline ? 'err' : '';
+    if (APP_REFRESH.timer) clearTimeout(APP_REFRESH.timer);
+    APP_REFRESH.timer = setTimeout(function () { try { renderAppListStatus(); } catch (e) {} }, 12500);
+    renderAppListStatus();
+    var okMsg = offline
+      ? repT('parent.apps.toastOffline', null, '태블릿 연결 후 자동 반영돼요')
+      : repT('parent.apps.toastSent', null, '태블릿에 앱 목록을 다시 보내 달라고 했어요');
+    return sendCommand({ kind: 'appsRefresh' }, okMsg).then(function (ok) {
+      if (!ok) {
+        APP_REFRESH.msg = repT('parent.apps.msgFail', null, '요청을 보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.');
+        APP_REFRESH.tone = 'err';
+        renderAppListStatus();
+        return false;
+      }
+      /* 태블릿이 10초마다 서버를 확인한다 — 넉넉히 50초까지 몇 번 더 받아 온다.
+         오프라인이면 요청만 남겨 두고, 태블릿이 연결되면 자동으로 반영된다. */
+      if (!offline) {
+        [2500, 7000, 13000, 22000, 35000, 50000].forEach(function (ms) {
+          setTimeout(function () { pull(true).then(function () { try { renderAppListStatus(); } catch (e) {} }); }, ms);
+        });
+      }
+      return true;
+    });
+  }
+  (function initAppListRefresh() {
+    var btns = document.querySelectorAll('[data-apps-refresh]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function () { requestAppListRefresh(); });
+    }
+    document.addEventListener('byeor:langchange', function () {
+      try { renderAppListStatus(); } catch (e) {}
+    });
+  })();
   var appMgmtRenderSig = null;
   function renderAppMgmt() {
     var box = $('appMgmtList');

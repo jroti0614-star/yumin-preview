@@ -609,6 +609,7 @@
     var now = Date.now();
     noteRedoSeen(id);
     run = { id: id, total: m.seconds, startAt: now, endAt: now + m.seconds * 1000, finished: false };
+    try { if (window.byeolTrack) window.byeolTrack('click', 'kid_life_start', { id: String(id) }); } catch (e) {}
     saveRunSnapshot();
     if (runTimer) window.clearInterval(runTimer);
     runTimer = window.setInterval(tickLife, 250);
@@ -672,6 +673,7 @@
       while (b.habitReqs.length > 12) b.habitReqs.shift();
     }
     b.t = Date.now();
+    try { if (window.byeolTrack) window.byeolTrack('click', 'kid_life_done', { id: String(id) }); } catch (e) {}
     /* 완료 요청이 기기에 저장된 뒤에만 이어 하기 상태를 지운다 — 저장 전에 앱이 꺼지면
        진행을 잃지 않게, 실패하면 스냅샷을 남긴다. */
     var reqSaved = true;

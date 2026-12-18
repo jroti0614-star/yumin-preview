@@ -2311,6 +2311,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     if (open) { restore(open); open = null; }
     var liveTitle = src.__iosTitleEl ? plainText(src.__iosTitleEl) : '';
     var label = liveTitle || src.getAttribute('data-ios-title') || plainText(src.querySelector('.sa-title')) || '설정';
+    try { byeolTrack('click', 'parent_sheet_open', { sheet: String(label).slice(0, 30) }); } catch (e) {}
     var hint = '';
     var firstHint = null;
     for (var i = 0; i < b.children.length; i++) {
@@ -2870,6 +2871,115 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     });
   }
 
+  /* ══ 2026-12-18 · 부모앱 텔레메트리 (web-build 20261218-03) ═══════════════
+     sync.js 와 같은 규칙 — 로그인 세션(access_token)이 있을 때만 app_telemetry 로 보내고,
+     실패해도 조용히 버린다. surface 는 'parent'. 개인정보(입력 원문·아이 이름 등)는 넣지 않는다. */
+  var WEB_BUILD = '20261218-03';
+  var TEL_TYPE_OK = { click: 1, error: 1, session: 1, feature: 1 };
+  var TEL = { device: '', sessionSent: false, last: {} };
+  function telDeviceId() {
+    if (TEL.device) return TEL.device;
+    var id = '';
+    try { id = localStorage.getItem('byeol-device-id') || ''; } catch (e) {}
+    if (!id || !/^[A-Za-z0-9._-]{8,64}$/.test(id)) {
+      try {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') id = window.crypto.randomUUID();
+      } catch (e) {}
+      if (!id) id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+      try { localStorage.setItem('byeol-device-id', id); } catch (e) {}
+    }
+    TEL.device = String(id).slice(0, 64);
+    return TEL.device;
+  }
+  function telCleanMeta(meta) {
+    if (!meta || typeof meta !== 'object') return null;
+    var out = {}, n = 0;
+    for (var k in meta) {
+      if (!Object.prototype.hasOwnProperty.call(meta, k)) continue;
+      if (++n > 12) break;
+      var key = String(k).slice(0, 24);
+      var v = meta[k];
+      if (v == null) continue;
+      if (typeof v === 'number') { if (isFinite(v)) out[key] = v; }
+      else if (typeof v === 'boolean') out[key] = v;
+      else out[key] = String(v).slice(0, 180);
+    }
+    if (!Object.keys(out).length) return null;
+    if (JSON.stringify(out).length > 1800) return null;
+    return out;
+  }
+  function byeolTrack(type, name, meta) {
+    try {
+      if (!cfg.session || !cfg.session.access_token) return false;
+      type = String(type || '');
+      if (!TEL_TYPE_OK[type]) return false;
+      name = String(name || '').trim().slice(0, 80);
+      if (!name) return false;
+      var now = Date.now();
+      var lk = type + ':' + name;
+      if (TEL.last[lk] && now - TEL.last[lk] < 200) return false;
+      TEL.last[lk] = now;
+      var u = sessionUser();
+      var row = {
+        family_id: getFamilyId() || null,
+        user_id: (u && u.id) ? String(u.id) : null,
+        device_id: telDeviceId(),
+        surface: 'parent',
+        event_type: type,
+        event_name: name,
+        app_version: null,
+        web_build: WEB_BUILD,
+        meta: telCleanMeta(meta)
+      };
+      var h = {
+        'apikey': SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + cfg.session.access_token,
+        'Prefer': 'return=minimal'
+      };
+      fetch(SUPABASE_URL + '/rest/v1/app_telemetry', {
+        method: 'POST', headers: h, body: JSON.stringify(row),
+        keepalive: true, cache: 'no-store'
+      }).catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+  try { window.byeolTrack = byeolTrack; } catch (e) {}
+  function telSessionMeta() {
+    var out = { page: 'parent' };
+    try { out.lang = String(navigator.language || '').slice(0, 12); } catch (e) {}
+    try {
+      out.standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      out.w = window.innerWidth || 0; out.h = window.innerHeight || 0;
+    } catch (e) {}
+    return out;
+  }
+  function telMaybeSession() {
+    if (TEL.sessionSent || !cfg.session || !cfg.session.access_token) return;
+    TEL.sessionSent = true;
+    byeolTrack('session', 'app_open', telSessionMeta());
+  }
+  function telErrText(v) {
+    return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 200);
+  }
+  window.addEventListener('error', function (ev) {
+    try {
+      if (!ev || (ev.target && ev.target !== window)) return;
+      var file = String(ev.filename || '').split('/').pop().split('?')[0].slice(0, 40);
+      byeolTrack('error', 'js_error', {
+        msg: telErrText(ev.message || 'script error'),
+        at: file + ':' + (ev.lineno || 0) + ':' + (ev.colno || 0)
+      });
+    } catch (e) {}
+  });
+  window.addEventListener('unhandledrejection', function (ev) {
+    try {
+      var r = ev && ev.reason;
+      var msg = (r && (r.message || r.msg)) || r || '';
+      byeolTrack('error', 'promise_error', { msg: telErrText(msg) });
+    } catch (e) {}
+  });
+
   function setSession(tok) {
     cfg.session = tok ? {
       access_token: tok.access_token,
@@ -3173,6 +3283,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   }
 
   function renderLogin() {
+    try { telMaybeSession(); } catch (e) {}
     var on = !!cfg.session;
     if (!on) clearLockScreen();
     var signed = on && !lockShown;
@@ -4803,6 +4914,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   function requestAppListRefresh() {
     if (!settings) { toast(repT('parent.apps.needLogin', null, '먼저 로그인해 주세요')); return; }
     var offline = tabletOffline();
+    try { byeolTrack('click', 'parent_apps_refresh', { offline: !!offline }); } catch (e) {}
     var meta = appListMeta();
     APP_REFRESH.sentAt = Date.now();
     APP_REFRESH.before = meta.updatedAt || 0;
@@ -5732,7 +5844,10 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       .catch(function (e) {
         busy = false;
         if (e && (e.status === 401 || e.expired)) expireSession('로그인이 만료됐어요. 다시 로그인해 주세요.');
-        else state('불러오지 못했어요 (인터넷을 확인해 주세요).', 'err');
+        else {
+          state('불러오지 못했어요 (인터넷을 확인해 주세요).', 'err');
+          try { byeolTrack('error', 'sync_error', { where: 'parent_pull', status: (e && e.status) || 0, msg: String((e && e.message) || '') }); } catch (_) {}
+        }
         return false;
       });
   }
@@ -5850,9 +5965,11 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
         state(okMsg || '저장했어요 · 태블릿이 10초 안에 받아 가요', 'ok');
         settingsNotice('');
         if (okMsg) toast(okMsg);
+        try { byeolTrack('click', 'parent_setting_save', { fields: Object.keys(patch || {}).join(',').slice(0, 120) }); } catch (e) {}
         return true;
       })
       .catch(function (e) {
+        try { byeolTrack('error', 'sync_error', { where: 'parent_save', status: (e && e.status) || 0, msg: String((e && e.message) || '') }); } catch (_) {}
         /* 실패한 필드만 초안으로 남겨 '다시 저장'·'변경 버리기'를 고를 수 있게 한다 */
         rememberSettingsDraftFailure(pushFamId, pushBase, patch, e);
         if (e && (e.status === 401 || e.expired)) expireSession('로그인이 만료됐어요. 다시 로그인한 뒤 바꿔 주세요.');
@@ -6697,6 +6814,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   }
 
   function sendCommand(cmd, okMsg) {
+    try { byeolTrack('feature', 'parent_command', { kind: String(cmd && cmd.kind || '') }); } catch (e) {}
     cmd.id = makeCommandId();
     cmd.createdAt = Date.now();
     cmd.sender = draft.sender;
@@ -6972,10 +7090,12 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       var ptab = this.getAttribute('data-ptab');
       /* 머리말 '프리미엄' 버튼 — 탭 이동 대신 바텀시트 팝업을 연다 */
       if (!ptab) {
+        try { byeolTrack('click', 'parent_premium_open'); } catch (e) {}
         renderPremium();
         if (window.pmSheet) window.pmSheet.open();
         return;
       }
+      try { byeolTrack('click', 'parent_tab_' + ptab, { tab: ptab }); } catch (e) {}
       setTab(ptab);
     });
   });

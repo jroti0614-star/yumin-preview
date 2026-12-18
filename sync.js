@@ -243,6 +243,144 @@
     });
   }
 
+  /* ══ 텔레메트리 (2026-12-18 · web-build 20261218-03) ═══════════════════
+     클릭·오류·세션·핵심 흐름을 app_telemetry 테이블에 가볍게 남긴다.
+     · 로그인 세션(access_token)이 있을 때만 전송하고, 실패해도 조용히 버린다 —
+       앱 동작에는 절대 영향을 주지 않는다.
+     · 개인정보(아이 이름·사진·입력 원문 등)는 meta 에 넣지 않는다.
+     · 서버 RLS: INSERT 만 authenticated 허용, SELECT/UPDATE/DELETE 차단.
+       읽기는 비공개 미니앱(byeol-analytics) 백엔드만 한다. */
+  var WEB_BUILD = '20261218-03';
+  var TEL_TYPE_OK = { click: 1, error: 1, session: 1, feature: 1 };
+  var TEL = { device: '', sessionSent: false, last: {} };
+
+  function telDeviceId() {
+    if (TEL.device) return TEL.device;
+    var id = '';
+    try { id = global.localStorage.getItem('byeol-device-id') || ''; } catch (e) {}
+    if (!id || !/^[A-Za-z0-9._-]{8,64}$/.test(id)) {
+      try {
+        if (global.crypto && typeof global.crypto.randomUUID === 'function') id = global.crypto.randomUUID();
+      } catch (e) {}
+      if (!id) id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+      try { global.localStorage.setItem('byeol-device-id', id); } catch (e) {}
+    }
+    TEL.device = String(id).slice(0, 64);
+    return TEL.device;
+  }
+
+  function telAppVersion() {
+    try {
+      var b = global.YuminLauncherBridge;
+      if (!b || typeof b.getAppInfo !== 'function') return '';
+      var raw = b.getAppInfo();
+      var info = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+      var name = info && info.versionName ? String(info.versionName).trim() : '';
+      return name ? name.slice(0, 16) : '';
+    } catch (e) { return ''; }
+  }
+
+  function telCleanMeta(meta) {
+    if (!meta || typeof meta !== 'object') return null;
+    var out = {}, n = 0;
+    for (var k in meta) {
+      if (!Object.prototype.hasOwnProperty.call(meta, k)) continue;
+      if (++n > 12) break;
+      var key = String(k).slice(0, 24);
+      var v = meta[k];
+      if (v == null) continue;
+      if (typeof v === 'number') { if (isFinite(v)) out[key] = v; }
+      else if (typeof v === 'boolean') out[key] = v;
+      else out[key] = String(v).slice(0, 180);
+    }
+    var keys = Object.keys(out);
+    if (!keys.length) return null;
+    var json = JSON.stringify(out);
+    if (json.length > 1800) return null;
+    return out;
+  }
+
+  /* type: 'click' | 'error' | 'session' | 'feature' */
+  function byeolTrack(type, name, meta) {
+    try {
+      if (!signedIn()) return false;
+      type = String(type || '');
+      if (!TEL_TYPE_OK[type]) return false;
+      name = String(name || '').trim().slice(0, 80);
+      if (!name) return false;
+      var now = nowMs();
+      var lk = type + ':' + name;
+      if (TEL.last[lk] && now - TEL.last[lk] < 200) return false;   /* 같은 이벤트 연타 방지 */
+      TEL.last[lk] = now;
+      var u = sessionUser();
+      var row = {
+        family_id: getFamilyId() || null,
+        user_id: (u && u.id) ? String(u.id) : null,
+        device_id: telDeviceId(),
+        surface: 'child',
+        event_type: type,
+        event_name: name,
+        app_version: telAppVersion() || null,
+        web_build: WEB_BUILD,
+        meta: telCleanMeta(meta)
+      };
+      var h = {
+        'apikey': anonKey(),
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + cfg.session.access_token,
+        'Prefer': 'return=minimal'
+      };
+      /* 실패는 조용히 무시 — 오류 이벤트도 재귀적으로 만들지 않는다 */
+      fetch(endpoint() + '/rest/v1/app_telemetry', {
+        method: 'POST', headers: h, body: JSON.stringify(row),
+        keepalive: true, cache: 'no-store'
+      }).catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function telSessionMeta() {
+    var out = { page: 'index' };
+    try { out.lang = String(global.navigator.language || '').slice(0, 12); } catch (e) {}
+    try {
+      out.standalone = !!(global.matchMedia && global.matchMedia('(display-mode: standalone)').matches);
+      out.w = global.innerWidth || 0; out.h = global.innerHeight || 0;
+    } catch (e) {}
+    var v = telAppVersion(); if (v) out.app = v;
+    return out;
+  }
+
+  /* 앱 진입(페이지 로드)마다 한 번 — emit 이 여러 번 불려도 중복 전송하지 않는다 */
+  function telMaybeSession() {
+    if (TEL.sessionSent || !signedIn()) return;
+    TEL.sessionSent = true;
+    byeolTrack('session', 'app_open', telSessionMeta());
+  }
+
+  /* 잡히지 않은 스크립트 오류·프라미스 거절을 오류 로그로 남긴다(짧은 요약만) */
+  function telErrText(v) {
+    return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 200);
+  }
+  if (typeof global.addEventListener === 'function') {
+    global.addEventListener('error', function (ev) {
+      try {
+        if (!ev || (ev.target && ev.target !== global)) return;   /* 리소스 로드 실패는 건너뛴다 */
+        var file = String(ev.filename || '').split('/').pop().split('?')[0].slice(0, 40);
+        byeolTrack('error', 'js_error', {
+          msg: telErrText(ev.message || 'script error'),
+          at: file + ':' + (ev.lineno || 0) + ':' + (ev.colno || 0)
+        });
+      } catch (e) {}
+    });
+    global.addEventListener('unhandledrejection', function (ev) {
+      try {
+        var r = ev && ev.reason;
+        var msg = (r && (r.message || r.msg)) || r || '';
+        byeolTrack('error', 'promise_error', { msg: telErrText(msg) });
+      } catch (e) {}
+    });
+  }
+
   /* ── 세션 만료와 일시 장애 구분 ─────────────────────────────
      · 서버가 토큰을 거절한 경우(HTTP 400/401/403)에만 세션을 지우고 '만료'로 본다.
      · 와이파이 순단(fetch 실패)이나 5xx 서버 오류는 세션을 그대로 두고
@@ -1523,6 +1661,7 @@
   var state = { busy: false, error: '', lastSync: cfg.lastSync || 0, pending: false, manual: false, nextTryAt: 0 };
   var listeners = [];
   function emit() {
+    telMaybeSession();
     for (var i = 0; i < listeners.length; i++) {
       try { listeners[i](status()); } catch (e) {}
     }
@@ -1779,6 +1918,12 @@
           /* 인터넷 끊김·5xx — 세션은 그대로 두고 다음 주기에 다시 시도한다 */
           state.error = '동기화하지 못했어요 (오프라인이면 이따 다시)';
         }
+        /* 동기화·저장 실패를 오류 로그로 남긴다(토큰이 살아 있을 때만 — 만료로 로그아웃된 뒤에는 못 보낸다) */
+        try {
+          if (signedIn()) byeolTrack('error', 'sync_error', {
+            where: state.manual ? 'manual' : 'auto', status: httpStatus(e), msg: String((e && e.message) || '')
+          });
+        } catch (_) {}
         emit();
         return false;
       });
@@ -2401,11 +2546,14 @@
       saveCfg(); emit();
     },
     hasEndpoint: function () { return !!(endpoint() && anonKey()); },
+    /* 2026-12-18 · 텔레메트리: ByeolFamily.track('click'|'error'|'session'|'feature', '이름', {meta}) */
+    track: byeolTrack,
     _mergeBook: mergeBook,
     _normalizeSettings: normalizeSettings,
     _cfg: cfg
   };
   global.ByeolFamily = api;
+  global.byeolTrack = byeolTrack;
 
   /* 카카오 로그인에서 돌아온 주소(#access_token=…)면 화면 스크립트보다 먼저 세션으로 옮긴다 */
   try { captureOAuth(); } catch (e) { /* 주소에 토큰이 없으면 아무 일도 하지 않는다 */ }

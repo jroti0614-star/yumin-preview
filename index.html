@@ -2312,7 +2312,7 @@ ot{flex-wrap:wrap;row-gap:5px}
   #guardianSheet .g-ios-card{max-width:min(720px,90vw)}
 }
 </style>
-<script src="sync.js?v=20261218-02"></script>
+<script src="sync.js?v=20261218-03"></script>
 <script src="i18n.js?v=20261218-02"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
@@ -6975,12 +6975,17 @@ var ART_ORDER = [
         }
       } catch (e) { launched = false; }
       /* 앱이 설치되어 있지 않으면 브리지가 false 를 돌려준다(안드로이드 쪽에서 안내 토스트도 띄운다) */
-      if (launched) { toast(app + ' 실행 중...'); return; }
+      if (launched) {
+        try { if (window.byeolTrack) window.byeolTrack('click', 'kid_app_launch', { slot: String(key || ''), ok: true }); } catch (e) {}
+        toast(app + ' 실행 중...'); return;
+      }
       presenceLaunchFailed();
+      try { if (window.byeolTrack) window.byeolTrack('click', 'kid_app_launch', { slot: String(key || ''), ok: false }); } catch (e) {}
       clearTileOpening(key);   /* 실패하면 바로 다시 누를 수 있게 */
       showLaunchMissing(slot, app);
       return;
     }
+    try { if (window.byeolTrack) window.byeolTrack('click', 'kid_app_launch', { slot: String(key || ''), ok: false, preview: true }); } catch (e) {}
     showLaunchModal(slot, app);
   }
 
@@ -7239,6 +7244,7 @@ var ART_ORDER = [
         renderReward();
       }
     }
+    try { if (window.byeolTrack) window.byeolTrack('click', 'kid_reward_start', { ok: !!launched }); } catch (e) {}
     if (launched) {
       closeRewardModal();
       toast(app.name + ' · ' + rewardMinutes() + '분 시작!');
@@ -7279,6 +7285,7 @@ var ART_ORDER = [
     } else if (bridge && typeof bridge.launchApp === 'function') {
       try { bridge.launchApp(app.pkg, app.name); } catch (e) {}
     }
+    try { if (window.byeolTrack) window.byeolTrack('click', 'kid_reward_resume'); } catch (e) {}
     closeRewardModal();
   }
 
@@ -8213,7 +8220,11 @@ var ART_ORDER = [
       presenceBeforeLaunch(app.label, 'app');
       var launched = false;
       try { launched = bridge.launchApp(app.pkg, app.label) !== false; } catch (e) { launched = false; }
-      if (launched) { toast(app.label + ' 실행 중...'); return; }
+      if (launched) {
+        try { if (window.byeolTrack) window.byeolTrack('click', 'kid_drawer_launch', { ok: true }); } catch (e) {}
+        toast(app.label + ' 실행 중...'); return;
+      }
+      try { if (window.byeolTrack) window.byeolTrack('click', 'kid_drawer_launch', { ok: false }); } catch (e) {}
       presenceLaunchFailed();
     }
     $('launchEmoji').textContent = '📦';
@@ -8464,6 +8475,18 @@ var ART_ORDER = [
   for (var tb = 0; tb < tabBtns.length; tb++) {
     tabBtns[tb].addEventListener('click', function () { switchTab(this.getAttribute('data-tab')); });
   }
+  /* 2026-12-18 · 하단 탭 클릭 통계(홈·차고·별 지도·소원 쿠폰) — 차고 탭은 byeol-v2 가 나중에 넣으므로 위임으로 받는다 */
+  var tabbarStatEl = document.querySelector('.tabbar');
+  if (tabbarStatEl) tabbarStatEl.addEventListener('click', function (ev) {
+    try {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.tab') : null;
+      if (!b) return;
+      var nm = String(b.getAttribute('data-tab') || '');
+      if (nm === 'home' || nm === 'explore' || nm === 'board' || nm === 'shop') {
+        if (window.byeolTrack) window.byeolTrack('click', 'kid_tab_' + nm, { tab: nm });
+      }
+    } catch (e) {}
+  });
 
   /* ── 상단 '별별 탐험대' 로고 → 어느 탭에서든 홈으로 (2026-12-09)
      홈·차고·별 지도·소원 쿠폰 어디에 있든 로고(아이콘+글자)를 누르면 홈 탭으로 돌아간다.
@@ -9009,7 +9032,10 @@ var ART_ORDER = [
   }
   /* 상단 '보호자' 버튼은 하단 탭과 겹쳐 없앴다. 남아 있는 예전 화면이면 그대로 연결한다. */
   var headerParentBtn = $('parentBtn');
-  if (headerParentBtn) headerParentBtn.addEventListener('click', function () { enterGuardian(null, null); });
+  if (headerParentBtn) headerParentBtn.addEventListener('click', function () {
+    try { if (window.byeolTrack) window.byeolTrack('click', 'kid_guardian_open'); } catch (e) {}
+    enterGuardian(null, null);
+  });
   $('pinCancel').addEventListener('click', function () { guardianJump = null; pinAction = null; closePin(); });
   $('pinInput').addEventListener('input', function () {
     this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);
@@ -12295,6 +12321,13 @@ var ART_ORDER = [
     };
     var changed = !prev || prev.on !== rec.on || prev.perm !== rec.perm ||
       prev.near !== rec.near || prev.overlay !== rec.overlay || prev.running !== rec.running;
+    /* 2026-12-18 · 눈 보호 경고/해제 흐름을 텔레메트리로 남긴다 */
+    try {
+      if (window.byeolTrack) {
+        if (rec.on && rec.near && !prevNear) window.byeolTrack('feature', 'kid_eye_warn', { cm: rec.cm });
+        if (rec.on && !rec.near && prevNear) window.byeolTrack('feature', 'kid_eye_clear', { cm: prev ? prev.cm : 0 });
+      }
+    } catch (e) {}
     /* 거리(cm)는 1분마다 조금씩 달라진다 — 그럴 땐 5분에 한 번만 올려
        가족 동기화(서버)를 너무 자주 건드리지 않는다. */
     var stale = !EYE.savedAt || Date.now() - EYE.savedAt > 5 * 60 * 1000;
@@ -12721,7 +12754,7 @@ var ART_ORDER = [
 })();
 </script>
 <script src="byeol-v2.js?v=20261218-01"></script>
-<script src="byeol-book.js?v=20261218-01"></script>
+<script src="byeol-book.js?v=20261218-03"></script>
 <script>
 /* ── 🐶 도래: 홈 화면에서 아장아장 걸어다니고, 만지면 대답해요 ───────────── */
 (function () {
@@ -12947,6 +12980,7 @@ var ART_ORDER = [
     if (e && e.stopPropagation) e.stopPropagation();
     /* 오늘의 미션: 도래 쓰다듬기 — 이 스크립트는 다른 IIFE 라 전역 다리를 쓴다 */
     try { if (window.ByeolBookEvent) window.ByeolBookEvent('pet'); } catch (err) {}
+    try { if (window.byeolTrack) window.byeolTrack('click', 'kid_dorae_tap'); } catch (err) {}
     var now = Date.now();
     pauseUntil = now + 2060;
     happyUntil = now + 2000;

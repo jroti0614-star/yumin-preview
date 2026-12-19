@@ -169,10 +169,15 @@
        r 은 '타이어 바깥 반지름'(그림 픽셀)이다. 아치가 둥근 차는 맞춘 원의 반지름을, 아치가
        넓고 각진 차(SUV·픽업)는 아치 벌어진 폭의 93%를 쓴다. top 은 차가 그림 안에서 가장 높은 y.
        cy+r = 그 차의 바퀴 밑동(바닥에 닿는 높이). */
+    /* 2026-12-20 · 전 차체 바퀴 자리를 '도색 휀더 아치 개구부 경계'(아치 안쪽 어두운 웰 그림자 띠 제외)로
+       다시 쟀다(body-<차체>-white.webp 2000×1148 → 1000×574). SUV와 같은 기준: 타이어 윗선 = 아치 꼭대기
+       1.5px 아래(cy−r = apex+1.5), 원은 휀더 안쪽 경계에 최대한 붙는 크기(r). fire만 예외 — 회색 크롬
+       휀더 트림은 도색이 아니라 부품이라 트림 안쪽 구멍(투명 구멍) 경계를 잰다(트림이 가려지지 않게).
+       suv(216.0/780.0, 472.5, 97.0)와 armor.front·fire.rear은 이미 맞아(±2px) 그대로 둠. */
     patrol: {
       label: '순찰차', icon: '🚓', scale: 0.875, top: 120,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 222.4, cy: 460.2, r: 86.2 }, front: { cx: 778.6, cy: 460.4, r: 86.4 } },
+      wheels: { rear: { cx: 220.0, cy: 465.0, r: 90.5 }, front: { cx: 780.5, cy: 464.5, r: 90.0 } },
       cabin: { left: 47.19, top: 26.82, width: 14.9, height: 16.02, zoom: 79.7, shift: 0 },
       roof: { cx: 375, by: 124, x0: 302, x1: 540 },
       rear: { cx: 144, by: 278.8 },
@@ -181,7 +186,7 @@
     swat: {
       label: '특공 밴', icon: '🛡️', scale: 0.868, top: 96,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 194.6, cy: 483.5, r: 95.0 }, front: { cx: 786.5, cy: 481.4, r: 95.9 } },
+      wheels: { rear: { cx: 195.3, cy: 494.8, r: 106.3 }, front: { cx: 787.0, cy: 484.3, r: 99.8 } },
       /* 2026-12-09 · 운전석 창문(그림 621~754 × 177~264) 안에 대원이 또렷하게 앉도록.
          창틀 안쪽 유리 반짝임이 불투명해 얼굴 아래를 가리던 것을 그림에서 지우고,
          창문 안쪽(88px)에 맞춰 대원 자리를 잡았다. */
@@ -193,7 +198,7 @@
     highway: {
       label: '고속도로 순찰차', icon: '🛣️', scale: 0.874, top: 177,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 230.0, cy: 394.0, r: 72.0 }, front: { cx: 782.0, cy: 393.0, r: 73.0 } },
+      wheels: { rear: { cx: 219.3, cy: 403.0, r: 85.0 }, front: { cx: 790.5, cy: 407.8, r: 85.3 } },
       cabin: { left: 37.62, top: 35.87, width: 14.9, height: 11.72, zoom: 58.3, shift: 0 },
       roof: { cx: 455, by: 184, x0: 385, x1: 510 },
       rear: { cx: 144.2, by: 293.8 },
@@ -202,7 +207,7 @@
     sports: {
       label: '스포츠카', icon: '🏎️', scale: 0.874, top: 152,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 202.0, cy: 436.0, r: 88.0 }, front: { cx: 777.5, cy: 436.0, r: 88.0 } },
+      wheels: { rear: { cx: 193.3, cy: 449.8, r: 102.8 }, front: { cx: 781.3, cy: 441.8, r: 93.3 } },
       cabin: { left: 36.55, top: 35.36, width: 14.9, height: 14.37, zoom: 71.5, shift: 8 },
       roof: { cx: 435, by: 158, x0: 363, x1: 497 },
       rear: { cx: 144.2, by: 294.5 },
@@ -227,7 +232,7 @@
     armor: {
       label: '경찰 장갑차', icon: '🚐', scale: 0.874, top: 105,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 243.2, cy: 465.4, r: 101.9 }, front: { cx: 719.9, cy: 463.4, r: 104.4 } },
+      wheels: { rear: { cx: 240.8, cy: 465.3, r: 105.8 }, front: { cx: 719.9, cy: 463.4, r: 104.4 } },
       cabin: { left: 64.94, top: 29.05, width: 14.11, height: 16.93, zoom: 88.9, shift: 4 },
       roof: { cx: 143, by: 108, x0: 85, x1: 510 },
       rear: { cx: 144.4, by: 273.3 },
@@ -236,7 +241,7 @@
     fire: {
       label: '소방차', icon: '🚒', scale: 0.835, top: 101,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 243.0, cy: 478.5, r: 80.5 }, front: { cx: 733.5, cy: 472.5, r: 86.5 } },
+      wheels: { rear: { cx: 243.0, cy: 478.5, r: 80.5 }, front: { cx: 733.5, cy: 477.8, r: 92.3 } },
       cabin: { left: 75.1, top: 30.98, width: 10.28, height: 17.52, zoom: 126.3, shift: 0 },
       roof: { cx: 350, by: 103, x0: 65, x1: 575 },
       rear: { cx: 160.3, by: 274.7 },
@@ -245,8 +250,9 @@
     ambulance: {
       label: '구급차', icon: '🚑', scale: 0.714, top: 100,
       img: { w: 1000, h: 574 },
-      /* 휀더 윗선 402, 가로 구멍 폭 210 → r=86(지름 172px), cy=488(cy-r=402, cy+r=574) */
-      wheels: { rear: { cx: 274.5, cy: 488.0, r: 86.0 }, front: { cx: 734.5, cy: 488.0, r: 86.0 } },
+      /* 2026-12-20 · 아치 개구부 꼭대기 y=401, 안쪽 휀더 경계 원에 맞춤: rear cx 277.0 r 73.3(상단 402.5),
+         front cx 733.8 r 76.8. 예전 r 86 은 웰 그림자 띠까지 포함한 투명 구멍 폭에서 나온 값이라 컸다. */
+      wheels: { rear: { cx: 277.0, cy: 475.8, r: 73.3 }, front: { cx: 733.8, cy: 479.3, r: 76.8 } },
       cabin: { left: 56.21, top: 31.67, width: 12.17, height: 17.39, zoom: 105.9, shift: 0 },
       roof: { cx: 253, by: 102, x0: 180, x1: 630 },
       rear: { cx: 209.1, by: 272.7 },
@@ -255,7 +261,7 @@
     bus: {
       label: '순찰 버스', icon: '🚌', scale: 0.874, top: 129,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 225.7, cy: 466.5, r: 71.6 }, front: { cx: 781.2, cy: 464.6, r: 73.5 } },
+      wheels: { rear: { cx: 223.0, cy: 467.3, r: 75.8 }, front: { cx: 783.8, cy: 468.8, r: 77.3 } },
       cabin: { left: 68.3, top: 33.96, width: 11.27, height: 15.86, zoom: 104.3, shift: 0 },
       roof: { cx: 326, by: 132, x0: 60, x1: 895 },
       rear: { cx: 144.2, by: 286.1 },
@@ -264,7 +270,7 @@
     truck: {
       label: '픽업 트럭', icon: '🛻', scale: 0.874, top: 135,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 224.0, cy: 472.0, r: 83.0 }, front: { cx: 773.0, cy: 471.0, r: 84.0 } },
+      wheels: { rear: { cx: 208.5, cy: 489.5, r: 102.5 }, front: { cx: 783.8, cy: 494.0, r: 106.0 } },
       cabin: { left: 44.62, top: 32.03, width: 14.85, height: 17.25, zoom: 86.1, shift: 0 },
       roof: { cx: 205, by: 270, x0: 45, x1: 355 },
       rear: { cx: 144.2, by: 306.2 },
@@ -273,7 +279,7 @@
     space: {
       label: '우주 탐사차', icon: '🛸', scale: 0.874, top: 114,
       img: { w: 1000, h: 574 },
-      wheels: { rear: { cx: 230.0, cy: 478.0, r: 96.0 }, front: { cx: 751.0, cy: 484.0, r: 90.0 } },
+      wheels: { rear: { cx: 223.0, cy: 483.0, r: 109.5 }, front: { cx: 766.7, cy: 501.3, r: 106.8 } },
       cabin: { left: 60.8, top: 35.4, width: 19.6, height: 21.4, zoom: 56, shift: 8 },
       roof: { cx: 414, by: 116, x0: 342, x1: 497 },
       rear: { cx: 144.4, by: 297.7 },

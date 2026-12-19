@@ -55,7 +55,11 @@
     blockInstall: false,      /* 새 앱 설치·구매 차단 (기기 소유자일 때만 실제로 걸린다) */
     hiddenApps: null,         /* 런처에서 숨긴 앱 패키지 목록 */
     uninstallReq: null,       /* 부모님이 보낸 앱 제거 요청 {id,pkg,at} — 1회만 처리 */
-    pushSubs: null            /* 부모님 폰 잠금화면 웹 푸시 구독 [{endpoint,keys:{p256dh,auth},at,ua}] */
+    pushSubs: null,           /* 부모님 폰 잠금화면 웹 푸시 구독 [{endpoint,keys:{p256dh,auth},at,ua}] */
+    /* 2026-12-19 · 보호자 잠금 개편 — 경량 필드 3개(기존 JSON 설정 안에 둔다) */
+    guardLockMethod: 'quiz',  /* 태블릿 보호자 잠금 방식: 'quiz'(기본 산수 문제) | 'pin'(앱 자체 4자리 PIN) */
+    guardFingerprint: false,  /* '지문으로 열기' 토글(기본 OFF, 안드로이드 BIOMETRIC_STRONG 전용) */
+    guardPinResetAt: 0        /* 부모님 앱의 '태블릿 PIN 초기화' 시각 — 이보다 오래된 PIN은 태블릿이 지운다 */
   };
 
   /* ── 부모 폰과 주고받는 새 설정값 다듬기 ─────────────────── */
@@ -776,6 +780,9 @@
           at: num(ur.at, 0)
         };
       }
+      out.guardLockMethod = (s.guardLockMethod === 'pin') ? 'pin' : 'quiz';
+      out.guardFingerprint = s.guardFingerprint === true;
+      out.guardPinResetAt = Math.max(0, Math.round(num(s.guardPinResetAt, 0)));
       out.syncedAt = num(s.syncedAt, 0);
     }
     /* 부모님 폰이 등록한 푸시 구독은 태블릿이 설정을 올릴 때 지우지 않고 그대로 실어 보낸다 */

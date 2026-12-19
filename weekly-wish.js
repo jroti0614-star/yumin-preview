@@ -199,9 +199,12 @@
       if(window.ByeolI18n){try{window.ByeolI18n.applyI18n(banner);}catch(e){}}   /* 2026-12-18(C-1) 영어 모드 */
       if(board)board.insertBefore(banner,goal.nextSibling);
       banner.querySelector('#weeklyWishOpen').addEventListener('click',function(){
+        /* 2026-12-19 · 부모님이 이번 주 소원 후보를 아직 고르지 않았어도 멈추지 않는다 —
+           후보가 없으면 기본 '소원 쿠폰 1장 받기' 카드만으로 소원 카드를 고를 수 있다. */
         var cfg=settings(),wish=cfg&&cfg.weeklyWish;
-        var list=lastCandidates||(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates)?wish.candidates:null);
-        if(list&&list.length)openPicker(list);else notice('부모 앱에 이번 주 소원 후보가 저장되어 있지 않아요. 보호자 화면에서 후보를 먼저 등록해 주세요.');
+        var cands=(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates))?wish.candidates:[];
+        var list=lastCandidates||cands;
+        openPicker(list||[]);
       });
     }
     var modal=document.getElementById('weeklyWishModal');
@@ -319,7 +322,10 @@
   function openPicker(candidates){
     var token=++openToken;   /* 카드를 다시 열거나 탭을 옮기면 이전 자동 뒤집기 타이머는 무효가 된다 */
     var ui=ensureUI(),box=document.getElementById('wwOptions');
+    var savedS=settings(),wS=savedS&&savedS.weeklyWish;
+    var noParentPick=!(wS&&wS.weekKey===currentWeek&&Array.isArray(wS.candidates)&&wS.candidates.length);
     lastCandidates=buildDeck(candidates);
+    var onlyTicket=lastCandidates.length<2||noParentPick;
     pickerShown=true;          /* 3초마다 도는 refresh 가 같은 카드를 새로 열지 않게 */
     box.innerHTML='';
     clearRevealTimers();
@@ -335,6 +341,12 @@
     /* 1 → 2 → 3 순서로 뒤집어 열고, 마지막 카드가 다 열릴 때까지 터치를 잠근다 */
     var cards=Array.prototype.slice.call(box.children);
     if(!cards.length){unlockCards();setLead('마음에 드는 카드를 한 번 눌러 정해 주세요!');return;}
+    var pickLead=onlyTicket
+      ? '부모님이 이번 주 소원 후보를 아직 고르지 않았어요. ‘소원 쿠폰 1장 받기’ 카드를 눌러도 돼요!'
+      : '마음에 드는 카드를 한 번 눌러 정해 주세요!';
+    var pickLead=onlyTicket
+      ? '부모님이 이번 주 소원 후보를 아직 고르지 않았어요. ‘소원 쿠폰 1장 받기’ 카드를 눌러도 돼요!'
+      : '마음에 드는 카드를 한 번 눌러 정해 주세요!';
     lockCards();
     var speakNow=isBoardOpen();                  /* 다른 탭에 있으면 소리 없이 열어 둔다 */
     var stepMs=450, gapMs=800, unlockMs=stepMs+(cards.length-1)*gapMs+650;
@@ -351,7 +363,7 @@
       /* 마무리 안전장치: 3장 모두 확실히 앞면이 된 뒤에만 잠금을 푼다 */
       Array.prototype.forEach.call(box.children,function(card){card.classList.add('is-revealed');});
       unlockCards();
-      setLead('마음에 드는 카드를 한 번 눌러 정해 주세요!');
+      setLead(pickLead);
     }, unlockMs));
   }
   function resetChoice(){
@@ -364,17 +376,18 @@
     selected=null;save(cleared);pickerShown=false;
     var ui=ensureUI();ui.goal.hidden=true;ui.banner.hidden=true;
     var cfg=settings(),wish=cfg&&cfg.weeklyWish;
-    if(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates)&&wish.candidates.length){pickerShown=true;openPicker(wish.candidates);}
-    else notice('부모 앱에 이번 주 소원 후보가 저장되어 있지 않아요. 보호자 화면에서 후보를 먼저 등록해 주세요.');
+    pickerShown=true;
+    openPicker((wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates))?wish.candidates:[]);
   }
   function maybePrompt(){
     if(picking)return;
     var cfg=settings(),wish=cfg&&cfg.weeklyWish;
-    if(!wish||wish.weekKey!==currentWeek||!Array.isArray(wish.candidates)||!wish.candidates.length)return;
+    /* 2026-12-19 · 부모 후보가 아직 없어도 소원 카드는 언제든 고를 수 있다(기본 '소원 쿠폰 1장 받기' 카드). */
+    var cands=(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates))?wish.candidates:[];
     if(!selected)selected=load();
     if(selected){renderGoal(selected);return;}
     if(!isBoardOpen())return;
-    if(!pickerShown){openPicker(wish.candidates);pickerShown=true;}   /* 별 지도에 들어오면 가운데 큰 팝업으로 */
+    if(!pickerShown){openPicker(cands);pickerShown=true;}   /* 별 지도에 들어오면 가운데 큰 팝업으로 */
     else {var ui=ensureUI();ui.banner.hidden=!ui.modal.hidden;}       /* 닫았으면 배너로 다시 열 수 있게 */
   }
   function refresh(){
@@ -393,7 +406,10 @@
       if(name==='board'){
         pickerShown=false;
         window.setTimeout(function(){
-          if(!selected&&ui.modal.hidden){var cfg=settings(),wish=cfg&&cfg.weeklyWish;if(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates)&&wish.candidates.length)openPicker(wish.candidates);else if(!selected)ui.banner.hidden=false;}        },180);
+          if(!selected&&ui.modal.hidden){var cfg=settings(),wish=cfg&&cfg.weeklyWish;
+            var c=(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates))?wish.candidates:[];
+            openPicker(c);}
+        },180);
       }else if(!ui.modal.hidden){closePicker();ui.banner.hidden=true;}
     });
     var count=document.getElementById('boardCount');
@@ -440,7 +456,7 @@
     },
     current:function(){return selected;},
     isTicketChoice:function(x){return !!(x&&(x.kind==='wish-ticket'||x.isTicketCard));},
-    open:function(){var cfg=settings(),wish=cfg&&cfg.weeklyWish;if(wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates)&&wish.candidates.length)openPicker(wish.candidates);},
+    open:function(){var cfg=settings(),wish=cfg&&cfg.weeklyWish;openPicker((wish&&wish.weekKey===currentWeek&&Array.isArray(wish.candidates))?wish.candidates:[]);},
     reset:resetChoice
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();

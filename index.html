@@ -2311,8 +2311,36 @@ ot{flex-wrap:wrap;row-gap:5px}
   #guardianSheet .g-ios-head p{font-size:clamp(11.5px,1.45vh,15px)}
   #guardianSheet .g-ios-card{max-width:min(720px,90vw)}
 }
+
+/* ── 2026-12-19 · 보호자 잠금 개편: 산수 문제 / 앱 자체 4자리 PIN / 지문으로 열기 ── */
+#pinModal .pin-dots{display:flex;justify-content:center;gap:12px;margin:16px 0 2px;min-height:22px}
+#pinModal .pin-dots[hidden]{display:none}
+#pinModal .pin-dots i{width:18px;height:18px;border-radius:50%;border:2px solid #c9c2ef;background:#fff;transition:background .12s,border-color .12s}
+#pinModal .pin-dots i.on{background:#6c5ce7;border-color:#6c5ce7}
+#pinModal.pin-mode-pin .pin-quiz{display:none}
+#pinModal .pin-bio-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:12px 0 0;border-radius:15px;border:1.5px solid #c9c0f5;background:linear-gradient(140deg,#f6f3ff,#ece6ff);color:#483bb5;font-family:var(--body);font-size:15px;font-weight:800;cursor:pointer}
+#pinModal .pin-bio-btn[hidden]{display:none}
+#pinModal .pin-bio-btn:disabled{opacity:.5}
+#pinModal .pin-input[disabled]{opacity:.55}
+#pinModal .pin-pad[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.gl-methods{display:flex;gap:8px;margin:0 0 10px}
+.gl-methods .chip{flex:1 1 0;min-height:48px;border-radius:13px;font-size:13.5px;font-weight:800}
+.gl-pin-box{margin:2px 0 10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fbfaff}
+.gl-pin-box[hidden]{display:none}
+.gl-pin-box label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 5px}
+.gl-pin-box input{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);font-size:19px;letter-spacing:9px;text-align:center;font-family:var(--display);background:#fff;color:var(--ink);margin:0 0 10px}
+.gl-pin-box input:focus{outline:none;border-color:var(--purple)}
+.gl-pin-box .btn{width:100%;min-height:46px}
+.gl-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.gl-row b{display:block;font-size:13.5px;color:var(--ink)}
+.gl-row small{display:block;margin-top:2px;font-size:11.5px;color:var(--muted);line-height:1.45;word-break:keep-all}
+.gl-row .btn{flex:0 0 auto;min-width:74px}
+.gl-row .btn[disabled]{opacity:.5}
+.gl-state{margin:8px 0 0;min-height:16px;font-size:12.5px;color:var(--muted);line-height:1.45}
+.gl-state.err{color:#c0392b}
+.gl-state.ok{color:#0e7a4b}
 </style>
-<script src="sync.js?v=20261218-03"></script>
+<script src="sync.js?v=20261219-02"></script>
 <script src="i18n.js?v=20261219-01"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
@@ -2812,7 +2840,9 @@ ot{flex-wrap:wrap;row-gap:5px}
     <h2 id="pinTitle" data-i18n="kid.pin.title">🔒 보호자 확인</h2>
     <p class="modal-sub" id="pinSub" data-i18n="kid.pin.sub">어른만 풀 수 있는 문제예요. 답을 적어 주세요.</p>
     <div class="pin-quiz" id="pinQuiz">-- + -- = ?</div>
+    <div class="pin-dots" id="pinDots" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <input class="pin-input" id="pinInput" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="4" aria-label="문제의 답">
+    <button class="pin-bio-btn" id="pinBioBtn" type="button" hidden>👆 지문으로 열기</button>
     <div class="pin-pad" id="pinPad" role="group" aria-label="숫자 키패드">
       <button class="pin-key" type="button" data-pin-key="1">1</button>
       <button class="pin-key" type="button" data-pin-key="2">2</button>
@@ -2951,6 +2981,36 @@ ot{flex-wrap:wrap;row-gap:5px}
             <button class="btn" id="eyePermBtn" type="button" data-i18n="kid.guardian.eyeAllow">카메라 허용</button>
           </div>
           <p class="g-state" id="eyeDetail" role="status"></p>
+        </div>
+      </details>
+
+      <!-- 2026-12-19 · 보호자 잠금 방식: 산수 문제(기본) / 앱 자체 4자리 PIN / 지문으로 열기(기본 OFF) -->
+      <details class="card g-card sec-acc" id="guardLockCard">
+        <summary>
+          <span class="sa-title">보호자 잠금</span>
+          <span class="sa-badge" id="guardLockBadge">산수 문제</span>
+        </summary>
+        <div class="sa-body">
+          <p class="g-hint">보호자 탭에 들어갈 때 물어보는 잠금 방식이에요. <b>산수 문제</b>(기본) 또는 이 태블릿에만 저장되는 <b>4자리 PIN</b> 중에서 고를 수 있어요. 취소하거나 뒤로 가면 언제든 아이 화면으로 돌아가요.</p>
+          <div class="chips gl-methods" id="guardMethodChips" role="group" aria-label="보호자 잠금 방식">
+            <button class="chip" type="button" data-guard-method="quiz" aria-pressed="true">산수 문제</button>
+            <button class="chip" type="button" data-guard-method="pin" aria-pressed="false">4자리 PIN</button>
+          </div>
+          <div class="gl-pin-box" id="guardPinBox" hidden>
+            <label for="guardPinNew">새 4자리 PIN (숫자 4자리)</label>
+            <input id="guardPinNew" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+            <label for="guardPinNew2">새 PIN 한 번 더</label>
+            <input id="guardPinNew2" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+            <button class="btn primary" id="guardPinSave" type="button">PIN 저장하고 사용하기</button>
+          </div>
+          <div class="gl-row">
+            <div>
+              <b>지문으로 열기</b>
+              <small id="guardBioHint">기본은 꺼져 있어요. 켜면 잠금 확인 창에 [지문으로 열기] 버튼이 생겨요. 지문은 이 기기에 등록된 지문만 쓰고, 시스템 PIN·패턴 창은 띄우지 않아요.</small>
+            </div>
+            <button class="btn" id="guardBioToggle" type="button" aria-pressed="false">켜기</button>
+          </div>
+          <p class="gl-state" id="guardLockState" role="status"></p>
         </div>
       </details>
 
@@ -8868,11 +8928,228 @@ var ART_ORDER = [
     speak((g.from || '엄마') + '의 별 선물이 도착했어! 별 ' + g.count + '개를 받았어요!');
   });
 
-  /* ── 보호자 확인: 어른만 풀 수 있는 산수 문제 ──────── */
-  /* 비밀번호 대신 매번 새로 나오는 두 자리 덧셈·구구단 문제로 확인한다.
-     유아는 읽고 계산하기 어려워 스스로 들어오기 힘들다. */
+  /* ── 보호자 확인: 산수 문제(기본) · 앱 자체 4자리 PIN · 지문으로 열기 ──────
+     2026-12-19 · 정준영 님 합의 구조:
+       · 보호자 탭 진입 잠금 방식은 '산수 문제'(기본) 또는 이 기기에만 저장되는 '4자리 PIN'.
+         PIN은 소금값+해시로만 보관하고 평문은 저장하지 않는다.
+       · '지문으로 열기' 토글은 기본 OFF. 켜면 잠금 확인 창에 [지문으로 열기] 버튼이 생기고,
+         안드로이드 앱은 BIOMETRIC_STRONG 전용으로 부른다(DEVICE_CREDENTIAL/시스템 PIN 창 없음).
+         지문이 안 되거나 취소해도 산수 문제·4자리 PIN으로 언제든 열 수 있다.
+       · 연속 오답은 10초 쿨다운을 두되 [취소]·뒤로가기(Esc)는 절대 막지 않는다.
+       · 부모님 앱의 '태블릿 PIN 초기화'는 설정 guardPinResetAt 으로 내려와 PIN을 지우고
+         산수 문제(기본)로 되돌린다. */
   var pinQuiz = null;
   var pinAction = null;   // 잠금 해제처럼 '확인만 하고 다른 일을 하는' 용도
+  /* 화면을 시험·수정할 때만 주소에 ?quiz=0 을 붙이면 문제 없이 바로 열립니다. */
+  var TEMP_SKIP_GUARDIAN_QUIZ = false;
+  if (/[?&]quiz=0(&|$)/.test(location.search)) TEMP_SKIP_GUARDIAN_QUIZ = true;
+  if (/[?&]quiz=1(&|$)/.test(location.search)) TEMP_SKIP_GUARDIAN_QUIZ = false;
+  var guardFailCount = 0;
+  var guardCooldownUntil = 0;
+  var guardCooldownTimer = null;
+  var guardBioWaiting = false;
+
+  var GUARD_LOCK_KEY = 'byeol-guard-lock-v1';
+  var GUARD_FAIL_LIMIT = 3;
+  var GUARD_COOLDOWN_MS = 10000;
+  var guardLock = { method: 'quiz', pinHash: '', pinSalt: '', pinSetAt: 0, bioEnabled: false, resetAckAt: 0, updatedAt: 0 };
+  (function guardLockLoad() {
+    try {
+      var o = JSON.parse(localStorage.getItem(GUARD_LOCK_KEY) || 'null');
+      if (!o || typeof o !== 'object') return;
+      guardLock.method = (o.method === 'pin' && o.pinHash && o.pinSalt) ? 'pin' : 'quiz';
+      guardLock.pinHash = typeof o.pinHash === 'string' ? o.pinHash : '';
+      guardLock.pinSalt = typeof o.pinSalt === 'string' ? o.pinSalt : '';
+      guardLock.pinSetAt = Math.max(0, Number(o.pinSetAt) || 0);
+      guardLock.bioEnabled = o.bioEnabled === true;
+      guardLock.resetAckAt = Math.max(0, Number(o.resetAckAt) || 0);
+      guardLock.updatedAt = Math.max(0, Number(o.updatedAt) || 0);
+    } catch (e) {}
+  })();
+  function guardLockSave() {
+    guardLock.updatedAt = Date.now();
+    try { localStorage.setItem(GUARD_LOCK_KEY, JSON.stringify(guardLock)); } catch (e) {}
+  }
+  function guardMethod() { return (guardLock.method === 'pin' && guardLock.pinHash && guardLock.pinSalt) ? 'pin' : 'quiz'; }
+  function guardRandomSalt() {
+    var a = new Uint8Array(16);
+    try { if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a); } catch (e) {}
+    var s = '';
+    for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
+    return s || String(Date.now());
+  }
+  function guardHashPin(pin, salt) {
+    var text = String(salt) + ':' + String(pin);
+    try {
+      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (d) {
+          var b = new Uint8Array(d), s = '';
+          for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+          return 'sha256:' + btoa(s);
+        });
+      }
+    } catch (e) {}
+    var h = 2166136261;
+    for (var j = 0; j < text.length; j++) { h ^= text.charCodeAt(j); h = Math.imul(h, 16777619) >>> 0; }
+    return Promise.resolve('fnv:' + h.toString(16));
+  }
+  function guardPushFamilyFields() {
+    var fam = window.ByeolFamily;
+    if (!fam || typeof fam.setLocalSettings !== 'function') return;
+    try { fam.setLocalSettings({ guardLockMethod: guardMethod(), guardFingerprint: !!guardLock.bioEnabled }); } catch (e) {}
+  }
+
+  /* 안드로이드 앱 다리(YuminLauncherBridge) — 지문 전용 호출만 쓴다. */
+  function guardianBridge() {
+    try {
+      var b = window.YuminLauncherBridge;
+      if (b && typeof b.biometricState === 'function' && typeof b.authenticateGuardian === 'function') return b;
+    } catch (e) {}
+    return null;
+  }
+  /** 'ready' | 'none_enrolled' | 'unavailable' | 'none'(웹 브라우저) */
+  function guardianBioState() {
+    var b = guardianBridge();
+    if (!b) return 'none';
+    try {
+      var s = String(b.biometricState() || '');
+      if (s === 'ready' || s === 'none_enrolled' || s === 'unavailable') return s;
+    } catch (e) {}
+    return 'unavailable';
+  }
+  function guardMethodLabel() { return guardMethod() === 'pin' ? '4자리 PIN' : '산수 문제'; }
+  function renderGuardianAuth() {
+    var el = $('guardAuthLabel');
+    if (!el) return;
+    el.textContent = TEMP_SKIP_GUARDIAN_QUIZ
+      ? '시험 모드(?quiz=0) · 잠금 없이 열림'
+      : guardMethodLabel() + (guardLock.bioEnabled ? ' · 지문으로 열기' : '');
+  }
+
+  /* ── 보호자 잠금 설정 카드 ─────────────────────────────── */
+  function guardLockSetState(msg, kind) {
+    var el = $('guardLockState');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'gl-state' + (kind ? ' ' + kind : '');
+  }
+  function renderGuardLockCard() {
+    var badge = $('guardLockBadge');
+    if (badge) badge.textContent = guardMethodLabel() + (guardLock.bioEnabled ? ' + 지문' : '');
+    var chips = document.querySelectorAll('#guardMethodChips [data-guard-method]');
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i].getAttribute('data-guard-method') === guardMethod();
+      chips[i].classList.toggle('on', on);
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var box = $('guardPinBox');
+    if (box) box.hidden = !(guardMethod() === 'pin' || guardPendingPin);
+    var save = $('guardPinSave');
+    if (save) save.textContent = guardMethod() === 'pin' ? 'PIN 변경 저장' : 'PIN 저장하고 사용하기';
+    var st = guardianBioState();
+    var btn = $('guardBioToggle');
+    var hint = $('guardBioHint');
+    var ready = st === 'ready';
+    if (btn) {
+      btn.setAttribute('aria-pressed', guardLock.bioEnabled && ready ? 'true' : 'false');
+      btn.textContent = (guardLock.bioEnabled && ready) ? '끄기' : '켜기';
+      btn.disabled = !ready;
+    }
+    if (hint) {
+      var base = '기본은 꺼져 있어요. 켜면 잠금 확인 창에 [지문으로 열기] 버튼이 생겨요. 지문은 이 기기에 등록된 지문만 쓰고, 시스템 PIN·패턴 창은 띄우지 않아요.';
+      if (st === 'ready') hint.textContent = base + (guardLock.bioEnabled ? ' 지금 켜져 있어요 — 지문을 취소하거나 실패하면 ' + guardMethodLabel() + '으로 열 수 있어요.' : '');
+      else if (st === 'none_enrolled') hint.textContent = '이 기기에 등록된 지문이 없어서 지금은 쓸 수 없어요. 태블릿 설정에서 지문을 먼저 등록해 주세요.';
+      else if (st === 'unavailable') hint.textContent = '이 기기에서는 지문으로 열기를 지원하지 않아요. ' + guardMethodLabel() + '으로 열어요.';
+      else hint.textContent = '지문으로 열기는 태블릿 앱에서만 쓸 수 있어요. 지금은 ' + guardMethodLabel() + '으로 열려요.';
+    }
+    renderGuardianAuth();
+  }
+  var guardPendingPin = false;   /* '4자리 PIN'을 눌러 PIN을 입력하는 중인지 */
+  var guardMethodChips = $('guardMethodChips');
+  if (guardMethodChips) guardMethodChips.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== guardMethodChips && !(t.getAttribute && t.getAttribute('data-guard-method'))) t = t.parentNode;
+    if (!t || t === guardMethodChips) return;
+    var want = t.getAttribute('data-guard-method');
+    if (want === 'pin') {
+      guardPendingPin = true;
+      guardLockSetState(guardMethod() === 'pin' ? '새 PIN을 두 번 입력하고 저장하면 바뀌어요.' : '4자리 PIN을 두 번 입력하고 저장해 주세요.');
+      renderGuardLockCard();
+      var pinEl = $('guardPinNew');
+      if (pinEl) { try { pinEl.focus(); } catch (e1) {} }
+      return;
+    }
+    guardPendingPin = false;
+    guardLock.method = 'quiz';
+    guardLockSave();
+    guardPushFamilyFields();
+    guardLockSetState('산수 문제로 열려요. (기본)', 'ok');
+    renderGuardLockCard();
+    guardLockApplyRemoteLast();
+  });
+  var guardPinSaveBtn = $('guardPinSave');
+  if (guardPinSaveBtn) guardPinSaveBtn.addEventListener('click', function () {
+    var a = ($('guardPinNew') && $('guardPinNew').value || '').replace(/[^0-9]/g, '');
+    var b = ($('guardPinNew2') && $('guardPinNew2').value || '').replace(/[^0-9]/g, '');
+    if (!/^\d{4}$/.test(a)) { guardLockSetState('PIN은 숫자 4자리로 정해 주세요.', 'err'); return; }
+    if (a !== b) { guardLockSetState('두 번 입력한 PIN이 서로 달라요.', 'err'); return; }
+    var salt = guardRandomSalt();
+    guardHashPin(a, salt).then(function (h) {
+      guardLock.pinHash = h; guardLock.pinSalt = salt; guardLock.pinSetAt = Date.now(); guardLock.method = 'pin';
+      guardLockSave(); guardPendingPin = false;
+      if ($('guardPinNew')) $('guardPinNew').value = '';
+      if ($('guardPinNew2')) $('guardPinNew2').value = '';
+      guardPushFamilyFields();
+      guardLockSetState('4자리 PIN으로 바뀌었어요. 다음부터 보호자 탭에서 이 PIN을 물어봐요. (부모님 앱에서 초기화할 수 있어요)', 'ok');
+      renderGuardLockCard();
+      toast('보호자 잠금을 4자리 PIN으로 바꿨어요');
+    });
+  });
+  ['guardPinNew', 'guardPinNew2'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener('input', function () { this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4); });
+  });
+  var guardBioBtn = $('guardBioToggle');
+  if (guardBioBtn) guardBioBtn.addEventListener('click', function () {
+    if (guardLock.bioEnabled) {
+      guardLock.bioEnabled = false; guardLockSave(); guardPushFamilyFields();
+      guardLockSetState('지문으로 열기를 껐어요.', 'ok'); renderGuardLockCard(); return;
+    }
+    var st = guardianBioState();
+    if (st !== 'ready') {
+      guardLockSetState(st === 'none_enrolled' ? '기기에 지문을 먼저 등록해 주세요.'
+        : (st === 'unavailable' ? '이 기기에서는 지문을 쓸 수 없어요.' : '지문으로 열기는 태블릿 앱에서만 쓸 수 있어요.'), 'err');
+      renderGuardLockCard(); return;
+    }
+    guardLock.bioEnabled = true; guardLockSave(); guardPushFamilyFields();
+    guardLockSetState('지문으로 열기를 켰어요. 지문 대신 ' + guardMethodLabel() + '으로도 언제든 열 수 있어요.', 'ok');
+    renderGuardLockCard();
+  });
+
+  /* ── 부모님 앱의 '태블릿 PIN 초기화' 수신 ───────────────── */
+  var guardLastRemoteReset = 0;
+  function guardLockApplyRemote(s) {
+    if (!s) return;
+    var resetAt = Math.max(0, Number(s.guardPinResetAt) || 0);
+    if (resetAt <= 0 || resetAt === guardLastRemoteReset) return;
+    guardLastRemoteReset = resetAt;
+    if (resetAt > guardLock.resetAckAt) {
+      var had = guardLock.pinHash || guardMethod() === 'pin';
+      guardLock.resetAckAt = resetAt;
+      guardLock.method = 'quiz'; guardLock.pinHash = ''; guardLock.pinSalt = ''; guardLock.pinSetAt = 0;
+      guardPendingPin = false;
+      guardLockSave();
+      if (guardPinBoxReset()) { /* inputs cleared */ }
+      if (had) toast('부모님이 태블릿 PIN을 초기화했어요. 산수 문제로 열려요.');
+      try { renderGuardLockCard(); } catch (e) {}
+    }
+  }
+  function guardPinBoxReset() {
+    if ($('guardPinNew')) $('guardPinNew').value = '';
+    if ($('guardPinNew2')) $('guardPinNew2').value = '';
+    return true;
+  }
+  function guardLockApplyRemoteLast() { /* 자리 표시 — 현재 화면 상태만 다시 그림 */ try { renderGuardLockCard(); } catch (e) {} }
 
   function newPinQuiz() {
     var a, b;
@@ -8891,29 +9168,6 @@ var ART_ORDER = [
     }
   }
 
-  /* ── 보호자 화면 들어가기 ────────────────────────────────
-     아이가 스스로 보호자 화면에 들어가지 못하도록 산수 문제를 냅니다(기본값).
-     화면을 시험·수정할 때만 주소에 ?quiz=0 을 붙이면 문제 없이 바로 열립니다.
-     배포본은 주소에 아무것도 붙이지 않으므로 항상 문제가 나옵니다.
-     (?quiz=1 은 예전과 같이 '문제를 낸다'는 뜻이라 그대로 동작합니다)
-     취침 잠금 화면의 '보호자 해제' 확인 문제는 이 값과 무관하게 그대로입니다. */
-  var TEMP_SKIP_GUARDIAN_QUIZ = false;
-  if (/[?&]quiz=0(&|$)/.test(location.search)) TEMP_SKIP_GUARDIAN_QUIZ = true;
-  if (/[?&]quiz=1(&|$)/.test(location.search)) TEMP_SKIP_GUARDIAN_QUIZ = false;
-
-  /* ── 보호자 잠금: 어른 확인 산수 문제 ─────────────────────────────
-     2026-12-19 · 정준영 님 지시로 태블릿 앱의 안드로이드 지문·기기 잠금 창
-     (BiometricPrompt)을 쓰지 않고, 태블릿 앱(YuminLauncherBridge)에서도
-     예전처럼 항상 산수 문제로 보호자 화면을 엽니다. authenticateGuardian 은 부르지 않습니다.
-     (?quiz=0 시험 모드는 그대로 — 문제 없이 바로 열립니다) */
-  function renderGuardianAuth() {
-    var el = $('guardAuthLabel');
-    if (!el) return;
-    el.textContent = TEMP_SKIP_GUARDIAN_QUIZ
-      ? '시험 모드(?quiz=0) · 잠금 없이 열림'
-      : '어른 확인 문제로 열림';
-  }
-
   function openGuardianNow(jump) {
     var j = jump || guardianJump || null;
     guardianJump = null;
@@ -8921,11 +9175,12 @@ var ART_ORDER = [
       if (j) applyGuardianJump(j);
       return;
     }
+    renderGuardLockCard();
     openGuardian(j);
   }
 
   /** 보호자 화면으로 들어갑니다.
-   *  태블릿 앱·웹 구분 없이 항상 산수 문제를 냅니다(?quiz=0 만 문제 없이 바로). */
+   *  잠금 방식(산수 문제 / 4자리 PIN)에 맞는 확인 창을 띄웁니다(?quiz=0 만 문제 없이 바로). */
   function enterGuardian(reason, jump) {
     if (TEMP_SKIP_GUARDIAN_QUIZ) {
       openGuardianNow(jump || null);
@@ -8939,19 +9194,108 @@ var ART_ORDER = [
     openPin(reason || '');
   }
 
+  function guardRenderDots() {
+    var dots = $('pinDots');
+    if (!dots) return;
+    var n = String($('pinInput').value || '').length;
+    for (var i = 0; i < dots.children.length; i++) dots.children[i].className = i < n ? 'on' : '';
+  }
+  function guardCooldownLeft() { return Math.max(0, guardCooldownUntil - Date.now()); }
+  function guardPadLock(on) {
+    var pad = $('pinPad');
+    if (pad) {
+      if (on) pad.setAttribute('aria-disabled', 'true');
+      else pad.removeAttribute('aria-disabled');
+    }
+    var input = $('pinInput');
+    if (input) input.disabled = !!on;
+    var btn = $('pinConfirm');
+    if (btn) btn.disabled = !!on;
+    var bio = $('pinBioBtn');
+    if (bio) bio.disabled = !!on || guardianBioState() !== 'ready';
+  }
+  function guardStopCooldown() {
+    if (guardCooldownTimer) { clearInterval(guardCooldownTimer); guardCooldownTimer = null; }
+    guardCooldownUntil = 0;
+    guardFailCount = 0;
+  }
+  function guardStartCooldown() {
+    guardCooldownUntil = Date.now() + GUARD_COOLDOWN_MS;
+    guardPadLock(true);
+    $('pinError').textContent = '3번 연속 틀려서 10초 동안 잠시 쉬어요. (취소하면 나갈 수 있어요)';
+    guardCooldownTimer = setInterval(function () {
+      var left = guardCooldownLeft();
+      if (left <= 0) {
+        clearInterval(guardCooldownTimer); guardCooldownTimer = null; guardCooldownUntil = 0; guardFailCount = 0;
+        guardPadLock(false);
+        $('pinError').textContent = '다시 시도할 수 있어요.';
+        return;
+      }
+      $('pinError').textContent = '3번 연속 틀려서 잠시 쉬어요. ' + Math.ceil(left / 1000) + '초 뒤에 다시 할 수 있어요. (취소하면 나갈 수 있어요)';
+    }, 250);
+  }
+  function guardWrong() {
+    guardFailCount += 1;
+    $('pinInput').value = '';
+    guardRenderDots();
+    if (guardFailCount >= GUARD_FAIL_LIMIT) { guardStartCooldown(); return; }
+    if (guardMethod() === 'pin') {
+      $('pinError').textContent = 'PIN이 맞지 않아요. 다시 입력해 주세요. (' + (GUARD_FAIL_LIMIT - guardFailCount) + '번 더 틀리면 10초 쉬어요)';
+    } else {
+      $('pinError').textContent = '정답이 아니에요. 새 문제로 다시 풀어 볼까요?';
+      newPinQuiz();
+    }
+  }
+  function guardSuccess() {
+    guardStopCooldown();
+    guardBioWaiting = false;
+    guardPadLock(false);
+    var jump = guardianJump; guardianJump = null;
+    var act = pinAction; pinAction = null;
+    closePin();
+    if (act) act();
+    else openGuardianNow(jump || null);
+  }
+
   function openPin(reason, action) {
     pinAction = typeof action === 'function' ? action : null;
-    /* 잠금 화면(취침·부모님 잠금) 위에서 열었을 때는 확인 창이 위에 보여야 한다 */
-    $('pinModal').classList.toggle('pin-above-lock', !!pinAction || ($('sleepLock') && !$('sleepLock').hidden));
+    guardStopCooldown();
+    guardBioWaiting = false;
+    var modal = $('pinModal');
+    var mode = guardMethod();
+    modal.classList.toggle('pin-above-lock', !!pinAction || ($('sleepLock') && !$('sleepLock').hidden));
+    modal.classList.toggle('pin-mode-pin', mode === 'pin');
     $('pinInput').value = '';
     $('pinError').textContent = '';
+    var title = $('pinTitle');
+    if (title) title.textContent = mode === 'pin' ? '🔒 보호자 PIN' : '🔒 보호자 확인';
     var sub = $('pinSub');
-    if (sub) sub.textContent = reason || (window.ByeolI18n ? ByeolI18n.t('kid.pin.sub') : '어른만 풀 수 있는 문제예요. 답을 적어 주세요.');
-    newPinQuiz();
-    $('pinModal').hidden = false;
-    setTimeout(function () { $('pinInput').focus(); }, 60);
+    if (sub) sub.textContent = mode === 'pin'
+      ? '보호자가 정해 둔 4자리 PIN을 입력해 주세요.'
+      : (reason || (window.ByeolI18n ? ByeolI18n.t('kid.pin.sub') : '어른만 풀 수 있는 문제예요. 답을 적어 주세요.'));
+    var dots = $('pinDots');
+    if (dots) dots.hidden = mode !== 'pin';
+    var qi = $('pinQuiz');
+    if (qi) qi.hidden = mode === 'pin';
+    var input = $('pinInput');
+    if (input) {
+      input.setAttribute('inputmode', mode === 'pin' ? 'numeric' : 'none');
+      input.setAttribute('aria-label', mode === 'pin' ? '보호자 PIN 4자리' : '문제의 답');
+    }
+    if (mode !== 'pin') newPinQuiz(); else guardRenderDots();
+    guardPadLock(false);
+    var bio = $('pinBioBtn');
+    if (bio) {
+      var show = !!guardLock.bioEnabled && guardianBioState() === 'ready';
+      bio.hidden = !show;
+      bio.disabled = !show;
+    }
+    modal.hidden = false;
+    setTimeout(function () { try { $('pinInput').focus(); } catch (e) {} }, 60);
   }
   function closePin() {
+    guardStopCooldown();
+    guardBioWaiting = false;
     $('pinModal').hidden = true;
     $('pinModal').classList.remove('pin-above-lock');
   }
@@ -8961,10 +9305,12 @@ var ART_ORDER = [
     try { if (window.byeolTrack) window.byeolTrack('click', 'kid_guardian_open'); } catch (e) {}
     enterGuardian(null, null);
   });
+  /* 취소는 쿨다운 중에도 항상 동작한다 — 아이 화면으로 바로 돌아간다. */
   $('pinCancel').addEventListener('click', function () { guardianJump = null; pinAction = null; closePin(); });
   $('pinInput').addEventListener('input', function () {
     this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);
-    $('pinError').textContent = '';
+    if (guardCooldownLeft() <= 0) $('pinError').textContent = '';
+    if (guardMethod() === 'pin') guardRenderDots();
   });
   $('pinInput').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); $('pinConfirm').click(); }
@@ -8983,16 +9329,19 @@ var ART_ORDER = [
       return el.getAttribute('data-pin-key');
     };
     var padType = function (key) {
+      if (guardCooldownLeft() > 0) return;
       var input = $('pinInput');
       if (key === 'ok') { $('pinConfirm').click(); return; }
       if (key === 'del') {
         input.value = input.value.slice(0, Math.max(0, input.value.length - 1));
         $('pinError').textContent = '';
+        if (guardMethod() === 'pin') guardRenderDots();
         return;
       }
       if (input.value.length >= 4) return;
       input.value = input.value + key;
       $('pinError').textContent = '';
+      if (guardMethod() === 'pin') guardRenderDots();
     };
     var handledKey = null, handledAt = 0;
     pinPad.addEventListener('pointerdown', function (e) {
@@ -9017,21 +9366,50 @@ var ART_ORDER = [
     });
   }
   $('pinConfirm').addEventListener('click', function () {
+    if (guardCooldownLeft() > 0) return;
     var typed = $('pinInput').value.trim();
-    if (pinQuiz && typed === String(pinQuiz.answer)) {
-      var jump = guardianJump; guardianJump = null;
-      var act = pinAction; pinAction = null;
-      closePin();
-      if (act) act();
-      else openGuardian(jump);
+    if (guardMethod() === 'pin') {
+      if (!/^\d{4}$/.test(typed)) { $('pinError').textContent = 'PIN 4자리를 입력해 주세요.'; return; }
+      guardHashPin(typed, guardLock.pinSalt).then(function (h) {
+        if (h === guardLock.pinHash) guardSuccess();
+        else guardWrong();
+      });
+      return;
     }
-    else {
-      $('pinError').textContent = '정답이 아니에요. 새 문제로 다시 풀어 볼까요?';
-      newPinQuiz();
-      $('pinInput').value = '';
-      try { $('pinInput').focus(); } catch (e) {}
+    if (pinQuiz && typed === String(pinQuiz.answer)) guardSuccess();
+    else guardWrong();
+  });
+  /* 지문으로 열기 — 토글을 켰고 기기에 지문(BIOMETRIC_STRONG)이 있을 때만 버튼이 보인다.
+     지문 창은 '지문 전용'이고 취소 버튼이 있다. 취소·실패해도 아래 산수 문제/PIN으로 계속 열 수 있다. */
+  var pinBioBtn = $('pinBioBtn');
+  if (pinBioBtn) pinBioBtn.addEventListener('click', function () {
+    if (guardCooldownLeft() > 0) return;
+    var b = guardianBridge();
+    if (!b || guardianBioState() !== 'ready') {
+      $('pinError').textContent = '이 기기에서는 지문으로 열 수 없어요. ' + guardMethodLabel() + '으로 열어 주세요.';
+      return;
+    }
+    try {
+      guardBioWaiting = true;
+      $('pinError').textContent = '';
+      b.authenticateGuardian('__onGuardianBioResult');
+    } catch (e) {
+      guardBioWaiting = false;
+      $('pinError').textContent = '지문 창을 열지 못했어요. ' + guardMethodLabel() + '으로 열어 주세요.';
     }
   });
+  try { renderGuardLockCard(); } catch (e) {}
+  /** 안드로이드 지문 창의 결과 (MainActivity 가 부름) */
+  window.__onGuardianBioResult = function (ok, detail) {
+    guardBioWaiting = false;
+    if (ok) { guardSuccess(); return; }
+    var why = detail == null ? '' : String(detail);
+    if (why === 'canceled' || why === 'user_canceled') {
+      $('pinError').textContent = '지문 인증을 취소했어요. ' + guardMethodLabel() + '으로도 열 수 있어요.';
+      return;
+    }
+    $('pinError').textContent = '지문 인증을 할 수 없어요. ' + guardMethodLabel() + '으로 열어 주세요.';
+  };
 
   /* ── 보호자 시트 ──────────────────────────── */
   /* 태블릿 보호자 화면은 '기기 설정' 한 장만 둔다(core).
@@ -9140,6 +9518,7 @@ var ART_ORDER = [
     resetGuardianDraft();
     renderGuardian();
     renderGuardianAuth();
+    renderGuardLockCard();
     updVersionLabel();
     renderCoreGuardian();
     /* 보호자 화면을 열 때 가족 연결 코드·연결된 부모를 새로 읽는다 */
@@ -12434,6 +12813,7 @@ var ART_ORDER = [
     try { applyTabletBgTheme(s.tabletBgTheme, { save: true }); } catch (e) {}
     try { handleScreenOffAt(s.screenOffAt); } catch (e) {}
     try { applyParentDeviceSettings(s); } catch (e) {}
+    try { guardLockApplyRemote(s); } catch (e) {}
     try { if (typeof renderAppDrawer === 'function') renderAppDrawer(); } catch (e) {}
     try {
       /* #14: 오프라인 중에는 원격 호출을 임의로 재생하지 않는다 */
@@ -13299,6 +13679,6 @@ document.addEventListener('byeor:langchange', function () {
   try { if (window.__byeolLangRefresh) window.__byeolLangRefresh(); } catch (e) {}
 });
 </script>
-  <script src="weekly-wish.js?v=20261218-01"></script>
+  <script src="weekly-wish.js?v=20261219-02"></script>
 </body>
 </html>

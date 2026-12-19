@@ -904,7 +904,161 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
   border-radius:99px;background:#fff4e8;border:1px solid #f3d9b8;color:#8a5b1c;
   font-size:11.5px;font-weight:800;}
 .rep-stale[hidden]{display:none;}
+
+/* ══ 2026-12-19 · 부모님 앱 야간 다크 테마 ═══════════════════════════════════
+   헤더의 해/달 버튼(html[data-theme])으로만 켜진다. 기본은 기기 설정을 따르고,
+   고른 값은 localStorage('byeol-parent-theme')에 남는다. 아이 태블릿 화면에는
+   전혀 적용되지 않는다(index.html 은 이 CSS 를 쓰지 않음). */
+.head-tools{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
+.theme-toggle{display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;
+  border:1px solid #ddd5f6;background:linear-gradient(135deg,#fbfaff,#eee9ff);color:#5b4bd6;
+  font-size:17px;line-height:1;flex:0 0 auto;box-shadow:0 1px 3px rgba(90,70,180,.08);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;}
+.theme-toggle:active{transform:scale(.95);}
+.theme-toggle .tt-sun{display:none;}
+html[data-theme="dark"] .theme-toggle{background:linear-gradient(135deg,#262a48,#2f2d5c);border-color:#454a86;color:#ffe08a;box-shadow:none;}
+html[data-theme="dark"] .theme-toggle .tt-sun{display:block;}
+html[data-theme="dark"] .theme-toggle .tt-moon{display:none;}
+
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#11131d; --card:#1b1f30; --ink:#edf0ff; --sub:#a9aecb; --line:#303551;
+  --accent:#8b7dff; --accent-soft:#282a52; --good:#6fd39a; --warn:#ff7f93; --gold:#e6b25f;}
+html[data-theme="dark"],
+html[data-theme="dark"][data-pbg]{background:#0e1018;}
+html[data-theme="dark"] body::before,
+html[data-theme="dark"][data-pbg] body::before{background:
+  radial-gradient(62% 44% at 6% -10%, rgba(96,100,196,.26) 0%, rgba(96,100,196,0) 72%),
+  radial-gradient(54% 40% at 100% 0%, rgba(54,150,132,.18) 0%, rgba(54,150,132,0) 70%),
+  radial-gradient(78% 50% at 50% 106%, rgba(70,100,180,.20) 0%, rgba(70,100,180,0) 74%),
+  linear-gradient(180deg,#0e1018 0%,#121523 56%,#0e1018 100%);}
+html[data-theme="dark"] input::placeholder{color:#8d93b4;}
+html[data-theme="dark"] .card,html[data-theme="dark"] .sum,html[data-theme="dark"] .ios-group,html[data-theme="dark"] .ios-row,
+html[data-theme="dark"] .ios-card,html[data-theme="dark"] .ios-foot,html[data-theme="dark"] .qtile,html[data-theme="dark"] .voice-row,
+html[data-theme="dark"] .promise-row,html[data-theme="dark"] .inner-acc,html[data-theme="dark"] .claims-acc .claims-count,
+html[data-theme="dark"] .lock-card,html[data-theme="dark"] .keypad button,html[data-theme="dark"] .confirm-sheet .cs-card,
+html[data-theme="dark"] .pm-cell,html[data-theme="dark"] .wk-tile,html[data-theme="dark"] .apps-sync,html[data-theme="dark"] .screen-off-confirm,
+html[data-theme="dark"] .claims-acc>summary,html[data-theme="dark"] .promise-form,html[data-theme="dark"] .habit-row .btn.habit-no,
+html[data-theme="dark"] .rnd,html[data-theme="dark"] .mini,html[data-theme="dark"] .chipbtn,html[data-theme="dark"] .btn{background:var(--card);border-color:var(--line);color:var(--ink);}
+html[data-theme="dark"] .device-card{background:linear-gradient(155deg,#1d2134 0%,#191d2e 62%,#171c2b 100%);border-color:var(--line);box-shadow:0 8px 22px rgba(0,0,0,.35);}
+html[data-theme="dark"] .qtile.qt-on{background:linear-gradient(150deg,#262a4c,#1c2033);border-color:#4b4a8a;}
+html[data-theme="dark"] .qtile:active,html[data-theme="dark"] .ios-row:active,html[data-theme="dark"] .sec-acc>summary:active{background:#232841;}
+html[data-theme="dark"] .qtile.qt-dark{background:linear-gradient(140deg,#332d68,#4b40bb);color:#fff;border-color:#4b3fc0;}
+html[data-theme="dark"] .qtile.qt-dark:active{background:linear-gradient(140deg,#2c275b,#4136aa);}
+html[data-theme="dark"] .qtile.qt-dark .qt-sub{color:#e2ddff;}
+html[data-theme="dark"] .ios-row{border-top-color:#262b42;}
+html[data-theme="dark"] .tabs{background:rgba(18,21,34,.92);border-top-color:#232842;border-bottom-color:#262b42;box-shadow:0 6px 18px rgba(0,0,0,.35);}
+html[data-theme="dark"] .tab{color:#9aa0c4;}
+html[data-theme="dark"] .tab.on{background:#262b49;color:#cfc8ff;border-color:#3d4380;box-shadow:0 2px 10px rgba(0,0,0,.35);}
+html[data-theme="dark"] .premium-chip{background:linear-gradient(135deg,#262a48 0%,#2b2a58 52%,#34306a 100%);border-color:#454a86;color:#d6d0ff;box-shadow:none;}
+html[data-theme="dark"] .premium-chip .pm-star{color:#b0a6ff;}
+html[data-theme="dark"] .premium-chip.on{background:linear-gradient(135deg,#2e3155 0%,#35326a 55%,#3d3878 100%);border-color:#5559a0;color:#e9e5ff;}
+html[data-theme="dark"] .btn.primary{background:var(--accent);border-color:var(--accent);color:#12131f;}
+html[data-theme="dark"] .btn.soft{background:#2a2c58;border-color:#464a90;color:#cfc8ff;}
+html[data-theme="dark"] .btn.danger{background:#3a2030;border-color:#6b3348;color:#ff9db0;}
+html[data-theme="dark"] .btn.on{background:var(--accent);border-color:var(--accent);color:#12131f;}
+html[data-theme="dark"] .rnd{color:#b9aeff;}
+html[data-theme="dark"] .rnd:active,html[data-theme="dark"] .keypad button:active{background:#2e3454;}
+html[data-theme="dark"] .mini.ok{background:#1b3a2c;border-color:#2f6b50;color:#8be0b0;}
+html[data-theme="dark"] .mini.warn{background:#3a2f1c;border-color:#6a5527;color:#f0c274;}
+html[data-theme="dark"] .mini.danger{background:#3a2030;border-color:#6b3348;color:#ff9db0;}
+html[data-theme="dark"] input[type=email],html[data-theme="dark"] input[type=password],html[data-theme="dark"] input[type=time],
+html[data-theme="dark"] input[type=text],html[data-theme="dark"] select,html[data-theme="dark"] .slot-row select,
+html[data-theme="dark"] .cg-birth select,html[data-theme="dark"] .lock-card input{background:#1f2438;border-color:#3a4065;color:var(--ink);}
+html[data-theme="dark"] .slot-row select:disabled{background:#181c2c;}
+html[data-theme="dark"] .toggle{background:#3a4065;}
+html[data-theme="dark"] .toggle i{background:#e8ebff;}
+html[data-theme="dark"] .lg-oauth{background:#242942;border-color:#3a4065;color:var(--ink);}
+html[data-theme="dark"] .lg-google{background:#242942;}
+html[data-theme="dark"] .lg-kakao{background:#FEE500;border-color:#FEE500;color:#191600;}
+html[data-theme="dark"] .call-btn{background:linear-gradient(150deg,#232842,#1e2338);border-color:#3a4065;color:var(--ink);}
+html[data-theme="dark"] .call-btn small{color:#9aa0c4;}
+html[data-theme="dark"] .praise-card{background:linear-gradient(145deg,#2a2438,#231f33);border-color:#5b4a2c;}
+html[data-theme="dark"] .praise-stamp-btn{background:linear-gradient(110deg,#f2d68a,#e9c25f);color:#3b2a05;border-color:#b9974a;box-shadow:0 3px 0 #8f7330;}
+html[data-theme="dark"] .promise-guide,html[data-theme="dark"] .habit-card{background:linear-gradient(145deg,#262219,#221f17);border-color:#4a3f28;}
+html[data-theme="dark"] .promise-guide-title{color:#f0c274;}
+html[data-theme="dark"] .promise-guide-copy,html[data-theme="dark"] .promise-guide-copy b,html[data-theme="dark"] .habit-body small,html[data-theme="dark"] .promise-row .psub{color:#cbbf9e;}
+html[data-theme="dark"] .habit-body b,html[data-theme="dark"] .promise-row .ptitle{color:#f2e8d4;}
+html[data-theme="dark"] .habit-row{border-top-color:#3a3322;}
+html[data-theme="dark"] .promise-preset{background:#262b40;border-color:#494d68;color:#d8d4ea;}
+html[data-theme="dark"] .promise-preset small{color:#a2a7c4;}
+html[data-theme="dark"] .promise-preset.on{background:#3d3418;border-color:#c79a32;color:#ffe9b0;}
+html[data-theme="dark"] .promise-preset.on small{color:#e3c47c;}
+html[data-theme="dark"] .promise-preset:active{background:#3a2f18;}
+html[data-theme="dark"] .promise-preset.on:active{background:#473a1c;}
+html[data-theme="dark"] .claims-acc>summary{background:#242947;color:#cfc8ff;}
+html[data-theme="dark"] .inner-acc>summary{color:#cfc8ff;}
+html[data-theme="dark"] .claims-done,html[data-theme="dark"] .claims-acc,html[data-theme="dark"] .claim-row,html[data-theme="dark"] .row,
+html[data-theme="dark"] .sender-row,html[data-theme="dark"] .mg-row,html[data-theme="dark"] .rep-day,html[data-theme="dark"] .rep-month,
+html[data-theme="dark"] .bench-row,html[data-theme="dark"] .app-row,html[data-theme="dark"] .slot-row,html[data-theme="dark"] .sec-acc[open]>summary{border-color:#2a2f48;}
+html[data-theme="dark"] .sec-acc>summary::after,html[data-theme="dark"] .ios-row .ir-chev,html[data-theme="dark"] .ios-head p,
+html[data-theme="dark"] .ios-title,html[data-theme="dark"] .group-title,html[data-theme="dark"] .foot,html[data-theme="dark"] .sync-line,
+html[data-theme="dark"] .head-top .who,html[data-theme="dark"] .rep-note,html[data-theme="dark"] .app-sub,html[data-theme="dark"] .wk-dow,
+html[data-theme="dark"] .wk-min,html[data-theme="dark"] .wk-tile span,html[data-theme="dark"] .bench-head span,html[data-theme="dark"] .claims-done>summary,
+html[data-theme="dark"] .eye-col b,html[data-theme="dark"] .eye-col span,html[data-theme="dark"] .acct-who{color:#9aa0c4;}
+html[data-theme="dark"] .sec-acc .sa-badge,html[data-theme="dark"] .ios-row .sa-badge{background:#2c2f5e;border-color:#464a90;color:#c9c2ff;}
+html[data-theme="dark"] .sec-acc .sa-badge[data-tone="on"],html[data-theme="dark"] .ios-row .sa-badge[data-tone="on"]{background:#1b3a2c;border-color:#2f6b50;color:#8be0b0;}
+html[data-theme="dark"] .sec-acc .sa-badge[data-tone="off"],html[data-theme="dark"] .ios-row .sa-badge[data-tone="off"]{background:#2a2f44;border-color:#3b4160;color:#a9aecb;}
+html[data-theme="dark"] .sec-acc .sa-badge[data-tone="warn"],html[data-theme="dark"] .ios-row .sa-badge[data-tone="warn"]{background:#3a2f1c;border-color:#6a5527;color:#f0c274;}
+html[data-theme="dark"] .presence-pill,html[data-theme="dark"] .battery-pill{background:#242942;border-color:#3a4065;color:var(--sub);}
+html[data-theme="dark"] .presence-pill[data-kind="on"],html[data-theme="dark"] .device-card .presence-pill[data-kind="on"]{background:#1b3a2c;border-color:#2f6b50;color:#8be0b0;}
+html[data-theme="dark"] .presence-pill[data-kind="app"],html[data-theme="dark"] .device-card .presence-pill[data-kind="app"]{background:#1e2f4f;border-color:#395c95;color:#9dc0ff;}
+html[data-theme="dark"] .presence-pill[data-kind="watch"],html[data-theme="dark"] .device-card .presence-pill[data-kind="watch"]{background:#3a2f1c;border-color:#6a5527;color:#f0c274;}
+html[data-theme="dark"] .presence-pill[data-kind="off"],html[data-theme="dark"] .device-card .presence-pill[data-kind="off"],
+html[data-theme="dark"] .presence-pill[data-kind="stale"],html[data-theme="dark"] .device-card .presence-pill[data-kind="stale"]{background:#2a2f44;border-color:#3b4160;color:#a9aecb;}
+html[data-theme="dark"] .battery-pill[data-low="1"]{background:#3a2030;border-color:#6b3348;color:#ff9db0;}
+html[data-theme="dark"] .battery-alert{background:#3a2030;border-color:#6b3348;color:#ffb3c0;}
+html[data-theme="dark"] .battery-alert[data-kind="unknown"]{background:#2a2f44;border-color:#3b4160;color:#a9aecb;}
+html[data-theme="dark"] .device-card .dsc-now,html[data-theme="dark"] .upd-box .ver,html[data-theme="dark"] .wk-hero-main b,
+html[data-theme="dark"] .wk-tile b,html[data-theme="dark"] .bench-head span b,html[data-theme="dark"] .pm-cell b,
+html[data-theme="dark"] .soc-text b,html[data-theme="dark"] .confirm-sheet .cs-card b{color:var(--ink);}
+html[data-theme="dark"] .device-card .dsc-apply{color:#c9c2ff;}
+html[data-theme="dark"] .device-card .dsc-meta,html[data-theme="dark"] .confirm-sheet .cs-card p,html[data-theme="dark"] .soc-text small{color:var(--sub);}
+html[data-theme="dark"] .device-card .dsc-off,html[data-theme="dark"] .quick-off,html[data-theme="dark"] .soc-offline,html[data-theme="dark"] .draft-banner,html[data-theme="dark"] .settings-notice,html[data-theme="dark"] .lock-same-hint{background:#33290f;border-color:#5e4a22;color:#f0c274;}
+html[data-theme="dark"] .draft-banner b{color:#ffd88f;}
+html[data-theme="dark"] .draft-banner p{color:#e2c07c;}
+html[data-theme="dark"] .rep-stale{background:#33290f;border-color:#5e4a22;color:#f0c274;}
+html[data-theme="dark"] .ios-bg{background:rgba(4,5,12,.62);}
+html[data-theme="dark"] .ios-handle{background:#3a4065;}
+html[data-theme="dark"] .ios-x{background:#262b43;border-color:#3a4065;color:#c9cde8;}
+html[data-theme="dark"] .ios-x:active{background:#30365a;}
+html[data-theme="dark"] .screen-off-confirm{background:linear-gradient(150deg,#242842,#1b2033);border-color:#3a4065;}
+html[data-theme="dark"] .soc-ico{background:#2a2d5a;}
+html[data-theme="dark"] #pToast{background:#e8ebff;color:#161a2c;}
+html[data-theme="dark"] .lock-card{box-shadow:0 14px 38px rgba(0,0,0,.5);}
+html[data-theme="dark"] .keypad button{background:#222740;}
+html[data-theme="dark"] .pin-dot{background:#3a4065;}
+html[data-theme="dark"] .seg{background:#20243a;border-color:#303551;}
+html[data-theme="dark"] .seg button{color:#9aa0c4;}
+html[data-theme="dark"] .seg button.on{background:#2e3454;color:#d6d0ff;}
+html[data-theme="dark"] .wk-diff{background:#2a2d5a;border-color:#464a90;color:#c9c2ff;}
+html[data-theme="dark"] .wk-diff[data-tone="down"],html[data-theme="dark"] .bench-tag,html[data-theme="dark"] .cat[data-k="edu"]{background:#1b3a2c;border-color:#2f6b50;color:#8be0b0;}
+html[data-theme="dark"] .wk-diff[data-tone="up"],html[data-theme="dark"] .bench-tag[data-tone="warn"],html[data-theme="dark"] .cat[data-k="video"]{background:#3a2f1c;border-color:#6a5527;color:#f0c274;}
+html[data-theme="dark"] .bench-tag[data-tone="none"],html[data-theme="dark"] .cat[data-k="other"]{background:#2a2f44;border-color:#3b4160;color:#a9aecb;}
+html[data-theme="dark"] .wk-bar,html[data-theme="dark"] .eye-bar,html[data-theme="dark"] .ratbar,html[data-theme="dark"] .bench-track,
+html[data-theme="dark"] .app-bar,html[data-theme="dark"] .eye-state .eye-chip{background:#252a42;}
+html[data-theme="dark"] .wk-guide b{background:#1b1f30;color:#b9aeff;}
+html[data-theme="dark"] .bench-head b,html[data-theme="dark"] .app-top b,html[data-theme="dark"] .rep-day-head span,
+html[data-theme="dark"] .app-top .app-min{color:#cfd3f5;}
+html[data-theme="dark"] .eye-state .eye-chip{color:#a9aecb;}
+html[data-theme="dark"] .eye-state .eye-chip[data-tone="on"]{background:#1b3a2c;border-color:#2f6b50;color:#8be0b0;}
+html[data-theme="dark"] .eye-state .eye-chip[data-tone="warn"]{background:#3a2f1c;border-color:#6a5527;color:#f0c274;}
+html[data-theme="dark"] .claim-row .claim-tag{background:#1b3a2c;border-color:#2f6b50;color:#8be0b0;}
+html[data-theme="dark"] .pm-li>b{background:#252a42;border-color:#3b4160;color:#b6bce0;}
+html[data-theme="dark"] .pm-list,html[data-theme="dark"] .pm-li{border-color:#2a2f48;}
+html[data-theme="dark"] .pm-badge{background:#2a2f44;color:#b6bce0;}
+html[data-theme="dark"] .wk-col[data-today="1"] .wk-dow,html[data-theme="dark"] .eye-col[data-today="1"] span,html[data-theme="dark"] .wk-col[data-today="1"] .wk-min{color:#c9c2ff;}
+html[data-theme="dark"] .bg-sw-btn[aria-pressed="true"]{color:var(--ink);}
+html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark"] .cg-birth select:focus{border-color:#6f69d6;}
 </style>
+<script>
+/* 2026-12-19 · 부모님 앱 야간 다크 테마 — 화면이 그려지기 전에 정한다.
+   기기 설정(prefers-color-scheme)을 따르고, 헤더 해/달 버튼으로 고른 값(byeol-parent-theme)이 있으면 그 값을 쓴다. */
+(function(){try{
+  var v=localStorage.getItem('byeol-parent-theme');
+  if(v!=='dark'&&v!=='light')v=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  document.documentElement.setAttribute('data-theme',v);
+}catch(e){}})();
+</script>
 <script src="i18n.js?v=20261219-01"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
@@ -1204,7 +1358,10 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     </div>
     <!-- v0.9.23 · 6번째 탭(프리미엄)은 머리말 우측 배지로 — 나머지 5탭을 큼직하게
          2026-12-04 · 누르면 탭 이동이 아니라 바텀시트 팝업(#pmModal)으로 열린다 -->
+    <div class="head-tools">
     <button class="tab premium-chip" type="button" aria-label="프리미엄" aria-haspopup="dialog" aria-expanded="false" aria-controls="pmModal"><svg class="pm-star" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 2c.7 5.6 4.4 9.3 10 10-5.6.7-9.3 4.4-10 10-.7-5.6-4.4-9.3-10-10 5.6-.7 9.3-4.4 10-10Z" fill="currentColor"/></svg><span class="pm-label" data-i18n="parent.premium">프리미엄</span></button>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="어둡게 보기" aria-pressed="false" title="어둡게 보기"><span class="tt-moon" aria-hidden="true">🌙</span><span class="tt-sun" aria-hidden="true">☀️</span></button>
+    </div>
   </div>
   <div class="summary-strip" id="summaryStrip">
     <div class="sum"><b id="sumStars">–</b><span data-i18n="parent.sumStars">모은 별</span></div>
@@ -1870,6 +2027,22 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       </div>
     </details>
 
+    <!-- 2026-12-19 · 태블릿 보호자 잠금(PIN) 초기화 — 태블릿 동기화 시 산수 문제(기본)로 되돌린다 -->
+    <details class="card sec-acc" id="tabletLockCard">
+      <summary>
+        <span class="sa-title">태블릿 보호자 잠금</span>
+        <span class="sa-badge" id="tabletLockBadge">산수 문제</span>
+      </summary>
+      <div class="sa-body">
+      <p class="hint">태블릿 보호자 탭에 들어갈 때 묻는 잠금이에요. 태블릿 보호자 화면에서 <b>산수 문제</b>(기본) 또는 <b>앱 자체 4자리 PIN</b>을 고를 수 있고, <b>지문으로 열기</b>는 따로 켤 수 있어요.</p>
+      <p class="acct-who" id="tabletLockWho">지금 방식: 산수 문제(기본)</p>
+      <div class="btns">
+        <button class="btn danger" id="tabletPinReset" type="button">태블릿 PIN 초기화</button>
+      </div>
+      <p class="state" id="tabletPinResetState" role="status"></p>
+      </div>
+    </details>
+
     <details class="card sec-acc" id="acctCard" data-sheet-close="close">
       <summary>
         <span class="sa-title" data-i18n="parent.acct.cardTitle">계정</span>
@@ -2334,6 +2507,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       var closeOnly = src.getAttribute('data-sheet-close') === 'close';
       footBtn.setAttribute('data-i18n', closeOnly ? 'common.close' : 'common.saveClose');
       footBtn.textContent = closeOnly ? '닫기' : '저장하고 닫기';
+      /* i18n 이 ko 에서 '처음 기억한 글자'로 되돌리지 않게 기억값도 같이 바꾼다 */
+      if (footBtn.__i18nOrig) footBtn.__i18nOrig.text = footBtn.textContent;
       if (window.ByeolI18n && window.ByeolI18n.applyI18n && footBtn.parentNode) {
         try { window.ByeolI18n.applyI18n(footBtn.parentNode); } catch (e) {}
       }
@@ -2547,6 +2722,38 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     try { localStorage.setItem(LS_KEY, JSON.stringify(cfg)); } catch (e) {}
   }
 
+  /* ── 2026-12-19 · 부모님 앱 야간 다크 테마 토글 ─────────────
+     기본은 기기 설정(prefers-color-scheme)을 따르고, 헤더의 해/달 버튼을 누르면
+     고른 값(localStorage 'byeol-parent-theme')을 저장해 그 값으로 유지한다. */
+  (function wireParentTheme() {
+    var KEY = 'byeol-parent-theme';
+    var btn = document.getElementById('themeToggle');
+    function saved() { try { var v = localStorage.getItem(KEY); return (v === 'dark' || v === 'light') ? v : ''; } catch (e) { return ''; } }
+    function paint(t) {
+      document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', t === 'dark' ? '#0e1018' : '#FBFCFF');
+      if (btn) {
+        var dark = t === 'dark';
+        btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+        btn.setAttribute('aria-label', dark ? '밝게 보기' : '어둡게 보기');
+        btn.setAttribute('title', dark ? '밝게 보기' : '어둡게 보기');
+      }
+    }
+    paint(saved() || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    if (btn) btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      paint(next);
+      try { byeolTrack('click', 'parent_theme_toggle', { theme: next }); } catch (e) {}
+    });
+    try {
+      var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (!saved()) paint(mq.matches ? 'dark' : 'light'); });
+    } catch (e) {}
+  })();
+
   var settings = null;
   var book = null;
   /* 2026-12-18(B-1) · 서버에서 마지막으로 읽은 settings 스냅샷.
@@ -2590,6 +2797,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     maxVolumePct: '소리 크기', blockInstall: '설치 차단', hiddenApps: '앱 숨기기',
     slots: '앱 칸 연결', voices: '목소리', voiceClip: '목소리 한마디', promises: '약속 쿠폰',
     weeklyWish: '이번 주 소원 후보', pushSubs: '알림 구독',
+    guardLockMethod: '태블릿 잠금 방식', guardFingerprint: '지문으로 열기', guardPinResetAt: '태블릿 PIN 초기화',
     batteryAlertThresholdPct: '배터리 알림 기준'
   };
   function draftFieldLabel(k) { return SETTING_LABELS[k] || k; }
@@ -3186,7 +3394,8 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       remoteCommand: null, voiceClip: null, voices: { mom: null, dad: null },
       promises: [], weeklyWish: null, slots: null, syncedAt: 0, pushSubs: [],
       maxVolumePct: 0, blockInstall: false, hiddenApps: [], batteryAlertThresholdPct: 20,
-      eyeProtection: true, eyeNearCm: 30, tabletBgTheme: 'mint'
+      eyeProtection: true, eyeNearCm: 30, tabletBgTheme: 'mint',
+      guardLockMethod: 'quiz', guardFingerprint: false, guardPinResetAt: 0
     };
     if (!s || typeof s !== 'object') return d;
     d.ytMinutes = clamp(num(s.ytMinutes, 20), 5, 180);
@@ -3251,6 +3460,9 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       }
       return out;
     })();
+    d.guardLockMethod = (s.guardLockMethod === 'pin') ? 'pin' : 'quiz';
+    d.guardFingerprint = s.guardFingerprint === true;
+    d.guardPinResetAt = Math.max(0, Math.round(num(s.guardPinResetAt, 0)));
     d.syncedAt = num(s.syncedAt, 0);
     d.pushSubs = normalizePushSubs(s.pushSubs);
     return d;
@@ -3639,33 +3851,77 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
     var appliedRev = applied ? Math.max(0, Number(applied.rev) || 0) : 0;
     var appliedAt = applied ? Math.max(0, Number(applied.at) || 0) : 0;
     var target = Math.max(pendingSettingsAt || 0, serverSettingsT || 0);
+    var pres = (book && book.presence && typeof book.presence === 'object') ? book.presence : null;
+    var presT = pres ? Date.parse(String(pres.updatedAt || '')) : NaN;
+    var lastSeen = (isFinite(presT) && presT > 0) ? timeLabel(presT) : '아직 없음';
+    /* 2026-12-19 · 부모 설정 '적용 영수증' 1줄 —
+         태블릿 적용됨 / 전송됨 / 적용 대기 중 (마지막 접속 시각)
+       연속으로 바꿔도 기준은 가장 최신 설정 시각(target) 하나뿐이다. */
     if (target > 0 && appliedRev > 0 && appliedRev >= target) {
       if (pendingSettingsAt > 0 && pendingSettingsAt <= appliedRev) { pendingSettingsAt = 0; savePendingSettings(); }
       el.hidden = false;
-      el.textContent = '설정 적용됨' + (appliedAt ? ' · 적용 ' + timeLabel(appliedAt) : '') + (cfg.lastSync ? ' · 부모앱 새로고침 ' + timeLabel(cfg.lastSync) : '');
+      el.textContent = '태블릿 적용됨' + (appliedAt ? ' · ' + timeLabel(appliedAt) : '');
       return;
     }
     if (target <= 0) {
       if (appliedRev > 0) {
         el.hidden = false;
-        el.textContent = '설정 적용됨' + (appliedAt ? ' · 적용 ' + timeLabel(appliedAt) : '');
+        el.textContent = '태블릿 적용됨' + (appliedAt ? ' · ' + timeLabel(appliedAt) : '');
       } else el.hidden = true;
       return;
     }
-    /* 아직 적용 확인이 안 됨 — 태블릿 연결 상태로 구분한다 */
+    /* 아직 '태블릿 적용됨' 확인 전 — 태블릿 연결 상태로 '전송됨' 과 '적용 대기 중' 을 가른다 */
     var v = null;
     try { v = presenceView(); } catch (e) {}
-    var pres = (book && book.presence && typeof book.presence === 'object') ? book.presence : null;
-    var presT = pres ? Date.parse(String(pres.updatedAt || '')) : NaN;
     el.hidden = false;
     if (!v || v.kind === 'off' || v.stale) {
-      el.textContent = '설정 연결 대기 중 · 태블릿이 오프라인이에요 · 태블릿 마지막 확인 ' + ((isFinite(presT) && presT > 0) ? timeLabel(presT) : '없음');
-    } else if (isFinite(presT) && presT > target) {
-      el.textContent = '설정 적용 중… · 태블릿이 받아 가고 있어요';
+      el.textContent = '적용 대기 중 · 태블릿 마지막 접속 ' + lastSeen;
     } else {
-      el.textContent = '설정 저장됨 · 태블릿이 아직 받아 가지 않았어요';
+      el.textContent = '전송됨 · 태블릿이 받아 가는 중';
     }
   }
+
+  /* ── 2026-12-19 · 태블릿 보호자 잠금(PIN) 초기화 ───────────────
+     태블릿 보호자 화면에서 정한 4자리 PIN 잠금을 부모님 앱에서 지운다.
+     settings.guardPinResetAt 을 지금 시각으로 올리면, 태블릿이 동기화 때
+     그 시각을 보고 PIN을 지우고 산수 문제(기본)로 돌아간다. */
+  function renderTabletLockCard() {
+    var badge = $('tabletLockBadge');
+    var who = $('tabletLockWho');
+    if (!badge && !who) return;
+    var isPin = !!(settings && settings.guardLockMethod === 'pin');
+    var bio = !!(settings && settings.guardFingerprint === true);
+    if (badge) {
+      badge.textContent = (isPin ? '4자리 PIN' : '산수 문제') + (bio ? ' + 지문' : '');
+      badge.setAttribute('data-tone', isPin ? 'on' : 'off');
+    }
+    if (who) {
+      who.textContent = '지금 방식: ' + (isPin ? '앱 자체 4자리 PIN' : '산수 문제(기본)')
+        + ' · 지문으로 열기 ' + (bio ? '켜짐' : '꺼짐')
+        + (isPin ? ' — PIN을 잊었거나 바꾸고 싶으면 아래 초기화를 눌러 주세요.' : '');
+      who.setAttribute('data-on', isPin ? '1' : '0');
+    }
+  }
+  var tabletPinResetBtn = $('tabletPinReset');
+  if (tabletPinResetBtn) tabletPinResetBtn.addEventListener('click', function () {
+    if (!settings) return;
+    var ask = '태블릿의 보호자 4자리 PIN을 초기화할까요?\n\n태블릿이 동기화되면 PIN이 지워지고 산수 문제(기본)로 돌아갑니다.';
+    var ok = true;
+    try { ok = window.confirm(ask); } catch (e) { ok = true; }
+    if (!ok) return;
+    tabletPinResetBtn.disabled = true;
+    push({ guardPinResetAt: Date.now(), guardLockMethod: 'quiz' }, '태블릿 PIN 초기화를 보냈어요').then(function (done) {
+      tabletPinResetBtn.disabled = false;
+      var st = $('tabletPinResetState');
+      if (st) {
+        st.textContent = done
+          ? '초기화를 보냈어요 · 태블릿이 동기화되면 산수 문제(기본)로 열려요.'
+          : '초기화를 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+        st.className = 'state' + (done ? ' ok' : ' err');
+      }
+      try { renderTabletLockCard(); renderSettingsApply(); } catch (e) {}
+    });
+  });
 
   /* ── v0.9.22 · ⬆️ 태블릿 앱 업데이트 상태 ─────────────── */
   /* ── v0.9.22 · ⬆️ 태블릿 앱 업데이트 상태 (v0.9.23: 원격 자동 업데이트 진행률) ── */
@@ -3924,6 +4180,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       settings.blockInstall ? 'on' : 'off');
     renderBgPickers();
     try { renderSettingsApply(); } catch (e) {}   /* #20 · 보호자 설정 적용 상태 */
+    try { renderTabletLockCard(); } catch (e) {}   /* 2026-12-19 · 태블릿 잠금 방식 배지 */
   }
 
   /* ── 목소리 ───────────────────────────────────────────── */
@@ -7042,7 +7299,7 @@ h3 .ico3d{width:1.15em;height:1.15em;vertical-align:-.2em}
       if(!weeklyWishDraft.length){
         $('weeklyWishState').textContent=sig
           ? '후보를 모두 해제했어요. 아직 저장하지 않아서 이전에 저장한 '+sig.split(',').length+'개 후보가 그대로 태블릿에 전달돼요. 새 후보를 골라 저장해 주세요.'
-          : '아직 고른 후보가 없어요. 소원 후보를 2개 골라 주세요.';
+          : '아직 고른 후보가 없어요. 소원 후보를 2개 골라 주세요. 지금 고르지 않아도 괜찮아요 — 태블릿에는 언제나 ‘소원 쿠폰 1장 받기’ 카드가 함께 나와요.';
       }else if(weeklyWishDraft.length<2){
         $('weeklyWishState').textContent='소원 후보를 2개 골라 주세요. (지금 '+weeklyWishDraft.length+'개)';
       }else if(sig&&sig===draftSig){

@@ -1,12 +1,12 @@
 {
-  "versionCode": 73,
-  "versionName": "0.9.59",
+  "versionCode": 74,
+  "versionName": "0.9.60",
   "minVersionCode": 0,
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.59-debug.apk",
-  "sha256": "c17a56e7029631e7cbfc9e026d1d829a9a4fa0ecaf897b681b961372ea247c17",
-  "sizeBytes": 40080986,
-  "publishedAt": "2026-12-20T09:32:57+09:00",
-  "notes": "2026-12-20 제보로 확정한 범위만 실은 v0.9.59입니다. 아이가 태블릿에서 멀리 있는데도 눈 보호 경고가 뜨던 문제(천막·나무·벽·침구 같은 따뜻한 베이지 배경)를 고쳤어요. 얼굴을 못 찾은 사진에서 피부색 점유만으로 근접을 판단하는 기준(COVER_NEAR)을 32% → 50%로 올려 멀리서 찍힌 따뜻한 배경은 경고를 띄우지 않게 하고, 덮개가 떠 있을 때 유지하는 기준(COVER_HOLD)도 22% → 32%로 올려 잘못 뜬 덮개가 20초까지 버티지 않게 했어요. 화면을 바짝 덮은 얼굴은 두 기준을 쉽게 넘으므로 가까이 있을 때 경고는 그대로예요. 얼굴 감지·거리 감도·타이머·덮개·음성 안내와 내장 웹은 바꾸지 않았어요. · versionCode 73 / versionName 0.9.59 (웹 20261219-02)",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.60-debug.apk",
+  "sha256": "009ff717be631380c523475858eff33b40f2bbc82195bde184959366a23e080d",
+  "sizeBytes": 40081222,
+  "publishedAt": "2026-12-21T08:30:20+09:00",
+  "notes": "2026-12-21 눈 보호 수정 1차 묶음 v0.9.60입니다. ① 홈에서 연 외부 앱도 여는 순간부터 눈 보호 감시에 들어요(앱서랍과 같은 규칙이고, 설정·전화처럼 기기에 기본으로 깔린 앱은 제외). ② 처음부터 얼굴을 본 적 없이 화면을 바짝 대고 시작해도 경고가 뜨도록 보완했어요. 이때는 피부색 점유가 68% 이상인 사진이 2장 연속으로 나올 때만 '가까움'으로 봐요 — 따뜻한 베이지·나무 배경은 32% 안팎이라 지난번에 올린 기준(50%·유지 32%)은 그대로 두어 오경고를 막았어요. ③ 감시 대상 앱이 앞에 있을 때 재는 간격을 30초 → 10초로 줄여 반응을 빠르게 했어요. 다만 덮개가 20초를 넘기면 풀리고 8초 동안은 다시 잠그지 않는 안전장치는 그대로라, 배경 오탐이 화면을 계속 막지는 않아요. 얼굴 크기 기준 거리(25·30·35cm)·얼굴 최근 기준(90초)·음성 안내·내장 웹은 바꾸지 않았어요. 사진은 여전히 저장·전송하지 않아요. · versionCode 74 / versionName 0.9.60 (웹 20261219-02)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.59-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.60-debug.apk"
 }

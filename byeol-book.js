@@ -691,7 +691,7 @@
       if (window.ByeolFamily && typeof ByeolFamily.notifyParent === 'function') {
         ByeolFamily.notifyParent('habit', {
           title: '🪥 생활 미션 확인해 주세요',
-          body: '유민이가 ' + m.name + '을(를) 끝냈다고 해요. 눌러서 확인해 주세요!'
+          body: '아이가 ' + m.name + '을(를) 끝냈다고 해요. 눌러서 확인해 주세요!'
         });
       }
     } catch (e) {}

@@ -1059,7 +1059,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
   document.documentElement.setAttribute('data-theme',v);
 }catch(e){}})();
 </script>
-<script src="i18n.js?v=20261219-01"></script>
+<script src="i18n.js?v=20261220-02"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -1426,7 +1426,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
       </div>
     </div>
     <button class="qtile" id="qtCall" type="button">
-      <span class="qt-top"><span class="qt-name" data-i18n="parent.qtCall">유민이 부르기</span></span>
+      <span class="qt-top"><span class="qt-name" data-i18n="parent.qtCall">아이 부르기</span></span>
       <span class="qt-sub" data-i18n="parent.qtCallSub">6가지 중 골라 보내요</span>
     </button>
   </div>
@@ -1499,7 +1499,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
   <section class="panel" id="panelCall" hidden>
     <div class="card habit-card" id="habitCard" hidden>
       <h2 data-i18n="parent.call.habitTitle">생활 미션 확인</h2>
-      <p class="hint" data-i18n-html="parent.call.habitHint">유민이가 <b>다 했어요</b>를 눌렀어요. 확인해 주세요. 승인하면 태블릿의 오늘 미션 기록에 바로 들어가고, <b>오늘 생활 미션 다섯 개를 모두 하면 별 1개</b>가 들어가요.</p>
+      <p class="hint" data-i18n-html="parent.call.habitHint">아이가 <b>다 했어요</b>를 눌렀어요. 확인해 주세요. 승인하면 태블릿의 오늘 미션 기록에 바로 들어가고, <b>오늘 생활 미션 다섯 개를 모두 하면 별 1개</b>가 들어가요.</p>
       <div id="habitList"></div>
       <p class="state" id="habitState"></p>
     </div>
@@ -1508,7 +1508,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
          카드 본문은 #qtCall 팝업이 그대로 쓰므로 DOM 에서 지우지 않는다. -->
     <details class="card sec-acc" id="callCard" data-ios-hide="1" data-sheet-close="close" open>
       <summary>
-        <span class="sa-title" data-i18n="parent.call.cardTitle">유민이 부르기</span>
+        <span class="sa-title" data-i18n="parent.call.cardTitle">아이 부르기</span>
         <span class="sa-badge" id="callBadge"></span>
       </summary>
       <div class="sa-body">
@@ -1539,7 +1539,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
         <span class="sa-badge" id="praiseBadge">1개</span>
       </summary>
       <div class="sa-body">
-      <p class="hint" data-i18n-html="parent.praise.hint">태블릿에 칭찬 도장이 쾅 찍히고 폭죽이 터져요. 보너스 별은 바로 유민이 별이 돼요.</p>
+      <p class="hint" data-i18n-html="parent.praise.hint">태블릿에 칭찬 도장이 쾅 찍히고 폭죽이 터져요. 보너스 별은 바로 아이의 별이 돼요.</p>
       <div class="sender-row" style="border-top:none;margin-top:0;padding-top:0;">
         <span class="label" data-i18n="parent.praise.bonus">보너스 별</span>
         <div class="chiprow" id="praiseBonusChips">
@@ -1716,7 +1716,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
   <!-- ══════════ 3. 쿠폰 · 목소리 ══════════ -->
   <section class="panel" id="panelWish" hidden>
     <details class="card sec-acc" id="weeklyWishCard" data-sheet-close="close" open><summary><span class="sa-title">이번 주 소원</span><span class="sa-badge" id="weeklyWishBadge">2개 + 쿠폰 1장</span></summary><div class="sa-body" style="padding:16px;">
-      <h3><span data-ico3d="weekly" aria-hidden="true"></span> 이번 주 소원 후보</h3><p class="hint">이번 주에 실제로 해줄 수 있는 소원 <b>2개</b>를 골라 주세요. 유민이 태블릿에는 고른 2개와 함께 <b><span data-ico3d="ticket" aria-hidden="true"></span> 소원 쿠폰 1장 받기</b> 카드가 한 장 더 나와, 3장 중 하나를 직접 골라요.</p>
+      <h3><span data-ico3d="weekly" aria-hidden="true"></span> 이번 주 소원 후보</h3><p class="hint">이번 주에 실제로 해줄 수 있는 소원 <b>2개</b>를 골라 주세요. 아이 태블릿에는 고른 2개와 함께 <b><span data-ico3d="ticket" aria-hidden="true"></span> 소원 쿠폰 1장 받기</b> 카드가 한 장 더 나와, 3장 중 하나를 직접 골라요.</p>
       <p class="hint" style="margin-top:6px;">· 일반 소원 카드를 고르면 별 지도 14칸을 완주했을 때 그 소원이 바로 이뤄져요.<br>· 소원 쿠폰 카드를 고르면 완주 때 소원 쿠폰 1장을 받아, 쿠폰함에서 원하는 소원을 직접 골라요.</p>
       <div id="weeklyWishOptions" class="promise-preset-group" aria-label="주간 소원 후보">
         <button class="promise-preset" type="button" data-weekly-wish="snack"><span data-ico3d="icecream" aria-hidden="true"></span> 간식 직접 고르기<small>편의점에서 하나 고르기</small></button>
@@ -1726,7 +1726,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
         <button class="promise-preset" type="button" data-weekly-wish="game"><span data-ico3d="dice" aria-hidden="true"></span> 가족 보드게임<small>함께 게임 한 판</small></button>
         <button class="promise-preset" type="button" data-weekly-wish="menu"><span data-ico3d="burger" aria-hidden="true"></span> 저녁 메뉴 고르기<small>주말 메뉴 직접 선택</small></button>
       </div>
-      <p class="hint" id="weeklyWishCount">0 / 2개 선택</p><button class="btn primary" id="weeklyWishSave" type="button" style="width:100%;">이번 주 소원 후보 저장</button><p class="hint" id="weeklyWishChildStatus">유민이가 아직 소원을 선택하지 않았어요.</p><p class="state" id="weeklyWishState" role="status"></p>
+      <p class="hint" id="weeklyWishCount">0 / 2개 선택</p><button class="btn primary" id="weeklyWishSave" type="button" style="width:100%;">이번 주 소원 후보 저장</button><p class="hint" id="weeklyWishChildStatus">아이가 아직 소원을 선택하지 않았어요.</p><p class="state" id="weeklyWishState" role="status"></p>
     </div></details>
     <details class="card sec-acc" id="promiseCard" data-sheet-close="close" open>
       <summary>
@@ -1734,7 +1734,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
         <span class="sa-badge" id="promiseBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint" data-i18n-html="parent.hint.promise">“소원 쿠폰 1장 모으면 아이스크림”처럼 현실 약속을 정해 두면, 유민이 <b>소원 쿠폰</b> 탭에서 가진 쿠폰으로 약속을 열어요. 열면 이 화면 ‘아이가 연 약속’에 바로 떠요.</p>
+      <p class="hint" data-i18n-html="parent.hint.promise">“소원 쿠폰 1장 모으면 아이스크림”처럼 현실 약속을 정해 두면, 아이가 <b>소원 쿠폰</b> 탭에서 가진 쿠폰으로 약속을 열어요. 열면 이 화면 ‘아이가 연 약속’에 바로 떠요.</p>
 
       <div id="pList"></div>
 
@@ -1762,7 +1762,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
       <div class="promise-form">
         <label class="field" style="margin-top:4px;"><span>약속 이름</span><input id="pTitle" type="text" maxlength="24" placeholder="예) 아이스크림 먹기"></label>
         <div class="row" style="border-top:none;padding-top:4px;">
-          <div class="label">필요한 소원 쿠폰<small>유민이가 이만큼의 소원 쿠폰을 모으면 약속을 열 수 있어요</small></div>
+          <div class="label">필요한 소원 쿠폰<small>아이가 이만큼의 소원 쿠폰을 모으면 약속을 열 수 있어요</small></div>
           <div class="stepper">
             <button class="rnd" type="button" data-pstep="-1">−</button>
             <b id="pNeedVal">1장</b>
@@ -1835,7 +1835,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
         <span class="sa-badge" id="langBadge" data-lang-badge>한국어</span>
       </summary>
       <div class="sa-body">
-      <p class="hint" data-i18n="parent.acct.langHint">부모님 폰 화면의 안내 글자를 한국어와 English 중에서 고를 수 있어요. 유민이 태블릿의 학습 화면은 한국어 그대로예요.</p>
+      <p class="hint" data-i18n="parent.acct.langHint">부모님 폰 화면의 안내 글자를 한국어와 English 중에서 고를 수 있어요. 태블릿의 학습 화면은 한국어 그대로예요.</p>
       <div class="field">
         <span data-i18n="common.language">언어</span>
         <div class="chiprow" role="group" aria-label="언어">
@@ -1853,7 +1853,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
         <span class="sa-badge" id="tabBgBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint" data-i18n="parent.acct.tabBgHint">태블릿 바탕색을 여기서 바꿔요. 색 동그라미를 누르면 태블릿이 1분 안에 새 배경으로 바뀌고, 태블릿 보호자 설정에서도 같은 색을 고를 수 있어요. 유민이 학습 화면은 그대로예요.</p>
+      <p class="hint" data-i18n="parent.acct.tabBgHint">태블릿 바탕색을 여기서 바꿔요. 색 동그라미를 누르면 태블릿이 1분 안에 새 배경으로 바뀌고, 태블릿 보호자 설정에서도 같은 색을 고를 수 있어요. 학습 화면은 그대로예요.</p>
       <div class="bg-sw" id="tabBgSw" role="group" aria-label="태블릿 배경색">
         <button class="bg-sw-btn" type="button" data-tab-bg="mint" aria-pressed="true"><i aria-hidden="true"></i><span data-i18n="parent.bg.mint">민트</span></button>
         <button class="bg-sw-btn" type="button" data-tab-bg="sky" aria-pressed="false"><i aria-hidden="true"></i><span data-i18n="parent.bg.sky">하늘</span></button>
@@ -1891,7 +1891,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
         <span class="sa-badge" id="pushBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint" data-i18n-html="parent.hint.push">유민이가 <b>생활 미션</b>을 끝냈다고 하거나 <b>소원·약속 쿠폰</b>을 열면 이 폰의 잠금화면에 알림이 와요. 아이폰은 <b>홈 화면에 추가한 이 앱</b>에서만 알림이 와요(iOS 16.4 이상).</p>
+      <p class="hint" data-i18n-html="parent.hint.push">아이가 <b>생활 미션</b>을 끝냈다고 하거나 <b>소원·약속 쿠폰</b>을 열면 이 폰의 잠금화면에 알림이 와요. 아이폰은 <b>홈 화면에 추가한 이 앱</b>에서만 알림이 와요(iOS 16.4 이상).</p>
       <p class="badge-line" id="pushLine">확인 중…</p>
       <div class="btns">
         <button class="btn primary" id="pushToggle" type="button">알림 켜기</button>
@@ -1980,7 +1980,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
         <span class="sa-badge" id="plockBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint" data-i18n-html="parent.hint.lock">유민이가 이 폰을 열어 부모님 화면을 건드리지 못하게 <b>Face ID·지문</b> 또는 <b>4자리 PIN</b>으로 잠가요. 잠금은 지금 이 기기(브라우저)에만 걸려요.</p>
+      <p class="hint" data-i18n-html="parent.hint.lock">아이가 이 폰을 열어 부모님 화면을 건드리지 못하게 <b>Face ID·지문</b> 또는 <b>4자리 PIN</b>으로 잠가요. 잠금은 지금 이 기기(브라우저)에만 걸려요.</p>
       <div class="row">
         <div class="label">앱 비밀번호<small id="lockSub">꺼져 있어요</small></div>
         <button class="toggle" id="lockEnableToggle" type="button" aria-pressed="false" aria-label="부모님 앱 비밀번호"><i></i></button>
@@ -3572,7 +3572,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
   }
   function given(name) {
     var s = String(name || '').trim();
-    if (!s) return '유민';
+    if (!s) return '아이';
     for (var i = 0; i < s.length; i++) {
       var c = s.charCodeAt(i);
       if (c < 0xAC00 || c > 0xD7A3) return s;
@@ -3581,6 +3581,27 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
     if (s.length <= 2) return s;
     if (s.length >= 4 && ['남궁', '황보', '제갈', '선우'].indexOf(s.slice(0, 2)) >= 0) return s.slice(2);
     return s.slice(1);
+  }
+  function childRawName() {
+    var b = book || {};
+    var cp = (b.childProfile && typeof b.childProfile === 'object') ? b.childProfile : null;
+    return String((cp && cp.name) || b.name || '').trim().slice(0, 10);
+  }
+  function childGiven() { return given(childRawName()); }
+  function hasBatchim(s) {
+    if (!s) return false;
+    var c = s.charCodeAt(s.length - 1);
+    return c >= 0xAC00 && c <= 0xD7A3 && ((c - 0xAC00) % 28) !== 0;
+  }
+  /* '유민이가' / '지아가' / '아이가' — 문장 속 주어 */
+  function childWho() {
+    var n = childGiven();
+    return n + (hasBatchim(n) ? '이가' : '가');
+  }
+  /* '유민이' / '지아가' / '아이가' — 이름 옆 표시 */
+  function childLabel(name) {
+    var n = given(name);
+    return n + (hasBatchim(n) ? '이' : '가');
   }
 
   function renderSummary() {
@@ -3597,12 +3618,12 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
   function renderBook() {
     renderSummary();
     var b = book || {};
-    var name = (typeof b.name === 'string' && b.name.trim()) ? b.name.trim() : '유민이';
+    var name = (typeof b.name === 'string' && b.name.trim()) ? b.name.trim() : '아이';
     var r = b.reward && typeof b.reward === 'object' ? b.reward : {};
     var today = todayStr();
     var sessions = (r.date === today) ? num(r.sessions, 0) : 0;
     var maxS = settings ? settings.ytDailySessions : 0;
-    var line = given(name) + '이 · 오늘 유튜브 키즈 ' + sessions + '회';
+    var line = childLabel(name) + ' · 오늘 유튜브 키즈 ' + sessions + '회';
     if (maxS) line += ' / ' + maxS + '회';
     if (num(r.endsAt, 0) > Date.now()) {
       line += ' · 지금 보는 중 (약 ' + Math.ceil((num(r.endsAt, 0) - Date.now()) / 60000) + '분 남음)';
@@ -4320,10 +4341,10 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
       var sub = document.createElement('div');
       sub.className = 'psub';
       sub.textContent = pending
-        ? '유민이가 알렸어요 · 아래 ‘아이가 연 약속’에서 확인해 주세요'
+        ? childWho() + ' 알렸어요 · 아래 ‘아이가 연 약속’에서 확인해 주세요'
         : (paid
           ? '받음 · 지난번에 소원 쿠폰 ' + need + '장으로 열었어요' + (done ? '' : ' · 다음까지 ' + (need - cur) + '장')
-          : (done ? '지금 열 수 있어요 · 유민이가 소원 쿠폰 ' + need + '장을 모았어요' : '소원 쿠폰 ' + cur + ' / ' + need + '장 · ' + (need - cur) + '장 남음'));
+          : (done ? '지금 열 수 있어요 · ' + childWho() + ' 소원 쿠폰 ' + need + '장을 모았어요' : '소원 쿠폰 ' + cur + ' / ' + need + '장 · ' + (need - cur) + '장 남음'));
       var track = document.createElement('div');
       track.className = 'ptrack';
       var fill = document.createElement('div');
@@ -4507,10 +4528,10 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
     var isWish = r.kind === 'wish';
     var n = isWish ? 0 : Math.max(0, Math.floor(num(r.tickets, 0)));
     var ask = isCoupon
-      ? '"' + name + '" 소원 쿠폰을 반려할까요?\n\n유민이에게 쿠폰 ' + n + '장을 돌려주고, 다시 열어 볼 수 있게 해요.'
+      ? '"' + name + '" 소원 쿠폰을 반려할까요?\n\n' + childGiven() + '에게 쿠폰 ' + n + '장을 돌려주고, 다시 열어 볼 수 있게 해요.'
       : (isWish
-        ? '"' + name + '" 이번 주 소원을 반려할까요?\n\n유민이 기록에서 지워져요. 소원 쿠폰은 쓰지 않았어요.'
-        : '"' + name + '" 약속 쿠폰을 반려할까요?\n\n유민이에게 소원 쿠폰 ' + n + '장을 돌려주고, 다시 알릴 수 있게 해요.');
+        ? '"' + name + '" 이번 주 소원을 반려할까요?\n\n' + childGiven() + ' 기록에서 지워져요. 소원 쿠폰은 쓰지 않았어요.'
+        : '"' + name + '" 약속 쿠폰을 반려할까요?\n\n' + childGiven() + '에게 소원 쿠폰 ' + n + '장을 돌려주고, 다시 알릴 수 있게 해요.');
     var ok = true;
     try { ok = window.confirm(ask); } catch (e) { ok = true; }
     if (!ok) return;
@@ -4539,7 +4560,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
     renderSummary();
     pushBook(isCoupon || (!isWish && n > 0)
       ? '"' + name + '" 반려 · 태블릿에 쿠폰 ' + n + '장을 돌려줘요'
-      : (isWish ? '"' + name + '" 반려 · 유민이 기록에서 지웠어요' : '"' + name + '" 반려 · 유민이가 다시 알릴 수 있어요'));
+      : (isWish ? '"' + name + '" 반려 · ' + childGiven() + ' 기록에서 지웠어요' : '"' + name + '" 반려 · ' + childWho() + ' 다시 알릴 수 있어요'));
   }
 
   /* 한 건 지우기 — book.requests 에서 빼고 id 를 requestsDeleted 에 남겨 둔다.
@@ -5450,7 +5471,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
       $('habitState').className = 'state' + (decision === 'ok' ? ' ok' : '');
     }
     if (cfg.session) {
-      pushBook(decision === 'ok' ? '유민이 생활 미션을 확인했어요' : '유민이 생활 미션을 반려했어요 · 별 없이 다시 도전');
+      pushBook(decision === 'ok' ? childGiven() + ' 생활 미션을 확인했어요' : childGiven() + ' 생활 미션을 반려했어요 · 별 없이 다시 도전');
     }
   }
 
@@ -7315,14 +7336,14 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
       var cwTicketAt=!!(cwTicket&&Number(childWish.ticketAt)>0);
       var cwDone=cwOk&&!cwTicket&&Number(childWish.wishDoneAt||childWish.redeemedAt||childWish.completedAt)>0;
       $('weeklyWishChildStatus').textContent=!cwOk
-        ? '유민이가 아직 소원을 선택하지 않았어요.'
+        ? childWho() + ' 아직 소원을 선택하지 않았어요.'
         : (cwTicket
           ? (cwTicketAt
-            ? '유민이가 소원 쿠폰 1장을 받았어요. 소원 쿠폰함에서 원하는 소원을 고르면 아래 ‘아이가 연 약속’에 떠요.'
-            : '유민이가 "소원 쿠폰 1장 받기" 카드를 골랐어요. 별 지도를 완주하면 소원 쿠폰 1장이 생겨요.')
+            ? childWho() + ' 소원 쿠폰 1장을 받았어요. 소원 쿠폰함에서 원하는 소원을 고르면 아래 ‘아이가 연 약속’에 떠요.'
+            : childWho() + ' "소원 쿠폰 1장 받기" 카드를 골랐어요. 별 지도를 완주하면 소원 쿠폰 1장이 생겨요.')
           : (cwDone
-            ? '유민이가 "'+String(childWish.title).replace(/함께소원/g,'함께 소원')+'" 소원을 이뤘어요. 아래 ‘아이가 연 약속’에서 확인하고 약속을 이뤄 주세요.'
-            : '유민이가 "'+String(childWish.title).replace(/함께소원/g,'함께 소원')+'" 소원을 골랐어요. 별 지도를 완주하면 이 소원이 바로 이뤄져요.'));
+            ? childWho() + ' "'+String(childWish.title).replace(/함께소원/g,'함께 소원')+'" 소원을 이뤘어요. 아래 ‘아이가 연 약속’에서 확인하고 약속을 이뤄 주세요.'
+            : childWho() + ' "'+String(childWish.title).replace(/함께소원/g,'함께 소원')+'" 소원을 골랐어요. 별 지도를 완주하면 이 소원이 바로 이뤄져요.'));
     }
   }
   $('weeklyWishOptions').addEventListener('click',function(ev){
@@ -7377,7 +7398,7 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
       btn.disabled = false;
       if (ok) {
         $('pTitle').value = '';
-        $('promiseState').textContent = '약속을 만들었어요. 유민이 소원 쿠폰 탭에 보여요.';
+        $('promiseState').textContent = '약속을 만들었어요. ' + childGiven() + ' 소원 쿠폰 탭에 보여요.';
         $('promiseState').className = 'state ok';
       }
     });

@@ -1,6 +1,7 @@
 {
   "versionCode": 73,
   "versionName": "0.9.59",
+  "minVersionCode": 0,
   "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.59-debug.apk",
   "sha256": "c17a56e7029631e7cbfc9e026d1d829a9a4fa0ecaf897b681b961372ea247c17",
   "sizeBytes": 40080986,

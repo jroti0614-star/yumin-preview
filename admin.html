@@ -182,7 +182,7 @@ footer.foot .cap{text-align:center}
     <p class="login-sub">관리자만 볼 수 있는 비공개 화면이에요.</p>
     <label class="field">
       <span>이메일</span>
-      <input id="loginEmail" name="email" type="email" value="thskek11@naver.com" readonly autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false">
+      <input id="loginEmail" name="email" type="email" placeholder="관리자 이메일" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false">
     </label>
     <label class="field">
       <span>비밀번호</span>
@@ -272,7 +272,6 @@ footer.foot .cap{text-align:center}
      auth.jwt() 의 관리자 이메일을 확인해 거부하는 방식이다. */
   var SUPABASE_URL = 'https://bwdawpcdqqurfjtdnvux.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_owTr_uL0zLT8pmG-3M_Nkg_sH_CjyMS';
-  var ADMIN_EMAIL = 'thskek11@naver.com';
   var SESSION_KEY = 'byeol-admin-session-v1';
 
   var EVENT_KO = {
@@ -381,8 +380,8 @@ footer.foot .cap{text-align:center}
     return '로그인하지 못했어요. 잠시 후 다시 시도해 주세요.';
   }
 
-  function signIn(password) {
-    return authCall('/auth/v1/token?grant_type=password', { email: ADMIN_EMAIL, password: password })
+  function signIn(email, password) {
+    return authCall('/auth/v1/token?grant_type=password', { email: email, password: password })
       .then(function (r) {
         if (!r.ok || !r.json || !r.json.access_token) {
           var e = new Error(loginErrorText(r)); e.code = 'login'; throw e;
@@ -733,8 +732,14 @@ footer.foot .cap{text-align:center}
   $('loginForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
     if (state.loginBusy) return;
+    var em = ($('loginEmail').value || '').trim();
     var pw = $('loginPassword').value;
     hideLoginError();
+    if (!em) {
+      showLoginError('이메일을 입력해 주세요.');
+      try { $('loginEmail').focus(); } catch (e) {}
+      return;
+    }
     if (!pw) {
       showLoginError('비밀번호를 입력해 주세요.');
       try { $('loginPassword').focus(); } catch (e) {}
@@ -744,7 +749,7 @@ footer.foot .cap{text-align:center}
     var btn = $('loginBtn');
     btn.disabled = true;
     btn.textContent = '로그인 중…';
-    signIn(pw).then(function (s) {
+    signIn(em, pw).then(function (s) {
       session = s;
       state.loginBusy = false;
       btn.disabled = false;

@@ -2180,7 +2180,7 @@
     cardBuilt = true;
     host.innerHTML = [
       '<h3>🔑 가족 연결 코드</h3>',
-      '<p class="g-hint">엄마·아빠가 <b>각자 자기 아이디</b>로 부모님 폰에서 parent.html 을 열고 아래 8자리 코드를 넣으면 이 태블릿에 연결돼요. 코드는 15분 동안만 쓸 수 있어요. 연결하면 호출·목소리·알림이 <b>아빠/엄마로 자동 구분</b>되고, 유민이 요청 알림이 두 폰 모두에 와요.</p>',
+      '<p class="g-hint">엄마·아빠가 <b>각자 자기 아이디</b>로 부모님 폰에서 parent.html 을 열고 아래 8자리 코드를 넣으면 이 태블릿에 연결돼요. 코드는 15분 동안만 쓸 수 있어요. 연결하면 호출·목소리·알림이 <b>아빠/엄마로 자동 구분</b>되고, 아이 요청 알림이 두 폰 모두에 와요.</p>',
       '<div class="fam-code-box"><b id="famCodeVal" data-on="0">－ － － － － － － －</b><button class="btn soft" id="famCodeCopy" type="button">복사</button></div>',
       '<ul class="fam-members" id="famMemberList"></ul>',
       '<p class="g-hint" id="famCodeState">먼저 이 태블릿에서 로그인하면 코드가 만들어져요.</p>',
@@ -2191,7 +2191,7 @@
       '</div>',
       '<div class="fam-sep" aria-hidden="true"></div>',
       '<h3>가족 동기화 · 부모 폰 제어</h3>',
-      '<p class="g-hint">처음 화면에서 로그인한 계정이 그대로 가족 동기화 계정이 돼요. 같은 계정으로 부모님 폰에서 <b>parent.html</b> 을 열면 유민이의 별·기록이 하나로 이어지고, 부모님 폰에서 유튜브 시청 시간·잠금을 바꿀 수 있어요. 연결하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>',
+      '<p class="g-hint">처음 화면에서 로그인한 계정이 그대로 가족 동기화 계정이 돼요. 같은 계정으로 부모님 폰에서 <b>parent.html</b> 을 열면 아이의 별·기록이 하나로 이어지고, 부모님 폰에서 유튜브 시청 시간·잠금을 바꿀 수 있어요. 연결하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>',
       '<p class="fam-state" id="famState">확인 중…</p>',
       '<div id="famLoginBox" hidden>',
       '  <label class="fam-field"><span>부모 이메일</span><input id="famEmail" type="email" inputmode="email" autocomplete="username" enterkeyhint="next" placeholder="부모 이메일"></label>',

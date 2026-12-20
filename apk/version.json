@@ -1,11 +1,11 @@
 {
-  "versionCode": 72,
-  "versionName": "0.9.58",
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.58-debug.apk",
-  "sha256": "35c4d663ac15fc807c19dd677ac66d380ca28f471d8880d0e233040c34e34089",
-  "sizeBytes": 40080982,
-  "publishedAt": "2026-12-19T21:11:00+09:00",
-  "notes": "2026-12-19 요청으로 확정한 범위만 실은 v0.9.58입니다. 보호자 탭 잠금을 산수 문제(기본)와 앱 자체 4자리 PIN 중에 고를 수 있고, PIN은 소금값+해시로만 기기에 저장돼요(부모님 앱의 '태블릿 PIN 초기화'로 지우면 산수 문제로 돌아와요). '지문으로 열기' 토글(기본 OFF)을 켜면 안드로이드 지문(BIOMETRIC_STRONG 전용 — 시스템 PIN 창 없음)으로 열 수 있고, 취소하거나 안 되면 산수 문제·PIN으로 언제든 대신 열 수 있어요. 연속 3회 오답은 10초 쉬되 취소·뒤로가기는 막지 않아요. 부모님 앱에는 저장/적용 1줄 영수증(태블릿 적용됨 / 전송됨 / 적용 대기 중 · 마지막 접속 시각)과 헤더 해/달 버튼 야간 다크 테마를 넣었어요(아이 태블릿 화면은 그대로). 차고 오프로드 SUV 바퀴가 휠 아치에 맞게 정렬됐고, 부모님이 이번 주 소원 후보를 아직 고르지 않아도 태블릿에서 '소원 쿠폰 1장 받기' 카드로 소원 카드를 고를 수 있게 막힘을 고쳤어요. · versionCode 72 / versionName 0.9.58 (웹 20261219-02)",
+  "versionCode": 73,
+  "versionName": "0.9.59",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.59-debug.apk",
+  "sha256": "c17a56e7029631e7cbfc9e026d1d829a9a4fa0ecaf897b681b961372ea247c17",
+  "sizeBytes": 40080986,
+  "publishedAt": "2026-12-20T09:32:57+09:00",
+  "notes": "2026-12-20 제보로 확정한 범위만 실은 v0.9.59입니다. 아이가 태블릿에서 멀리 있는데도 눈 보호 경고가 뜨던 문제(천막·나무·벽·침구 같은 따뜻한 베이지 배경)를 고쳤어요. 얼굴을 못 찾은 사진에서 피부색 점유만으로 근접을 판단하는 기준(COVER_NEAR)을 32% → 50%로 올려 멀리서 찍힌 따뜻한 배경은 경고를 띄우지 않게 하고, 덮개가 떠 있을 때 유지하는 기준(COVER_HOLD)도 22% → 32%로 올려 잘못 뜬 덮개가 20초까지 버티지 않게 했어요. 화면을 바짝 덮은 얼굴은 두 기준을 쉽게 넘으므로 가까이 있을 때 경고는 그대로예요. 얼굴 감지·거리 감도·타이머·덮개·음성 안내와 내장 웹은 바꾸지 않았어요. · versionCode 73 / versionName 0.9.59 (웹 20261219-02)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.58-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.59-debug.apk"
 }

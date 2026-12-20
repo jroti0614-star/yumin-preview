@@ -111,6 +111,12 @@ section.card h3{margin:16px 0 8px; font-size:13px; font-weight:700; color:var(--
 }
 .chip:active{transform:scale(.97)}
 .chip.on{background:var(--key); color:var(--on-key)}
+.filters{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 8px; margin:0 0 8px}
+.filters .chips{margin:0}
+.seg{display:inline-flex; align-items:center; gap:4px; padding:3px; border-radius:999px; background:var(--fill); max-width:100%}
+.seg .chip{background:transparent; padding:0 13px}
+.seg .chip.on{background:var(--key); color:var(--on-key)}
+.filter-note{margin:0 2px 10px}
 .list{display:flex; flex-direction:column; gap:2px}
 .row{
   display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:7px 6px;
@@ -225,10 +231,18 @@ footer.foot .cap{text-align:center}
 
     <section class="card" id="secClicks">
       <h2>메뉴 클릭·사용 빈도</h2>
-      <div class="chips" role="group" aria-label="기간 선택">
-        <button class="chip on" type="button" data-range="7">7일</button>
-        <button class="chip" type="button" data-range="30">30일</button>
+      <div class="filters">
+        <div class="seg" role="group" aria-label="화면 표면 필터">
+          <button class="chip on" type="button" data-surface="all" aria-pressed="true">전체</button>
+          <button class="chip" type="button" data-surface="child" aria-pressed="false">아이 화면</button>
+          <button class="chip" type="button" data-surface="parent" aria-pressed="false">부모앱</button>
+        </div>
+        <div class="chips" role="group" aria-label="기간 선택">
+          <button class="chip on" type="button" data-range="7">7일</button>
+          <button class="chip" type="button" data-range="30">30일</button>
+        </div>
       </div>
+      <p class="cap filter-note">표면 필터는 클릭·오류·버전 목록에 적용돼요. 사용자 현황과 활성 기기 차트는 전체 기준이에요.</p>
       <div class="list" id="clickList"></div>
       <h3 id="trendTitle">일별 클릭 추이 — 전체</h3>
       <div class="chart" id="clickChart"></div>
@@ -244,9 +258,9 @@ footer.foot .cap{text-align:center}
       </div>
       <h3>버전별 오류</h3>
       <div class="list" id="errVer"></div>
-      <h3>오류 종류</h3>
+      <h3>오류 종류 <span class="keytag" id="errNameTag" hidden>전체 기준</span></h3>
       <div class="tags" id="errNames"></div>
-      <h3>최근 오류 <span class="keytag">최신 40건</span></h3>
+      <h3>최근 오류 <span class="keytag" id="errRecentTag">최신 40건</span></h3>
       <div id="errList"></div>
     </section>
 
@@ -254,7 +268,7 @@ footer.foot .cap{text-align:center}
       <h2>버전 분포 &amp; 핵심 흐름</h2>
       <h3>접속 세션 기준 · 버전 분포</h3>
       <div class="list" id="verList"></div>
-      <h3>핵심 흐름</h3>
+      <h3>핵심 흐름 <span class="keytag" id="flowTag" hidden>전체 기준</span></h3>
       <div class="list" id="flowList"></div>
     </section>
   </main>
@@ -291,6 +305,9 @@ footer.foot .cap{text-align:center}
   };
   var SURFACE_KO = { child: '아이 화면', parent: '부모앱', android: '안드로이드' };
   function surfaceKo(s) { return SURFACE_KO[s] || s || '기타'; }
+  var SURFACE_FILTERS = { all: '전체', child: '아이 화면', parent: '부모앱' };
+  function surfaceFilterLabel() { return SURFACE_FILTERS[state.surface] || '전체'; }
+  function matchSurface(r) { return state.surface === 'all' || (!!r && r.surface === state.surface); }
   function eventKo(e) {
     if (EVENT_KO[e]) return EVENT_KO[e];
     if (e && e.indexOf('parent_tab_') === 0) return '부모앱 탭 ' + e.slice(11);
@@ -307,7 +324,7 @@ footer.foot .cap{text-align:center}
   function fmt(v) { return n(v).toLocaleString('ko-KR'); }
   function pct(part, total) { if (!total) return '0%'; var p = part / total * 100; return (p >= 10 ? Math.round(p) : (Math.round(p * 10) / 10)) + '%'; }
 
-  var state = { range: 7, pick: '', busy: false, loginBusy: false };
+  var state = { range: 7, pick: '', surface: 'all', busy: false, loginBusy: false };
   var DATA = null;
   var session = null;
 
@@ -493,6 +510,16 @@ footer.foot .cap{text-align:center}
     $('stamp').textContent = '';
     notice('');
     state.pick = '';
+    state.surface = 'all';
+    syncSurfaceChips();
+  }
+
+  function syncSurfaceChips() {
+    Array.prototype.forEach.call(document.querySelectorAll('.chip[data-surface]'), function (x) {
+      var on = (x.getAttribute('data-surface') || 'all') === state.surface;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   }
 
   function showLogin(msg) {
@@ -595,11 +622,13 @@ footer.foot .cap{text-align:center}
 
   function renderErrors() {
     var e = DATA.errors || {};
-    $('err7').textContent = fmt(e.total7);
-    $('err30').textContent = fmt(e.total30);
     var use7 = state.range === 7;
+    var verAll = (e.byVersion || []).filter(matchSurface);
+    /* 표면 필터가 켜지면 오류 합계도 해당 표면의 버전별 오류 합으로 다시 계산한다 */
+    $('err7').textContent = fmt(state.surface === 'all' ? e.total7 : verAll.reduce(function (s, r) { return s + n(r.n7); }, 0));
+    $('err30').textContent = fmt(state.surface === 'all' ? e.total30 : verAll.reduce(function (s, r) { return s + n(r.n30); }, 0));
 
-    var ver = (e.byVersion || []).slice().sort(function (x, y) {
+    var ver = verAll.slice().sort(function (x, y) {
       return (use7 ? n(y.n7) : n(y.n30)) - (use7 ? n(x.n7) : n(x.n30)) || n(y.n30) - n(x.n30);
     });
     var total = ver.reduce(function (s, r) { return s + (use7 ? n(r.n7) : n(r.n30)); }, 0);
@@ -613,8 +642,10 @@ footer.foot .cap{text-align:center}
         '<small>마지막 ' + esc(r.lastAt || '-') + '</small></div>' +
         '<div class="num">' + fmt(cnt) + '<small>' + pct(cnt, total) + '</small></div></div>';
     });
-    $('errVer').innerHTML = vh || '<div class="empty">오류가 없어요.</div>';
+    $('errVer').innerHTML = vh || '<div class="empty">' + (state.surface === 'all' ? '오류가 없어요.' : esc(surfaceFilterLabel()) + ' 오류가 없어요.') + '</div>';
 
+    /* errors.byName 에는 surface 필드가 없어 전체 기준으로 두고, 필터 중임을 머리말에 표시한다 */
+    $('errNameTag').hidden = state.surface === 'all';
     var names = (e.byName || []).slice().sort(function (x, y) { return (use7 ? n(y.n7) : n(y.n30)) - (use7 ? n(x.n7) : n(x.n30)); });
     var nh = '';
     names.forEach(function (r) {
@@ -624,7 +655,8 @@ footer.foot .cap{text-align:center}
     });
     $('errNames').innerHTML = nh || '<span class="cap">최근 오류가 없어요.</span>';
 
-    var recent = e.recent || [];
+    $('errRecentTag').textContent = state.surface === 'all' ? '최신 40건' : surfaceFilterLabel() + ' · 최신 40건 중';
+    var recent = (e.recent || []).filter(matchSurface);
     var rh = '';
     recent.forEach(function (r) {
       var bits = [];
@@ -639,12 +671,32 @@ footer.foot .cap{text-align:center}
         (bits.length ? '<div class="err-meta">' + esc(bits.join(' · ')) + '</div>' : '') +
         '</div>';
     });
-    $('errList').innerHTML = rh || '<div class="empty">아직 기록된 오류가 없어요.</div>';
+    $('errList').innerHTML = rh || '<div class="empty">' + (state.surface === 'all' ? '아직 기록된 오류가 없어요.' : esc(surfaceFilterLabel()) + ' 오류 기록이 없어요.') + '</div>';
+  }
+
+  /* clickEventDaily 에는 surface 필드가 없다 → DATA.clicks 의 (이벤트→표면) 관계로
+     이벤트가 어느 표면에만 쓰이는지 판별한다. 두 표면 이상에 나타나면 '*' (구분 불가). */
+  function clickEventSurfaceMap() {
+    var m = {};
+    (DATA.clicks || []).forEach(function (r) {
+      if (!r || !r.event) return;
+      var k = r.event;
+      if (!m[k]) m[k] = {};
+      m[k][r.surface || ''] = true;
+    });
+    return m;
+  }
+  function eventSurfaceOf(map, ev) {
+    var s = map[ev];
+    if (!s) return '';
+    var keys = Object.keys(s);
+    return keys.length === 1 ? keys[0] : '*';
   }
 
   function renderClicks() {
     var use7 = state.range === 7;
-    var clicks = (DATA.clicks || []).slice().sort(function (a, b) {
+    var surface = state.surface;
+    var clicks = (DATA.clicks || []).filter(matchSurface).slice().sort(function (a, b) {
       return (use7 ? n(b.n7) : n(b.n30)) - (use7 ? n(a.n7) : n(a.n30)) || n(b.n30) - n(a.n30);
     });
     var total = clicks.reduce(function (s, r) { return s + (use7 ? n(r.n7) : n(r.n30)); }, 0);
@@ -664,26 +716,62 @@ footer.foot .cap{text-align:center}
         '<div class="num">' + fmt(cnt) + '<small>' + pct(cnt, total) + '</small></div>' +
         '</button>';
     });
-    $('clickList').innerHTML = h || '<div class="empty">아직 클릭 기록이 없어요.</div>';
+    $('clickList').innerHTML = h || '<div class="empty">' + (surface === 'all' ? '아직 클릭 기록이 없어요.' : esc(surfaceFilterLabel()) + ' 클릭 기록이 없어요.') + '</div>';
 
-    var series;
+    var days = lastDays(state.range);
+    var evSurf = clickEventSurfaceMap();
+    var series = null, note = '';
     if (state.pick) {
-      var map = {};
-      (DATA.clickEventDaily || []).forEach(function (r) { if (r.event === state.pick) map[r.day] = r.n; });
-      if (Object.keys(map).length > 0) {
-        series = lastDays(state.range).map(function (d) { return { day: d, n: map[d] || 0 }; });
+      /* 표면 필터가 켜져 있으면 그 이벤트가 해당 표면에만 속할 때만 일별 추이를 보여준다 */
+      var canUseEvent = surface === 'all' || eventSurfaceOf(evSurf, state.pick) === surface;
+      if (canUseEvent) {
+        var byDay = {};
+        (DATA.clickEventDaily || []).forEach(function (r) { if (r.event === state.pick) byDay[r.day] = n(byDay[r.day]) + n(r.n); });
+        if (Object.keys(byDay).length > 0) {
+          series = days.map(function (d) { return { day: d, n: byDay[d] || 0 }; });
+        }
+      }
+      if (!series) {
+        if (surface === 'all') {
+          series = rangeSeriesFromDaily(DATA.clickDaily || []);
+        } else {
+          series = days.map(function (d) { return { day: d, n: 0 }; });
+          note = ' · 이 이벤트의 일별 추이는 따로 제공되지 않아요(상위 8개 이벤트 밖이거나 표면 구분 불가)';
+        }
+      }
+    } else if (surface === 'all') {
+      /* 전체 기준 — 서버의 일별 클릭 합계(clickDaily) 그대로 */
+      series = rangeSeriesFromDaily(DATA.clickDaily || []);
+    } else {
+      /* clickDaily·clickEventDaily 에는 surface 필드가 없어, clicks 로 해당 표면에만 쓰이는
+         이벤트를 골라 clickEventDaily 를 합산한다. 서버가 전체 상위 8개 이벤트만 담으므로
+         합계는 아래 목록 합계보다 작을 수 있다. */
+      var sum = {}, any = false;
+      (DATA.clickEventDaily || []).forEach(function (r) {
+        if (eventSurfaceOf(evSurf, r.event) !== surface) return;
+        sum[r.day] = n(sum[r.day]) + n(r.n);
+        any = true;
+      });
+      series = days.map(function (d) { return { day: d, n: sum[d] || 0 }; });
+      if (!any) {
+        note = ' · 이 화면의 일별 이벤트 데이터가 없어요(상위 8개 이벤트 기준)';
+      } else {
+        var sumTot = series.reduce(function (s, r) { return s + n(r.n); }, 0);
+        note = ' · 일별 추이는 상위 8개 이벤트 합산 기준' + (sumTot !== total ? ' (목록 합계 ' + fmt(total) + '회)' : '');
       }
     }
-    if (!series) series = rangeSeriesFromDaily(DATA.clickDaily || []);
-    $('trendTitle').textContent = '일별 클릭 추이 — ' + (state.pick ? eventKo(state.pick) : '전체');
+    var title = '일별 클릭 추이 — ';
+    if (state.pick) title += (surface === 'all' ? '' : surfaceFilterLabel() + ' · ') + eventKo(state.pick);
+    else title += (surface === 'all' ? '전체' : surfaceFilterLabel());
+    $('trendTitle').textContent = title;
     bars($('clickChart'), series, $('clickAxis'));
     var tot = series.reduce(function (s, r) { return s + n(r.n); }, 0);
-    $('trendSum').textContent = '최근 ' + state.range + '일 합계 ' + fmt(tot) + '회';
+    $('trendSum').textContent = '최근 ' + state.range + '일 합계 ' + fmt(tot) + '회' + note;
   }
 
   function renderVersions() {
     var use7 = state.range === 7;
-    var vers = DATA.versions || [];
+    var vers = (DATA.versions || []).filter(matchSurface);
     var total = vers.reduce(function (s, r) { return s + (use7 ? n(r.n7) : n(r.n)); }, 0);
     var h = '';
     vers.forEach(function (r) {
@@ -696,8 +784,10 @@ footer.foot .cap{text-align:center}
         '<small>기기 ' + fmt(r.devices) + '대 · 마지막 ' + esc(r.lastAt || '-') + '</small></div>' +
         '<div class="num">' + fmt(cnt) + '<small>' + pct(cnt, total) + '</small></div></div>';
     });
-    $('verList').innerHTML = h || '<div class="empty">아직 접속 기록이 없어요.</div>';
+    $('verList').innerHTML = h || '<div class="empty">' + (state.surface === 'all' ? '아직 접속 기록이 없어요.' : esc(surfaceFilterLabel()) + ' 접속 기록이 없어요.') + '</div>';
 
+    /* flows 에는 surface 필드가 없어 전체 기준 유지, 필터 중임을 머리말에 표시한다 */
+    $('flowTag').hidden = state.surface === 'all';
     var flows = (DATA.flows || []).slice().sort(function (a, b) {
       return (use7 ? n(b.n7) : n(b.n30)) - (use7 ? n(a.n7) : n(a.n30));
     });
@@ -777,6 +867,15 @@ footer.foot .cap{text-align:center}
       }, this);
       if (DATA) { renderClicks(); renderErrors(); renderVersions(); }
       if (session) loadOverview();
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.chip[data-surface]'), function (c) {
+    c.addEventListener('click', function () {
+      var v = this.getAttribute('data-surface');
+      state.surface = (v === 'child' || v === 'parent') ? v : 'all';
+      syncSurfaceChips();
+      if (DATA) { renderClicks(); renderErrors(); renderVersions(); }
     });
   });
 

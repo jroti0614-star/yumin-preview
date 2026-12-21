@@ -1,12 +1,12 @@
 {
-  "versionCode": 75,
-  "versionName": "0.9.61",
+  "versionCode": 76,
+  "versionName": "0.9.62",
   "minVersionCode": 0,
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.61-debug.apk",
-  "sha256": "544619ac95640087791bcc24bd7bfbd33090eca2c2eccbc556a014a0c8942dbc",
-  "sizeBytes": 40083962,
-  "publishedAt": "2026-12-21T12:35:49+09:00",
-  "notes": "2026-12-21 확정 버그 4건을 고친 v0.9.61입니다. ① 부모님 폰 사용 리포트가 같은 앱의 여러 사용 구간을 합쳐서 보여 줘요 — 지금까진 하루에 가장 길게 쓴 구간 하나만 남겼어요. 화면이 꺼지거나 잠금화면이 뜬 뒤에도 사용시간이 계속 늘어나던 것도 막았어요. ② 와이파이가 잠깐 끊겼다 돌아오면 로그인 열쇠를 5분씩 기다리지 않고 바로 다시 받아요. ③ 아이가 다른 앱을 보는 동안 부모님 폰의 '온라인' 배지가 오프라인으로 깜빡이던 간격을 줄였어요(상태 올리기 45초 → 20초, 실패 시 15초 뒤 재시도). ④ 태블릿 화면이 꺼진 사이에 설치된 앱도 부모님 폰 앱 목록에 바로 올라가게 했어요. 눈 보호·최대 볼륨 상한·내장 웹은 바꾸지 않았어요. · versionCode 75 / versionName 0.9.61 (웹 20261219-02)",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.62-debug.apk",
+  "sha256": "5b985953223be01cfb7ffcc74ca18bdc46ccafe9336f610ee76340eb30d0ed6c",
+  "sizeBytes": 40085158,
+  "publishedAt": "2026-12-21T18:11:40+09:00",
+  "notes": "2026-12-21 허용 앱이 열리지 않을 때 뒤처리가 어긋나던 문제를 고친 v0.9.62입니다. ① 허용 앱 타일을 눌렀는데 실행이 실패해도 화면 위 '← 공부방' 버튼과 0.7·2초 재시도 예약, 눈 보호 예약, 부모님 폰 '무엇을 하는 중' 기록, 학습 세션, 보상 타이머가 그대로 남던 것을 모두 되돌려요. ② 실행이 실패하면 이제 화면에도 '앱을 열지 못했어요' 안내가 정확히 떠요 — 예전에는 실패해도 웹에는 성공으로 처리됐어요. ③ 같은 앱 타일을 0.9초 안에 연달아 누르면 두 번 실행되지 않아요. 눈 보호·최대 볼륨 상한·내장 웹은 바꾸지 않았어요. · versionCode 76 / versionName 0.9.62 (웹 20261220-02)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.61-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.62-debug.apk"
 }

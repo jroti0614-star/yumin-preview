@@ -1,12 +1,12 @@
 {
-  "versionCode": 74,
-  "versionName": "0.9.60",
+  "versionCode": 75,
+  "versionName": "0.9.61",
   "minVersionCode": 0,
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.60-debug.apk",
-  "sha256": "009ff717be631380c523475858eff33b40f2bbc82195bde184959366a23e080d",
-  "sizeBytes": 40081222,
-  "publishedAt": "2026-12-21T08:30:20+09:00",
-  "notes": "2026-12-21 눈 보호 수정 1차 묶음 v0.9.60입니다. ① 홈에서 연 외부 앱도 여는 순간부터 눈 보호 감시에 들어요(앱서랍과 같은 규칙이고, 설정·전화처럼 기기에 기본으로 깔린 앱은 제외). ② 처음부터 얼굴을 본 적 없이 화면을 바짝 대고 시작해도 경고가 뜨도록 보완했어요. 이때는 피부색 점유가 68% 이상인 사진이 2장 연속으로 나올 때만 '가까움'으로 봐요 — 따뜻한 베이지·나무 배경은 32% 안팎이라 지난번에 올린 기준(50%·유지 32%)은 그대로 두어 오경고를 막았어요. ③ 감시 대상 앱이 앞에 있을 때 재는 간격을 30초 → 10초로 줄여 반응을 빠르게 했어요. 다만 덮개가 20초를 넘기면 풀리고 8초 동안은 다시 잠그지 않는 안전장치는 그대로라, 배경 오탐이 화면을 계속 막지는 않아요. 얼굴 크기 기준 거리(25·30·35cm)·얼굴 최근 기준(90초)·음성 안내·내장 웹은 바꾸지 않았어요. 사진은 여전히 저장·전송하지 않아요. · versionCode 74 / versionName 0.9.60 (웹 20261219-02)",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.61-debug.apk",
+  "sha256": "544619ac95640087791bcc24bd7bfbd33090eca2c2eccbc556a014a0c8942dbc",
+  "sizeBytes": 40083962,
+  "publishedAt": "2026-12-21T12:35:49+09:00",
+  "notes": "2026-12-21 확정 버그 4건을 고친 v0.9.61입니다. ① 부모님 폰 사용 리포트가 같은 앱의 여러 사용 구간을 합쳐서 보여 줘요 — 지금까진 하루에 가장 길게 쓴 구간 하나만 남겼어요. 화면이 꺼지거나 잠금화면이 뜬 뒤에도 사용시간이 계속 늘어나던 것도 막았어요. ② 와이파이가 잠깐 끊겼다 돌아오면 로그인 열쇠를 5분씩 기다리지 않고 바로 다시 받아요. ③ 아이가 다른 앱을 보는 동안 부모님 폰의 '온라인' 배지가 오프라인으로 깜빡이던 간격을 줄였어요(상태 올리기 45초 → 20초, 실패 시 15초 뒤 재시도). ④ 태블릿 화면이 꺼진 사이에 설치된 앱도 부모님 폰 앱 목록에 바로 올라가게 했어요. 눈 보호·최대 볼륨 상한·내장 웹은 바꾸지 않았어요. · versionCode 75 / versionName 0.9.61 (웹 20261219-02)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.60-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.61-debug.apk"
 }

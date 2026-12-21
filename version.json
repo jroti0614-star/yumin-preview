@@ -1,12 +1,12 @@
 {
-  "versionCode": 77,
-  "versionName": "0.9.63",
+  "versionCode": 78,
+  "versionName": "0.9.64",
   "minVersionCode": 0,
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.63-debug.apk",
-  "sha256": "0029a033f2c9c23fb00eb3637f40c67fa981f14760f243284c1caabd46bfb7da",
-  "sizeBytes": 58813538,
-  "publishedAt": "2026-12-21T20:20:32+09:00",
-  "notes": "2026-12-21 눈 보호 얼굴 감지를 오프라인 내장형 ML Kit으로 바꾼 v0.9.63입니다. 고개를 숙이거나 살짝 옆을 보고, 실내 조명이 약하거나 조금 먼 거리에서도 얼굴을 더 잘 찾아요. ① 얼굴 찾기 엔진을 기존 안드로이드 기본 감지기에서 ML Kit 내장형으로 교체했어요 — 인터넷이나 구글 플레이 서비스 없이 기기 안에서만 동작해요. ② 두 눈이 다 보이면 기존과 같은 기준(눈 사이 거리)으로 거리를 재고, 고개를 숙이거나 옆을 봐서 한쪽 눈만 보이면 얼굴 너비로 계산해 오차를 줄였어요. ③ 먼 거리 얼굴도 잡히도록 분석 사진 크기를 키웠어요(가로 300→480, 촬영 긴 변 480→640). ④ 사진·프레임은 여전히 저장·전송하지 않고 메모리에서만 쓰고 바로 버려요. 거리 경고 기준(덮개 점유율·유지 시간·재잠금 간격·측정 주기)은 바꾸지 않았어요. 앱 용량은 약 40MB → 56MB로 커졌어요(얼굴 감지 모델이 앱 안에 함께 들어가서). · versionCode 77 / versionName 0.9.63 (웹 20261220-02)",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.64-debug.apk",
+  "sha256": "745493f84993cb6ff8c8b74619b56a9eb0b6d991840c400a83269f159e413869",
+  "sizeBytes": 58813534,
+  "publishedAt": "2026-12-21T20:51:55+09:00",
+  "notes": "2026-12-21 v0.9.64 업데이트입니다. ① 보호자 설정에 ‘기본 홈 · 화면 위 표시’ 카드를 추가해 새 태블릿에서 기본 홈 앱 선택 화면과 ‘다른 앱 위에 표시’ 권한 화면을 버튼으로 바로 열 수 있어요. ② 앱 오류를 진단할 때 기기 제조사·모델명·안드로이드 OS 버전을 함께 남겨 어떤 태블릿에서 문제가 생기는지 알 수 있어요(시리얼번호·IMEI·MAC 주소 같은 고유 식별자는 담지 않아요). 기존 앱 실행·오버레이·눈 보호 동작과 강제 업데이트 기준은 그대로예요. · versionCode 78 / versionName 0.9.64 (웹 20261221-01)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.63-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.64-debug.apk"
 }

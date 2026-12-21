@@ -514,7 +514,7 @@
     var lifeDone = lifeTodayDone(b);
     var head = '<div class="bk-head"><h3>🪥 생활 출동 미션</h3><span class="bk-sub">' + t18('kid.book.lifeSub', '오늘 미션 {done} / {total}', { done: lifeDone, total: LIFE.length }) +
       (starsToday > 0 ? t18('kid.book.lifeStarGot', ' · 별 받았어요 ⭐') : '') + '</span></div>'
-      + '<p class="bk-note">도래가 같이 응원해요. 30초만 지나면 <b>다 했어요</b>를 누를 수 있어요!</p>'
+      + '<p class="bk-note">' + t18('kid.book.lifeRunNote', '도래가 같이 응원해요. 30초만 지나면 <b>다 했어요</b>를 누를 수 있어요!') + '</p>'
       + pendingHabitNote(b);
     if (run) {
       var m = LIFE_BY_ID[run.id] || LIFE[0];

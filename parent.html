@@ -1067,7 +1067,7 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
   document.documentElement.setAttribute('data-theme',v);
 }catch(e){}})();
 </script>
-<script src="i18n.js?v=20261221-02"></script>
+<script src="i18n.js?v=20261221-03"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -1485,7 +1485,7 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
       <h2 data-i18n="parent.join.title">우리 집 태블릿 연결</h2>
       <p class="hint" data-i18n-html="parent.join.hint">태블릿 <b>보호자 → 기기 설정 → 가족 연결</b>에 있는 8자리 코드(15분 안에)를 넣고, 내가 <b>엄마</b>인지 <b>아빠</b>인지 골라 주세요. 한 번만 하면 다음부터는 내 아이디로 들어와도 자동으로 이어져요.</p>
       <label class="field" id="joinCodeField"><span data-i18n="parent.join.code">가족 연결 코드 (8자리)</span><input id="joinCode" type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="12345678"></label>
-      <p class="hint" id="joinOwnerHint" hidden>이 계정은 태블릿과 <b>같은 계정</b>이에요. 코드 없이 역할만 골라 주세요.</p>
+      <p class="hint" id="joinOwnerHint" data-i18n-html="parent.join.ownerHint" hidden>이 계정은 태블릿과 <b>같은 계정</b>이에요. 코드 없이 역할만 골라 주세요.</p>
       <div class="sender-row" style="border-top:none;margin-top:2px;padding-top:0;">
         <span class="label" data-i18n="parent.join.role">내 역할</span>
         <div class="chiprow" id="joinRoleChips">
@@ -1733,9 +1733,9 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
 
   <!-- ══════════ 3. 쿠폰 · 목소리 ══════════ -->
   <section class="panel" id="panelWish" hidden>
-    <details class="card sec-acc" id="weeklyWishCard" data-sheet-close="close" open><summary><span class="sa-title">이번 주 소원</span><span class="sa-badge" id="weeklyWishBadge">2개 + 쿠폰 1장</span></summary><div class="sa-body" style="padding:16px;">
-      <h3><span data-ico3d="weekly" aria-hidden="true"></span> 이번 주 소원 후보</h3><p class="hint">이번 주에 실제로 해줄 수 있는 소원 <b>2개</b>를 골라 주세요. 아이 태블릿에는 고른 2개와 함께 <b><span data-ico3d="ticket" aria-hidden="true"></span> 소원 쿠폰 1장 받기</b> 카드가 한 장 더 나와, 3장 중 하나를 직접 골라요.</p>
-      <p class="hint" style="margin-top:6px;">· 일반 소원 카드를 고르면 별 지도 14칸을 완주했을 때 그 소원이 바로 이뤄져요.<br>· 소원 쿠폰 카드를 고르면 완주 때 소원 쿠폰 1장을 받아, 쿠폰함에서 원하는 소원을 직접 골라요.</p>
+    <details class="card sec-acc" id="weeklyWishCard" data-sheet-close="close" open><summary><span class="sa-title" data-i18n="parent.wish.weekTitle">이번 주 소원</span><span class="sa-badge" id="weeklyWishBadge">2개 + 쿠폰 1장</span></summary><div class="sa-body" style="padding:16px;">
+      <h3><span data-ico3d="weekly" aria-hidden="true"></span> 이번 주 소원 후보</h3><p class="hint" data-i18n-html="parent.wish.weekHint">이번 주에 실제로 해줄 수 있는 소원 <b>2개</b>를 골라 주세요. 아이 태블릿에는 고른 2개와 함께 <b><span data-ico3d="ticket" aria-hidden="true"></span> 소원 쿠폰 1장 받기</b> 카드가 한 장 더 나와, 3장 중 하나를 직접 골라요.</p>
+      <p class="hint" style="margin-top:6px;" data-i18n-html="parent.wish.weekBullets">· 일반 소원 카드를 고르면 별 지도 14칸을 완주했을 때 그 소원이 바로 이뤄져요.<br>· 소원 쿠폰 카드를 고르면 완주 때 소원 쿠폰 1장을 받아, 쿠폰함에서 원하는 소원을 직접 골라요.</p>
       <div id="weeklyWishOptions" class="promise-preset-group" aria-label="주간 소원 후보">
         <button class="promise-preset" type="button" data-weekly-wish="snack"><span data-ico3d="icecream" aria-hidden="true"></span> 간식 직접 고르기<small>편의점에서 하나 고르기</small></button>
         <button class="promise-preset" type="button" data-weekly-wish="tent"><span data-ico3d="tent" aria-hidden="true"></span> 이불 텐트 놀이<small>거실에서 함께 놀기</small></button>
@@ -1744,7 +1744,7 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
         <button class="promise-preset" type="button" data-weekly-wish="game"><span data-ico3d="dice" aria-hidden="true"></span> 가족 보드게임<small>함께 게임 한 판</small></button>
         <button class="promise-preset" type="button" data-weekly-wish="menu"><span data-ico3d="burger" aria-hidden="true"></span> 저녁 메뉴 고르기<small>주말 메뉴 직접 선택</small></button>
       </div>
-      <p class="hint" id="weeklyWishCount">0 / 2개 선택</p><button class="btn primary" id="weeklyWishSave" type="button" style="width:100%;">이번 주 소원 후보 저장</button><p class="hint" id="weeklyWishChildStatus">아이가 아직 소원을 선택하지 않았어요.</p><p class="state" id="weeklyWishState" role="status"></p>
+      <p class="hint" id="weeklyWishCount">0 / 2개 선택</p><button class="btn primary" id="weeklyWishSave" type="button" style="width:100%;" data-i18n="parent.wish.weekSave">이번 주 소원 후보 저장</button><p class="hint" id="weeklyWishChildStatus">아이가 아직 소원을 선택하지 않았어요.</p><p class="state" id="weeklyWishState" role="status"></p>
     </div></details>
     <details class="card sec-acc" id="promiseCard" data-sheet-close="close" open>
       <summary>
@@ -1761,7 +1761,7 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
         <div class="ia-body">
       <div class="promise-guide">
         <div class="promise-guide-title"><span data-ico3d="gift" aria-hidden="true"></span> 별별 탐험대 · 주간 소원 쿠폰 TIP</div>
-        <div class="promise-guide-copy">
+        <div class="promise-guide-copy" data-i18n-html="parent.wish.guideCopy">
           한 주 동안 기다린 보상은 <b>부모님 부담은 작고 아이에게는 특별한 경험</b>이면 좋아요.
           비싼 선물보다 평소보다 조금 더 누리는 시간, 함께하는 놀이처럼 오래 기억될 약속을 골라 보세요.
           아래 추천을 누르면 이름과 필요한 소원 쿠폰 장수가 자동으로 입력돼요. 소원 쿠폰은 별 지도 14칸을 완주할 때 1장씩 생겨요.
@@ -1813,7 +1813,7 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
         <span class="sa-badge" id="voiceBadge"></span>
       </summary>
       <div class="sa-body">
-      <p class="hint">한 번 저장해 두면 <b>호출·칭찬·취침</b> 때 태블릿이 이 목소리로 말해요. 저장하지 않으면 다정한 목소리(TTS)로 읽어 줘요.</p>
+      <p class="hint" data-i18n-html="parent.wish.voiceHint">한 번 저장해 두면 <b>호출·칭찬·취침</b> 때 태블릿이 이 목소리로 말해요. 저장하지 않으면 다정한 목소리(TTS)로 읽어 줘요.</p>
 
       <div class="voice-row" data-voice="mom">
         <div class="vr-head">
@@ -1963,11 +1963,11 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
       </summary>
       <div class="sa-body">
       <div class="row" style="margin-top:2px;">
-        <div class="label">새 앱 설치 막기<small>마켓·APK 설치를 막아요</small></div>
+        <div class="label"><span data-i18n="parent.mgmt.blockLabel">새 앱 설치 막기</span><small data-i18n="parent.mgmt.blockSub">마켓·APK 설치를 막아요</small></div>
         <button class="toggle" id="blockInstallToggle" type="button" aria-pressed="false" aria-label="새 앱 설치 막기"><i></i></button>
       </div>
       <div class="row">
-        <div class="label">저전력 알림 기준<small>배터리가 이 아래로 내려가면 부모님 화면에 방전 주기당 한 번 알려요</small></div>
+        <div class="label"><span data-i18n="parent.mgmt.battLabel">저전력 알림 기준</span><small data-i18n="parent.mgmt.battSub">배터리가 이 아래로 내려가면 부모님 화면에 방전 주기당 한 번 알려요</small></div>
         <div class="stepper">
           <button class="rnd" type="button" data-battery-threshold="-5" aria-label="저전력 알림 기준 낮추기">−</button>
           <b id="batteryThresholdVal">20%</b>
@@ -2000,23 +2000,23 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
       <div class="sa-body">
       <p class="hint" data-i18n-html="parent.hint.lock">아이가 이 폰을 열어 부모님 화면을 건드리지 못하게 <b>Face ID·지문</b> 또는 <b>4자리 PIN</b>으로 잠가요. 잠금은 지금 이 기기(브라우저)에만 걸려요.</p>
       <div class="row">
-        <div class="label">앱 비밀번호<small id="lockSub">꺼져 있어요</small></div>
+        <div class="label"><span data-i18n="parent.lock.label">앱 비밀번호</span><small id="lockSub">꺼져 있어요</small></div>
         <button class="toggle" id="lockEnableToggle" type="button" aria-pressed="false" aria-label="부모님 앱 비밀번호"><i></i></button>
       </div>
       <div id="lockSetup" class="hide" style="margin-top:6px;">
         <p class="hint" id="lockBioLine"></p>
-        <label class="field"><span>백업 PIN (숫자 4자리)</span><input id="pinA" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
-        <label class="field"><span>PIN 한 번 더</span><input id="pinB" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
+        <label class="field"><span data-i18n="parent.lock.pinLabel">백업 PIN (숫자 4자리)</span><input id="pinA" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
+        <label class="field"><span data-i18n="parent.lock.pinAgain">PIN 한 번 더</span><input id="pinB" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
         <div class="btns">
-          <button class="btn primary" id="lockSetupBio" type="button">Face ID / 지문 등록하고 켜기</button>
-          <button class="btn" id="lockSetupPin" type="button">PIN만으로 켜기</button>
+          <button class="btn primary" id="lockSetupBio" type="button" data-i18n="parent.lock.bioBtn">Face ID / 지문 등록하고 켜기</button>
+          <button class="btn" id="lockSetupPin" type="button" data-i18n="parent.lock.pinOnlyBtn">PIN만으로 켜기</button>
           <button class="btn" id="lockSetupCancel" type="button">취소</button>
         </div>
         <p class="state" id="lockSetupState"></p>
       </div>
       <div class="btns hide" id="lockOnBox" style="margin-top:12px;">
-        <button class="btn soft" id="lockNowBtn" type="button">지금 잠그기</button>
-        <button class="btn danger" id="lockRemoveBtn" type="button">잠금 끄기</button>
+        <button class="btn soft" id="lockNowBtn" type="button" data-i18n="parent.lock.nowBtn">지금 잠그기</button>
+        <button class="btn danger" id="lockRemoveBtn" type="button" data-i18n="parent.lock.offBtn">잠금 끄기</button>
       </div>
       </div>
     </details>
@@ -2052,10 +2052,10 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
         <span class="sa-badge" id="tabletLockBadge">산수 문제</span>
       </summary>
       <div class="sa-body">
-      <p class="hint">태블릿 보호자 탭에 들어갈 때 묻는 잠금이에요. 태블릿 보호자 화면에서 <b>산수 문제</b>(기본) 또는 <b>앱 자체 4자리 PIN</b>을 고를 수 있고, <b>지문으로 열기</b>는 따로 켤 수 있어요.</p>
+      <p class="hint" data-i18n-html="parent.tabletlock.hint">태블릿 보호자 탭에 들어갈 때 묻는 잠금이에요. 태블릿 보호자 화면에서 <b>산수 문제</b>(기본) 또는 <b>앱 자체 4자리 PIN</b>을 고를 수 있고, <b>지문으로 열기</b>는 따로 켤 수 있어요.</p>
       <p class="acct-who" id="tabletLockWho">지금 방식: 산수 문제(기본)</p>
       <div class="btns">
-        <button class="btn danger" id="tabletPinReset" type="button">태블릿 PIN 초기화</button>
+        <button class="btn danger" id="tabletPinReset" type="button" data-i18n="parent.tabletlock.reset">태블릿 PIN 초기화</button>
       </div>
       <p class="state" id="tabletPinResetState" role="status"></p>
       </div>

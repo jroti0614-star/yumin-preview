@@ -1082,7 +1082,10 @@
     var o = remember(el);
     var value = current === 'ko' ? o.html : lookup(current, key);
     if (value == null || value === '') return;
-    if (el.innerHTML !== value) el.innerHTML = value;
+    if (el.innerHTML !== value) {
+      el.innerHTML = value;
+      try { if (typeof window.applyIco3d === 'function') window.applyIco3d(el); } catch (e) {}
+    }
   }
 
   function setAttr(el, attr, dataAttr) {
@@ -1976,6 +1979,1127 @@
     }]
   ];
 
+  /* ══ 2026-12-21 · 영어 전환 시 남던 한국어 전수 보완 (아이앱 · 부모앱) ══════
+     기존 DICT/TEXT_EN/PATTERNS_EN 은 그대로 두고, 새 문구만 덧붙인다. */
+  var EXTRA_DICT = {
+    /* 아이앱 · 보호자 잠금 카드 */
+    'kid.guardlock.title': ['보호자 잠금', 'Parent lock'],
+    'kid.guardlock.hint': ['보호자 탭에 들어갈 때 물어보는 잠금 방식이에요. <b>산수 문제</b>(기본) 또는 이 태블릿에만 저장되는 <b>4자리 PIN</b> 중에서 고를 수 있어요. 취소하거나 뒤로 가면 언제든 아이 화면으로 돌아가요.', 'This is the lock asked when entering the Parents tab. Choose <b>Math quiz</b> (default) or a <b>4-digit PIN</b> stored only on this tablet. Cancel or go back to return to the child screen anytime.'],
+    'kid.guardlock.methodsAria': ['보호자 잠금 방식', 'Parent lock method'],
+    'kid.guardlock.quiz': ['산수 문제', 'Math quiz'],
+    'kid.guardlock.pin': ['4자리 PIN', '4-digit PIN'],
+    'kid.guardlock.newPin': ['새 4자리 PIN (숫자 4자리)', 'New 4-digit PIN (4 digits)'],
+    'kid.guardlock.newPin2': ['새 PIN 한 번 더', 'New PIN again'],
+    'kid.guardlock.pinSave': ['PIN 저장하고 사용하기', 'Save PIN and use it'],
+    'kid.guardlock.bioTitle': ['지문으로 열기', 'Open with fingerprint'],
+    'kid.guardlock.bioHint': ['기본은 꺼져 있어요. 켜면 잠금 확인 창에 [지문으로 열기] 버튼이 생겨요. 지문은 이 기기에 등록된 지문만 쓰고, 시스템 PIN·패턴 창은 띄우지 않아요.', 'Off by default. When on, an [Open with fingerprint] button appears in the lock dialog. It uses only fingerprints registered on this device and never shows the system PIN or pattern screen.'],
+    /* 생활 미션 진행 화면 안내 문장 */
+    'kid.book.lifeRunNote': ['도래가 같이 응원해요. 30초만 지나면 <b>다 했어요</b>를 누를 수 있어요!', 'Dorae is cheering along. After 30 seconds you can press <b>All done</b>!']
+  };
+  for (var _ek in EXTRA_DICT) { DICT.ko[_ek] = EXTRA_DICT[_ek][0]; DICT.en[_ek] = EXTRA_DICT[_ek][1]; }
+
+  var TEXT_EN_EXTRA = {
+    /* ── 아이앱 · 홈·도래·위젯 ── */
+    "안녕! 나는 도래야": "Hi! I'm Dorae",
+    "쓰다듬어 줘서 고마워!": "Thanks for petting me!",
+    "별을 모아 소원을 이루자!": "Collect stars and make a wish come true!",
+    "다시 고르기": "Choose again",
+    "아직 연 소원이 없어요. 별 지도를 완주해 소원 쿠폰을 모아 보세요!": "No opened wishes yet. Complete the star map to collect wish coupons!",
+    "보는 중": "Watching",
+    "빈칸": "blank",
+    /* ── 아이앱 · 로그인 ── */
+    "이메일을 넣어 주세요.": "Please enter your email.",
+    "비밀번호를 넣어 주세요.": "Please enter your password.",
+    "이메일 형식을 확인해 주세요.": "Please check your email format.",
+    "이미 가입된 이메일이에요. 비밀번호로 로그인해 주세요.": "This email is already registered. Please log in with your password.",
+    "이메일 또는 비밀번호가 맞지 않아요.": "Email or password is incorrect.",
+    "메일 확인이 아직이에요. 받은 메일의 확인 링크를 먼저 눌러 주세요.": "Email not confirmed yet. Please tap the confirmation link in your email first.",
+    "메일을 너무 많이 보냈어요. 잠시 뒤 다시 시도해 주세요.": "Too many emails sent. Please try again in a moment.",
+    "비밀번호는 6자 이상으로 정해 주세요.": "Please set a password of at least 6 characters.",
+    "지금은 새 가입을 받지 않고 있어요.": "Sign-ups are not open right now.",
+    "카카오 로그인이 아직 준비되지 않았어요. 잠시 뒤 다시 시도해 주세요.": "Kakao sign-in is not ready yet. Please try again in a moment.",
+    "로그인이 만료됐어요. 다시 로그인해 주세요.": "Your sign-in expired. Please log in again.",
+    "로그인하지 못했어요. 잠시 뒤 다시 해 보세요.": "Couldn’t sign in. Please try again in a moment.",
+    "로그인 기능을 불러오지 못했어요. 새로고침해 주세요.": "Couldn’t load the sign-in feature. Please refresh.",
+    "가입 요청을 보냈어요. 받으신 메일의 확인 링크를 누른 뒤 위에서 다시 로그인해 주세요.": "Sign-up request sent. Open the link in your email, then log in again above.",
+    "카카오 로그인을 시작하지 못했어요.": "Couldn’t start Kakao sign-in.",
+    "구글 로그인은 태블릿 앱 화면에서는 열리지 않아요(구글 정책). 폰 브라우저에서 로그인하시거나 카카오·이메일로 시작해 주세요.": "Google sign-in cannot open inside the tablet app (Google policy). Sign in from a phone browser, or start with Kakao or email.",
+    "가입하는 중…": "Signing up…",
+    "로그인하는 중…": "Signing in…",
+    "카카오 로그인 화면으로 이동 중…": "Opening the Kakao sign-in screen…",
+    "구글 로그인 화면으로 이동 중…": "Opening the Google sign-in screen…",
+    "카카오 로그인 화면으로 이동 중…": "Opening the Kakao sign-in screen…",
+    "구글 로그인을 시작하지 못했어요.": "Couldn’t start Google sign-in.",
+    "로그인했어요": "Signed in",
+    "로그아웃했어요": "Signed out",
+    "로그인 화면으로 이동 중…": "Moving to the sign-in screen…",
+    "비밀번호 보기": "Show password",
+    "비밀번호 숨기기": "Hide password",
+    /* ── 아이앱 · 보호자 잠금 / PIN ── */
+    "👆 지문으로 열기": "👆 Open with fingerprint",
+    "지문으로 열기": "Open with fingerprint",
+    "산수 문제": "Math quiz",
+    "4자리 PIN": "4-digit PIN",
+    "보호자 잠금": "Parent lock",
+    "새 4자리 PIN (숫자 4자리)": "New 4-digit PIN (4 digits)",
+    "새 PIN 한 번 더": "New PIN again",
+    "PIN 저장하고 사용하기": "Save PIN and use it",
+    "PIN 변경 저장": "Save new PIN",
+    "보호자 확인": "Parents only",
+    "🔒 보호자 확인": "🔒 Parents only",
+    "🔒 보호자 PIN": "🔒 Parent PIN",
+    "보호자가 정해 둔 4자리 PIN을 입력해 주세요.": "Enter the 4-digit PIN set by a parent.",
+    "보호자 PIN 4자리": "4-digit parent PIN",
+    "문제의 답": "Answer",
+    "어른만 풀 수 있는 문제예요. 답을 적어 주세요.": "This is a question only adults can answer. Please type the answer.",
+    "정답이 아니에요. 새 문제로 다시 풀어 볼까요?": "That’s not right. Shall we try a new question?",
+    "다시 시도할 수 있어요.": "You can try again.",
+    "PIN 4자리를 입력해 주세요.": "Please enter the 4-digit PIN.",
+    "새 PIN을 두 번 입력하고 저장하면 바뀌어요.": "Enter the new PIN twice and save to change it.",
+    "4자리 PIN을 두 번 입력하고 저장해 주세요.": "Enter a 4-digit PIN twice and save.",
+    "산수 문제로 열려요. (기본)": "Opens with a math quiz. (default)",
+    "PIN은 숫자 4자리로 정해 주세요.": "Please set a 4-digit number PIN.",
+    "두 번 입력한 PIN이 서로 달라요.": "The two PINs do not match.",
+    "4자리 PIN으로 바뀌었어요. 다음부터 보호자 탭에서 이 PIN을 물어봐요. (부모님 앱에서 초기화할 수 있어요)": "Changed to a 4-digit PIN. From now on the Parents tab asks for this PIN. (You can reset it in the parent app.)",
+    "보호자 잠금을 4자리 PIN으로 바꿨어요": "Changed the parent lock to a 4-digit PIN",
+    "부모님이 태블릿 PIN을 초기화했어요. 산수 문제로 열려요.": "A parent reset the tablet PIN. It opens with a math quiz now.",
+    "지문으로 열기를 껐어요.": "Fingerprint unlock turned off.",
+    "기기에 지문을 먼저 등록해 주세요.": "Please register a fingerprint on this device first.",
+    "이 기기에서는 지문을 쓸 수 없어요.": "Fingerprint is not available on this device.",
+    "지문으로 열기는 태블릿 앱에서만 쓸 수 있어요.": "Fingerprint unlock only works in the tablet app.",
+    "기본은 꺼져 있어요. 켜면 잠금 확인 창에 [지문으로 열기] 버튼이 생겨요. 지문은 이 기기에 등록된 지문만 쓰고, 시스템 PIN·패턴 창은 띄우지 않아요.": "Off by default. When on, an [Open with fingerprint] button appears in the lock dialog. It uses only fingerprints registered on this device and never shows the system PIN or pattern screen.",
+    "이 기기에 등록된 지문이 없어서 지금은 쓸 수 없어요. 태블릿 설정에서 지문을 먼저 등록해 주세요.": "No fingerprint is registered on this device, so it can’t be used now. Please register a fingerprint in tablet settings first.",
+    "시험 모드(?quiz=0) · 잠금 없이 열림": "Test mode (?quiz=0) · opens without lock",
+    "잠금을 풀려면 어른 확인이 필요해요. 문제를 풀어 주세요.": "Parent confirmation is needed to unlock. Please solve the question.",
+    "보호자 확인이 필요해요.": "Parent confirmation is needed.",
+    /* ── 아이앱 · 잠금 화면 / 유튜브 종료 잠금 ── */
+    "유튜브 키즈 시간": "YouTube Kids time",
+    "남은 시간만큼 보고, 끝나면 스스로 끄자!": "Watch for the time left, then turn it off yourself!",
+    "곧 끝날 시간이야~ 정리 준비하자!": "Almost time! Get ready to wrap up!",
+    "5분 남았어. 마무리할 준비를 해 보자!": "5 minutes left. Let’s get ready to finish!",
+    "30초 남았어! 마지막으로 정리하자.": "30 seconds left! Let’s finish up.",
+    "5분 뒤에 탐험이 끝나. 천천히 마무리하자!": "The adventure ends in 5 minutes. Let’s wind down slowly!",
+    "남은 시간을 보면서 놀고, 끝나기 전에 정리해 보자.": "Play while watching the time left, and tidy up before it ends.",
+    "곧 끝날 시간이야. 정리할 준비를 해 보자!": "Almost time. Get ready to wrap up!",
+    "오늘의 탐험 마무리까지": "Until today’s adventure ends",
+    "🌙 탐험 마무리까지": "🌙 Until the adventure ends",
+    "🎬 유튜브 키즈 시간": "🎬 YouTube Kids time",
+    "지금은 자는 시간이야": "It’s bedtime now",
+    "오늘도 참 잘했어. 푹 자고 내일 또 만나!": "Great job today. Sleep well and see you tomorrow!",
+    "보호자 해제": "Unlock (parent)",
+    "부모님 해제": "Parent unlock",
+    "보호자 화면": "Parents screen",
+    "부모님 폰에서 시간 제한을 끄거나 시간을 바꾸면 풀려요.": "Turn off the time limit or change the time on the parent phone to unlock.",
+    "오늘 유튜브 시간이 끝났어요!": "YouTube time is over for today!",
+    "지금은 쉬는 시간이에요": "It’s break time now",
+    "유튜브 키즈 보상 시간이 끝났어요. 오늘도 잘했어요!": "The YouTube Kids reward time is over. Great job today!",
+    "부모님이 태블릿을 잠갔어요. 부모님 폰 > 태블릿 화면 잠금에서 풀 수 있어요.": "A parent locked the tablet. You can unlock it on the parent phone > Tablet screen lock.",
+    "쉬러 가볼까요? 다음엔 학습을 마치면 또 볼 수 있어요.": "Shall we take a break? You can watch again after finishing learning next time.",
+    "부모님이 잠금을 풀면 바로 열려요.": "It opens as soon as a parent unlocks it.",
+    "부모님 확인으로 풀거나, 부모님 폰에서 시간을 늘려 주면 다시 볼 수 있어요.": "Unlock it with parent confirmation, or add time on the parent phone to watch again.",
+    "보호자 확인으로 잠금을 풀었어요. 오늘도 잘했어요!": "Unlocked with parent confirmation. Great job today!",
+    "보호자 해제 · 이번 잠금 시간만 풀려요": "Parent unlock · only this lock period is unlocked",
+    "지금은 잠금 시간이 아니에요.": "It’s not lock time right now.",
+    "지금은 잠금 시간이 아니에요": "It’s not lock time right now",
+    "지금 잠금 시간이에요": "It’s lock time now",
+    "지금은 잠금을 풀었어요": "Unlocked for now",
+    "보호자 확인으로 이번 잠금만 풀려 있어요.": "Unlocked for this lock period only with parent confirmation.",
+    "시작과 끝 시각이 같아요": "Start and end time are the same",
+    "두 시각을 다르게 정해 주세요.": "Please set two different times.",
+    "시작과 끝 시각을 다르게 정해 주세요.": "Please set different start and end times.",
+    "시작과 끝 시각이 같으면 잠그지 않아요.": "If start and end are the same, it won’t lock.",
+    "사용 시간 제한을 껐어요.": "Time limit turned off.",
+    "사용 시간 제한이 꺼져 있어요": "Time limit is off",
+    "켜 두면 정한 시간마다 잠겨요.": "Turn it on to lock at the set times.",
+    "사용 시간 제한이 꺼져 있어요. 켜면 정한 시간에 홈·학습·보상이 잠겨요.": "Time limit is off. Turn it on to lock home, learning and rewards at the set time.",
+    "켜기": "Turn on",
+    "끄기": "Turn off",
+    /* ── 아이앱 · 눈 보호 안내 ── */
+    "거리가 멀어지면 저절로 사라져요 · 떨어질 때까지 화면을 누를 수 없어요": "It disappears on its own when you move back · you can’t touch the screen until then",
+    /* ── 아이앱 · 주간 소원 카드 ── */
+    "🌠 별의 소원 카드": "🌠 Star wish cards",
+    "마음에 드는 카드를 한 번 누르면 이번 주 소원으로 바로 정해져요!": "Tap a card you like once and it becomes this week’s wish!",
+    "카드를 한 번 누르면 바로 정해져요!": "Tap a card once to choose it!",
+    "카드가 순서대로 열리고 있어요...": "The cards are opening one by one...",
+    "별 지도를 다 채우면 소원 쿠폰함에서 원하는 소원을 고를 수 있어요!": "Complete the star map and you can choose a wish from the wish coupons!",
+    "부모님이 이번 주 소원 후보를 아직 고르지 않았어요. ‘소원 쿠폰 1장 받기’ 카드를 눌러도 돼요!": "Parents haven’t picked this week’s wish options yet. You can tap the ‘Get 1 wish coupon’ card!",
+    "마음에 드는 카드를 한 번 눌러 정해 주세요!": "Tap a card you like once to choose it!",
+    "소원 쿠폰 1장을 받았어요! 소원 쿠폰함에서 원하는 소원을 골라 보세요 🎟️": "You got 1 wish coupon! Pick a wish in the Wish coupons tab 🎟️",
+    "이번 주 소원을 이뤘어요! 부모님이 확인해 주세요 🎉": "This week’s wish came true! Please have a parent check 🎉",
+    "별빛으로 이루는 작은 소원": "A small wish made of starlight",
+    "좋아!": "Great!",
+    "소원으로 정했어!": " chosen as a wish!",
+    "이번 주 소원:": "This week’s wish:",
+    "첫 번째 별빛 카드가 열립니다!": "The first starlight card opens!",
+    "두 번째 별빛 카드!": "Second starlight card!",
+    "마지막 별빛 카드!": "Last starlight card!",
+    "· 다 채우면 소원 쿠폰 1장을 받아요!": "· Complete it to get 1 wish coupon!",
+    "· 다 채우면 이 소원이 바로 이뤄져요!": "· Complete it and this wish comes true!",
+    /* ── 아이앱 · 보호자 화면 (기기 설정) ── */
+    "개인정보 처리방침": "Privacy Policy",
+    "이용약관": "Terms of Service",
+    "오픈소스 고지": "Open Source Notices",
+    "지금 원격 자동 업데이트": "Remote auto update now",
+    "자동 업데이트 중…": "Auto updating…",
+    "지금 설치": "Install now",
+    "앱 버전 확인 중…": "Checking app version…",
+    "지금 쓸 수 있는 별": "Stars available now",
+    "지금은 웹 미리보기예요": "This is the web preview",
+    "태블릿 앱에서 열면 버전을 확인해요": "Open in the tablet app to check the version",
+    "음성 안내: 준비됐어요.": "Voice guide: ready.",
+    "음성 안내: 한국어 목소리가 없어 다른 목소리로 읽어요. 태블릿 설정 > 음성 합성(TTS)에서 한국어 음성 데이터를 설치하면 제대로 들려요.": "Voice guide: Korean voice is missing, so it reads with another voice. Install Korean voice data in tablet Settings > Text-to-speech to hear it properly.",
+    "음성 안내: 음성 엔진을 준비하고 있어요…": "Voice guide: preparing the voice engine…",
+    "음성 안내: 이 태블릿에서 음성 엔진을 찾지 못했어요. Play 스토어에서 ‘Google 음성 서비스(Google TTS)’를 설치하고 한국어를 추가한 뒤 앱을 다시 열어 주세요.": "Voice guide: no voice engine found on this tablet. Install ‘Google Speech Services (Google TTS)’ from Play Store, add Korean, then reopen the app.",
+    "세부 기기 설정 · 누르면 팝업으로 열려요": "Device settings · tap to open",
+    /* ── 아이앱 · 앱 업데이트 상태 ── */
+    "태블릿 앱에서만 실행할 수 있어요": "Only available in the tablet app",
+    "태블릿 앱에서만 자동 업데이트할 수 있어요": "Auto update is only available in the tablet app",
+    "태블릿 앱에서만 확인할 수 있어요": "Check in the tablet app",
+    "웹 미리보기에서는 업데이트를 확인할 수 없어요. 태블릿 앱에서 열어 주세요.": "Update check is not available in the web preview. Please open it in the tablet app.",
+    "웹 미리보기에서는 자동 업데이트를 할 수 없어요. 태블릿 앱에서 열어 주세요.": "Auto update is not available in the web preview. Please open it in the tablet app.",
+    "확인이 늦어지고 있어요. 잠시 뒤 다시 눌러 주세요.": "The check is taking longer. Please try again in a moment.",
+    "지금은 확인할 수 없어요.": "Can’t check right now.",
+    "업데이트 확인 중 문제가 생겼어요.": "Something went wrong while checking for updates.",
+    "지금은 설치할 수 없어요.": "Can’t install right now.",
+    "업데이트 정보를 읽지 못했어요. 잠시 뒤 다시 확인해 주세요.": "Couldn’t read the update info. Please check again in a moment.",
+    "업데이트를 확인하지 못했어요. 인터넷 연결을 확인해 주세요.": "Couldn’t check for updates. Please check your internet connection.",
+    "업데이트를 확인하지 못했어요": "Couldn’t check for updates",
+    "업데이트 정보를 읽지 못했어요": "Couldn’t read the update info",
+    "새 버전을 내려받는 중이에요…": "Downloading the new version…",
+    "설치 화면을 열었어요. 화면 안내에 따라 설치해 주세요.": "Opened the install screen. Please follow the on-screen guide to install.",
+    "설정에서 이 앱의 ‘알 수 없는 앱 설치’를 허용한 뒤 다시 눌러 주세요.": "Allow ‘Install unknown apps’ for this app in Settings, then tap again.",
+    "설치 파일을 준비하지 못했어요.": "Couldn’t prepare the install file.",
+    "설치 파일을 준비하고 있어요…": "Preparing the install file…",
+    "새 버전이 있는지 확인하는 중이에요…": "Checking whether a new version is available…",
+    "새 버전을 확인하고 있어요…": "Checking for a new version…",
+    "새 버전을 확인하는 중이에요…": "Checking for a new version…",
+    "새 버전을 내려받는 중이에요…": "Downloading the new version…",
+    "설치 화면을 여는 중이에요…": "Opening the install screen…",
+    "설치하는 중이에요… 확인 창 없이 설치해요": "Installing… installing without a confirmation dialog",
+    "설치하는 중이에요…": "Installing…",
+    "태블릿 화면에서 설치를 한 번만 확인해 주세요.": "Please confirm the install once on the tablet screen.",
+    "태블릿 설정에서 이 앱의 ‘알 수 없는 앱 설치’를 허용해 주세요.": "Please allow ‘Install unknown apps’ for this app in tablet settings.",
+    "이미 업데이트를 진행하고 있어요.": "An update is already in progress.",
+    "업데이트에 실패했어요.": "The update failed.",
+    "업데이트가 멈춘 것 같아요. 잠시 뒤 다시 시도해 주세요.": "The update seems stuck. Please try again in a moment.",
+    "업데이트가 끝나지 않았어요. 다시 시도해 주세요.": "The update didn’t finish. Please try again.",
+    "업데이트가 끝나지 않았어요": "The update didn’t finish",
+    "부모님 폰에서 원격 자동 업데이트를 시작했어요…": "Started remote auto update from the parent phone…",
+    "업데이트를 시작하지 못했어요.": "Couldn’t start the update.",
+    "지금은 확인할 수 없어요": "Can’t check right now",
+    /* ── 아이앱 · 앱 실행 타일 / 연결 안내 ── */
+    "아직 연결된 앱이 없어요": "No apps connected yet",
+    "보호자 탭에서 연결할 앱을 골라 주세요.": "Choose apps to connect in the Parents tab.",
+    "확인": "OK",
+    "여는 중…": "Opening…",
+    "보호자 탭에서 연결하기": "Connect in the Parents tab",
+    "한글": "Hangul",
+    "수학": "Math",
+    "언어": "Words",
+    "도서관": "Library",
+    "유튜브 키즈": "YouTube Kids",
+    "유튜브 키즈 (보상)": "YouTube Kids (reward)",
+    "아직 연결 안 했어요": "Not linked yet",
+    "앱 연결": "App links",
+    /* ── 아이앱 · 보호자 화면 퀵 타일 / 인터넷 ── */
+    "인터넷 연결": "Internet",
+    "아주 느림": "Very slow",
+    "느림": "Slow",
+    "보통": "Fair",
+    "좋음": "Good",
+    "와이파이": "Wi-Fi",
+    "유선": "Wired",
+    "모바일 데이터": "Mobile data",
+    "인터넷이 끊겨 있어요": "Internet is disconnected",
+    "인터넷이 끊겨 있어요. 태블릿 설정에서 와이파이를 확인해 주세요.": "Internet is disconnected. Please check Wi-Fi in tablet settings.",
+    "인터넷을 확인하는 중…": "Checking the internet…",
+    "인터넷에 연결되지 않아요. 와이파이를 확인해 주세요.": "Not connected to the internet. Please check Wi-Fi.",
+    "인터넷 연결됨 · 계정 로그인은 되어 있지 않아요": "Internet connected · not signed in to an account",
+    "태블릿 설정 열기": "Open tablet settings",
+    "기본 홈 · 화면 위 표시": "Default home · Display over apps",
+    "기본 홈 앱": "Default home app",
+    "다른 앱 위에 표시": "Display over other apps",
+    "기본 홈 앱 설정": "Set default home app",
+    "권한 켜기": "Allow permission",
+    /* ── 아이앱 · 생활 미션 진행 화면 ── */
+    "그만하기": "Stop",
+    "다 했어요! ⭐": "All done! ⭐",
+    "우와! 다 했어요! [다 했어요]를 눌러요!": "Wow! All done! Tap [All done]!",
+    "시간은 다 됐어요. 이어서 [다 했어요]를 누를 수 있어요.": "Time is up. You can now tap [All done].",
+    "계속하기": "Continue",
+    "처음부터": "Start over",
+    "부모님이 다시 해 보자고 했어요": "A parent asked you to try again",
+    "확인 대기": "Waiting for check",
+    "치카치카! 위아래로 반짝반짝 닦아 봐요!": "Brush, brush! Scrub up and down till it shines!",
+    "비누로 보글보글! 손가락 사이까지 씻어요!": "Bubbles with soap! Wash between your fingers!",
+    "장난감을 제자리에 쏙쏙! 같이 정리해요!": "Put the toys back in place! Let’s tidy up together!",
+    "이불을 반듯하게 펴 볼까요? 쫙!": "Let’s smooth the blanket straight. Stretch!",
+    "옷을 가지런히 개어서 서랍에 넣어요!": "Fold the clothes neatly and put them in the drawer!",
+    "생활 미션 모두 완료!": "All daily missions complete!",
+    /* ── 아이앱 · 도래 / 잡담 ── */
+    "도래야": "Dorae",
+    /* ── 아이앱 · 스터디 관리(숨은 옛 패널) — 혹시 열려도 한국어가 남지 않게 ── */
+    "진도 초기화": "Reset progress",
+    "아직 아이가 보낸 요청이 없어요.": "No requests sent yet.",
+    "지금 쓸 수 있는 별": "Stars available now"
+  };
+  var TEXT_EN_EXTRA2 = {
+    /* ── 2026-12-21 · 접근성 레이블(aria-label·title·placeholder·alt) ── */
+    "기기 설정": "Device settings",
+    "도래와 인사하기": "Say hi to Dorae",
+    "메인 탭": "Main tabs",
+    "배경색": "Background color",
+    "법적 고지 및 안내": "Legal notices and info",
+    "법적 고지 문서": "Legal documents",
+    "별별 탐험대 로그인": "Byeol Explorers sign-in",
+    "붙일 수 있는 별": "Stars to place",
+    "숫자 키패드": "Number keypad",
+    "아이 생년월일": "Child’s birthday",
+    "오늘의 미션과 보물상자": "Today’s missions and treasure chest",
+    "오늘의 위젯": "Today’s widgets",
+    "오늘의 보물상자": "Today’s treasure chest",
+    "이번 주 보물상자": "This week’s treasure chest",
+    "처음 시작하기": "Getting started",
+    "태어난 연도": "Birth year",
+    "태어난 월": "Birth month",
+    "태어난 일": "Birth day",
+    "한 글자 지우기": "Delete one digit",
+    "홈 런처": "Home",
+    "6자 이상": "6+ characters",
+    "부모 계정 비밀번호": "Parent account password",
+    "부모 이메일": "Parent email",
+    "예) 아이 이름": "e.g. child’s name",
+    "닫기": "Close",
+    "도래": "Dorae",
+    "생활 출동 미션": "Daily missions",
+    "소원 쿠폰함": "Wish coupons",
+    "별 지도": "Star map",
+    "지금 바로 제어": "Quick controls",
+    "언어": "Language",
+    "연결할 앱 목록": "Apps to connect",
+    "한글에 연결할 앱": "App for Hangul",
+    "수학에 연결할 앱": "App for Math",
+    "언어에 연결할 앱": "App for Words",
+    "도서관에 연결할 앱": "App for Library",
+    "유튜브 키즈 (보상)에 연결할 앱": "App for YouTube Kids (reward)",
+    "유튜브 키즈 하루 횟수": "YouTube Kids daily sessions",
+    "도래도 같이 갈래!": "Dorae wants to come along too!",
+    "알림이 차단되어 있어요 · 아이폰 설정 > 알림에서 별별 탐험대를 허용해 주세요.": "Notifications are blocked · Allow Byeol Explorers in iPhone Settings > Notifications."
+  };
+  for (var _tk2 in TEXT_EN_EXTRA2) TEXT_EN[_tk2] = TEXT_EN_EXTRA2[_tk2];
+  var PATTERNS_EXTRA2 = [
+    [/^도래도 (.+)이랑 같이 갈래!$/, function (m) { return 'Dorae wants to come along with ' + (TEXT_EN[m[1]] || TEXT_EN[m[1] + '이'] || m[1]) + ' too!'; }],
+    [/^도래도 (.+)랑 같이 갈래!$/, function (m) { return 'Dorae wants to come along with ' + (TEXT_EN[m[1]] || m[1]) + ' too!'; }],
+    [/^지금 쓸 수 있는 별 · 오늘 학습 별 (\d+)\/(\d+)$/, function (m) { return 'Stars available now · Stars today ' + m[1] + '/' + m[2]; }],
+    [/^지금 쓸 수 있는 별: (\d+)개$/, function (m) { return 'Stars available now: ' + m[1]; }]
+  ];
+  PATTERNS_EN = PATTERNS_EXTRA2.concat(PATTERNS_EN);
+  for (var _tk in TEXT_EN_EXTRA) TEXT_EN[_tk] = TEXT_EN_EXTRA[_tk];
+
+  PATTERNS_EN = [
+    /* ── 2026-12-21 · 아이앱 숫자·날짜·조립 문장 ── */
+    [/^(\d{4})년$/, function (m) { return m[1]; }],
+    [/^(\d{1,2})월$/, function (m) { return MON_EN[Number(m[1]) - 1]; }],
+    [/^(\d{1,2})일$/, function (m) { return String(Number(m[1])); }],
+    [/^(\d+)개 \(선물 (\d+)개\)$/, function (m) { return m[1] + ' (' + m[2] + ' gift' + (m[2] === '1' ? '' : 's') + ')'; }],
+    [/^선물 (\d+)개\s*·?\s*$/, function (m) { return 'Gifts ' + m[1] + ' · '; }],
+    [/^오늘 모은 별: (\d+) \/ (\d+)개\s*·?\s*$/, function (m) { return 'Stars today: ' + m[1] + ' / ' + m[2]; }],
+    [/^오늘 모은 별: (\d+)개\s*·?\s*$/, function (m) { return 'Stars today: ' + m[1]; }],
+    [/^별을 손가락으로 끌어다 (\d+)번 별자리에 놓아 봐요!$/, function (m) { return 'Drag a star to spot ' + m[1] + ' on the star map!'; }],
+    [/^별 스티커 (\d+) 붙이기$/, function (m) { return 'Place star sticker ' + m[1]; }],
+    [/^(\d+)번 별자리 별 있음$/, function (m) { return 'Star spot ' + m[1] + ' · star placed'; }],
+    [/^(\d+)번 별자리 비어 있음$/, function (m) { return 'Star spot ' + m[1] + ' · empty'; }],
+    [/^(.+) · 연결된 앱 없음$/, function (m) { return (TEXT_EN[m[1]] || m[1]) + ' · no app connected'; }],
+    [/^(.+) 보는 중 · 시간이 다 되면 저절로 잠겨요$/, function (m) { return (TEXT_EN[m[1]] || m[1]) + ' is on · it locks by itself when time is up'; }],
+    [/^(.+) 보는 중이에요\.$/, function (m) { return (TEXT_EN[m[1]] || m[1]) + ' is being watched.'; }],
+    [/^(.+) 칸에 열 앱을 연결해 주세요\. 보호자 탭에서 고를 수 있어요\.$/, function (m) { return 'Connect an app for the ' + (TEXT_EN[m[1]] || m[1]) + ' slot. You can choose it in the Parents tab.'; }],
+    [/^(.+) 앱을 열지 못했어요$/, function (m) { return 'Couldn’t open ' + m[1]; }],
+    [/^(.+) 앱이 설치되어 있는지 확인해 주세요\. 보호자 탭 > 앱 연결에서 이 칸에 다른 앱을 연결할 수도 있어요\.$/, function (m) { return 'Check that ' + m[1] + ' is installed on the tablet. You can also link another app to this slot in Parents tab > App links.'; }],
+    [/^(.+) 앱이 설치되어 있는지 확인해 주세요\. 보호자 탭 > 앱 연결에서 이 칸에 연결할 수도 있어요\. \(보상은 그대로 남아 있어요\)$/, function (m) { return 'Check that ' + m[1] + ' is installed on the tablet. You can also link it to this slot in Parents tab > App links. (The reward stays.)'; }],
+    [/^(.+) 앱이 삭제되었는지 확인해 주세요\. 목록을 새로 불러오면 지금 설치된 앱만 보여요\.$/, function (m) { return 'Check whether ' + m[1] + ' was removed. Reload the list to see only the apps installed now.'; }],
+    [/^(.+) 실행 중\.\.\.$/, function (m) { return 'Opening ' + m[1] + '…'; }],
+    [/^(.+) 칸에 연결할 앱$/, function (m) { return 'App for ' + (TEXT_EN[m[1]] || m[1]); }],
+    [/^(.+)에 연결할 앱$/, function (m) { return 'App for ' + (TEXT_EN[m[1]] || m[1]); }],
+    [/^별별 탐험대 소원 카드 (\d+)$/, function (m) { return 'Byeol Explorers wish card ' + m[1]; }],
+    [/^지금 쓸 수 있는 별 · 오늘 학습 별 (\d+)\/(\d+)$/, function (m) { return 'Stars available now · Stars today ' + m[1] + '/' + m[2]; }],
+    [/^별별 탐험대 운영자 · 시행일 (\d{4})년 (\d{1,2})월 (\d{1,2})일$/, function (m) { return 'Byeol Explorers · Effective ' + MON_EN[Number(m[2]) - 1] + ' ' + Number(m[3]) + ', ' + m[1]; }],
+    [/^설치된 버전 v(.+)$/, function (m) { return 'Installed version v' + m[1]; }],
+    [/^버전 번호 (\d+)$/, function (m) { return 'Version code ' + m[1]; }],
+    [/^음성 안내: 준비됐어요( \(.+\))?\.$/, function (m) { return 'Voice guide: ready' + (m[1] || '') + '.'; }],
+    [/^이번 주 (\d{1,2})월 (\d{1,2})일 ~ (\d{1,2})월 (\d{1,2})일 · 주차에 맞춰 자동으로 골랐어요$/, function (m) {
+      return 'This week ' + MON_EN[Number(m[1]) - 1] + ' ' + Number(m[2]) + ' – ' + MON_EN[Number(m[3]) - 1] + ' ' + Number(m[4]) + ' · picked automatically for the week';
+    }],
+    [/^만 (\d+)세$/, function (m) { return 'Age ' + m[1]; }],
+    [/^만 (\d+)세 \((\d+)개월\) · (.+) 난이도$/, function (m) { return 'Age ' + m[1] + ' (' + m[2] + ' months) · ' + (TEXT_EN[m[3]] || m[3]) + ' level'; }],
+    [/^(\d+) \/ (\d+)강 완료 · 다음 (\d+)강$/, function (m) { return m[1] + ' / ' + m[2] + ' lessons done · next lesson ' + m[3]; }],
+    [/^지금 (.+)가 가진 선물 별: (\d+)개$/, function (m) { var nm = (m[1] === '아이' || m[1] === '아이야') ? 'your child' : (TEXT_EN[m[1]] || m[1]); return 'Gift stars for ' + nm + ': ' + m[2]; }],
+    [/^(\d+) \/ (\d+)칸 연결$/, function (m) { return m[1] + ' / ' + m[2] + ' slots linked'; }],
+    [/^지금부터 (\d{2}:\d{2})까지 잠겨요\.$/, function (m) { return 'Locked from now until ' + m[1] + '.'; }],
+    [/^켰어요 · 다음 잠금은 (.+)부터예요\.$/, function (m) { return 'On · next lock starts at ' + m[1] + '.'; }],
+    [/^까지 (.+) 남았어$/, function (m) {
+      var s = String(m[1]).replace(/시간/g, 'h').replace(/분/g, 'min').replace(/초/g, 's');
+      return ' — ' + s.replace(/\s+/g, ' ').trim() + ' left';
+    }],
+    [/^(\d{2}:\d{2})에 풀려요 · (.+) 남음$/, function (m) {
+      var s = String(m[2]).replace(/시간/g, 'h').replace(/분/g, 'min').replace(/초/g, 's');
+      return 'Unlocks at ' + m[1] + ' · ' + s.trim() + ' left';
+    }],
+    [/^매일 (\d{2}:\d{2}) ~ (\d{2}:\d{2})에는 별별 탐험대가 잠겨요\.$/, function (m) { return 'Byeol Explorers is locked every day from ' + m[1] + ' to ' + m[2] + '.'; }],
+    [/^Lv\.(\d+) 레벨 업!$/, function (m) { return 'Lv.' + m[1] + ' Level up!'; }],
+    [/^새 칭호 ‘(.+)’을 받았어요!$/, function (m) { return 'New title: ' + (TEXT_EN[m[1]] || m[1]) + '!'; }],
+    [/^주소: (.+) \(길게 눌러 복사해 주세요\)$/, function (m) { return 'Address: ' + m[1] + ' (press and hold to copy)'; }],
+    [/^부모님 폰 주소를 복사했어요: (.+)$/, function (m) { return 'Copied the parent phone address: ' + m[1]; }],
+    [/^(\d+)초 후 완료 가능$/, function (m) { return 'Done in ' + m[1] + 's'; }],
+    [/^⏳ (\d+)초 후 완료 가능$/, function (m) { return '⏳ Done in ' + m[1] + 's'; }],
+    [/^남은 시간 (.+) · 처음부터 다시 해도 돼요\.$/, function (m) { return m[1] + ' left · you can also start over.'; }],
+    [/^하던 (.+) 미션이 있었어요$/, function (m) { return 'You had a ' + (TEXT_EN[m[1]] || m[1]) + ' mission in progress'; }],
+    [/^(.+)분$/, function (m) { return m[1] + ' min'; }],
+    [/^(.+)분 · 오늘 (\d+)번$/, function (m) { return m[1] + ' min · today ' + m[2] + '×'; }],
+    [/^(.+)분 · 확인 대기$/, function (m) { return m[1] + ' min · waiting for check'; }],
+    [/^(.+)분 · 오늘 (\d+)번 · 확인 대기$/, function (m) { return m[1] + ' min · today ' + m[2] + '× · waiting for check'; }],
+    [/^도래: “(.+)”$/, function (m) { return 'Dorae: “' + (TEXT_EN[m[1]] || m[1]) + '”'; }],
+    [/^도래: “도래: “(.+)””$/, function (m) { return 'Dorae: “' + (TEXT_EN[m[1]] || m[1]) + '”'; }],
+    [/^(.+) 완료! 오늘 미션 (\d+) \/ (\d+) — 모두 하면 별 1개예요\.$/, function (m) { return (TEXT_EN[m[1]] || m[1]) + ' done! Today’s missions ' + m[2] + ' / ' + m[3] + ' — finish all for 1 star.'; }],
+    [/^오늘 생활 미션 (\d+)개를 다 했어요! 별 1개를 받았어요\.$/, function (m) { return 'You finished all ' + m[1] + ' daily missions today! You got 1 star.'; }],
+    [/^오늘 생활 미션 (\d+)개를 다 했어요! 별은 내일 또 받아요\.$/, function (m) { return 'You finished all ' + m[1] + ' daily missions today! You can earn a star again tomorrow.'; }],
+    [/^생활 미션을 모두 했어요! 별 한 개를 받았어요!$/, function () { return 'You finished all daily missions! You got 1 star!'; }],
+    [/^(.+) 완료! 오늘 미션 (\d+)개 했어요\.$/, function (m) { return (TEXT_EN[m[1]] || m[1]) + ' done! Today’s missions: ' + m[2] + ' done.'; }],
+    /* 보호자 잠금 — ‘산수 문제/4자리 PIN’ 이 섞인 문장 */
+    [/^이 기기에서는 지문으로 열기를 지원하지 않아요\. (.+)으로 열어요\.$/, function (m) { return 'Fingerprint unlock isn’t supported on this device. Open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
+    [/^지문으로 열기는 태블릿 앱에서만 쓸 수 있어요\. 지금은 (.+)으로 열려요\.$/, function (m) { return 'Fingerprint unlock only works in the tablet app. Open with ' + (TEXT_EN[m[1]] || m[1]) + ' for now.'; }],
+    [/^기본은 꺼져 있어요\. 켜면 잠금 확인 창에 \[지문으로 열기\] 버튼이 생겨요\. 지문은 이 기기에 등록된 지문만 쓰고, 시스템 PIN·패턴 창은 띄우지 않아요\. 지금 켜져 있어요 — 지문을 취소하거나 실패하면 (.+)으로 열 수 있어요\.$/, function (m) { return 'Off by default. When on, an [Open with fingerprint] button appears in the lock dialog. It uses only fingerprints registered on this device and never shows the system PIN or pattern screen. It is on now — if fingerprint is cancelled or fails, you can open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
+    [/^지문으로 열기를 켰어요\. 지문 대신 (.+)으로도 언제든 열 수 있어요\.$/, function (m) { return 'Fingerprint unlock turned on. You can always open with ' + (TEXT_EN[m[1]] || m[1]) + ' instead of fingerprint.'; }],
+    [/^이 기기에서는 지문으로 열 수 없어요\. (.+)으로 열어 주세요\.$/, function (m) { return 'Fingerprint unlock isn’t available on this device. Please open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
+    [/^지문 창을 열지 못했어요\. (.+)으로 열어 주세요\.$/, function (m) { return 'Couldn’t open the fingerprint prompt. Please open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
+    [/^지문 인증을 취소했어요\. (.+)으로도 열 수 있어요\.$/, function (m) { return 'Fingerprint cancelled. You can also open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
+    [/^지문 인증을 할 수 없어요\. (.+)으로 열어 주세요\.$/, function (m) { return 'Fingerprint authentication isn’t available. Please open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
+    [/^3번 연속 틀려서 잠시 쉬어요\. (\d+)초 뒤에 다시 할 수 있어요\. \(취소하면 나갈 수 있어요\)$/, function (m) { return 'Wrong 3 times in a row, resting a moment. You can try again in ' + m[1] + ' s. (Cancel to exit)'; }],
+    [/^PIN이 맞지 않아요\. 다시 입력해 주세요\. \((\d+)번 더 틀리면 10초 쉬어요\)$/, function (m) { return 'Wrong PIN. Please try again. (' + m[1] + ' more miss rests for 10 seconds)'; }],
+    /* 앱 업데이트 */
+    [/^새 버전 v(.+)이 있어요\. \(지금 v(.+)\)( · .+)?$/, function (m) { return 'A new version v' + m[1] + ' is available. (now v' + m[2] + ')' + (m[3] || ''); }],
+    [/^지금이 최신 버전이에요\. \(v(.+)\)$/, function (m) { return 'This is the latest version. (v' + m[1] + ')'; }],
+    [/^지금이 최신 버전이에요$/, function () { return 'This is the latest version'; }],
+    [/^새 버전 v(.+)을\(를\) 찾았어요\. 내려받을게요\.$/, function (m) { return 'Found a new version v' + m[1] + '. Downloading now.'; }],
+    [/^새 버전을 내려받는 중이에요… (\d+)%$/, function (m) { return 'Downloading the new version… ' + m[1] + '%'; }],
+    [/^업데이트를 마쳤어요( · v(.+))?\. 잠시 뒤 앱이 다시 켜져요\.$/, function (m) { return 'Update finished' + (m[2] ? ' · v' + m[2] : '') + '. The app will restart in a moment.'; }],
+    [/^v(.+) 설치$/, function (m) { return 'Install v' + m[1]; }],
+    [/^버전 번호 (\d+)$/, function (m) { return 'Version code ' + m[1]; }]
+  ].concat(PATTERNS_EN);
+
+  /* ══ 2026-12-21 · 부모앱(parent.html) 영어 잔여 문구 전수 보완 ══════════ */
+  var PARENT_DICT = {
+    'parent.join.ownerHint': ['이 계정은 태블릿과 <b>같은 계정</b>이에요. 코드 없이 역할만 골라 주세요.', 'This account is the <b>same account</b> as the tablet. Just pick your role — no code needed.'],
+    'parent.wish.weekTitle': ['이번 주 소원', 'This week’s wish'],
+    'parent.wish.weekHint': ['이번 주에 실제로 해줄 수 있는 소원 <b>2개</b>를 골라 주세요. 아이 태블릿에는 고른 2개와 함께 <b><span data-ico3d="ticket" aria-hidden="true"></span> 소원 쿠폰 1장 받기</b> 카드가 한 장 더 나와, 3장 중 하나를 직접 골라요.', 'Pick <b>2 wishes</b> you can really do this week. On the child’s tablet, along with the 2 you picked, a <b>Get 1 wish coupon</b> card appears too — so the child picks one of 3 cards.'],
+    'parent.wish.weekBullets': ['· 일반 소원 카드를 고르면 별 지도 14칸을 완주했을 때 그 소원이 바로 이뤄져요.<br>· 소원 쿠폰 카드를 고르면 완주 때 소원 쿠폰 1장을 받아, 쿠폰함에서 원하는 소원을 직접 골라요.', '· If you pick a regular wish card, that wish comes true when the child completes the 14 star map spots.<br>· If you pick the wish coupon card, the child gets 1 wish coupon on completion and chooses a wish from the coupon box.'],
+    'parent.wish.weekSave': ['이번 주 소원 후보 저장', 'Save this week’s wish options'],
+    'parent.wish.guideCopy': ['한 주 동안 기다린 보상은 <b>부모님 부담은 작고 아이에게는 특별한 경험</b>이면 좋아요. 비싼 선물보다 평소보다 조금 더 누리는 시간, 함께하는 놀이처럼 오래 기억될 약속을 골라 보세요. 아래 추천을 누르면 이름과 필요한 소원 쿠폰 장수가 자동으로 입력돼요. 소원 쿠폰은 별 지도 14칸을 완주할 때 1장씩 생겨요.', 'A reward awaited all week is best when it is <b>light on parents and special for the child</b>. Choose a promise that will be remembered — a little extra time than usual, or play together, rather than an expensive gift. Tap a suggestion below to fill in the name and the wish coupons needed. A wish coupon is earned each time the child completes all 14 star map spots.'],
+    'parent.wish.voiceHint': ['한 번 저장해 두면 <b>호출·칭찬·취침</b> 때 태블릿이 이 목소리로 말해요. 저장하지 않으면 다정한 목소리(TTS)로 읽어 줘요.', 'Once saved, the tablet speaks in this voice for <b>calls, praise and bedtime</b>. Without a recording it reads with a friendly voice (TTS).'],
+    'parent.tabletlock.title': ['태블릿 보호자 잠금', 'Tablet parent lock'],
+    'parent.tabletlock.hint': ['태블릿 보호자 탭에 들어갈 때 묻는 잠금이에요. 태블릿 보호자 화면에서 <b>산수 문제</b>(기본) 또는 <b>앱 자체 4자리 PIN</b>을 고를 수 있고, <b>지문으로 열기</b>는 따로 켤 수 있어요.', 'This is the lock asked when entering the Parents tab on the tablet. On the tablet’s Parents screen you can choose <b>Math quiz</b> (default) or the app’s own <b>4-digit PIN</b>, and turn on <b>Open with fingerprint</b> separately.'],
+    'parent.tabletlock.reset': ['태블릿 PIN 초기화', 'Reset tablet PIN'],
+    'parent.lock.label': ['앱 비밀번호', 'App password'],
+    'parent.lock.pinLabel': ['백업 PIN (숫자 4자리)', 'Backup PIN (4 digits)'],
+    'parent.lock.pinAgain': ['PIN 한 번 더', 'PIN again'],
+    'parent.lock.bioBtn': ['Face ID / 지문 등록하고 켜기', 'Register Face ID / fingerprint and turn on'],
+    'parent.lock.pinOnlyBtn': ['PIN만으로 켜기', 'Turn on with PIN only'],
+    'parent.lock.nowBtn': ['지금 잠그기', 'Lock now'],
+    'parent.lock.offBtn': ['잠금 끄기', 'Turn lock off'],
+    'parent.mgmt.blockLabel': ['새 앱 설치 막기', 'Block new app installs'],
+    'parent.mgmt.blockSub': ['마켓·APK 설치를 막아요', 'Blocks store and APK installs'],
+    'parent.mgmt.battLabel': ['저전력 알림 기준', 'Low battery alert level'],
+    'parent.mgmt.battSub': ['배터리가 이 아래로 내려가면 부모님 화면에 방전 주기당 한 번 알려요', 'When the battery drops below this, the parent screen is notified once per discharge cycle']
+  };
+  for (var _pk in PARENT_DICT) { DICT.ko[_pk] = PARENT_DICT[_pk][0]; DICT.en[_pk] = PARENT_DICT[_pk][1]; }
+
+  var PARENT_TEXT_EN = {
+    /* ── 부모앱 · 이번 주 소원 / 약속 ── */
+    "이번 주 소원 후보": "This week’s wish options",
+    "이번 주 소원 후보 저장": "Save this week’s wish options",
+    "별별 탐험대 · 주간 소원 쿠폰 TIP": "Byeol Explorers · Weekly wish coupon tips",
+    "새 약속 만들기": "Create a new promise",
+    "약속 이름": "Promise name",
+    "필요한 소원 쿠폰": "Wish coupons needed",
+    "아이가 이만큼의 소원 쿠폰을 모으면 약속을 열 수 있어요": "Your child can open the promise once they collect this many wish coupons",
+    "＋ 약속 추가": "＋ Add promise",
+    "아이가 연 약속": "Promises opened by your child",
+    "아직 연 약속이 없어요.": "No promises opened yet.",
+    "아직 처리할 약속이 없어요.": "No promises to handle yet.",
+    "약속 이름을 적어 주세요.": "Please enter a promise name.",
+    "약속은 8개까지 정할 수 있어요.": "You can set up to 8 promises.",
+    "추천 약속을 골랐어요. 가족 일정에 맞게 이름과 필요한 소원 쿠폰 장수를 바꿔도 돼요.": "Suggestion picked. Change the name and the wish coupons needed to fit your family.",
+    "소원 후보는 2개까지 고를 수 있어요. 하나를 빼고 다른 소원을 골라 주세요.": "You can pick up to 2 wish options. Remove one and pick another.",
+    "이번 주 소원 후보를 2개 골라 주세요.": "Please pick 2 wish options for this week.",
+    "그림책 3권 더": "3 more picture books",
+    "이불 텐트 놀이": "Blanket tent play",
+    "영상 30분 더": "30 more minutes of video",
+    "간식 1개 고르기": "Pick one snack",
+    "저녁 메뉴 정하기": "Pick the dinner menu",
+    "경찰차·소방차 구경": "See police cars and fire trucks",
+    "놀이터 30분 더": "30 more minutes at the playground",
+    "작은 선물 고르기": "Pick a small gift",
+    "시간·특권 · 소원 쿠폰 1장": "Time · privilege · 1 wish coupon",
+    "소소한 간식 · 소원 쿠폰 1장": "A small snack · 1 wish coupon",
+    "소소한 선택 · 소원 쿠폰 1장": "A small choice · 1 wish coupon",
+    "주말 특별 외출 · 소원 쿠폰 2장": "Weekend outing · 2 wish coupons",
+    "주말 특별 외출 · 소원 쿠폰 1장": "Weekend outing · 1 wish coupon",
+    "작은 장난감 · 소원 쿠폰 2장": "A small toy · 2 wish coupons",
+    "간식 직접 고르기": "Pick your own snack",
+    "편의점에서 하나 고르기": "Choose one at the convenience store",
+    "거실에서 함께 놀기": "Play together in the living room",
+    "그림책 더 읽기": "Read more picture books",
+    "자기 전 책 3권": "3 books before bed",
+    "놀이터 더 놀기": "More playground time",
+    "주말에 30분 더": "30 more minutes on weekends",
+    "가족 보드게임": "Family board game",
+    "함께 게임 한 판": "Play one game together",
+    "저녁 메뉴 고르기": "Pick the dinner menu",
+    "주말 메뉴 직접 선택": "Pick the weekend menu yourself",
+    "완료 기록 비우기": "Clear completed records",
+    "완료 처리": "Mark done",
+    "반려": "Send back",
+    "반려 · 다시 하기": "Send back · try again",
+    "사용 완료": "Used",
+    "확인 요청": "Check request",
+    "완료": "Done",
+    "다시 하기": "Try again",
+    "아직 없음": "None yet",
+    "쿠폰": "Coupon",
+    "소원": "Wish",
+    "약속": "Promise",
+    /* ── 부모앱 · 목소리 ── */
+    "엄마 목소리": "Mom’s voice",
+    "아빠 목소리": "Dad’s voice",
+    "엄마 · 아빠 목소리": "Mom · Dad voice",
+    "녹음": "Record",
+    "듣기": "Play",
+    "저장": "Save",
+    "삭제": "Delete",
+    "녹음 전": "Not recorded",
+    "저장됨": "Saved",
+    "아직 저장하지 않았어요": "Not saved yet",
+    "녹음 완료! 들어 보고 저장해 주세요.": "Recording complete! Listen and save.",
+    "녹음 중…": "Recording…",
+    "녹음하고 있어요…": "Recording…",
+    "녹음을 지웠어요": "Recording deleted",
+    "먼저 녹음해 주세요": "Please record first",
+    "전송에 실패했어요. 다시 보내 주세요.": "Couldn’t send. Please try again.",
+    "먼저 로그인해 주세요": "Please log in first",
+    "먼저 부모님 계정으로 로그인해 주세요.": "Please log in with the parent account first.",
+    "먼저 로그인해 주세요.": "Please log in first.",
+    /* ── 부모앱 · 상태 / 배지 ── */
+    "저장하지 못한 변경이 있어요": "Changes not saved yet",
+    "다시 저장": "Save again",
+    "변경 버리기": "Discard changes",
+    "충전이 필요해요": "Charging needed",
+    "확인했어요": "Got it",
+    "화면 끄기까지 5초": "Screen off in 5 s",
+    "5초가 지나면 태블릿 화면을 꺼요 · 지금 누르면 취소돼요": "The tablet screen turns off in 5 s · tap now to cancel",
+    "같은 시각이면 시간 제한이 적용되지 않아요": "If start and end are the same, the time limit is not applied",
+    "상태 확인 불가": "Status unavailable",
+    "확인 중…": "Checking…",
+    "확인 전": "Not checked",
+    "연결 전": "Not linked",
+    "미연결": "Not linked",
+    "아직 연결 안 했어요": "Not linked yet",
+    "설치 허용": "Install allowed",
+    "설치 차단": "Install blocked",
+    "숨기기": "Hide",
+    "보이기": "Show",
+    "앱 비밀번호": "App password",
+    "앱 고르기": "Choose an app",
+    "목록 기다리는 중": "Waiting for the list",
+    "이메일 로그인": "Email sign-in",
+    "로그인 전": "Signed out",
+    "카카오 로그인": "Kakao sign-in",
+    "구글 로그인": "Google sign-in",
+    "로그인": "Log in",
+    "로그아웃": "Log out",
+    "로그아웃했어요": "Signed out",
+    "새로고침": "Refresh",
+    "새로고침 중…": "Refreshing…",
+    "새로고침하고 있어요…": "Refreshing…",
+    "새로고침했어요": "Refreshed",
+    "새로고침하지 못했어요. 인터넷을 확인해 주세요.": "Couldn’t refresh. Please check the internet.",
+    "이미 새로고침하고 있어요": "Already refreshing",
+    "배터리 알 수 없음": "Battery unknown",
+    "배터리 –": "Battery –",
+    "태블릿이 꺼져 있어요": "The tablet is off",
+    "버전 확인 전": "Not checked yet",
+    "아직 업데이트를 확인하지 않았어요.": "Update hasn’t been checked yet.",
+    "업데이트 확인": "Check for updates",
+    "새 버전이 있어요: v": "New version available: v",
+    "지금이 최신이에요": "This is the latest version",
+    "업데이트를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.": "Couldn’t check for updates. Please try again in a moment.",
+    "업데이트를 확인하지 못했어요": "Couldn’t check for updates",
+    "태블릿이 업데이트를 확인하는 중이에요…": "The tablet is checking for updates…",
+    "태블릿에 확인을 보냈어요 · 잠시 기다려 주세요…": "Sent a check to the tablet · please wait a moment…",
+    "태블릿에 자동 업데이트를 보냈어요 · 잠시 기다려 주세요…": "Sent auto update to the tablet · please wait a moment…",
+    "태블릿에 자동 업데이트를 보냈어요 · 내려받는 동안 잠시 기다려 주세요…": "Sent auto update to the tablet · please wait while it downloads…",
+    "태블릿이 아직 답하지 않았어요 · 태블릿이 켜져 있고 인터넷이 되는지 확인해 주세요.": "The tablet hasn’t answered yet · check that it is on and connected to the internet.",
+    "태블릿 상태를 아직 받지 못했어요. 태블릿을 켜 두면 잠시 뒤 채워져요.": "Haven’t received tablet status yet. Keep the tablet on and it will fill in soon.",
+    "태블릿에서 앱 목록을 아직 받지 못했어요. 태블릿을 켜 두면 잠시 뒤 채워져요.": "Haven’t received the app list from the tablet yet. Keep it on and it will fill in soon.",
+    "태블릿이 앱 목록을 아직 보내지 않았어요. 태블릿을 켜 두면 잠시 뒤 채워져요.": "The tablet hasn’t sent the app list yet. Keep it on and it will fill in soon.",
+    "오늘 사용 기록 없음": "No usage record today",
+    "오늘 사용 – · 태블릿 마지막 확인 –": "Today’s usage – · Tablet last seen –",
+    "적용 대기 중 · 태블릿 마지막 접속 아직 없음": "Waiting to apply · tablet hasn’t connected yet",
+    "전송됨 · 태블릿이 받아 가는 중": "Sent · the tablet is receiving it",
+    "태블릿 적용됨": "Applied on tablet",
+    "지금 방식: 산수 문제(기본)": "Current method: Math quiz (default)",
+    "지금 방식: 산수 문제(기본) · 지문으로 열기 꺼짐": "Current method: Math quiz (default) · fingerprint unlock off",
+    "지금 방식: 산수 문제(기본) · 지문으로 열기 켜짐": "Current method: Math quiz (default) · fingerprint unlock on",
+    "지금 방식: 앱 자체 4자리 PIN(기본) · 지문으로 열기 꺼짐": "Current method: app’s own 4-digit PIN · fingerprint unlock off",
+    "지금 방식: 앱 자체 4자리 PIN · 지문으로 열기 꺼짐": "Current method: app’s own 4-digit PIN · fingerprint unlock off",
+    "지금 방식: 앱 자체 4자리 PIN · 지문으로 열기 켜짐": "Current method: app’s own 4-digit PIN · fingerprint unlock on",
+    "지금 방식: 앱 자체 4자리 PIN · 지문으로 열기 꺼짐 — PIN을 잊었거나 바꾸고 싶으면 아래 초기화를 눌러 주세요.": "Current method: app’s own 4-digit PIN · fingerprint unlock off — if you forgot or want to change the PIN, press Reset below.",
+    "지금 방식: 앱 자체 4자리 PIN · 지문으로 열기 켜짐 — PIN을 잊었거나 바꾸고 싶으면 아래 초기화를 눌러 주세요.": "Current method: app’s own 4-digit PIN · fingerprint unlock on — if you forgot or want to change the PIN, press Reset below.",
+    "앱 자체 4자리 PIN": "app’s own 4-digit PIN",
+    "4자리 PIN": "4-digit PIN",
+    "산수 문제": "Math quiz",
+    "산수 문제(기본)": "Math quiz (default)",
+    "지문으로 열기": "Open with fingerprint",
+    "지문으로 열기 꺼짐": "fingerprint unlock off",
+    "지문으로 열기 켜짐": "fingerprint unlock on",
+    "켜짐": "On",
+    "꺼짐": "Off",
+    "켜기": "Turn on",
+    "끄기": "Turn off",
+    "알림 켜기": "Turn on alerts",
+    "알림 끄기": "Turn off alerts",
+    "켜짐 · 이 폰으로 잠금화면 알림이 와요.": "On · lock-screen alerts come to this phone.",
+    "꺼짐 · 알림을 켜면 잠금화면에 와요.": "Off · turn on alerts to get them on the lock screen.",
+    "이 브라우저는 잠금화면 알림을 지원하지 않아요.": "This browser doesn’t support lock-screen alerts.",
+    "알림이 차단되어 있어요 · 아이폰 설정 > 알림에서 별별 탐험대를 허용해 주세요.": "Notifications are blocked · Allow Byeol Explorers in iPhone Settings > Notifications.",
+    "테스트 알림": "Test notification",
+    "태블릿 화면 잠금": "Tablet screen lock",
+    "화면 끄기": "Screen off",
+    "시간 제한 적용 안 됨": "Time limit not applied",
+    "저녁 메뉴": "Dinner menu",
+    "소리 크기": "Volume",
+    "앱 숨기기": "Hide apps",
+    "설치된 앱 관리": "Installed apps",
+    "앱 찾기": "Find app",
+    "찾는 앱이 없어요.": "No matching app.",
+    "요일별 시간표 · 앱별 제한": "Weekly schedule · per-app limits",
+    "이 앱은 런처 칸에 연결되어 있어요": "This app is linked to a launcher slot",
+    "숨기기 계속": "Hide anyway",
+    "자녀 보호 고급 설정": "Advanced parental controls",
+    "준비 중": "Coming soon",
+    "새 앱 설치 막기": "Block new app installs",
+    "마켓·APK 설치를 막아요": "Blocks store and APK installs",
+    "저전력 알림 기준": "Low battery alert level",
+    "배터리가 이 아래로 내려가면 부모님 화면에 방전 주기당 한 번 알려요": "When the battery drops below this, the parent screen is notified once per discharge cycle",
+    "앱 이름이나 패키지 이름": "App name or package name",
+    "예) 아이스크림 먹기": "e.g. Ice cream",
+    "새 비밀번호": "New password",
+    "새 비밀번호 확인": "Confirm new password",
+    "새 비밀번호 8자 이상": "New password (8+ characters)",
+    "새 비밀번호 다시 입력": "Enter the new password again",
+    "변경 저장": "Save change",
+    "새 비밀번호는 8자 이상 입력해 주세요.": "Enter a new password of at least 8 characters.",
+    "새 비밀번호가 서로 달라요.": "The new passwords don’t match.",
+    "비밀번호를 변경했어요": "Password changed",
+    "비밀번호를 변경했어요.": "Password changed.",
+    "변경 중…": "Saving…",
+    "변경하지 못했어요. 다시 로그인한 뒤 시도해 주세요.": "Couldn’t change. Please sign in again and try.",
+    "역할을 바꾸려면 앱·계정 탭에서 바꿔요.": "Change your role in the Apps · Account tab.",
+    "내 역할을": "Change my role to",
+    "로 보내요": "",
+    "역할을 바꾸는 중…": "Changing role…",
+    "역할을 바꾸지 못했어요. 잠시 뒤 다시 해 주세요.": "Couldn’t change the role. Please try again in a moment.",
+    "연결 끊기": "Disconnect",
+    "한 번 더 누르면 끊겨요": "Tap again to disconnect",
+    "가족 연결을 끊었어요": "Family link disconnected",
+    "가족에 연결되지 않았어요 (태블릿의 가족 연결 코드를 넣어 주세요)": "Not linked to a family (enter the tablet’s family link code)",
+    "로그인하지 않았어요": "Not signed in",
+    "로그인하지 않았어요 (기록을 보려면 로그인해 주세요)": "Not signed in (log in to see records)",
+    "아직 연결하지 않았어요": "Not linked yet",
+    "로그인 결과를 읽지 못했어요": "Couldn’t read the sign-in result",
+    "비밀번호 보기": "Show password",
+    "비밀번호 숨기기": "Hide password",
+    "어둡게 보기": "Dark mode",
+    "밝게 보기": "Light mode",
+    "프리미엄": "Premium",
+    "무료 이용 중": "On the free plan",
+    "무기한": "Unlimited",
+    "있는 기능": "included",
+    "테스트용 프리미엄을 7일간 활성화했어요.": "Activated test premium for 7 days.",
+    "테스트용 프리미엄을 해제했어요.": "Test premium deactivated.",
+    /* 접근성 레이블 */
+    "부모님 메뉴": "Parent menu",
+    "태블릿 상태": "Tablet status",
+    "화면 끄기 확인": "Confirm screen off",
+    "취침·휴식 시간 제한": "Bedtime · rest time limit",
+    "태블릿 최대 볼륨": "Tablet max volume",
+    "유튜브 시간이 끝났을 때 동작": "What to do when YouTube time ends",
+    "눈 보호": "Eye protection",
+    "눈 보호 거리 기준": "Eye protection distance",
+    "주간 소원 후보": "Weekly wish options",
+    "주간 소원 쿠폰 추천": "Weekly wish coupon suggestions",
+    "언어": "Language",
+    "태블릿 배경색": "Tablet background",
+    "부모님 앱 배경색": "Parent app background",
+    "새 앱 설치 막기": "Block new app installs",
+    "저전력 알림 기준 낮추기": "Lower low-battery threshold",
+    "저전력 알림 기준 높이기": "Raise low-battery threshold",
+    "부모님 앱 비밀번호": "Parent app password",
+    "요일별 사용 시간": "Usage by day",
+    "기간": "Range",
+    "법적 고지 및 안내": "Legal notices and info",
+    "법적 고지 문서": "Legal documents",
+    "PIN 자리": "PIN digits",
+    "기록 반려": "Reject record",
+    "기록 삭제": "Delete record",
+    "한글에 연결할 앱": "App for Hangul",
+    "수학에 연결할 앱": "App for Math",
+    "언어에 연결할 앱": "App for Words",
+    "도서관에 연결할 앱": "App for Library",
+    "유튜브 키즈 (보상)에 연결할 앱": "App for YouTube Kids (reward)",
+    "엄마 / 아빠": "Mom / Dad",
+    "앱 이름이나 패키지 이름": "App name or package name",
+    "개인정보 처리방침": "Privacy Policy",
+    "이용약관": "Terms of Service",
+    "오픈소스 고지": "Open Source Notices",
+    "방금": "just now",
+    "기록 없음": "no record",
+    "하루 넘게 전": "over a day ago",
+    "온라인": "Online",
+    "오프라인": "Offline",
+    "14일": "14 days",
+    "30일": "30 days",
+    "기준 안": "within range",
+    "목표 달성": "Goal met",
+    "기록 전": "No record",
+    "기록": "Records",
+    "앱별 기록 없음": "No per-app records",
+    "이번 주 기록이 아직 없어요. 태블릿을 켜 두면 채워져요.": "No records this week yet. Keep the tablet on and it will fill in.",
+    "월별 기록이 아직 없어요.": "No monthly records yet.",
+    "이번 주에는 30cm 안쪽으로 가까워진 알림이 없었어요.": "No too-close alerts (under 30 cm) this week.",
+    "태블릿에서 눈 보호를 켜면 알림 횟수가 여기에 쌓여요.": "When eye protection is on, alerts are counted here.",
+    "태블릿이 새 버전으로 기록을 보내면 여기에 쌓여요.": "When the tablet sends records with the new version, they will appear here.",
+    "20초 넘게 쓴 앱만 세요. 태블릿이 10분마다 새로 보내요.": "Only apps used over 20 seconds are counted. The tablet sends fresh data every 10 minutes.",
+    "최근 30일 · 어떤 앱을 몇 분 썼는지": "Last 30 days · minutes per app",
+    "최근 14일 · 어떤 앱을 몇 분 썼는지": "Last 14 days · minutes per app",
+    "태블릿이 꺼져 있거나 사용량을 보내지 못했어요. 위 숫자는 마지막으로 받은 표본이에요.": "The tablet is off or couldn’t send usage. The numbers above are the last sample received.",
+    "오래된 기록 · 마지막 표본": "Old record · last sample",
+    "태블릿이 꺼져 있거나 인터넷이 없어요. 마지막으로 본 상태를 보여 드려요.": "The tablet is off or has no internet. Showing the last status seen.",
+    "하트비트가 끊겨 지금 상태는 알 수 없어요. 위에는 마지막으로 받은 상태를 적었어요.": "The heartbeat stopped, so the current status is unknown. Above is the last status received.",
+    "지금은 소리 크기를 제한하지 않아요.": "Volume is not limited right now.",
+    "오늘은 연장하지 않았어요.": "No extra time added today.",
+    "아직 태블릿에서 확인한 기록이 없어요. 태블릿을 켜 두면 곧 나타나요.": "No record from the tablet yet. Keep it on and it will appear soon.",
+    "지금 태블릿이 오프라인이라, 바꾼 값은 바로 받아 가지 못하고 태블릿이 다시 연결될 때 적용돼요.": "The tablet is offline now, so the change will apply when it reconnects.",
+    "태블릿이 오프라인이에요. 지금 누른 제어는 바로 닿지 않고, 태블릿이 다시 연결될 때 전달돼요.": "The tablet is offline. Controls pressed now won’t arrive immediately and will be delivered when it reconnects.",
+    "아직 고른 후보가 없어요. 소원 후보를 2개 골라 주세요. 지금 고르지 않아도 괜찮아요 — 태블릿에는 언제나 ‘소원 쿠폰 1장 받기’ 카드가 함께 나와요.": "No options picked yet. Pick 2 wish options — it’s okay not to pick now. The tablet always shows a ‘Get 1 wish coupon’ card too.",
+    "아직 정한 약속이 없어요. 아래 새 약속 만들기에서 첫 약속을 만들어 주세요.": "No promises set yet. Create your first promise below in Create a new promise.",
+    "아이가 아직 소원을 선택하지 않았어요.": "Your child hasn’t picked a wish yet.",
+    "아직 저장하지 않았어요. 아래 저장 버튼을 누르면 이번 주 후보 2개 + 소원 쿠폰 카드 1장이 태블릿에 전달돼요.": "Not saved yet. Press Save below and this week’s 2 options + 1 wish coupon card will be sent to the tablet.",
+    "태블릿 보호자 잠금": "Tablet parent lock",
+    "태블릿 PIN 초기화": "Reset tablet PIN",
+    "초기화를 보냈어요 · 태블릿이 동기화되면 산수 문제(기본)로 열려요.": "Reset sent · it will open with a math quiz (default) once the tablet syncs.",
+    "초기화를 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.": "Couldn’t send the reset. Please try again in a moment.",
+    "태블릿 PIN 초기화를 보냈어요": "Tablet PIN reset sent",
+    "이 브라우저에서는 생체인증을 쓸 수 없어 4자리 PIN으로 잠가요.": "This browser can’t use biometrics, so it locks with a 4-digit PIN.",
+    "이 기기는 Face ID / 지문을 쓸 수 있어요. 먼저 백업용 4자리 PIN을 정해 주세요.": "This device can use Face ID / fingerprint. First set a backup 4-digit PIN.",
+    "4자리 PIN으로 잠겨 있어요": "Locked with a 4-digit PIN",
+    "Face ID / 지문 + 4자리 PIN으로 잠겨 있어요": "Locked with Face ID / fingerprint + 4-digit PIN",
+    "Face ID / 지문 + 4자리 PIN으로 잠갔어요. [지금 잠그기]를 누르면 바로 잠겨요.": "Locked with Face ID / fingerprint + 4-digit PIN. Press [Lock now] to lock right away.",
+    "4자리 PIN으로 잠갔어요. [지금 잠그기]를 누르면 바로 잠겨요.": "Locked with a 4-digit PIN. Press [Lock now] to lock right away.",
+    "꺼져 있어요 · 켜면 이 기기에서만 잠겨요": "Off · when on, it locks on this device only",
+    "잠그는 중…": "Locking…",
+    "잠금을 켜지 못했어요. 다시 시도해 주세요.": "Couldn’t turn on the lock. Please try again.",
+    "화면 잠금을 껐어요.": "Screen lock turned off.",
+    "잠금 끄기": "Turn lock off",
+    "지금 잠그기": "Lock now",
+    "PIN은 숫자 4자리로 정해 주세요.": "Please set a 4-digit number PIN.",
+    "PIN이 서로 달라요. 다시 입력해 주세요.": "PINs don’t match. Please enter again.",
+    "PIN이 맞지 않아요. 다시 입력해 주세요.": "Wrong PIN. Please try again.",
+    "PIN을 확인하지 못했어요. 다시 시도해 주세요.": "Couldn’t verify the PIN. Please try again.",
+    "4자리 PIN을 입력해 주세요.": "Please enter the 4-digit PIN.",
+    "4자리 PIN으로 열어 주세요.": "Please open with the 4-digit PIN.",
+    "Face ID 또는 지문으로 열어 주세요. 안 되면 4자리 PIN으로 열 수 있어요.": "Open with Face ID or fingerprint. If that fails, you can use the 4-digit PIN.",
+    "이 브라우저에서는 생체인증을 쓸 수 없어요. [PIN만으로 켜기]를 눌러 주세요.": "This browser can’t use biometrics. Press [Turn on with PIN only].",
+    "생체인증을 마치지 못했어요. 다시 시도하거나 [PIN만으로 켜기]를 눌러 주세요.": "Biometric check didn’t finish. Try again or press [Turn on with PIN only].",
+    "생체인증을 시작하지 못했어요. [PIN만으로 켜기]를 눌러 주세요.": "Couldn’t start biometrics. Press [Turn on with PIN only].",
+    "Face ID / 지문을 등록하는 중…": "Registering Face ID / fingerprint…",
+    "Face ID / 지문을 확인하는 중…": "Checking Face ID / fingerprint…",
+    "사용 정보 접근 꺼짐": "Usage access off",
+    "기기 소유자 — 설치 차단·앱 숨김이 실제로 적용돼요.": "Device owner — install blocking and app hiding are actually applied.",
+    "이 태블릿은 기기 소유자로 설정되어 있지 않아 설치 차단·앱 숨김이 실제로는 적용되지 않아요(런처 목록에서만 감춰요).": "This tablet is not set as device owner, so install blocking and app hiding don’t actually apply (it only hides in the launcher list).",
+    "사용 정보 접근 허용됨 — 사용 시간이 쌓여요.": "Usage access allowed — usage time is tracked.",
+    "사용 정보 접근이 꺼져 있어 사용 시간이 비어 있을 수 있어요.": "Usage access is off, so usage time may be empty.",
+    "화면 끄기를 취소했어요": "Screen off cancelled",
+    "지금 바로 제어": "Quick controls",
+    "아이 부르기": "Call your child",
+    "화면 끄기": "Screen off",
+    "부모님 앱": "Parent app",
+    "칭찬 도장": "Praise stamp",
+    "호출·칭찬": "Calls · praise",
+    "시간·취침": "Time · bedtime",
+    "쿠폰·목소리": "Coupons · voice",
+    "앱·계정": "Apps · account",
+    "리포트": "Report",
+    "생활 미션": "Daily mission",
+    "앱": "app",
+    "모은 별 초기화": "Reset collected stars",
+    "모은 별을 초기화했어요": "Reset collected stars",
+    "한 번 더 누르면 별이 0이 돼요": "Tap again to set stars to 0",
+    "확인": "OK",
+    "취소": "Cancel",
+    "닫기": "Close",
+    "저장하고 닫기": "Save and close",
+    "세부 설정": "Detailed settings",
+    "아이 이름": "Child’s name",
+    "생년월일": "Birthday",
+    "태어난 연도": "Birth year",
+    "태어난 월": "Birth month",
+    "태어난 일": "Birth day",
+    "년": "Year",
+    "월": "Month",
+    "일": "Day",
+    "호출을 보냈어요. 태블릿이 온라인이면 10초 안에 울려요.": "Call sent. If the tablet is online, it rings within 10 seconds.",
+    "호출을 저장했어요. 태블릿이 다시 연결되면 전달돼요.": "Call saved. It will be delivered when the tablet reconnects.",
+    "음성 메시지를 보냈어요. 태블릿이 10초 안에 들려줘요.": "Voice message sent. The tablet plays it within 10 seconds.",
+    "음성 메시지를 저장했어요. 태블릿이 다시 연결되면 들려줘요.": "Voice message saved. The tablet plays it when it reconnects.",
+    "칭찬 도장을 보냈어요": "Praise stamp sent",
+    "칭찬 도장을 저장했어요. 태블릿이 다시 연결되면 전달돼요.": "Praise stamp saved. It will be delivered when the tablet reconnects.",
+    "약속 쿠폰을 만들었어요": "Promise coupon created",
+    "약속을 사용 완료로 정리했어요": "Marked the promise as used",
+    "약속을 지웠어요": "Deleted the promise",
+    "이번 주 소원을 사용 완료로 정리했어요": "Marked this week’s wish as used",
+    "소원 쿠폰을 사용 완료로 정리했어요": "Marked the wish coupon as used",
+    "이번 주 소원 후보를 저장했어요. 태블릿에 전달됩니다.": "Saved this week’s wish options. They will be sent to the tablet.",
+    "저장하지 못했던 변경을 다시 저장했어요": "Saved the pending changes again",
+    "저장하지 않은 변경을 버렸어요": "Discarded unsaved changes",
+    "생활 미션을 확인했어요": "Checked the daily mission",
+    "생활 미션을 반려했어요 · 별 없이 다시 도전": "Sent the daily mission back · try again without a star",
+    "새 앱 설치 막기를 풀었어요": "New app install blocking is off",
+    "이제 태블릿에 새 앱이 설치되지 않아요": "New apps can no longer be installed on the tablet",
+    "새 버전으로 업데이트할 수 있어요. 태블릿 앱을 다시 열어 주세요.": "You can update to the new version. Please reopen the tablet app."
+  };
+  for (var _pt in PARENT_TEXT_EN) TEXT_EN[_pt] = PARENT_TEXT_EN[_pt];
+
+  var PARENT_PATTERNS = [
+    [/^(\d+) \/ (\d+)개 선택$/, function (m) { return m[1] + ' / ' + m[2] + ' selected'; }],
+    [/^(\d+)개 \+ 쿠폰 1장$/, function (m) { return m[1] + ' + 1 coupon'; }],
+    [/^(\d+)분 · 무제한$/, function (m) { return m[1] + ' min · unlimited'; }],
+    [/^(\d+)분 · 하루 (\d+)회$/, function (m) { return m[1] + ' min · ' + m[2] + '× a day'; }],
+    [/^별 (\d+)\/(\d+) · 하루 (\d+)개$/, function (m) { return 'Stars ' + m[1] + '/' + m[2] + ' · ' + m[3] + ' a day'; }],
+    [/^별 (\d+)\/(\d+)$/, function (m) { return 'Stars ' + m[1] + '/' + m[2]; }],
+    [/^(.+) \/ (\d+)개$/, function (m) { return m[1] + ' / ' + m[2]; }],
+    [/^부모앱 새로고침 (\d{1,2}:\d{2}) · 태블릿과 같은 계정으로 보고 있어요$/, function (m) { return 'Parent app refreshed ' + m[1] + ' · viewing with the same account as the tablet'; }],
+    [/^(.+) · (.+) 연결됨 · 가족 기록을 함께 써요$/, function (m) { return (TEXT_EN[m[1]] || m[1]) + ' · ' + (TEXT_EN[m[2]] || m[2]) + ' connected · sharing family records'; }],
+    [/^(.+) 연결됨 · 가족 기록을 함께 써요$/, function (m) { return (TEXT_EN[m[1]] || m[1]) + ' connected · sharing family records'; }],
+    [/^(.+) · 숨김$/, function (m) { return m[1] + ' · hidden'; }],
+    [/^(.+) · 지금은 설치되어 있지 않음$/, function (m) { return m[1] + ' · not installed now'; }],
+    [/^배터리 (\d+)%( · 충전 중| · 충전 필요)?$/, function (m) {
+      return 'Battery ' + m[1] + '%' + (m[2] === ' · 충전 중' ? ' · charging' : (m[2] ? ' · needs charging' : ''));
+    }],
+    [/^태블릿 배터리 (\d+)% · 충전 중 아님 · 마지막 보고 (\d{1,2}:\d{2}) · 알림 기준 (\d+)% 이하예요\. 충전해 주세요\.$/, function (m) {
+      return 'Tablet battery ' + m[1] + '% · not charging · last report ' + m[2] + ' · at or below the ' + m[3] + '% alert level. Please charge.';
+    }],
+    [/^오프라인이거나 오래된 값이라 지금 잔량과 충전 중 여부는 알 수 없어요\.(?: 마지막 보고 (\d{1,2}:\d{2})(?: · 그때 (\d+)%)?\.)?$/, function (m) {
+      return 'Offline or outdated, so the current battery level and charging state are unknown.' + (m[1] ? ' Last report ' + m[1] + (m[2] ? ' · ' + m[2] + '% then' : '') + '.' : '');
+    }],
+    [/^태블릿 앱 v(.+)$/, function (m) { return 'Tablet app v' + m[1]; }],
+    [/^새 버전이 있어요: v(.+)$/, function (m) { return 'New version available: v' + m[1]; }],
+    [/^화면 끄기까지 (\d+)초$/, function (m) { return 'Screen off in ' + m[1] + ' s'; }],
+    [/^(\d+)초 뒤 꺼져요…$/, function (m) { return 'Off in ' + m[1] + ' s…'; }],
+    [/^처리 대기 (\d+)건( · 완료 (\d+)건)?$/, function (m) { return m[1] + ' waiting' + (m[2] ? ' · ' + m[2] + ' done' : ''); }],
+    [/^완료 (\d+)건$/, function (m) { return m[1] + ' done'; }],
+    [/^완료된 약속·쿠폰 (\d+)건$/, function (m) { return 'Completed promises · coupons ' + m[1]; }],
+    [/^· 쿠폰 (\d+)장$/, function (m) { return ' · ' + m[1] + ' coupon' + (m[1] === '1' ? '' : 's'); }],
+    [/^쿠폰 (\d+)장$/, function (m) { return m[1] + ' coupon' + (m[1] === '1' ? '' : 's'); }],
+    [/^소원 쿠폰 (\d+)장$/, function (m) { return 'Wish coupons ' + m[1]; }],
+    [/^(\d+)장$/, function (m) { return m[1]; }],
+    [/^(\d+)개$/, function (m) { return m[1]; }],
+    [/^(\d+)개월$/, function (m) { return m[1] + ' mo'; }],
+    [/^(\d+)시간 전$/, function (m) { return m[1] + ' h ago'; }],
+    [/^(\d+)분 전$/, function (m) { return m[1] + ' min ago'; }],
+    [/^지금 방식: (.+) · 지문으로 열기 (.+?)( — .+)?$/, function (m) {
+      var meth = (m[1] === '앱 자체 4자리 PIN' ? 'app’s own 4-digit PIN' : (m[1] === '산수 문제(기본)' ? 'Math quiz (default)' : (TEXT_EN[m[1]] || m[1])));
+      var bio = (m[2] === '켜짐' ? 'on' : 'off');
+      return 'Current method: ' + meth + ' · fingerprint unlock ' + bio + (m[3] ? ' — if you forgot or want to change the PIN, press Reset below.' : '');
+    }],
+    [/^(.+?) 목소리를 저장했어요$/, function (m) { return 'Saved ' + (m[1] === '엄마' ? 'Mom’s' : (m[1] === '아빠' ? 'Dad’s' : m[1] + '’s')) + ' voice'; }],
+    [/^(.+?) 목소리를 지웠어요$/, function (m) { return 'Deleted ' + (m[1] === '엄마' ? 'Mom’s' : (m[1] === '아빠' ? 'Dad’s' : m[1] + '’s')) + ' voice'; }],
+    [/^오늘 (.+)분 더 연장했어요\.$/, function (m) { return 'Added ' + m[1] + ' more minutes today.'; }],
+    [/^오늘 화면 사용 (.+)$/, function (m) { return 'Screen time today ' + m[1]; }],
+    [/^태블릿 마지막 확인 (\d{1,2}:\d{2}) · (.+)$/, function (m) { return 'Tablet last seen ' + m[1] + ' · ' + m[2]; }],
+    [/^태블릿 마지막 확인 (.+)$/, function (m) { return 'Tablet last seen ' + m[1]; }],
+    [/^(.+) 시청 중 · (.+) \((\d+)분 남음\)$/, function (m) { return (TEXT_EN[m[1]] || m[1]) + ' watching · ' + m[2] + ' (' + m[3] + ' min left)'; }],
+    [/^(.+) 시청 중$/, function (m) { return (TEXT_EN[m[1]] || m[1]) + ' watching'; }],
+    [/^(.+)분째$/, function (m) { return m[1] + ' min in'; }],
+    [/^방금 시작$/, function () { return 'just started'; }],
+    [/^앱 이용 중 · (.+)$/, function (m) { return 'Using app · ' + m[1]; }],
+    [/^마지막 확인: 앱 이용 중 · (.+)$/, function (m) { return 'Last seen: using app · ' + m[1]; }],
+    [/^온라인 · (.+)$/, function (m) { return 'Online · ' + (TEXT_EN[m[1]] || m[1]); }],
+    [/^오프라인 \((.+)\)$/, function (m) { return 'Offline (' + (englishText(m[1]) || m[1]) + ')'; }],
+    [/^태블릿에서 (.+) 화면을 보고 있어요$/, function (m) { return 'Tablet is on the ' + (TEXT_EN[m[1]] || m[1]) + ' screen'; }],
+    [/^현재 상태 확인 불가 · 마지막으로 (.+) 시청 중$/, function (m) { return 'Current status unknown · last seen watching ' + (TEXT_EN[m[1]] || m[1]); }],
+    [/^현재 상태 확인 불가 · 마지막으로 (.+) 앱 이용 중$/, function (m) { return 'Current status unknown · last seen using ' + (TEXT_EN[m[1]] || m[1]) + ' app'; }],
+    [/^지금 (.+) 앱을 쓰고 있어요$/, function (m) { return 'Using the ' + (TEXT_EN[m[1]] || m[1]) + ' app now'; }],
+    [/^앱 v(.+)$/, function (m) { return 'App v' + m[1]; }],
+    [/^적용 대기 중 · 태블릿 마지막 접속 (.+)$/, function (m) { return 'Waiting to apply · tablet last connected ' + m[1]; }],
+    [/^태블릿 적용됨 · (\d{1,2}:\d{2})$/, function (m) { return 'Applied on tablet · ' + m[1]; }],
+    [/^태블릿이 오프라인이에요( \(태블릿 마지막 확인 (.+)\))?\. 지금 누른 제어는 바로 닿지 않고, 태블릿이 다시 연결될 때 전달돼요\.$/, function (m) {
+      return 'The tablet is offline' + (m[2] ? ' (tablet last seen ' + m[2] + ')' : '') + '. Controls pressed now won’t arrive immediately and will be delivered when it reconnects.';
+    }],
+    [/^다른 보호자가 먼저 바꾼 항목은 덮어쓰지 않았어요: (.+)$/, function (m) { return 'Didn’t overwrite items another guardian changed first: ' + m[1]; }],
+    [/^저장하지 못한 변경: (.+)$/, function (m) { return 'Unsaved changes: ' + m[1]; }],
+    [/^후보를 모두 해제했어요\. 아직 저장하지 않아서 이전에 저장한 (\d+)개 후보가 그대로 태블릿에 전달돼요\. 새 후보를 골라 저장해 주세요\.$/, function (m) {
+      return 'All options removed. Since it isn’t saved, the previous ' + m[1] + ' options stay on the tablet. Pick new options and save.';
+    }],
+    [/^소원 후보를 2개 골라 주세요\. \(지금 (\d+)개\)$/, function (m) { return 'Please pick 2 wish options. (' + m[1] + ' now)'; }],
+    [/^이번 주 후보 (\d+)개 \+ 소원 쿠폰 카드 1장이 태블릿에 전달돼요\.$/, function (m) { return 'This week’s ' + m[1] + ' options + 1 wish coupon card are sent to the tablet.'; }],
+    [/^아직 저장하지 않았어요\. 아래 저장 버튼을 누르면 이번 주 후보 (\d+)개 \+ 소원 쿠폰 카드 1장이 태블릿에 전달돼요\.$/, function (m) { return 'Not saved yet. Press Save below and this week’s ' + m[1] + ' options + 1 wish coupon card will be sent to the tablet.'; }],
+    [/^(.+?) 아직 소원을 선택하지 않았어요\.$/, function (m) { return childEnName(m[1]) + ' hasn’t picked a wish yet.'; }],
+    [/^(.+?) 소원 쿠폰 1장을 받았어요\. 소원 쿠폰함에서 원하는 소원을 고르면 아래 ‘아이가 연 약속’에 떠요\.$/, function (m) { return childEnName(m[1]) + ' got 1 wish coupon. When they pick a wish in the Wish coupons tab, it appears under “Promises opened by your child” below.'; }],
+    [/^(.+?) "소원 쿠폰 1장 받기" 카드를 골랐어요\. 별 지도를 완주하면 소원 쿠폰 1장이 생겨요\.$/, function (m) { return childEnName(m[1]) + ' picked the “Get 1 wish coupon” card. Completing the star map earns 1 wish coupon.'; }],
+    [/^(.+?) "(.+)" 소원을 이뤘어요\. 아래 ‘아이가 연 약속’에서 확인하고 약속을 이뤄 주세요\.$/, function (m) { return childEnName(m[1]) + ' achieved the wish “' + m[2] + '”. Check it under “Promises opened by your child” below and make it happen.'; }],
+    [/^(.+?) "(.+)" 소원을 골랐어요\. 별 지도를 완주하면 이 소원이 바로 이뤄져요\.$/, function (m) { return childEnName(m[1]) + ' picked the wish “' + m[2] + '”. Complete the star map and it comes true right away.'; }],
+    [/^약속을 만들었어요\. (.+) 소원 쿠폰 탭에 보여요\.$/, function (m) { return 'Promise created. It shows in ' + childEnName(m[1]) + '’s Wish coupons tab.'; }],
+    [/^설치된 앱 관리 · (\d+)개( · 숨김 (\d+)개)?$/, function (m) { return 'Installed apps · ' + m[1] + (m[2] ? ' · hidden ' + m[2] : ''); }],
+    [/^앱 (\d+)개 중 (\d+)개만 보여요\. 위에서 이름으로 찾아 주세요\.$/, function (m) { return 'Showing only ' + m[2] + ' of ' + m[1] + ' apps. Search by name above.'; }],
+    [/^앱 (\d+)개$/, function (m) { return m[1] + ' app' + (m[1] === '1' ? '' : 's'); }],
+    [/^(\d+)일 전$/, function (m) { return m[1] + ' days ago'; }],
+    [/^최근 (\d+)일 · 어떤 앱을 몇 분 썼는지$/, function (m) { return 'Last ' + m[1] + ' days · minutes per app'; }],
+    [/^기준보다 (\d+) 많아요$/, function (m) { return m[1] + ' more than the guide'; }],
+    [/^기준보다 (\d+)%p 낮아요$/, function (m) { return m[1] + '%p lower than the guide'; }],
+    [/^지난주보다 (\d+) 많아요$/, function (m) { return m[1] + ' more than last week'; }],
+    [/^지난주보다 (\d+) 적어요$/, function (m) { return m[1] + ' less than last week'; }],
+    [/^지난주와 비슷해요$/, function () { return 'Similar to last week'; }],
+    [/^가장 많이 쓴 날 · (.+) (.+)$/, function (m) { return 'Most used day · ' + m[1] + ' ' + m[2]; }],
+    [/^가장 많았던 날 · (.+) \((\d+)회\)$/, function (m) { return 'Busiest day · ' + m[1] + ' (' + m[2] + '×)'; }],
+    [/^1위 (.+?) (.+)$/, function (m) { return '1st ' + m[1] + ' ' + m[2]; }],
+    [/^이번 주 (\d+)회$/, function (m) { return m[1] + '× this week'; }],
+    [/^\+(\d+)개 더 · 합계 (.+)$/, function (m) { return '+' + m[1] + ' more · total ' + m[2]; }],
+    [/^(\d+)\/(\d+)$/, function (m) { return m[1] + '/' + m[2]; }],
+    [/^(.+) 이미 새로고침하고 있어요$/, function (m) { return m[1] + ' already refreshing'; }],
+    [/^(.+) 로그인되지 않았어요$/, function (m) { return 'Not signed in with ' + m[1]; }]
+  ];
+
+  /* 리드 이름(‘아이가’·‘유민이가’)에서 이름만 떼어 영어 이름으로 */
+  function childEnChild(nameWithParticle) {
+    var n = String(nameWithParticle || '').trim();
+    n = n.replace(/(?:이가|이|가)$/, '');
+    return n === '아이' ? 'Your child' : (TEXT_EN[n] || n);
+  }
+  function childEnName(s) { return childEnChild(s); }
+
+  PATTERNS_EN = PARENT_PATTERNS.concat(PATTERNS_EN);
+
+  /* ══ 2026-12-21 · 추가 상태(차고·보상·유튜브 카운트다운 등) 보완 ══════ */
+  var TEXT_EN_EXTRA3 = {
+    "부모님 폰에서 잠금을 풀면 바로 열려요.": "Unlock it on the parent phone and it opens right away.",
+    "게임 차고지": "Game garage",
+    "차고 닫기": "Close garage",
+    "차고 단계": "Garage steps",
+    "차고": "Garage",
+    "부품 보관함": "Parts storage",
+    "부품 종류": "Part types",
+    "바퀴 떼기": "Remove wheels",
+    "지붕 장비 떼기": "Remove roof gear",
+    "경광등 떼기": "Remove siren light",
+    "캡슐 뽑기": "Capsule draw",
+    "소리 켜기/끄기": "Sound on/off",
+    "내가 만든 출동 차량": "My patrol car",
+    "이전 단계": "Previous step",
+    "쉬는 시간": "Break time",
+    "오늘 유튜브 키즈 시청을 모두 마쳤어요. 내일 다시 만나요!": "You finished today’s YouTube Kids time. See you tomorrow!",
+    /* 보상 채널 이름·설명 */
+    "뽀로로": "Pororo",
+    "생활 습관·감정 배우기": "Habits · emotions",
+    "타요": "Tayo",
+    "탈것·친구와 지내기": "Vehicles · getting along",
+    "로보카폴리": "Robocar Poli",
+    "안전하게 노는 법": "Playing safely",
+    "두다다쿵": "Dudada Kong",
+    "호기심 자극 그림": "Curious pictures",
+    "넘버블럭스": "Numberblocks",
+    "수 세기 첫걸음": "First steps in counting",
+    "핑크퐁": "Pinkfong",
+    "동요로 배우는 말": "Words through songs",
+    "페퍼 피그": "Peppa Pig",
+    "가족·생활 이야기": "Family · daily life stories",
+    "슈퍼 심플 송": "Super Simple Songs",
+    "쉬운 영어 동요": "Easy English songs",
+    "블루래빗 TV": "Blue Rabbit TV",
+    "그림책 읽어 주기": "Picture book read-alouds",
+    "수 세기·더하기": "Counting · adding",
+    "알파블록스": "Alphablocks",
+    "영어 글자·파닉스": "English letters · phonics",
+    "옥토넛": "Octonauts",
+    "바다 동물·과학": "Sea animals · science",
+    "슈퍼윙스": "Super Wings",
+    "세계·탈것 이야기": "World · vehicles",
+    "코코멜론": "CoComelon",
+    "생활 습관·동요": "Habits · songs",
+    "EBS 키즈": "EBS Kids",
+    "한글·수학 놀이": "Hangul · math play",
+    "큰 수·연산 감각": "Big numbers · arithmetic sense",
+    "파닉스·읽기": "Phonics · reading",
+    "과학 탐구": "Science exploration",
+    "사이언스 키즈": "Science Kids",
+    "쉬운 실험·원리": "Simple experiments · principles",
+    "교과 놀이·탐구": "School play · exploration",
+    "브레인 팝": "Brain Pop",
+    "규칙 찾기·퀴즈": "Patterns · quizzes"
+  };
+  for (var _t3 in TEXT_EN_EXTRA3) TEXT_EN[_t3] = TEXT_EN_EXTRA3[_t3];
+
+  var PATTERNS_EXTRA3 = [
+    [/^지금 (.+) 보는 중이에요\.$/, function (m) { return 'Watching ' + (TEXT_EN[m[1]] || m[1]) + ' now.'; }],
+    [/^학습 (\d+)회를 마쳤어요! (\d+)분 동안 볼 수 있어요\.?$/, function (m) { return 'You finished ' + m[1] + ' learning sessions! You can watch for ' + m[2] + ' minutes.'; }],
+    [/^(\d+)살에게 좋은 채널$/, function (m) { return 'Good channels for a ' + m[1] + '-year-old'; }],
+    [/^유튜브 키즈가 열렸어요! (\d+)분 동안 볼 수 있어요$/, function (m) { return 'YouTube Kids is open! You can watch for ' + m[1] + ' minutes'; }],
+    [/^🎬 유튜브 키즈가 열렸어요! (\d+)분 동안 볼 수 있어요$/, function (m) { return '🎬 YouTube Kids is open! You can watch for ' + m[1] + ' minutes'; }],
+    [/^유튜브 키즈 열기 \((\d+)분\)$/, function (m) { return 'Open YouTube Kids (' + m[1] + ' min)'; }],
+    [/^(.+) 목소리$/, function (m) { return (m[1] === '엄마' ? 'Mom’s' : (m[1] === '아빠' ? 'Dad’s' : (TEXT_EN[m[1]] || m[1]) + '’s')) + ' voice'; }],
+    [/^(.+)로 보냄$/, function (m) { return 'Sent as ' + (m[1] === '엄마' ? 'Mom' : (m[1] === '아빠' ? 'Dad' : (TEXT_EN[m[1]] || m[1]))); }],
+    [/^(.+)에게 좋은 채널$/, function (m) { return 'Good channels for ' + (TEXT_EN[m[1]] || m[1]); }]
+  ];
+  PATTERNS_EN = PATTERNS_EXTRA3.concat(PATTERNS_EN);
+
+  /* ══ 2026-12-21 · 부모앱 온라인 상태·메타 줄·볼륨·슬롯 등 보완 ══ */
+  var TEXT_EN_EXTRA4 = {
+    "멍! 같이 출동하자!": "Woof! Let’s roll out together!",
+    "오늘도 별 모으러 가자!": "Let’s go collect stars again today!",
+    "최고야!": "You’re the best!",
+    "도래가 부르고 있어!": "Dorae is calling!",
+    "음성 메시지가 도착했어!": "A voice message arrived!",
+    "도래가 같이 축하해요": "Dorae is celebrating with you",
+    "도래가 부모님 목소리를 가져왔어요": "Dorae brought a parent’s voice",
+    "가 보냈어요 · 도래가 같이 축하해요": " sent it · Dorae is celebrating with you",
+    "가 불렀어요 · 도래가 먼저 달려왔어요": " called · Dorae ran here first",
+    "홈": "Home",
+    "설정 필요": "Setup needed",
+    "작동 확인됨": "Working",
+    "카메라": "Camera",
+    "다른 앱 위에 표시": "Display over other apps",
+    "로그인 계정": "signed-in account",
+    "아이가 알렸어요 · 아래 ‘아이가 연 약속’에서 확인해 주세요": "Your child reported it · Check under “Promises opened by your child” below",
+    "소리 크기 제한을 풀었어요": "Volume limit removed",
+    "제한 없음": "No limit",
+    "설치된 앱 관리": "Installed apps",
+    "태블릿 소리는": "Tablet volume",
+    "앱별 시간": "Time by app",
+    "기준": "Guide",
+    "눈 보호 기록": "Eye-care record",
+    "이번 주": "This week",
+    "지난주": "Last week",
+    "오늘": "Today",
+    "어제": "Yesterday",
+    "주말": "Weekend"
+  };
+  for (var _t4 in TEXT_EN_EXTRA4) TEXT_EN[_t4] = TEXT_EN_EXTRA4[_t4];
+
+  function durEn(seg) {
+    return String(seg == null ? '' : seg)
+      .replace(/(\d+)\s*시간/g, '$1 h')
+      .replace(/(\d+)\s*분/g, '$1 min')
+      .replace(/(\d+)\s*초/g, '$1 s');
+  }
+  function parentSegEn(seg) {
+    var s = String(seg || '').trim();
+    if (!s) return s;
+    if (s.indexOf('오늘 화면 사용 ') === 0) return 'Screen time today ' + durEn(s.slice('오늘 화면 사용 '.length).trim());
+    if (s === '오늘 사용 기록 없음') return 'No usage record today';
+    if (s === '사용 정보 접근 꺼짐') return 'Usage access off';
+    var mm = /^태블릿 마지막 확인 (\d{1,2}:\d{2}) · (.+)$/.exec(s);
+    if (mm) return 'Tablet last seen ' + mm[1] + ' · ' + (englishText(mm[2]) || durEn(mm[2]));
+    mm = /^태블릿 마지막 확인 (.+)$/.exec(s);
+    if (mm) return 'Tablet last seen ' + (englishText(mm[1]) || durEn(mm[1]));
+    mm = /^앱 v(.+)$/.exec(s);
+    if (mm) return 'App v' + mm[1];
+    return englishText(s) || s;
+  }
+
+  var PATTERNS_EXTRA4 = [
+    [/^(오늘 화면 사용 .+|오늘 사용 기록 없음|태블릿 마지막 확인 .+|사용 정보 접근 꺼짐|앱 v.+)( · (?:오늘 화면 사용 .+|오늘 사용 기록 없음|태블릿 마지막 확인 .+|사용 정보 접근 꺼짐|앱 v.+))+$/, function (m) {
+      return m[0].split(' · ').map(parentSegEn).join(' · ');
+    }],
+    [/^오늘 화면 사용 (.+)$/, function (m) { return 'Screen time today ' + durEn(m[1]); }],
+    [/^(기기 소유자 — .+|이 태블릿은 기기 소유자로 .+)\. (.+)$/, function (m) {
+      var a = englishText(m[1] + '.'), b = englishText(m[2]);
+      return (a || m[1]) + ' ' + (b || m[2]);
+    }],
+    [/^필요한 권한: (.+) · 태블릿 > 보호자 > 기기 설정 > 눈 보호에서 허용해 주세요\.$/, function (m) {
+      var list = m[1].split(',').map(function (x) { x = x.trim(); return TEXT_EN[x] || x; }).join(', ');
+      return 'Needed permissions: ' + list + ' · Allow them on the tablet under Parents > Device settings > Eye protection.';
+    }],
+    [/^마지막 확인 (\d{1,2}:\d{2}) · (.+)$/, function (m) { return 'Last seen ' + m[1] + ' · ' + (englishText(m[2]) || m[2]); }],
+    [/^태블릿 소리는 (\d+)% 를 넘지 않아요\.$/, function (m) { return 'Tablet volume won’t go above ' + m[1] + '%.'; }],
+    [/^태블릿 소리를 (\d+)% 로 제한했어요$/, function (m) { return 'Limited tablet volume to ' + m[1] + '%'; }],
+    [/^태블릿이 보낸 앱 (\d+)개에서 고를 수 있어요\.$/, function (m) { return 'You can pick from ' + m[1] + ' apps sent by the tablet.'; }],
+    [/^(\d+)\/(\d+) 연결$/, function (m) { return m[1] + '/' + m[2] + ' linked'; }],
+    [/^진행 (\d+)개$/, function (m) { return m[1] + ' in progress'; }],
+    [/^(.+) · (카카오|구글|이메일) 로그인$/, function (m) {
+      var how = m[2] === '카카오' ? 'Kakao' : (m[2] === '구글' ? 'Google' : 'Email');
+      return m[1] + ' · ' + how + ' sign-in';
+    }],
+    [/^(카카오|구글|이메일) 로그인$/, function (m) {
+      var how = m[1] === '카카오' ? 'Kakao' : (m[1] === '구글' ? 'Google' : 'Email');
+      return how + ' sign-in';
+    }],
+    [/^(.+) · (카카오|구글|이메일)$/, function (m) {
+      var how = m[2] === '카카오' ? 'Kakao' : (m[2] === '구글' ? 'Google' : 'Email');
+      return m[1] + ' · ' + how;
+    }],
+    [/^(.+) 알렸어요 · 아래 ‘아이가 연 약속’에서 확인해 주세요$/, function (m) { return childEnName(m[1]) + ' reported it · Check under “Promises opened by your child” below'; }],
+    [/^(.+?) 아직 소원을 선택하지 않았어요\.$/, function (m) { return childEnName(m[1]) + ' hasn’t picked a wish yet.'; }],
+    [/^설치된 앱 관리 · (\d+)개 · 숨김 (\d+)개$/, function (m) { return 'Installed apps · ' + m[1] + ' · hidden ' + m[2]; }]
+  ];
+  PATTERNS_EN = PATTERNS_EXTRA4.concat(PATTERNS_EN);
+
+  /* ══ 2026-12-21 · 정적 스캔 잔여(죽은 패널·초기 문구·속성) 보완 ══ */
+  var TEXT_EN_EXTRA5 = {
+    "오늘 모은 별: 0 / 2": "Stars today: 0 / 2",
+    "아이가 지금까지 푼 강 기록을 확인할 수 있어요.": "You can check the lessons your child has completed so far.",
+    "자체 학습 기능은 제거됐어요. 아래는 예전에 푼 강 기록만 보여 줘요.": "The built-in lessons were removed. Below are only the records of lessons completed before.",
+    "따라 말하기에서 보낸 녹음이 여기에 최근 30건까지 저장돼요.": "Recordings sent from repeat-after-me are saved here, up to the latest 30.",
+    "아직 저장된 녹음이 없어요. 3단계 강의": "No saved recordings yet. Lesson 3’s",
+    "아침까지": "Until morning",
+    "남았어": "left",
+    "나만의 차량 차고": "My own car garage",
+    "난이도 단계": "Difficulty level",
+    "연령대": "Age group",
+    "이번 주 집중 과목": "This week’s focus",
+    "잠금 끝 시각": "Lock end time",
+    "잠금 시작 시각": "Lock start time",
+    "하루 모으기 상한": "Daily star cap",
+    "학습 관리": "Study management",
+    "아이야 오늘도 최고!": "You’re the best today too!",
+    "예) 아빠랑 목마 타기 2번": "e.g. Piggyback ride with Dad ×2",
+    "한 번 더 입력": "Enter again",
+    "이전 단계": "Previous step",
+    "다음 단계": "Next step",
+    "번호": "Number",
+    "이번 주 소원 선택만 초기화할까요? 별 지도에 모은 별과 부모님이 등록한 후보는 유지됩니다.": "Reset only this week’s wish choice? Stars collected on the star map and parent options stay.",
+    "하던 미션을 이어서 해 볼까요?": "Continue the mission you were doing?",
+    "계속하기 / 처음부터": "Continue / Start over",
+    "차체": "Body",
+    "부품": "Parts",
+    "색칠": "Paint",
+    "완성": "Done",
+    "자기 전 그림책 3권 더": "3 more picture books before bed",
+    "거실 이불 텐트 놀이": "Blanket tent play in the living room",
+    "유튜브 키즈 30분 더": "30 more minutes of YouTube Kids",
+    "편의점 간식 1개 고르기": "Pick one snack at the convenience store",
+    "주말 저녁 메뉴 정하기": "Pick the weekend dinner menu",
+    "경찰차·소방차 구경 가기": "Go see police cars and fire trucks",
+    "놀이터에서 30분 더 놀기": "Play 30 more minutes at the playground",
+    "미니카·스티커 1개 고르기": "Pick one toy car or sticker"
+  };
+  for (var _t5 in TEXT_EN_EXTRA5) TEXT_EN[_t5] = TEXT_EN_EXTRA5[_t5];
+
+  var PATTERNS_EXTRA5 = [
+    [/^오늘 모은 별: (\d+) \/ (\d+)$/, function (m) { return 'Stars today: ' + m[1] + '/' + m[2]; }],
+    [/^(\d+)시간$/, function (m) { return m[1] + ' h'; }],
+    [/^(\d+)분$/, function (m) { return m[1] + ' min'; }],
+    [/^(\d+)초$/, function (m) { return m[1] + ' s'; }]
+  ];
+  PATTERNS_EN = PATTERNS_EXTRA5.concat(PATTERNS_EN);
+
   function englishText(key) {
     if (Object.prototype.hasOwnProperty.call(STATUS_EN, key)) return STATUS_EN[key];
     /* 정확히 같은 문장이 사전에 있으면 숫자 규칙보다 먼저 쓴다(더 구체적인 번역) */
@@ -2002,13 +3126,56 @@
     if (!key) return;
     if (current === 'en') {
       var en = englishText(key);
-      if (en !== null && en !== undefined && node.__koText !== raw) {
-        node.__koText = raw;
-        node.nodeValue = raw.replace(key, en);
+      if (en !== null && en !== undefined) {
+        var out = raw.replace(key, en);
+        /* 2026-12-21: JS 가 같은 노드에 한국어를 다시 써도 매번 바꾸게 한다 */
+        if (node.nodeValue !== out) {
+          node.__koText = raw;
+          node.nodeValue = out;
+        }
       }
     } else if (node.__koText) {
       node.nodeValue = node.__koText;
       node.__koText = null;
+    }
+  }
+
+  /* ── 2026-12-21 · placeholder·aria-label·title·alt 속성도 영어로 ──────
+     HTML 에 data-i18n-* 를 일일이 붙이지 않아도 화면의 한국어 속성값을 사전으로
+     바꿔 준다. 한국어로 되돌리면 처음 값을 그대로 복원한다. */
+  var KO_RE = /[\uac00-\ud7a3]/;
+  var ATTR_NAMES = ['placeholder', 'aria-label', 'title', 'alt', 'data-preset-title'];
+  function trAttrOne(el, attr) {
+    if (!el || el.nodeType !== 1 || !el.getAttribute) return;
+    var raw = el.getAttribute(attr);
+    if (raw == null || raw === '') return;
+    if (current === 'en') {
+      if (!KO_RE.test(raw)) return;
+      var key = raw.trim();
+      if (!key) return;
+      var en = englishText(key);
+      if (en === null || en === undefined || en === '') return;
+      var out = raw.replace(key, en);
+      if (out === raw) return;
+      if (!el.__koAttr) el.__koAttr = {};
+      if (!Object.prototype.hasOwnProperty.call(el.__koAttr, attr)) el.__koAttr[attr] = raw;
+      el.setAttribute(attr, out);
+    } else if (el.__koAttr && Object.prototype.hasOwnProperty.call(el.__koAttr, attr)) {
+      var orig = el.__koAttr[attr];
+      delete el.__koAttr[attr];
+      if (el.getAttribute(attr) !== orig) el.setAttribute(attr, orig);
+    }
+  }
+  function trAttrs(root) {
+    if (!root) return;
+    if (root.nodeType === 1) {
+      for (var a0 = 0; a0 < ATTR_NAMES.length; a0++) trAttrOne(root, ATTR_NAMES[a0]);
+    }
+    if (!root.querySelectorAll) return;
+    var list = root.querySelectorAll('[placeholder],[aria-label],[title],[alt]');
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      for (var j = 0; j < ATTR_NAMES.length; j++) trAttrOne(el, ATTR_NAMES[j]);
     }
   }
 
@@ -2021,6 +3188,7 @@
     var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
     var n;
     while ((n = walker.nextNode())) trNode(n);
+    try { trAttrs(el); } catch (e) {}
   }
 
   /* JS 가 새로 그리는 글자를 지켜본다 */
@@ -2038,14 +3206,33 @@
       for (var i = 0; i < muts.length; i++) {
         var m = muts[i];
         if (m.type === 'characterData') { pendingNodes.push(m.target); continue; }
+        if (m.type === 'attributes') { pendingNodes.push(m.target); continue; }
         if (m.addedNodes) {
           for (var j = 0; j < m.addedNodes.length; j++) pendingNodes.push(m.addedNodes[j]);
         }
       }
       if (!pendingNodes.length || pendingRaf) return;
-      pendingRaf = (window.requestAnimationFrame || setTimeout)(flushPending);
+      pendingRaf = setTimeout(flushPending, 0);
     });
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR_NAMES });
+  }
+
+  /* ── 2026-12-21 · 브라우저 <title> ─────────────────────────────── */
+  var bootTitle = (typeof document !== 'undefined' && document.title) ? document.title : '';
+  var koTitleSaved = '';
+  function isParentPage() {
+    try { return /parent\.html?$/i.test(String(location.pathname || '')); } catch (e) { return false; }
+  }
+  function applyDocTitle() {
+    try {
+      if (current === 'en') {
+        if (document.title && KO_RE.test(document.title)) koTitleSaved = document.title;
+        document.title = isParentPage() ? 'Starlight Explorer · Parent' : 'Starlight Explorer';
+      } else {
+        document.title = koTitleSaved || bootTitle || (isParentPage() ? '별별 탐험대 · 부모님' : '별별 탐험대');
+        koTitleSaved = '';
+      }
+    } catch (e) {}
   }
 
   function setLang(code, opts) {
@@ -2056,6 +3243,7 @@
     markRoot();
     applyI18n(document);
     try { trEl(document.body); } catch (e) {}
+    applyDocTitle();
     if (changed || (opts && opts.force)) {
       try {
         document.dispatchEvent(new CustomEvent('byeor:langchange', { detail: { lang: next } }));
@@ -2129,6 +3317,7 @@
     markRoot();
     applyI18n(document);
     try { trEl(document.body); } catch (e) {}
+    applyDocTitle();
     watchDynamic();
   }
   if (document.readyState === 'loading') {

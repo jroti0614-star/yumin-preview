@@ -1067,7 +1067,7 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
   document.documentElement.setAttribute('data-theme',v);
 }catch(e){}})();
 </script>
-<script src="i18n.js?v=20261221-01"></script>
+<script src="i18n.js?v=20261221-02"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -1656,6 +1656,16 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
           <button class="chipbtn" type="button" data-ytmax="2">2회</button>
           <button class="chipbtn" type="button" data-ytmax="3">3회</button>
         </div>
+      </div>
+      <!-- v0.9.66 · 유튜브 보상 시간이 끝났을 때 동작 — 기본 화면 끄기. 권한이 없으면 잠금 화면으로 자동 전환 -->
+      <div class="row stack">
+        <div class="label"><span data-i18n="parent.yt.endAction">시간 끝나면</span><small data-i18n="parent.yt.endActionSub">유튜브 키즈 보상 시간이 끝났을 때</small></div>
+        <div class="chiprow" id="ytEndChips" role="group" aria-label="유튜브 시간이 끝났을 때 동작">
+          <button class="chipbtn" type="button" data-ytend="screen_off" data-i18n="parent.yt.endScreenOff">화면 끄기 (기본)</button>
+          <button class="chipbtn" type="button" data-ytend="lock" data-i18n="parent.yt.endLock">잠금 화면</button>
+          <button class="chipbtn" type="button" data-ytend="home" data-i18n="parent.yt.endHome">공부방 복귀만</button>
+        </div>
+        <p class="hint" id="ytEndHint" data-i18n="parent.yt.endHint" style="margin:6px 0 0;">기기 관리자 권한이 없는 태블릿에선 ‘화면 끄기’ 대신 잠금 화면으로 자동 전환돼요.</p>
       </div>
       <div class="row">
         <div class="label">보상 조건<small>학습 몇 회를 마치면 열지</small></div>
@@ -2806,6 +2816,7 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
   var SETTING_LABELS = {
     lockOn: '시간 제한', lockStart: '제한 시작 시각', lockEnd: '제한 끝 시각',
     remoteLock: '태블릿 화면 잠금', ytMinutes: '유튜브 시간', ytDailySessions: '유튜브 하루 횟수',
+    ytEndAction: '유튜브 종료 동작',
     rewardNeed: '보상 조건', dailyCap: '하루 별 상한', bonusMinutes: '오늘만 연장', bonusDate: '오늘만 연장',
     screenOffAt: '화면 끄기', eyeProtection: '눈 보호', tabletBgTheme: '태블릿 배경',
     maxVolumePct: '소리 크기', blockInstall: '설치 차단', hiddenApps: '앱 숨기기',
@@ -3402,7 +3413,7 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
 
   function normalize(s) {
     var d = {
-      ytMinutes: 20, ytDailySessions: 0, rewardNeed: 2, dailyCap: 2,
+      ytMinutes: 20, ytDailySessions: 0, rewardNeed: 2, dailyCap: 2, ytEndAction: 'screen_off',
       lockOn: false, lockStart: '21:00', lockEnd: '07:00',
       remoteLock: false, bonusDate: '', bonusMinutes: 0,
       remoteCommand: null, voiceClip: null, voices: { mom: null, dad: null },
@@ -3414,6 +3425,8 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
     if (!s || typeof s !== 'object') return d;
     d.ytMinutes = clamp(num(s.ytMinutes, 20), 5, 180);
     d.ytDailySessions = clamp(num(s.ytDailySessions, 0), 0, 9);
+    /* v0.9.66 · 유튜브 보상 시간이 끝났을 때 동작 — 화면 끄기(기본)·잠금 화면·공부방 복귀만 */
+    d.ytEndAction = (s.ytEndAction === 'lock' || s.ytEndAction === 'home') ? s.ytEndAction : 'screen_off';
     d.rewardNeed = clamp(num(s.rewardNeed, 2), 1, 5);
     d.dailyCap = clamp(num(s.dailyCap, 2), 0, 10);
     d.lockOn = !!s.lockOn;
@@ -4180,6 +4193,10 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
     var chips = document.querySelectorAll('#ytMaxChips [data-ytmax]');
     for (var i = 0; i < chips.length; i++) {
       chips[i].classList.toggle('on', Number(chips[i].getAttribute('data-ytmax')) === settings.ytDailySessions);
+    }
+    var endChips = document.querySelectorAll('#ytEndChips [data-ytend]');
+    for (var ye = 0; ye < endChips.length; ye++) {
+      endChips[ye].classList.toggle('on', endChips[ye].getAttribute('data-ytend') === (settings.ytEndAction || 'screen_off'));
     }
     var bonusToday = settings.bonusDate === todayStr() ? settings.bonusMinutes : 0;
     $('todayBonus').textContent = bonusToday ? '오늘 ' + bonusToday + '분 더 연장했어요.' : '오늘은 연장하지 않았어요.';
@@ -7031,6 +7048,20 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
     ytChips[c].addEventListener('click', function () {
       var v = Number(this.getAttribute('data-ytmax')) || 0;
       push({ ytDailySessions: v }, v ? '하루 ' + v + '회로 저장했어요' : '하루 횟수 제한을 풀었어요');
+    });
+  }
+
+  /* v0.9.66 · 유튜브 보상 시간이 끝나면 할 일 — 화면 끄기(기본)·잠금 화면·공부방 복귀만 */
+  var ytEndChips = document.querySelectorAll('#ytEndChips [data-ytend]');
+  for (var yc = 0; yc < ytEndChips.length; yc++) {
+    ytEndChips[yc].addEventListener('click', function () {
+      if (!settings) return;
+      var v = this.getAttribute('data-ytend');
+      if (v !== 'lock' && v !== 'home') v = 'screen_off';
+      if (settings.ytEndAction === v) return;
+      var msg = v === 'lock' ? '시간이 끝나면 잠금 화면으로 바꿨어요'
+        : (v === 'home' ? '시간이 끝나면 공부방으로만 돌아가게 했어요' : '시간이 끝나면 화면을 끄게 했어요');
+      push({ ytEndAction: v }, msg);
     });
   }
 

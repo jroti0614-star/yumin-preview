@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef8f3">
+<meta name="description" content="별별 탐험대 이용약관 (베타 사전 고지 버전)">
+<title>이용약관 · 별별 탐험대</title>
+<link rel="icon" type="image/png" href="assets/app-icon.png">
+<style>
+:root{
+  --bg1:#eafaf2; --bg2:#e2f4ec; --bg3:#dcecf8;
+  --card:#ffffff; --ink:#161823; --sub:#4d5366; --muted:#6c7185; --line:#e3e6f2;
+  --accent:#6a4bf5; --accent-soft:#efecff; --soft:#f7f8fd;
+  --warn-bg:#fff8e8; --warn-line:#f3dfa9; --warn-ink:#74530a;
+  --ok-bg:#eefaf3; --ok-line:#bfe6d1; --ok-ink:#1e6a45;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 46%,var(--bg3) 100%);min-height:100%;}
+body{
+  color:var(--ink);
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif;
+  font-size:15.5px; line-height:1.72; -webkit-text-size-adjust:100%;
+  background:transparent;
+}
+.page{max-width:820px;margin:0 auto;padding:18px 16px 44px;}
+a{color:var(--accent);text-underline-offset:2px;}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 2px 14px;}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);}
+.brand-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(140deg,#7d5cff,#a58cff);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 6px 14px -8px rgba(90,60,220,.65);}
+.brand-mark svg{width:22px;height:22px;display:block}
+.brand-text{display:flex;flex-direction:column;line-height:1.25}
+.brand-text strong{font-size:16px}
+.brand-text small{font-size:11.5px;color:var(--muted)}
+.since{font-size:11.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px;white-space:nowrap;}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.nav a{flex:1 1 auto;text-align:center;text-decoration:none;font-size:13px;font-weight:700;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px 10px;line-height:1.3;}
+.nav a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 8px 16px -12px rgba(90,60,220,.9);}
+main{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px 26px;box-shadow:0 14px 34px -28px rgba(23,24,40,.45);}
+.eyebrow{margin:0 0 4px;font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--accent);}
+h1{margin:0 0 8px;font-size:24px;line-height:1.3;letter-spacing:-.02em;}
+.lead{margin:0 0 10px;color:var(--sub);font-size:14.5px;}
+.meta{margin:0 0 20px;padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px;font-size:12.5px;color:var(--muted);line-height:1.6;}
+h2{margin:26px 0 8px;font-size:17.5px;line-height:1.35;letter-spacing:-.01em;}
+h2 .num{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;margin-right:7px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:800;vertical-align:2px;}
+p{margin:8px 0;}
+ul,ol{margin:8px 0;padding-left:20px;}
+li{margin:5px 0;}
+strong{font-weight:750;}
+.small{font-size:12.5px;color:var(--muted);}
+.box{border-radius:14px;padding:13px 14px;margin:12px 0;font-size:13.8px;}
+.box p:first-child{margin-top:0}
+.box p:last-child{margin-bottom:0}
+.box.warn{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);}
+.box.soft{background:var(--soft);border:1px solid var(--line);}
+.footer{margin:20px 4px 0;text-align:center;font-size:12px;color:var(--muted);line-height:1.8;}
+.footer-nav{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-bottom:6px;}
+.footer-nav a{color:var(--sub);text-decoration:none;padding:5px 7px;border-radius:8px;}
+.footer-nav span{color:#b6bacb;}
+.back{display:inline-block;margin-top:6px;font-weight:700;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 16px;color:var(--accent);}
+@media (max-width:640px){
+  .page{padding:14px 12px 36px;}
+  main{padding:18px 15px 22px;border-radius:17px;}
+  h1{font-size:21px;}
+  h2{font-size:16px;margin-top:22px;}
+  body{font-size:15px;}
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg1:#0e1018; --bg2:#121523; --bg3:#0e1018;
+    --card:#1b1f30; --ink:#edf0ff; --sub:#c3c8e4; --muted:#9aa0c4; --line:#303551;
+    --accent:#a79bff; --accent-soft:#282a52; --soft:#20243a;
+    --warn-bg:#2c2617; --warn-line:#5d4d24; --warn-ink:#f0cf8b;
+    --ok-bg:#173026; --ok-line:#2c5e47; --ok-ink:#9fe3bf;
+  }
+  .brand-mark{box-shadow:none;}
+  main{box-shadow:none;}
+  .nav a[aria-current="page"]{color:#12131f;}
+  .footer-nav span{color:#4a5070;}
+}
+@media print{
+  html,body{background:#fff;}
+  .nav,.back,.since{display:none;}
+  main{border:none;box-shadow:none;padding:0;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="brand" href="index.html" aria-label="별별 탐험대 홈으로">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5 6.2 19.9l1.5-6.4L2.8 9.2l6.5-.6L12 2.6z" fill="#fff"/></svg>
+      </span>
+      <span class="brand-text"><strong>별별 탐험대</strong><small>보호자 관리 앱 · 아이 학습 런처</small></span>
+    </a>
+    <span class="since">베타 사전 고지 · 시행일 2026. 12. 21.</span>
+  </header>
+
+  <nav class="nav" aria-label="문서 목록">
+    <a href="privacy.html">개인정보 처리방침</a>
+    <a href="terms.html" aria-current="page">이용약관</a>
+    <a href="licenses.html">오픈소스 고지</a>
+  </nav>
+
+  <main>
+    <p class="eyebrow">법적 고지</p>
+    <h1>이용약관</h1>
+    <p class="lead">이 약관은 별별 탐험대(이하 “서비스”)를 가족·지인 베타 기간과 정식 서비스에서 이용할 때의 기본 조건을 안내합니다. 보호자가 계정을 만들고 아이의 학습 기기를 관리하는 가족용 서비스라는 점을 먼저 이해해 주세요.</p>
+    <p class="meta"><strong>운영자</strong> 별별 탐험대 운영자 · <strong>시행일</strong> 2026년 12월 21일 · <strong>문서 상태</strong> 베타 사전 고지 버전</p>
+
+    <h2><span class="num">1</span>목적과 적용</h2>
+    <p>이 약관은 별별 탐험대의 아이 학습 런처(안드로이드 앱·웹 화면)와 보호자 관리 앱(부모님 화면)을 이용하는 데 적용됩니다. 서비스를 이용하면 이 약관과 <a href="privacy.html">개인정보 처리방침</a>에 동의한 것으로 봅니다.</p>
+
+    <h2><span class="num">2</span>서비스의 내용</h2>
+    <ul>
+      <li><strong>아이 학습 런처</strong> — 한글·수학·영어·그림 학습, 별 지도, 소원 쿠폰, 차고 꾸미기, 사용 시간 제한(취침 잠금), 눈 보호(화면 거리 안내), 외부 학습 앱 연결 등</li>
+      <li><strong>보호자 관리 앱</strong> — 아이 부르기·칭찬·목소리 녹음, 사용 시간·취침 설정, 쿠폰·약속 관리, 기기 상태·사용 리포트, 원격 잠금·화면 끄기·볼륨 상한 등</li>
+      <li><strong>가족 동기화</strong> — 같은 가족 계정으로 연결된 기기 사이의 기록·설정 동기화</li>
+    </ul>
+    <p class="small">세부 기능은 앱 버전과 기기에 따라 달라질 수 있습니다.</p>
+
+    <h2><span class="num">3</span>계정과 보호자의 책임</h2>
+    <ul>
+      <li>서비스 계정은 아이의 <strong>법정대리인(보호자)</strong>이 만들고 관리합니다. 보호자는 아이의 기기 설정, 허용 앱 선택, 사용 시간·볼륨 제한 등 기기 관리와 아이의 서비스 이용을 감독할 책임이 있습니다.</li>
+      <li>보호자는 자기 계정의 로그인 정보와 인증 수단을 안전하게 관리해야 하며, 이를 제3자에게 넘기거나 공유해서는 안 됩니다.</li>
+      <li>보호자 화면의 PIN·산수 문제·생체 인증 잠금은 기기에서 관리되는 보조 수단입니다. PIN을 잊거나 기기를 분실한 경우 운영자가 PIN을 대신 알려 드릴 수 없습니다.</li>
+      <li>아이 정보(표시 이름·생년월일)와 가족 기록은 보호자가 직접 입력·관리합니다.</li>
+    </ul>
+
+    <h2><span class="num">4</span>보조 기능과 면책 — 꼭 읽어 주세요</h2>
+    <div class="box warn">
+      <p><strong>눈 보호(화면 거리 감지)·사용 시간 집계·배터리·온라인 알림은 기기 환경과 운영체제 제약에 따라 오차가 있을 수 있는 “보조 기능”입니다.</strong></p>
+      <p>의료기기나 시력 보호를 보장하는 전문 장치가 아닙니다.</p>
+    </div>
+    <ul>
+      <li><strong>눈 보호</strong> — 전면 카메라로 얼굴 크기를 분석해 대략적인 거리를 판단하는 기능으로, 조명·각도·안경·가림·카메라 성능·기기 발열·배터리 절약 설정 등에 따라 잘못 판단하거나 동작하지 않을 수 있습니다. 시력·건강에 관한 판단이 필요하면 전문 의료진과 상담해 주세요.</li>
+      <li><strong>사용 시간 집계·리포트</strong> — 태블릿의 사용 정보 접근 허용 여부와 OS 정책에 따라 일부 시간이 빠지거나 지연될 수 있습니다.</li>
+      <li><strong>배터리·온라인·원격 제어 알림</strong> — 인터넷 연결, 기기 전원, 알림 설정 상태에 따라 지연되거나 전달되지 않을 수 있습니다. 원격 잠금·화면 끄기는 기기가 켜져 있고 연결되어 있을 때만 동작합니다.</li>
+      <li><strong>저장 기록</strong> — 베타 기간에는 업데이트·기기 변경 과정에서 기록이 일부 유실될 수 있으니, 중요한 내용은 별도로 남겨 두시길 권합니다.</li>
+    </ul>
+
+    <h2><span class="num">5</span>지식재산권과 오픈소스</h2>
+    <p>서비스의 이름·화면·그림·학습 콘텐츠·앱 코드에 대한 권리는 별별 탐험대 운영자에게 있습니다. 다만 서비스에 포함된 오픈소스 소프트웨어와 제3자 SDK·글꼴·그림은 각 라이선스를 따르며, 자세한 내용은 <a href="licenses.html">오픈소스 라이선스 및 기술 고지</a>에 안내합니다.</p>
+
+    <h2><span class="num">6</span>서비스의 변경·중단</h2>
+    <ul>
+      <li>베타 기간에는 기능을 수정·추가·제거하거나 배포를 일시 중단·종료할 수 있습니다.</li>
+      <li>정식 서비스 전환, 점검, 장애, 보안 사고 등이 있으면 서비스 제공이 일시 중단될 수 있으며, 가능한 범위에서 미리 또는 사후에 안내합니다.</li>
+      <li>운영이 종료될 경우 가족 기록의 내보내기·삭제 방법을 안내합니다.</li>
+    </ul>
+
+    <h2><span class="num">7</span>이용 제한</h2>
+    <p>다음 행위는 금지됩니다.</p>
+    <ul>
+      <li>본인 또는 자기 가족이 아닌 계정·가족 기록에 접근하려는 시도</li>
+      <li>서비스의 보안 기능을 우회하거나 다른 이용자의 이용을 방해하는 행위</li>
+      <li>서비스 코드·콘텐츠를 권리자의 허락 없이 복제·배포·판매하는 행위</li>
+      <li>법령이나 공공질서에 반하는 목적으로 서비스를 이용하는 행위</li>
+    </ul>
+
+    <h2><span class="num">8</span>책임의 범위</h2>
+    <ul>
+      <li>운영자는 고의 또는 중대한 과실이 없는 한, 보조 기능의 오차·기기 환경·통신 장애·운영체제 제약·이용자 설정 변경 등 운영자의 통제를 벗어난 사유로 발생한 손해에 대해 책임을 지지 않습니다.</li>
+      <li>다만 본 조항은 관련 법령상 운영자의 책임을 배제·제한할 수 없는 경우에는 적용되지 않습니다.</li>
+      <li>눈 보호 기능은 시력 보호를 보장하지 않으며, 아이의 시력·건강 상태에 대한 판단과 관리는 보호자와 전문 의료진의 몫입니다.</li>
+    </ul>
+
+    <h2><span class="num">9</span>개인정보 보호</h2>
+    <p>개인정보의 처리 항목·목적·보관·파기·이용자 권리 등은 <a href="privacy.html">개인정보 처리방침</a>에서 정합니다.</p>
+
+    <h2><span class="num">10</span>약관의 변경</h2>
+    <p>운영자는 필요한 경우 약관을 개정할 수 있으며, 변경된 약관은 이 페이지에 게시하고 시행일을 갱신합니다. 중요한 변경은 앱이나 보호자 화면을 통해 알립니다. 변경 후에도 서비스를 계속 이용하면 개정 약관에 동의한 것으로 봅니다.</p>
+
+    <h2><span class="num">11</span>준거법과 분쟁 해결</h2>
+    <p>이 약관은 대한민국 법률에 따릅니다. 서비스 이용과 관련해 분쟁이 생기면 운영자와 이용자는 성실히 협의하여 해결하도록 노력합니다.</p>
+
+    <h2><span class="num">12</span>문의처</h2>
+    <div class="box soft">
+      <p><strong>운영자</strong> 별별 탐험대 운영자</p>
+      <p><strong>이메일</strong> 정식 출시 전 전용 문의 메일 등록 예정 (베타 기간에는 앱을 전달받은 경로로 문의해 주세요)</p>
+      <p class="small" style="margin-bottom:0">시행일 2026년 12월 21일</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <nav class="footer-nav" aria-label="문서 목록">
+      <a href="privacy.html">개인정보 처리방침</a><span aria-hidden="true">·</span>
+      <a href="terms.html">이용약관</a><span aria-hidden="true">·</span>
+      <a href="licenses.html">오픈소스 고지</a>
+    </nav>
+    <p>별별 탐험대 운영자 · 시행일 2026년 12월 21일</p>
+    <a class="back" href="index.html" data-back>← 앱으로 돌아가기</a>
+  </footer>
+</div>
+<script>
+document.querySelectorAll('[data-back]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    if(window.history.length>1){e.preventDefault();window.history.back();}
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef8f3">
+<meta name="description" content="별별 탐험대 개인정보 처리방침 (베타 사전 고지 버전)">
+<title>개인정보 처리방침 · 별별 탐험대</title>
+<link rel="icon" type="image/png" href="assets/app-icon.png">
+<style>
+:root{
+  --bg1:#eafaf2; --bg2:#e2f4ec; --bg3:#dcecf8;
+  --card:#ffffff; --ink:#161823; --sub:#4d5366; --muted:#6c7185; --line:#e3e6f2;
+  --accent:#6a4bf5; --accent-soft:#efecff; --soft:#f7f8fd;
+  --warn-bg:#fff8e8; --warn-line:#f3dfa9; --warn-ink:#74530a;
+  --ok-bg:#eefaf3; --ok-line:#bfe6d1; --ok-ink:#1e6a45;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 46%,var(--bg3) 100%);min-height:100%;}
+body{
+  color:var(--ink);
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif;
+  font-size:15.5px; line-height:1.72; -webkit-text-size-adjust:100%;
+  background:transparent;
+}
+.page{max-width:820px;margin:0 auto;padding:18px 16px 44px;}
+a{color:var(--accent);text-underline-offset:2px;}
+a:hover{text-decoration-thickness:2px;}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 2px 14px;}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);}
+.brand-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(140deg,#7d5cff,#a58cff);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 6px 14px -8px rgba(90,60,220,.65);}
+.brand-mark svg{width:22px;height:22px;display:block}
+.brand-text{display:flex;flex-direction:column;line-height:1.25}
+.brand-text strong{font-size:16px;letter-spacing:-.01em}
+.brand-text small{font-size:11.5px;color:var(--muted)}
+.since{font-size:11.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px;white-space:nowrap;}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.nav a{flex:1 1 auto;text-align:center;text-decoration:none;font-size:13px;font-weight:700;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px 10px;line-height:1.3;}
+.nav a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 8px 16px -12px rgba(90,60,220,.9);}
+main{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px 26px;box-shadow:0 14px 34px -28px rgba(23,24,40,.45);}
+.eyebrow{margin:0 0 4px;font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--accent);}
+h1{margin:0 0 8px;font-size:24px;line-height:1.3;letter-spacing:-.02em;}
+.lead{margin:0 0 10px;color:var(--sub);font-size:14.5px;}
+.meta{margin:0 0 20px;padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px;font-size:12.5px;color:var(--muted);line-height:1.6;}
+h2{margin:26px 0 8px;font-size:17.5px;line-height:1.35;letter-spacing:-.01em;padding-top:2px;}
+h2 .num{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;margin-right:7px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:800;vertical-align:2px;}
+h3{margin:16px 0 6px;font-size:14.5px;}
+p{margin:8px 0;}
+ul,ol{margin:8px 0;padding-left:20px;}
+li{margin:5px 0;}
+li > ul{margin:4px 0;}
+strong{font-weight:750;}
+.small{font-size:12.5px;color:var(--muted);}
+.box{border-radius:14px;padding:13px 14px;margin:12px 0;font-size:13.8px;}
+.box p:first-child{margin-top:0}
+.box p:last-child{margin-bottom:0}
+.box.ok{background:var(--ok-bg);border:1px solid var(--ok-line);color:var(--ok-ink);}
+.box.warn{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);}
+.box.soft{background:var(--soft);border:1px solid var(--line);}
+.tbl-wrap{overflow-x:auto;margin:10px 0 4px;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.55;min-width:560px;}
+th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top;}
+th{background:var(--soft);font-size:12px;color:var(--sub);white-space:nowrap;}
+td:first-child{font-weight:700;white-space:nowrap;color:var(--ink);}
+.mobile-hint{display:none;margin:4px 0 0;font-size:11.5px;color:var(--muted);}
+.footer{margin:20px 4px 0;text-align:center;font-size:12px;color:var(--muted);line-height:1.8;}
+.footer-nav{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-bottom:6px;}
+.footer-nav a{color:var(--sub);text-decoration:none;padding:5px 7px;border-radius:8px;}
+.footer-nav span{color:#b6bacb;}
+.back{display:inline-block;margin-top:6px;font-weight:700;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 16px;color:var(--accent);}
+@media (max-width:640px){
+  .page{padding:14px 12px 36px;}
+  main{padding:18px 15px 22px;border-radius:17px;}
+  h1{font-size:21px;}
+  h2{font-size:16px;margin-top:22px;}
+  body{font-size:15px;}
+  .tbl-wrap table{min-width:520px;}
+  .mobile-hint{display:block;}
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg1:#0e1018; --bg2:#121523; --bg3:#0e1018;
+    --card:#1b1f30; --ink:#edf0ff; --sub:#c3c8e4; --muted:#9aa0c4; --line:#303551;
+    --accent:#a79bff; --accent-soft:#282a52; --soft:#20243a;
+    --warn-bg:#2c2617; --warn-line:#5d4d24; --warn-ink:#f0cf8b;
+    --ok-bg:#173026; --ok-line:#2c5e47; --ok-ink:#9fe3bf;
+  }
+  html{background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 46%,var(--bg3) 100%);}
+  .brand-mark{box-shadow:none;}
+  main{box-shadow:none;}
+  .nav a[aria-current="page"]{color:#12131f;}
+  .footer-nav span{color:#4a5070;}
+  th{color:var(--sub);}
+}
+@media print{
+  html,body{background:#fff;}
+  .nav,.back,.since{display:none;}
+  main{border:none;box-shadow:none;padding:0;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="brand" href="index.html" aria-label="별별 탐험대 홈으로">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5 6.2 19.9l1.5-6.4L2.8 9.2l6.5-.6L12 2.6z" fill="#fff"/></svg>
+      </span>
+      <span class="brand-text"><strong>별별 탐험대</strong><small>보호자 관리 앱 · 아이 학습 런처</small></span>
+    </a>
+    <span class="since">베타 사전 고지 · 시행일 2026. 12. 21.</span>
+  </header>
+
+  <nav class="nav" aria-label="문서 목록">
+    <a href="privacy.html" aria-current="page">개인정보 처리방침</a>
+    <a href="terms.html">이용약관</a>
+    <a href="licenses.html">오픈소스 고지</a>
+  </nav>
+
+  <main>
+    <p class="eyebrow">법적 고지</p>
+    <h1>개인정보 처리방침</h1>
+    <p class="lead">별별 탐험대는 보호자(법정대리인)가 가족 계정을 만들고 아이의 학습 기기를 관리하는 가족용 서비스입니다. 이 방침은 별별 탐험대가 어떤 정보를 어떤 목적으로 처리하고, 어떻게 보관·보호하며, 이용자가 어떤 권리를 가지는지 안내합니다.</p>
+    <p class="meta"><strong>운영자</strong> 별별 탐험대 운영자 · <strong>시행일</strong> 2026년 12월 21일 · <strong>문서 상태</strong> 베타 사전 고지 버전(정식 출시 전 문의처 등 일부 항목은 변경될 수 있습니다)</p>
+
+    <h2><span class="num">1</span>적용 범위</h2>
+    <p>이 방침은 다음 두 화면으로 이루어진 <strong>별별 탐험대</strong> 서비스 전체에 적용됩니다.</p>
+    <ul>
+      <li><strong>아이 학습 런처</strong> — 태블릿·안드로이드 앱(웹 화면 포함): 한글·수학·영어·그림 학습, 별 지도, 소원 쿠폰, 차고 꾸미기, 사용 시간 제한, 눈 보호 기능 등</li>
+      <li><strong>보호자 관리 앱</strong>(부모님 화면, <code>parent.html</code>): 호출·칭찬, 목소리 녹음, 시간·취침 설정, 쿠폰·약속, 기기 상태·리포트, 원격 제어 등</li>
+    </ul>
+    <p class="small">보호자 관리 앱과 아이 학습 런처는 같은 가족 계정으로 연결되어 가족 기록을 기기 사이에 동기화합니다.</p>
+
+    <h2><span class="num">2</span>수집·처리하는 개인정보 항목과 이용 목적</h2>
+    <p>별별 탐험대는 서비스를 제공하는 데 꼭 필요한 정보만 처리합니다. 실제 앱 동작 기준의 항목은 다음과 같습니다.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">구분</th><th scope="col">처리 항목</th><th scope="col">이용 목적</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>보호자 계정</td>
+            <td>이메일 주소, 로그인 계정 정보(이메일 가입 또는 보호자가 선택한 카카오·구글 로그인 시 전달되는 계정 식별자·이메일), 비밀번호(이메일 가입 시 Supabase 인증이 암호화하여 보관), 보호자 역할(엄마/아빠)과 표시 이름(선택 입력)</td>
+            <td>로그인, 가족 기기 연결, 기기 간 기록 동기화, 호출·목소리 발신자 구분</td>
+          </tr>
+          <tr>
+            <td>아이 프로필</td>
+            <td>아이 표시 이름, 생년월일(보호자가 직접 입력)</td>
+            <td>아이 나이에 맞는 학습 난이도·연령대 설정, 화면 표시</td>
+          </tr>
+          <tr>
+            <td>학습·활동 기록</td>
+            <td>학습 진도, 모은 별·별 지도, 소원 쿠폰·약속, 생활 미션, 차고 꾸미기 등 앱 안에서 쌓이는 아이의 활동 기록</td>
+            <td>가족 기기 간 기록 동기화, 보호자 화면의 학습 현황(리포트) 표시</td>
+          </tr>
+          <tr>
+            <td>기기 상태·설정</td>
+            <td>앱 사용시간 집계(최근 30일의 일별·앱별 사용 시간, 교육·영상·기타 분류), 설치 앱 목록(앱 이름·패키지명)과 앱 설치·삭제 변경 감지, 배터리 잔량·충전 상태, 온라인(접속) 상태와 현재 사용 중인 앱 표시, 사용 시간 제한·취침 잠금·원격 잠금·화면 끄기·아이 부르기·볼륨 상한·새 앱 설치 차단 등 보호자 설정, 앱 버전·기기 소유자 여부·사용 정보 접근 허용 여부</td>
+            <td>보호자 화면의 태블릿 상태 표시, 사용 시간 관리·리포트, 원격 제어, 기기 설정 적용</td>
+          </tr>
+          <tr>
+            <td>음성</td>
+            <td>보호자 화면에서 보호자가 직접 녹음한 짧은 음성(엄마·아빠 목소리, 음성 한마디 — 최대 약 5초). 아이의 ‘따라 말하기’ 녹음(기능이 제공되는 경우)은 <strong>기기 내부 저장소에만</strong> 최근 30건까지 저장되며 서버로 전송되지 않습니다.</td>
+            <td>아이 부르기·호출 때 태블릿에서 보호자 목소리로 재생, 보호자 화면에서 따라 말하기 녹음 듣기·삭제</td>
+          </tr>
+          <tr>
+            <td>알림 구독 정보</td>
+            <td>부모님 폰의 웹 푸시 구독 정보(브라우저 푸시 서비스 주소, 암호화 키, 브라우저 종류(User-Agent))</td>
+            <td>생활 미션 확인·소원 쿠폰 요청 등 보호자 폰 알림 발송</td>
+          </tr>
+          <tr>
+            <td>오류·이용 진단 정보</td>
+            <td>클릭·기능 사용·세션·오류 이벤트 이름, 오류 요약 메시지, 앱 버전·웹 빌드, 기기별 무작위 식별자(device_id)</td>
+            <td>오류 발견과 기능 품질 개선. 아이 이름·사진·입력 원문 등 개인정보는 담지 않습니다.</td>
+          </tr>
+          <tr>
+            <td>자동 생성 정보</td>
+            <td>접속 시각, IP 주소 등 서비스 인프라 제공자의 표준 접속 로그</td>
+            <td>보안 유지와 안정적인 서비스 운영</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mobile-hint">※ 표가 넓으면 좌우로 밀어서 볼 수 있어요.</p>
+    <p class="small">보호자 화면의 PIN·산수 문제·생체 인증 설정과 아이의 기기 내부 학습 저장본(localStorage·IndexedDB)은 기기에만 저장되며, 가족 기록 동기화 범위에 포함되지 않습니다.</p>
+
+    <h2><span class="num">3</span>전면 카메라와 눈 보호 기능 — 기기 안에서만 처리합니다</h2>
+    <div class="box ok">
+      <p><strong>카메라 사진·영상은 저장하지도, 전송하지도 않습니다.</strong></p>
+      <p>눈 보호 기능은 아이가 화면에 가까이 있는지 보기 위해 전면 카메라로 메모리상의 프레임 <strong>한 장</strong>을 받아 얼굴 크기만 분석하고, 계산이 끝나면 그 자리에서 즉시 폐기합니다.</p>
+    </div>
+    <ul>
+      <li><strong>측정 방식</strong> — 평소에는 약 1분에 한 번, 아이가 가까이 있으면 약 1.2초에 한 번 전면 카메라로 프레임 한 장을 받아 <strong>Google ML Kit 내장형 얼굴 감지</strong>(기기 내부 오프라인 동작)로 얼굴 크기·위치를 확인하고 화면과의 대략적인 거리(cm)를 계산합니다. 얼굴을 찾지 못한 경우에는 피부색 범위 점유 비율을 보조 지표로 사용합니다.</li>
+      <li><strong>저장·전송하지 않는 것</strong> — 촬영한 프레임, 사진, 영상, 얼굴 특징점, 얼굴 이미지. 파일로 저장하거나 외부 서버·제3자에게 보내지 않으며, 계산 직후 메모리에서 즉시 버립니다.</li>
+      <li><strong>가족 기록에 남는 것</strong> — ‘가까움 / 괜찮음’ 상태와 측정 시각 등 눈 보호 기록(보호자 화면의 리포트 표시용)만 남습니다.</li>
+      <li><strong>측정하지 않는 때</strong> — 화면이 꺼져 있거나, 취침 잠금 시간이거나, 보호자가 눈 보호 기능을 끈 경우에는 카메라를 사용하지 않습니다.</li>
+      <li><strong>권한</strong> — 카메라 권한은 눈 보호 기능에만 사용하며, 설정에서 기능을 끄면 측정을 멈춥니다. 카메라가 없는 기기에서도 앱은 정상 동작합니다.</li>
+    </ul>
+
+    <h2><span class="num">4</span>만 14세 미만 아동의 개인정보 보호</h2>
+    <ul>
+      <li>별별 탐험대는 <strong>부모(법정대리인)가 계정을 만들어 기기를 관리하는 구조</strong>입니다. 아동은 별도로 자기 계정을 만들지 않습니다.</li>
+      <li>아이의 표시 이름·생년월일·학습 기록·기기 정보는 보호자가 직접 입력·관리하며, 보호자의 동의와 책임 아래 처리됩니다.</li>
+      <li>광고·마케팅 목적으로 아동의 개인정보를 수집하거나 제3자에게 제공하지 않습니다. 앱 안에는 광고가 없습니다.</li>
+      <li>보호자는 언제든 열람·수정·삭제를 요청할 수 있고, 보호자 화면에서 가족 연결 해제·기록 초기화를 할 수 있습니다.</li>
+    </ul>
+
+    <h2><span class="num">5</span>보관 기간과 파기</h2>
+    <ul>
+      <li>가족 기록(계정·아이 프로필·학습 기록·설정·음성·기기 정보)은 서비스 제공 기간 동안 <strong>Supabase</strong>에 보관합니다.</li>
+      <li>회원 탈퇴 또는 삭제 요청이 있으면 지체 없이 파기합니다. 다만 법령에서 보존을 요구하는 정보는 해당 기간 동안 분리 보관한 뒤 파기합니다.</li>
+      <li>기기에 저장된 정보(학습 기록, 따라 말하기 녹음, PIN 설정 등)는 앱 삭제·기록 초기화·로그아웃 시 삭제됩니다.</li>
+      <li>오류·이용 진단 정보는 운영 목적에 필요한 기간 동안 보관한 뒤 파기합니다.</li>
+    </ul>
+
+    <h2><span class="num">6</span>제3자 제공 · 처리위탁 · 국외 이전</h2>
+    <p>별별 탐험대는 개인정보를 <strong>판매하지 않으며</strong>, 광고·마케팅 목적으로 제3자에게 제공하지 않습니다. 서비스 제공에 필요한 범위에서 아래 인프라와 기능을 이용합니다.</p>
+    <ul>
+      <li><strong>Supabase</strong> — 보호자 계정 인증(Supabase Auth)과 가족 데이터 동기화 데이터베이스·서버 함수 운영 (데이터는 서울 리전에 저장)</li>
+      <li><strong>GitHub Pages</strong> — 웹 앱·법적 고지 페이지·업데이트 APK 파일 배포</li>
+      <li><strong>Google ML Kit(내장형 얼굴 감지)</strong> — 기기 안에서만 동작하는 얼굴 감지 SDK. 얼굴 데이터를 Google 서버로 전송하지 않습니다.</li>
+      <li><strong>카카오 · Google 로그인</strong> — 보호자가 해당 로그인 방식을 선택한 경우 로그인 인증을 위해 해당 사업자의 로그인 서비스를 이용합니다.</li>
+      <li><strong>웹 푸시 서비스(Apple·Google·Mozilla 등 브라우저 푸시 서비스)</strong> — 보호자 폰의 잠금화면 알림 발송</li>
+      <li><strong>Google Fonts</strong> — 아이 런처 웹 화면의 글꼴(Jua)을 불러올 때 접속 IP 등 일반적인 웹 요청 정보가 Google에 전달될 수 있습니다.</li>
+    </ul>
+    <p class="small">위 인프라 사업자의 서버가 해외에 있을 수 있어, 서비스 제공에 필요한 범위에서 개인정보가 국외로 이전·처리될 수 있습니다. 이전 목적은 위 서비스 제공이며, 별도의 법령상 보존 의무가 있는 경우를 제외하고 요청 시 파기합니다.</p>
+
+    <h2><span class="num">7</span>이용자의 권리와 행사 방법</h2>
+    <ul>
+      <li>보호자(법정대리인)는 언제든지 개인정보의 <strong>열람·정정·삭제·처리정지</strong>를 요청할 수 있습니다.</li>
+      <li>보호자 화면에서 아이 이름·학습 기록을 바로 수정하거나 초기화할 수 있고, 가족 연결을 해제할 수 있습니다.</li>
+      <li>계정 삭제·수집 항목 확인 등 그 밖의 요청은 아래 문의처로 알려 주세요. 본인 확인 후 지체 없이 처리합니다.</li>
+    </ul>
+
+    <h2><span class="num">8</span>안전성 확보 조치</h2>
+    <ul>
+      <li>가족 기록은 Supabase의 행 수준 보안(RLS)으로 <strong>해당 가족 구성원으로 로그인한 계정만</strong> 읽고 쓸 수 있습니다.</li>
+      <li>앱에 포함된 공개 키는 권한이 제한된 공개용 키이며, 관리자 권한의 비밀 키는 공개 저장소에 올리지 않습니다.</li>
+      <li>오류·이용 진단 정보는 로그인한 사용자만 새 기록을 추가할 수 있고, 조회는 운영자만 할 수 있습니다.</li>
+      <li>보호자 화면의 PIN은 원문을 저장하지 않고 소금값을 더한 해시로만 기기에 보관합니다.</li>
+    </ul>
+
+    <h2><span class="num">9</span>방침의 변경</h2>
+    <p>이 방침이 바뀌면 이 페이지에 변경 내용과 시행일을 게시합니다. 중요한 변경은 앱이나 보호자 화면을 통해 안내합니다. 베타 기간에는 기능이 자주 바뀌므로 수집 항목이 바뀔 때마다 방침을 함께 갱신합니다.</p>
+
+    <h2><span class="num">10</span>문의처</h2>
+    <div class="box soft">
+      <p><strong>운영자</strong> 별별 탐험대 운영자</p>
+      <p><strong>이메일</strong> 정식 출시 전 전용 문의 메일 등록 예정 (베타 기간에는 앱을 전달받은 경로로 문의해 주세요)</p>
+      <p class="small" style="margin-bottom:0">시행일 2026년 12월 21일</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <nav class="footer-nav" aria-label="문서 목록">
+      <a href="privacy.html">개인정보 처리방침</a><span aria-hidden="true">·</span>
+      <a href="terms.html">이용약관</a><span aria-hidden="true">·</span>
+      <a href="licenses.html">오픈소스 고지</a>
+    </nav>
+    <p>별별 탐험대 운영자 · 시행일 2026년 12월 21일</p>
+    <a class="back" href="index.html" data-back>← 앱으로 돌아가기</a>
+  </footer>
+</div>
+<script>
+document.querySelectorAll('[data-back]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    if(window.history.length>1){e.preventDefault();window.history.back();}
+  });
+});
+</script>
+</body>
+</html>

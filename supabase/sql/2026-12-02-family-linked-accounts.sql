@@ -1,6 +1,10 @@
 -- 별별 탐험대 · 부모 계정 가족 연결 보안 설정 (2026-12-02)
 -- 실행 전 Supabase SQL Editor에서 대상 프로젝트를 확인하세요.
 -- family_state 테이블이 이미 존재한다는 전제입니다.
+-- 2026-12-21 패치: byeol_guard_family_state_write 가 자기 계정의 행(id = auth.uid()::text)은
+--   가족 연결 전 새 계정도 쓸 수 있게 허용한다(RLS own_row_* 정책과 같은 기준). 이 패치 전에는
+--   새 계정(owner 'family' 행이 아닌 계정)의 첫 동기화 INSERT 가 42501 로 막혀 가족 동기화가 실패했다.
+--   참고: 2026-12-21 확인 기준 라이브 family_state 에는 이 트리거가 설치돼 있지 않았다.
 
 -- 1) 가족 구성원 및 초대 코드
 create table if not exists public.family_members (
@@ -124,14 +128,21 @@ begin
     return new;
   end if;
 
-  select m.role into v_role
-    from public.family_members m
-   where m.user_id = v_uid
-     and m.family_id = v_family_id
-   limit 1;
+  -- 2026-12-21 · 자기 계정의 행(id = auth.uid()::text)은 가족 연결(초대 코드) 전 새 계정도
+  -- 첫 동기화에서 만들고 쓸 수 있다. RLS own_row_insert·own_row_update 와 byeol_my_family_ids()
+  -- 가 이미 같은 행을 허용하므로, 트리거만 그 기준에 맞춘다. (family_members 행이 없어도 통과)
+  -- 이 경우에도 아래 원격 명령·OTA·앱 제거 요청 형식 검증은 그대로 받는다.
+  -- 'family' 행과 다른 가족 구성원의 행은 예전처럼 family_members 의 역할(mom/dad)을 확인한다.
+  if v_family_id <> v_uid::text then
+    select m.role into v_role
+      from public.family_members m
+     where m.user_id = v_uid
+       and m.family_id = v_family_id
+     limit 1;
 
-  if v_role is null or v_role not in ('mom', 'dad') then
-    raise exception 'not an authorized parent in this family' using errcode = '42501';
+    if v_role is null or v_role not in ('mom', 'dad') then
+      raise exception 'not an authorized parent in this family' using errcode = '42501';
+    end if;
   end if;
 
   -- 원격 호출은 서버에서도 종류·형식·유효기간을 검증한다.

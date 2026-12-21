@@ -235,6 +235,9 @@
     if(!selected&&isBoardOpen()){ui.banner.hidden=false;}
     pickerShown=true;                  /* 확인 없이 닫았을 때 3초마다 다시 열지 않는다 */
   }
+  function trNow(el){
+    try{if(el&&window.ByeolI18n&&typeof window.ByeolI18n.translateDynamic==='function')window.ByeolI18n.translateDynamic(el);}catch(e){}
+  }
   function renderGoal(choice){
     var ui=ensureUI();
     if(!choice){
@@ -245,7 +248,9 @@
     ui.goal.hidden=false;ui.modal.hidden=true;ui.banner.hidden=true;
     clearRevealTimers();unlockCards();
     document.body.classList.remove('ww-lock');
-    document.getElementById('weeklyWishGoalTitle').textContent=(choice.emoji||'🌟')+' 이번 주 소원: '+choice.title;
+    var titleEl=document.getElementById('weeklyWishGoalTitle');
+    titleEl.textContent=(choice.emoji||'🌟')+' 이번 주 소원: '+choice.title;
+    trNow(titleEl);   /* 영어 모드: 새로 쓴 제목을 바로 번역해 한국어가 잠깐 보이지 않게 */
     var count=document.getElementById('boardCount');
     var progress=count?String(count.textContent||'').trim():'0 / 14칸';
     /* 목표 카드 문구
@@ -264,7 +269,9 @@
         ? '이번 주 소원을 이뤘어요! 부모님이 확인해 주세요 🎉'
         : '별 지도 '+progress+' · 다 채우면 이 소원이 바로 이뤄져요!';
     }
-    document.getElementById('weeklyWishGoalProgress').textContent=text;
+    var progEl=document.getElementById('weeklyWishGoalProgress');
+    progEl.textContent=text;
+    trNow(progEl);
   }
   function sceneFor(c){
     var t=(String(c.title||'')+' '+String(c.detail||'')).toLowerCase();

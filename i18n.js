@@ -929,6 +929,7 @@
     'kid.garage.noCoupon':   ['쿠폰이 모자라요.', 'Not enough tickets.'],
     'kid.garage.got':        ['{name}을(를) 얻어서 내 차에 붙였어요!', 'You got {name} and put it on your car!'],
     'kid.garage.noneBadge':  ['없음', 'None'],
+    'kid.garage.gearNone':   ['장비 빼기', 'Remove gear'],
     'kid.garage.paint.none':  ['색을 지웠어요! 투명 차가 됐어요', 'Paint cleared! Your car is see-through now.'],
     'kid.garage.paintMsg':    ['차 색을 {name}(으)로 칠했어요!', 'Painted your car {name}!'],
     'kid.garage.paintRainbow': ['무지개색으로 칠했어요!', 'Painted your car rainbow!'],
@@ -3099,6 +3100,69 @@
     [/^(\d+)초$/, function (m) { return m[1] + ' s'; }]
   ];
   PATTERNS_EN = PATTERNS_EXTRA5.concat(PATTERNS_EN);
+
+  /* ══ 2026-12-22 · EN 잔여 5곳 (가족 연결 오류·앱 연결 토스트·소원 카드 배너) ══ */
+  var TEXT_EN_EXTRA6 = {
+    /* 아이앱 · 보호자 > 가족 연결(동기화) 로그인·비밀번호 오류·상태 */
+    "이메일과 비밀번호를 입력해 주세요.": "Please enter your email and password.",
+    "로그인 중…": "Signing in…",
+    "로그인하지 못했어요.": "Couldn’t sign in.",
+    "비밀번호 변경 중…": "Changing password…",
+    "비밀번호를 변경하지 못했어요. 다시 로그인한 뒤 시도해 주세요.": "Couldn’t change the password. Please sign in again and try again.",
+    "부모 계정 비밀번호를 변경했어요": "Changed the parent account password",
+    "로그인이 필요해요": "Please sign in",
+    "권한이 없어요 (이 계정의 기록을 열 수 없어요)": "No permission (this account can’t open the records)",
+    "동기화하지 못했어요 (오프라인이면 이따 다시)": "Couldn’t sync (try again later if you’re offline)",
+    "가족 연결 코드를 만들지 못했어요": "Couldn’t create a family link code",
+    "가족 코드를 불러오지 못했어요 (로그인을 다시 확인해 주세요).": "Couldn’t load the family code (please check your sign-in again).",
+    "가족 코드를 불러오지 못했어요 (인터넷을 확인해 주세요).": "Couldn’t load the family code (please check your internet).",
+    "엄마·아빠 폰에서 parent.html 을 열고 이 코드를 넣어 주세요. 코드는 15분 동안만 쓸 수 있고 이 태블릿에만 보여요.": "Open parent.html on Mom’s or Dad’s phone and enter this code. The code works for 15 minutes and is shown only on this tablet.",
+    "코드를 만드는 중…": "Creating the code…",
+    "아직 연결된 부모님이 없어요": "No parent linked yet",
+    "👩 엄마": "👩 Mom",
+    "👨 아빠": "👨 Dad",
+    "연결을 끊었어요. 새 코드로 다시 연결할 수 있어요.": "Disconnected. You can link again with a new code.",
+    "코드를 아직 만들지 못했어요. 로그인을 확인해 주세요.": "Couldn’t create the code yet. Please check your sign-in.",
+    "동기화하는 중…": "Syncing…",
+    "연결됨 · 부모 폰과 같은 기록을 써요": "Connected · Same records as the parent phone",
+    "서버 주소가 설정되지 않았어요": "Server address is not set",
+    "잠금 없음": "No lock",
+    "유튜브 키즈 횟수 제한을 없앴어요": "Removed the YouTube Kids daily limit"
+  };
+  for (var _t6 in TEXT_EN_EXTRA6) TEXT_EN[_t6] = TEXT_EN_EXTRA6[_t6];
+
+  var PATTERNS_EXTRA6 = [
+    /* 아이앱 홈 학습 타일 → 보호자 확인 뒤 앱 연결 안내 토스트 (한글·수학·언어·도서관·유튜브 키즈 보상) */
+    [/^(.+?) 칸 앱 연결은 부모님 폰\(parent\.html\) > 앱·계정에서 바꿔요$/, function (m) {
+      return 'Change app links for the ' + (TEXT_EN[m[1]] || m[1]) + ' slot on the parent phone (parent.html) > Apps · account';
+    }],
+    [/^앱 연결은 부모님 폰\(parent\.html\) > 앱·계정에서 바꿔요$/, function () {
+      return 'Change app links on the parent phone (parent.html) > Apps · account';
+    }],
+    [/^(.+?) 칸에 (.+?)(?:을|를) 연결했어요\.$/, function (m) {
+      return 'Linked ' + m[2] + ' to the ' + (TEXT_EN[m[1]] || m[1]) + ' slot.';
+    }],
+    [/^(.+?) 칸 연결을 해제했어요\.$/, function (m) {
+      return 'Unlinked the ' + (TEXT_EN[m[1]] || m[1]) + ' slot.';
+    }],
+    [/^(.+?) 연결했어요 ✓$/, function (m) { return m[1] + ' linked ✓'; }],
+    /* 가족 연결 패널 토스트(코드 복사·유튜브 횟수) */
+    [/^가족 코드 ([0-9]{6,8}) 를 복사했어요$/, function (m) { return 'Copied family code ' + m[1]; }],
+    [/^가족 코드: ([0-9]{6,8})$/, function (m) { return 'Family code: ' + m[1]; }],
+    [/^유튜브 키즈는 하루 (\d+)회까지 열려요$/, function (m) { return 'YouTube Kids can open up to ' + m[1] + '× a day'; }],
+    /* 별 지도 · 이번 주 소원 목표 카드 (기본 ‘소원 쿠폰 1장 받기’ 카드 포함) */
+    [/^(.*?)이번 주 소원:\s*(.+)$/, function (m) {
+      var pre = String(m[1] || '').trim();
+      return (pre ? pre + ' ' : '') + 'This week’s wish: ' + (TEXT_EN[m[2]] || m[2]);
+    }],
+    [/^별 지도 (\d+) \/ (\d+)(?:칸)? · 다 채우면 소원 쿠폰 1장을 받아요!$/, function (m) {
+      return 'Star map ' + m[1] + ' / ' + m[2] + ' · Complete it to get 1 wish coupon!';
+    }],
+    [/^별 지도 (\d+) \/ (\d+)(?:칸)? · 다 채우면 이 소원이 바로 이뤄져요!$/, function (m) {
+      return 'Star map ' + m[1] + ' / ' + m[2] + ' · Complete it and this wish comes true!';
+    }]
+  ];
+  PATTERNS_EN = PATTERNS_EXTRA6.concat(PATTERNS_EN);
 
   function englishText(key) {
     if (Object.prototype.hasOwnProperty.call(STATUS_EN, key)) return STATUS_EN[key];

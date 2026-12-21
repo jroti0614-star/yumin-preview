@@ -2251,8 +2251,10 @@
     var next = document.getElementById('v2StepNext');
     if (next) {
       var last = cur >= STEP_DEFS.length - 1;
-      if (next.dataset.last !== String(last)) {
-        next.dataset.last = String(last);
+      /* 2026-12-22 · 언어까지 서명에 넣는다 — 한국어로 먼저 그린 버튼 글이 영어로 바뀌지 않던 문제 */
+      var nextSig = String(last) + '|' + lang;
+      if (next.dataset.last !== nextSig) {
+        next.dataset.last = nextSig;
         next.classList.toggle('is-done', last);
         next.innerHTML = last
           ? '<span aria-hidden="true">🎉</span><b>' + esc(T('kid.garage.done', '완성!')) + '</b>'
@@ -2261,7 +2263,14 @@
       next.setAttribute('aria-label', last ? T('kid.garage.doneAria', '차고 완성하고 나가기') : T('kid.garage.nextAria', '다음 단계로'));
     }
     var prev = document.getElementById('v2StepPrev');
-    if (prev) prev.hidden = cur === 0;
+    if (prev) {
+      prev.hidden = cur === 0;
+      var prevSig = 'prev|' + lang;
+      if (prev.dataset.lang !== prevSig) {
+        prev.dataset.lang = prevSig;
+        prev.innerHTML = '<span aria-hidden="true">‹</span><b>' + esc(T('kid.garage.prev', '이전')) + '</b>';
+      }
+    }
     var coupon = document.getElementById('v2FsCoupon');
     if (coupon) coupon.textContent = '🎟️ ' + T('kid.garage.couponShort', '쿠폰 {n}장', { n: ticketBalance() });
   }

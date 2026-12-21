@@ -1067,7 +1067,7 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
   document.documentElement.setAttribute('data-theme',v);
 }catch(e){}})();
 </script>
-<script src="i18n.js?v=20261221-04"></script>
+<script src="i18n.js?v=20261221-05"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -3741,6 +3741,16 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
     if (h < 24) return h + '시간 전';
     return '하루 넘게 전';
   }
+  /* 위와 같은 값을 영어 화면(repT 문장 안의 {ago} 자리)에 바로 넣을 때 쓴다.
+     화면 글자로 붙는 값은 i18n.js 패턴이 바꾸므로 여기서는 이미 번역되는 문장 속 자리만. */
+  function presenceAgoEn(ms) {
+    var m = Math.floor(Math.max(0, ms) / 60000);
+    if (m < 1) return 'just now';
+    if (m < 60) return m + ' min ago';
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + ' h ago';
+    return 'over a day ago';
+  }
   /* 유튜브 키즈를 보는 동안 — 시작·끝 시각으로 'N분째 (M분 남음)'을 센다 (2026-12-09)
      태블릿이 presence.watch = { startedAt, endsAt } 를 남기면 10초마다 다시 계산해 쓴다. */
   function watchView(p) {
@@ -5900,7 +5910,7 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
     var age = at ? Math.max(0, Date.now() - at) : 0;
     var stale = !at || age > EYE_STALE_MS || tabletOffline();
     if (!stale) return repT('parent.rep.eyeNow', { n: cm }, '지금 화면 거리 약 {n}cm');
-    if (at) return repT('parent.rep.eyeLast', { n: cm, t: timeLabel(at), ago: presenceAgo(age) },
+    if (at) return repT('parent.rep.eyeLast', { n: cm, t: timeLabel(at), ago: repEn() ? presenceAgoEn(age) : presenceAgo(age) },
       '마지막으로 잰 화면 거리 약 {n}cm · {t} · {ago}');
     return repT('parent.rep.eyeLastNoTime', { n: cm }, '마지막으로 잰 화면 거리 약 {n}cm');
   }

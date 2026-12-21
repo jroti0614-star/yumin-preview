@@ -2682,7 +2682,7 @@
     "최근 30일 · 어떤 앱을 몇 분 썼는지": "Last 30 days · minutes per app",
     "최근 14일 · 어떤 앱을 몇 분 썼는지": "Last 14 days · minutes per app",
     "태블릿이 꺼져 있거나 사용량을 보내지 못했어요. 위 숫자는 마지막으로 받은 표본이에요.": "The tablet is off or couldn’t send usage. The numbers above are the last sample received.",
-    "오래된 기록 · 마지막 표본": "Old record · last sample",
+    "오래된 기록 · 마지막 표본": "Stale record · last sample",
     "태블릿이 꺼져 있거나 인터넷이 없어요. 마지막으로 본 상태를 보여 드려요.": "The tablet is off or has no internet. Showing the last status seen.",
     "하트비트가 끊겨 지금 상태는 알 수 없어요. 위에는 마지막으로 받은 상태를 적었어요.": "The heartbeat stopped, so the current status is unknown. Above is the last status received.",
     "지금은 소리 크기를 제한하지 않아요.": "Volume is not limited right now.",
@@ -2825,9 +2825,9 @@
     [/^(.+?) 목소리를 지웠어요$/, function (m) { return 'Deleted ' + (m[1] === '엄마' ? 'Mom’s' : (m[1] === '아빠' ? 'Dad’s' : m[1] + '’s')) + ' voice'; }],
     [/^오늘 (.+)분 더 연장했어요\.$/, function (m) { return 'Added ' + m[1] + ' more minutes today.'; }],
     [/^오늘 화면 사용 (.+)$/, function (m) { return 'Screen time today ' + m[1]; }],
-    [/^태블릿 마지막 확인 (\d{1,2}:\d{2}) · (.+)$/, function (m) { return 'Tablet last seen ' + m[1] + ' · ' + m[2]; }],
-    [/^태블릿 마지막 확인 (.+)$/, function (m) { return 'Tablet last seen ' + m[1]; }],
-    [/^(.+) 시청 중 · (.+) \((\d+)분 남음\)$/, function (m) { return (TEXT_EN[m[1]] || m[1]) + ' watching · ' + m[2] + ' (' + m[3] + ' min left)'; }],
+    [/^태블릿 마지막 확인 (\d{1,2}:\d{2}) · (.+)$/, function (m) { return 'Tablet last seen ' + m[1] + ' · ' + (englishText(m[2]) || m[2]); }],
+    [/^태블릿 마지막 확인 (.+)$/, function (m) { return 'Tablet last seen ' + (englishText(m[1]) || m[1]); }],
+    [/^(.+) 시청 중 · (.+) \((\d+)분 남음\)$/, function (m) { return (TEXT_EN[m[1]] || m[1]) + ' watching · ' + (englishText(m[2]) || m[2]) + ' (' + m[3] + ' min left)'; }],
     [/^(.+) 시청 중$/, function (m) { return (TEXT_EN[m[1]] || m[1]) + ' watching'; }],
     [/^(.+)분째$/, function (m) { return m[1] + ' min in'; }],
     [/^방금 시작$/, function () { return 'just started'; }],
@@ -2840,10 +2840,10 @@
     [/^현재 상태 확인 불가 · 마지막으로 (.+) 앱 이용 중$/, function (m) { return 'Current status unknown · last seen using ' + (TEXT_EN[m[1]] || m[1]) + ' app'; }],
     [/^지금 (.+) 앱을 쓰고 있어요$/, function (m) { return 'Using the ' + (TEXT_EN[m[1]] || m[1]) + ' app now'; }],
     [/^앱 v(.+)$/, function (m) { return 'App v' + m[1]; }],
-    [/^적용 대기 중 · 태블릿 마지막 접속 (.+)$/, function (m) { return 'Waiting to apply · tablet last connected ' + m[1]; }],
+    [/^적용 대기 중 · 태블릿 마지막 접속 (.+)$/, function (m) { return 'Waiting to apply · tablet last connected ' + (englishText(m[1]) || m[1]); }],
     [/^태블릿 적용됨 · (\d{1,2}:\d{2})$/, function (m) { return 'Applied on tablet · ' + m[1]; }],
     [/^태블릿이 오프라인이에요( \(태블릿 마지막 확인 (.+)\))?\. 지금 누른 제어는 바로 닿지 않고, 태블릿이 다시 연결될 때 전달돼요\.$/, function (m) {
-      return 'The tablet is offline' + (m[2] ? ' (tablet last seen ' + m[2] + ')' : '') + '. Controls pressed now won’t arrive immediately and will be delivered when it reconnects.';
+      return 'The tablet is offline' + (m[2] ? ' (tablet last seen ' + (englishText(m[2]) || m[2]) + ')' : '') + '. Controls pressed now won’t arrive immediately and will be delivered when it reconnects.';
     }],
     [/^다른 보호자가 먼저 바꾼 항목은 덮어쓰지 않았어요: (.+)$/, function (m) { return 'Didn’t overwrite items another guardian changed first: ' + m[1]; }],
     [/^저장하지 못한 변경: (.+)$/, function (m) { return 'Unsaved changes: ' + m[1]; }],
@@ -3163,6 +3163,31 @@
     }]
   ];
   PATTERNS_EN = PATTERNS_EXTRA6.concat(PATTERNS_EN);
+
+  /* ══ 2026-12-22 · 부모앱 시간·오래된 기록 잔여 (web-build 20261221-05) ══
+     Report 탭의 사용량 표본 최신성 배지는 JS 가 문장 전체를 한 번에 쓰기 때문에
+     조각 사전("오래된 기록 · 마지막 표본")이 아니라 문장 패턴으로 잡는다.
+     KO: 오래된 기록 · 마지막 표본 21:06 (561분 전) / 12월 21일 (월) 21:06 (700분 전)
+     EN: Stale record · Last sample 21:06 (561 min ago) / Dec 21 (Mon) 21:06 (700 min ago) */
+  var STALE_DOW_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var STALE_DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  var STALE_MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function staleDateEn(s) {
+    if (!s) return '';
+    var dm = /^(\d{1,2})월 (\d{1,2})일 \(([일월화수목금토])\)$/.exec(s);
+    if (dm) {
+      var dow = STALE_DOW_EN[STALE_DOW_KO.indexOf(dm[3])] || '';
+      return (STALE_MON_EN[Number(dm[1]) - 1] || '') + ' ' + Number(dm[2]) + ' (' + dow + ')';
+    }
+    return s;
+  }
+  var PATTERNS_EXTRA7 = [
+    [/^오래된 기록 · 마지막 표본 (?:(\S.*?) )?(\d{1,2}:\d{2}) \((\d+)분 전\)$/, function (m) {
+      var d = staleDateEn(m[1] || '');
+      return 'Stale record · Last sample ' + (d ? d + ' ' : '') + m[2] + ' (' + m[3] + ' min ago)';
+    }]
+  ];
+  PATTERNS_EN = PATTERNS_EXTRA7.concat(PATTERNS_EN);
 
   function englishText(key) {
     if (Object.prototype.hasOwnProperty.call(STATUS_EN, key)) return STATUS_EN[key];

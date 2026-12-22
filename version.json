@@ -1,12 +1,12 @@
 {
-  "versionCode": 84,
-  "versionName": "0.9.70",
+  "versionCode": 85,
+  "versionName": "0.9.71",
   "minVersionCode": 0,
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.70-debug.apk",
-  "sha256": "3243adcbb605405514265511cd60e8f2643edb120690c6b8c464f16bcb78dcb3",
-  "sizeBytes": 58829922,
-  "publishedAt": "2026-12-22T21:26:15+09:00",
-  "notes": "2026-12-22 v0.9.70 업데이트입니다. 눈 보호는 가벼운 덮개로 돌아오고, 덮개가 떠 있는 동안 태블릿의 미디어 소리를 잠시 끕니다. ① 아이윙처럼 태블릿이 잠겨도 백그라운드에서 소리를 계속 내는 앱까지, 눈 보호가 뜨면 미디어 볼륨을 잠시 음소거해 조용하게 해요. ② 원래 음소거였거나 볼륨이 0이면 건드리지 않고, 거리가 멀어지거나 덮개가 닫히면 원래 볼륨으로 되돌려요. ③ 안내 음성(\"너무 가까워요!\")은 별도 알람 채널로 나와 미디어를 음소거해도 들려요. ④ 유튜브 키즈 등은 예전처럼 일시정지·재생되고, 거리 기준(25·30·35cm)·즉시 해제(+3cm·0.15초)·감지 주기(10·30·60초)는 그대로예요. · versionCode 84 / versionName 0.9.70 (웹 20261222-02)",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.71-debug.apk",
+  "sha256": "c304e4918de34ef51616d06462ae02aaf327fc1f967f3933a9cc451b568f9dd4",
+  "sizeBytes": 58829918,
+  "publishedAt": "2026-12-22T21:41:00+09:00",
+  "notes": "2026-12-22 v0.9.71 업데이트입니다. 눈 보호 덮개 문구·음성(TTS)·알림과 부모님 호출·유튜브 종료 인사·잠금/화면 끄기 안내·앱 서랍 등 네이티브 문구가 기기 언어(또는 웹에서 고른 KO | EN)에 맞춰 한국어·영어로 자동으로 바뀝니다. ① 눈 보호 덮개 \"너무 가까워요! 👀\"·\"한 걸음 뒤로 물러나 볼까요?\"와 안내 음성이 영어일 때 \"Too close! 👀\"·\"Let's take a step back!\"·영어 음성으로 나와요. ② 부모님 호출·칭찬 도장·음성 메시지 창과 TTS, 유튜브 키즈 종료 인사·화면 끄기/잠금 안내, 앱 서랍·보호자 확인 관문도 영어로 바뀌어요. ③ 영어 기기이거나 웹에서 KO | EN으로 고른 언어를 따르고, 웹 선택은 네이티브에도 바로 전달돼요. ④ 한국어 문구는 기존과 한 글자도 바뀌지 않았고, 거리 기준·즉시 해제·감지 주기(10·30·60초)·임시 음소거·TTS 별도 채널은 그대로예요. · versionCode 85 / versionName 0.9.71 (웹 20261222-02)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.70-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.71-debug.apk"
 }

@@ -289,6 +289,12 @@
       'parent.eye.near25': '가까이 25cm',
       'parent.eye.near30': '보통 30cm',
       'parent.eye.near35': '멀리 35cm',
+      'parent.eye.intervalLabel': '감지 주기',
+      'parent.eye.intervalHint': '간격이 짧으면 빨리 잡지만 상단 카메라 표시등·상태바가 자주 뜰 수 있어요',
+      'parent.eye.intervalAria': '눈 보호 감지 주기',
+      'parent.eye.interval10': '10초',
+      'parent.eye.interval30': '30초',
+      'parent.eye.interval60': '60초',
       'parent.wish.promiseTitle': '약속 쿠폰',
       'parent.wish.voiceTitle': '엄마 · 아빠 목소리',
 
@@ -668,6 +674,12 @@
       'parent.eye.near25': 'Near 25 cm',
       'parent.eye.near30': 'Normal 30 cm',
       'parent.eye.near35': 'Far 35 cm',
+      'parent.eye.intervalLabel': 'Check interval',
+      'parent.eye.intervalHint': 'A shorter interval catches her sooner, but the camera indicator and status bar may appear more often',
+      'parent.eye.intervalAria': 'Eye protection check interval',
+      'parent.eye.interval10': '10s',
+      'parent.eye.interval30': '30s',
+      'parent.eye.interval60': '60s',
       'parent.wish.promiseTitle': 'Promise coupons',
       'parent.wish.voiceTitle': 'Mom · Dad voice',
 
@@ -3185,7 +3197,9 @@
     [/^오래된 기록 · 마지막 표본 (?:(\S.*?) )?(\d{1,2}:\d{2}) \((\d+)분 전\)$/, function (m) {
       var d = staleDateEn(m[1] || '');
       return 'Stale record · Last sample ' + (d ? d + ' ' : '') + m[2] + ' (' + m[3] + ' min ago)';
-    }]
+    }],
+    /* v0.9.68 · 눈 보호 감지 주기 저장 토스트 */
+    [/^감지 주기 (\d+)초로 저장했어요$/, function (m) { return 'Check interval saved: ' + m[1] + ' sec'; }]
   ];
   PATTERNS_EN = PATTERNS_EXTRA7.concat(PATTERNS_EN);
 

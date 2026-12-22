@@ -38,6 +38,8 @@
     eyeProtection: true,
     /* v0.9.55: 눈 보호 거리 기준(cm) — 25(가까이)·30(보통)·35(멀리) */
     eyeNearCm: 30,
+    /* v0.9.68: 눈 보호 감지 주기(초) — 10·30·60 (기본 10초) */
+    eyeIntervalSec: 10,
     /* 2026-12-06: 태블릿 배경색 — 보호자 설정·부모님 폰에서 고른 파스텔 테마 */
     tabletBgTheme: 'mint',
     screenOffAt: 0,         /* 부모가 보낸 '화면 끄기' 시각(epoch ms) — 2분 안의 새 값만 1회 처리 */
@@ -745,6 +747,14 @@
       /* v0.9.55: 눈 보호 거리 기준 — 25(가까이)·30(보통)·35(멀리)만 받고 그 밖은 30 */
       var enCm = Math.round(num(s.eyeNearCm, DEFAULTS.eyeNearCm));
       out.eyeNearCm = (enCm === 25 || enCm === 35) ? enCm : DEFAULTS.eyeNearCm;
+      /* v0.9.68: 눈 보호 감지 주기 — 10·30·60초만 받고, 그 밖은 가장 가까운 단계(같은 거리면 짧은 쪽) */
+      out.eyeIntervalSec = (function (v) {
+        v = Math.round(Number(v) || 0);
+        if (v === 10 || v === 30 || v === 60) return v;
+        if (v <= 20) return 10;
+        if (v <= 45) return 30;
+        return 60;
+      })(num(s.eyeIntervalSec, DEFAULTS.eyeIntervalSec));
       /* 2026-12-06: 태블릿 배경색은 목록 안의 값만 받는다 */
       out.tabletBgTheme = BG_THEME_OK[s.tabletBgTheme] ? s.tabletBgTheme : out.tabletBgTheme;
       out.screenOffAt = Math.max(0, Math.round(num(s.screenOffAt, 0)));

@@ -1,12 +1,12 @@
 {
-  "versionCode": 81,
-  "versionName": "0.9.67",
+  "versionCode": 82,
+  "versionName": "0.9.68",
   "minVersionCode": 0,
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.67-debug.apk",
-  "sha256": "afa253efc9ac2e530a1e1b2ffbe20dc94bbb2cf0e0053e1f16038266aeffd79e",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.68-debug.apk",
+  "sha256": "bc5c27164f328659f40db3f212cca8bbefab9ad35a68d64ea88e91d73087c2d0",
   "sizeBytes": 58829922,
-  "publishedAt": "2026-12-22T20:37:07+09:00",
-  "notes": "2026-12-22 v0.9.67 업데이트입니다. 눈 보호 덮개가 아이가 뒤로 물러나면 바로 풀리도록 해제 기준을 완화했어요. ① 덮개가 떠 있을 때 기준(고른 거리 +3cm, 예: 보통 30cm → 33cm) 밖으로 멀어지면 한 번만 확인돼도 바로 닫혀요(예전 2회 연속 → 1회). ② 덮개가 사라지기까지 기다리는 시간을 0.15초로 줄여(예전 0.35초) 물러나자마자 바로 풀리는 느낌이 들어요. · 얼굴을 못 찾을 때 2.8초 기다림·20초 안전 해제·8초 재잠금 방지·감지 주기는 그대로예요. · versionCode 81 / versionName 0.9.67 (웹 20261221-05)",
+  "publishedAt": "2026-12-22T21:00:03+09:00",
+  "notes": "2026-12-22 v0.9.68 업데이트입니다. 부모님 앱 눈 보호 카드에서 감지 주기를 고를 수 있어요(10초 / 30초 / 60초). ① 아이가 책 읽기처럼 오래 보고 있는 앱에서 상단 카메라 표시등·상태바가 자주 뜬다면 30초·60초로 늘려 보세요. 10초(기본)는 예전처럼 가장 빠르게 살펴봐요. ② 거리 기준(25·30·35cm)·덮개 해제 기준(+3cm·0.15초)·20초 안전 해제·8초 재잠금 방지·가까울 때 1초 재확인·평상시 1분은 그대로예요. · versionCode 82 / versionName 0.9.68 (웹 20261222-01)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.67-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.68-debug.apk"
 }

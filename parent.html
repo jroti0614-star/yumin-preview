@@ -1067,7 +1067,7 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
   document.documentElement.setAttribute('data-theme',v);
 }catch(e){}})();
 </script>
-<script src="i18n.js?v=20261221-05"></script>
+<script src="i18n.js?v=20261222-01"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -1722,6 +1722,15 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
           <button class="chipbtn" type="button" data-eyenear="25" data-i18n="parent.eye.near25">가까이 25cm</button>
           <button class="chipbtn" type="button" data-eyenear="30" data-i18n="parent.eye.near30">보통 30cm</button>
           <button class="chipbtn" type="button" data-eyenear="35" data-i18n="parent.eye.near35">멀리 35cm</button>
+        </div>
+      </div>
+      <!-- v0.9.68 · 감지 주기 3단계 — 짧을수록 빨리 잡지만 카메라 표시등·상태바가 더 자주 뜬다 -->
+      <div class="row stack">
+        <div class="label"><span data-i18n="parent.eye.intervalLabel">감지 주기</span><small data-i18n="parent.eye.intervalHint">간격이 짧으면 빨리 잡지만 상단 카메라 표시등·상태바가 자주 뜰 수 있어요</small></div>
+        <div class="chiprow" id="eyeIntervalChips" role="group" aria-label="눈 보호 감지 주기" data-i18n-aria="parent.eye.intervalAria">
+          <button class="chipbtn" type="button" data-eyeinterval="10" data-i18n="parent.eye.interval10">10초</button>
+          <button class="chipbtn" type="button" data-eyeinterval="30" data-i18n="parent.eye.interval30">30초</button>
+          <button class="chipbtn" type="button" data-eyeinterval="60" data-i18n="parent.eye.interval60">60초</button>
         </div>
       </div>
       <div class="eye-state"><span class="eye-chip" id="eyeStateChip" data-tone="off">상태 확인 불가</span><span class="eye-when" id="eyeStateWhen"></span></div>
@@ -3411,6 +3420,15 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
     return any ? out : null;
   }
 
+  /* v0.9.68 · 눈 보호 감지 주기(초) — 10·30·60만 받고, 그 밖은 가장 가까운 단계(같은 거리면 짧은 쪽, 기본 10초) */
+  function eyeIntervalNormalize(v) {
+    v = Math.round(Number(v) || 0);
+    if (v === 10 || v === 30 || v === 60) return v;
+    if (v <= 20) return 10;
+    if (v <= 45) return 30;
+    return 60;
+  }
+
   function normalize(s) {
     var d = {
       ytMinutes: 20, ytDailySessions: 0, rewardNeed: 2, dailyCap: 2, ytEndAction: 'screen_off',
@@ -3419,7 +3437,7 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
       remoteCommand: null, voiceClip: null, voices: { mom: null, dad: null },
       promises: [], weeklyWish: null, slots: null, syncedAt: 0, pushSubs: [],
       maxVolumePct: 0, blockInstall: false, hiddenApps: [], batteryAlertThresholdPct: 20,
-      eyeProtection: true, eyeNearCm: 30, tabletBgTheme: 'mint',
+      eyeProtection: true, eyeNearCm: 30, eyeIntervalSec: 10, tabletBgTheme: 'mint',
       guardLockMethod: 'quiz', guardFingerprint: false, guardPinResetAt: 0
     };
     if (!s || typeof s !== 'object') return d;
@@ -3473,6 +3491,8 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
       var v = Math.round(num(s.eyeNearCm, 30));
       return (v === 25 || v === 35) ? v : 30;
     })();
+    /* v0.9.68: 눈 보호 감지 주기 — 10·30·60초만 받고, 그 밖은 가장 가까운 단계(기본 10초) */
+    d.eyeIntervalSec = eyeIntervalNormalize(num(s.eyeIntervalSec, 10));
     /* 2026-12-06: 태블릿 배경색 — 목록 안의 값만 받는다 (기본 mint) */
     d.tabletBgTheme = BG_THEME_OK[s.tabletBgTheme] ? s.tabletBgTheme : d.tabletBgTheme;
     d.hiddenApps = (function () {
@@ -4189,6 +4209,11 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
     var eyeNearChips = document.querySelectorAll('#eyeNearChips [data-eyenear]');
     for (var en = 0; en < eyeNearChips.length; en++) {
       eyeNearChips[en].classList.toggle('on', Number(eyeNearChips[en].getAttribute('data-eyenear')) === (settings.eyeNearCm || 30));
+    }
+    /* v0.9.68 · 눈 보호 감지 주기 — 고른 주기만 진하게 */
+    var eyeIntervalChips = document.querySelectorAll('#eyeIntervalChips [data-eyeinterval]');
+    for (var ei = 0; ei < eyeIntervalChips.length; ei++) {
+      eyeIntervalChips[ei].classList.toggle('on', Number(eyeIntervalChips[ei].getAttribute('data-eyeinterval')) === (settings.eyeIntervalSec || 10));
     }
     renderEyeLine();
     $('ytMinutesVal').textContent = settings.ytMinutes + '분';
@@ -7104,6 +7129,16 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
       if ((settings.eyeNearCm || 30) === v) return;
       var label = v === 25 ? '가까이' : (v === 35 ? '멀리' : '보통');
       push({ eyeNearCm: v }, label + ' ' + v + 'cm로 저장했어요');
+    });
+  }
+  /* v0.9.68 · 눈 보호 감지 주기 3단계 — 10초 · 30초 · 60초 */
+  var eyeIntervalBtns = document.querySelectorAll('#eyeIntervalChips [data-eyeinterval]');
+  for (var eib = 0; eib < eyeIntervalBtns.length; eib++) {
+    eyeIntervalBtns[eib].addEventListener('click', function () {
+      if (!settings) return;
+      var v = Number(this.getAttribute('data-eyeinterval')) || 10;
+      if ((settings.eyeIntervalSec || 10) === v) return;
+      push({ eyeIntervalSec: v }, '감지 주기 ' + v + '초로 저장했어요');
     });
   }
   $('remoteToggle').addEventListener('click', function () {

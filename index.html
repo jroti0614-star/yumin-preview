@@ -2351,8 +2351,8 @@ ot{flex-wrap:wrap;row-gap:5px}
 #guardianSheet .legal-foot .legal-dot{color:#c6c9dc;}
 #guardianSheet .legal-foot p{margin:2px 0 0;font-size:11px;color:var(--muted);}
 </style>
-<script src="sync.js?v=20261220-02"></script>
-<script src="i18n.js?v=20261221-05"></script>
+<script src="sync.js?v=20261222-01"></script>
+<script src="i18n.js?v=20261222-01"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -12786,7 +12786,9 @@ var ART_ORDER = [
       lockOn: !!c.on, lockStart: c.start, lockEnd: c.end,
       remoteLock: !!(fam && fam.remoteLock),
       /* v0.9.55 · 눈 보호 거리 기준(cm) — 부모님 앱에서 고른 25(가까이)·30(보통)·35(멀리) */
-      eyeNearCm: (fam && (fam.eyeNearCm === 25 || fam.eyeNearCm === 35)) ? fam.eyeNearCm : 30
+      eyeNearCm: (fam && (fam.eyeNearCm === 25 || fam.eyeNearCm === 35)) ? fam.eyeNearCm : 30,
+      /* v0.9.68 · 눈 보호 감지 주기(초) — 부모님 앱에서 고른 10·30·60 (기본 10초) */
+      eyeIntervalSec: (fam && (fam.eyeIntervalSec === 30 || fam.eyeIntervalSec === 60)) ? fam.eyeIntervalSec : 10
     };
     var key = JSON.stringify(payload);
     if (!force && key === EYE.last) return null;

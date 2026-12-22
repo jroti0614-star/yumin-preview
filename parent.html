@@ -1078,7 +1078,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   document.documentElement.setAttribute('data-theme',v);
 }catch(e){}})();
 </script>
-<script src="i18n.js?v=20261222-03"></script>
+<script src="i18n.js?v=20261223-01"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -3236,6 +3236,8 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
     } catch (e) { return false; }
   }
   try { window.byeolTrack = byeolTrack; } catch (e) {}
+  /* 2026-12-23 · 비로그인 익명 방문 카운터(anon-track.js)가 로그인 여부를 물을 때 쓴다 */
+  try { window.byeolParentSignedIn = function () { return !!(cfg.session && cfg.session.access_token); }; } catch (e) {}
   function telSessionMeta() {
     var out = { page: 'parent' };
     try { out.lang = String(navigator.language || '').slice(0, 12); } catch (e) {}
@@ -7972,5 +7974,6 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   }
 })();
 </script>
+<script src="anon-track.js?v=20261223-01"></script>
 </body>
 </html>

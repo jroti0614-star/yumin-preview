@@ -1619,6 +1619,8 @@ ot{flex-wrap:wrap;row-gap:5px}
   font-family:var(--body);font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;
 }
 .lg-skip:hover{color:#5f5a80}
+/* ── 2026-12-23 · 비로그인 이용 안내 한 줄 (web-build 20261223-01) ── */
+.lg-skip-note{margin:-6px 2px 0;font-size:11.5px;line-height:1.5;color:#9b97b3;word-break:keep-all;overflow-wrap:break-word}
 /* ── 2026-12-22 · 로그인·온보딩 KO | EN 토글 (web-build 20261222-03) ── */
 .lg-card,.ob-card{position:relative}
 .idx-lang-toggle{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;
@@ -2359,8 +2361,8 @@ ot{flex-wrap:wrap;row-gap:5px}
 #guardianSheet .legal-foot .legal-dot{color:#c6c9dc;}
 #guardianSheet .legal-foot p{margin:2px 0 0;font-size:11px;color:var(--muted);}
 </style>
-<script src="sync.js?v=20261222-03"></script>
-<script src="i18n.js?v=20261222-03"></script>
+<script src="sync.js?v=20261223-01"></script>
+<script src="i18n.js?v=20261223-01"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -2588,6 +2590,7 @@ ot{flex-wrap:wrap;row-gap:5px}
     </form>
 
     <button class="lg-skip" id="lgSkip" type="button">로그인 없이 바로 시작하기</button>
+    <p class="lg-skip-note" id="lgSkipNote" data-i18n="kid.login.skipNote">로그인 없이도 바로 쓸 수 있어요. 부모 폰 원격 제어·호출·기록 백업은 로그인 후 사용 가능해요.</p>
   </div>
 </section>
 
@@ -7377,6 +7380,7 @@ var ART_ORDER = [
       }
     }
     try { if (window.byeolTrack) window.byeolTrack('click', 'kid_reward_start', { ok: !!launched }); } catch (e) {}
+    try { if (window.byeolAnonTrack) window.byeolAnonTrack('click', 'kid_reward_start'); } catch (e) {}
     if (launched) {
       /* v0.9.66 · 새 보상 시간이 시작되면 지난 '유튜브 종료' 잠금 표시를 걷어 낸다 */
       try { ytEndClearNative(); } catch (e) {}
@@ -8619,6 +8623,7 @@ var ART_ORDER = [
       var nm = String(b.getAttribute('data-tab') || '');
       if (nm === 'home' || nm === 'explore' || nm === 'board' || nm === 'shop') {
         if (window.byeolTrack) window.byeolTrack('click', 'kid_tab_' + nm, { tab: nm });
+        if (window.byeolAnonTrack) window.byeolAnonTrack('click', 'kid_tab_' + nm);
       }
     } catch (e) {}
   });
@@ -9378,6 +9383,7 @@ var ART_ORDER = [
   var headerParentBtn = $('parentBtn');
   if (headerParentBtn) headerParentBtn.addEventListener('click', function () {
     try { if (window.byeolTrack) window.byeolTrack('click', 'kid_guardian_open'); } catch (e) {}
+    try { if (window.byeolAnonTrack) window.byeolAnonTrack('click', 'kid_guardian_open'); } catch (e) {}
     enterGuardian(null, null);
   });
   /* 취소는 쿨다운 중에도 항상 동작한다 — 아이 화면으로 바로 돌아간다. */
@@ -13390,7 +13396,7 @@ var ART_ORDER = [
 })();
 </script>
 <script src="byeol-v2.js?v=20261221-04"></script>
-<script src="byeol-book.js?v=20261222-03"></script>
+<script src="byeol-book.js?v=20261223-01"></script>
 <script>
 /* ── 🐶 도래: 홈 화면에서 아장아장 걸어다니고, 만지면 대답해요 ───────────── */
 (function () {
@@ -13681,6 +13687,7 @@ var ART_ORDER = [
     /* 오늘의 미션: 도래 쓰다듬기 — 이 스크립트는 다른 IIFE 라 전역 다리를 쓴다 */
     try { if (window.ByeolBookEvent) window.ByeolBookEvent('pet'); } catch (err) {}
     try { if (window.byeolTrack) window.byeolTrack('click', 'kid_dorae_tap'); } catch (err) {}
+    try { if (window.byeolAnonTrack) window.byeolAnonTrack('click', 'kid_dorae_tap'); } catch (err) {}
     var now = Date.now();
     pauseUntil = now + 2060;
     happyUntil = now + 2000;
@@ -14048,6 +14055,7 @@ document.addEventListener('byeor:langchange', function () {
   try { if (window.__byeolLangRefresh) window.__byeolLangRefresh(); } catch (e) {}
 });
 </script>
-  <script src="weekly-wish.js?v=20261222-03"></script>
+  <script src="weekly-wish.js?v=20261223-01"></script>
+  <script src="anon-track.js?v=20261223-01"></script>
 </body>
 </html>

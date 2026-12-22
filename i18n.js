@@ -110,6 +110,9 @@
       'kid.pin.sub': '어른만 풀 수 있는 문제예요. 답을 적어 주세요.',
       'kid.pin.ok': '확인',
 
+      /* 로그인 화면 · 비로그인 이용 안내 (2026-12-23 · web-build 20261223-01) */
+      'kid.login.skipNote': '로그인 없이도 바로 쓸 수 있어요. 부모 폰 원격 제어·호출·기록 백업은 로그인 후 사용 가능해요.',
+
       /* 태블릿 · 보호자(기기 설정 = 부모 제어) */
       'kid.guardian.title': '보호자 · 기기 설정',
       'kid.guardian.sub': '인터넷 · 계정 · 앱 업데이트',
@@ -495,6 +498,7 @@
       'kid.pin.title': '🔒 Parents only',
       'kid.pin.sub': 'This is a question only adults can answer. Please type the answer.',
       'kid.pin.ok': 'OK',
+      'kid.login.skipNote': 'You can start without signing in. Remote parent controls, alerts, and cloud backup require signing in.',
 
       /* tablet · parents (device settings) */
       'kid.guardian.title': 'Parents · Device settings',

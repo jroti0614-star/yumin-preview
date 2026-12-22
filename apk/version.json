@@ -1,12 +1,12 @@
 {
-  "versionCode": 83,
-  "versionName": "0.9.69",
+  "versionCode": 84,
+  "versionName": "0.9.70",
   "minVersionCode": 0,
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.69-debug.apk",
-  "sha256": "be7ded56ea50c3dd59ce0773a6fc5d7185ccf621ee5ed8757a9858537d738e91",
-  "sizeBytes": 58830194,
-  "publishedAt": "2026-12-22T21:13:46+09:00",
-  "notes": "2026-12-22 v0.9.69 업데이트입니다. 눈 보호가 뜰 때 전용 전체화면으로 아래 앱을 잠깐 멈춰요. ① 아이윙 같은 책 읽기·유튜브 키즈 영상에서 눈 보호가 뜨면 책·영상·음성이 실제로 멈춰요. ② 거리가 멀어지거나 20초 안전 해제가 되면 보던 앱 그 화면으로 그대로 돌아가요. ③ 뒤로 가기로는 닫히지 않고, 홈으로 나가면 바로 해제돼요. ④ 거리 기준(25·30·35cm)·즉시 해제(+3cm·0.15초)·감지 주기(10·30·60초)는 그대로예요. · versionCode 83 / versionName 0.9.69 (웹 20261222-01)",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.70-debug.apk",
+  "sha256": "3243adcbb605405514265511cd60e8f2643edb120690c6b8c464f16bcb78dcb3",
+  "sizeBytes": 58829922,
+  "publishedAt": "2026-12-22T21:26:15+09:00",
+  "notes": "2026-12-22 v0.9.70 업데이트입니다. 눈 보호는 가벼운 덮개로 돌아오고, 덮개가 떠 있는 동안 태블릿의 미디어 소리를 잠시 끕니다. ① 아이윙처럼 태블릿이 잠겨도 백그라운드에서 소리를 계속 내는 앱까지, 눈 보호가 뜨면 미디어 볼륨을 잠시 음소거해 조용하게 해요. ② 원래 음소거였거나 볼륨이 0이면 건드리지 않고, 거리가 멀어지거나 덮개가 닫히면 원래 볼륨으로 되돌려요. ③ 안내 음성(\"너무 가까워요!\")은 별도 알람 채널로 나와 미디어를 음소거해도 들려요. ④ 유튜브 키즈 등은 예전처럼 일시정지·재생되고, 거리 기준(25·30·35cm)·즉시 해제(+3cm·0.15초)·감지 주기(10·30·60초)는 그대로예요. · versionCode 84 / versionName 0.9.70 (웹 20261222-02)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.69-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.70-debug.apk"
 }

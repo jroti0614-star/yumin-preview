@@ -2842,7 +2842,7 @@
     ensureCar();
     renderCar();
     renderLevelChip();
-    if (garageSub === 'morph') renderMorph(); else renderMorph();
+    if (garageSub === 'morph') renderMorph(); else renderParts(true);
   }
 
   /* 차고 상단: 지금 레벨·칭호와 다음 칭호까지 남은 별

@@ -215,6 +215,27 @@ footer.foot .cap{text-align:center}
   <main id="main">
     <div class="notice" id="notice" hidden></div>
 
+    <section class="card full" id="secAnon">
+      <h2>비로그인 방문 (익명) <span class="keytag">표면 필터와 무관 · 전체 기준</span></h2>
+      <div class="hero"><b id="anonToday">0</b><span>명 · 오늘</span></div>
+      <p class="cap">로그인하지 않고 공개 웹을 둘러본 방문이에요. 브라우저 탭을 닫으면 사라지는 무작위 방문 번호 기준 · 오늘 페이지 열람 <b id="anonTodayViews">0</b>회</p>
+      <div class="grid3">
+        <div class="fill"><span class="k">7일</span><b id="anonV7">0</b><small>명 · <span id="anonPv7">0</span>회</small></div>
+        <div class="fill"><span class="k">30일</span><b id="anonV30">0</b><small>명 · <span id="anonPv30">0</span>회</small></div>
+        <div class="fill"><span class="k">누적</span><b id="anonAll">0</b><small>명 · <span id="anonPvAll">0</span>회</small></div>
+      </div>
+      <h3>일별 방문자 (최근 30일)</h3>
+      <div class="chart" id="anonChart" aria-label="일별 비로그인 방문자 수"></div>
+      <div class="chart-axis" id="anonAxis"></div>
+      <h3>페이지별 <span class="keytag" id="anonKeyPages">최근 7일</span></h3>
+      <div class="list" id="anonPages"></div>
+      <h3>버튼 클릭 <span class="keytag" id="anonKeyClicks">최근 7일</span></h3>
+      <div class="list" id="anonClicks"></div>
+      <h3>기기 · 언어 · 유입 경로 <span class="keytag">최근 30일</span></h3>
+      <div class="tags" id="anonTags"></div>
+      <p class="cap" id="anonSpan" style="margin-top:8px"></p>
+    </section>
+
     <section class="card" id="secUsers">
       <h2>사용자 현황</h2>
       <div class="hero"><b id="famTotal">0</b><span>가족</span></div>
@@ -301,9 +322,18 @@ footer.foot .cap{text-align:center}
     app_open: '앱 열기 (세션)',
     js_error: '스크립트 오류', promise_error: '처리 안 된 오류', sync_error: '동기화 오류',
     app_launch_fail: '앱 실행 실패', eye_camera_error: '눈 보호 카메라 오류',
-    eye_analyze_error: '눈 보호 사진 인식 오류', watch_sync_error: '백그라운드 동기화 오류'
+    eye_analyze_error: '눈 보호 사진 인식 오류', watch_sync_error: '백그라운드 동기화 오류',
+    /* 비로그인 익명 방문(anon_telemetry) */
+    login_skip: '로그인 없이 시작 누름', login_kakao: '카카오 로그인 누름', login_google: 'Google 로그인 누름',
+    login_email: '이메일 로그인 누름', signup_email: '회원가입 누름', onboard_start: '온보딩 시작하기',
+    parent_login_kakao: '부모앱 카카오 로그인 누름', parent_login_google: '부모앱 Google 로그인 누름',
+    parent_login_email: '부모앱 이메일 로그인 누름', parent_signup: '부모앱 회원가입 누름',
+    pageview: '페이지 열기'
   };
   var SURFACE_KO = { child: '아이 화면', parent: '부모앱', android: '안드로이드' };
+  var PAGE_KO = { index: '아이 화면 (index)', parent: '부모앱 (parent)', privacy: '개인정보 처리방침', terms: '이용약관', licenses: '오픈소스 고지' };
+  var UA_KO = { 'android-app': '안드로이드 앱', mobile: '휴대폰', tablet: '태블릿', desktop: '컴퓨터' };
+  var LANG_KO = { ko: '한국어', en: 'English' }; 
   function surfaceKo(s) { return SURFACE_KO[s] || s || '기타'; }
   var SURFACE_FILTERS = { all: '전체', child: '아이 화면', parent: '부모앱' };
   function surfaceFilterLabel() { return SURFACE_FILTERS[state.surface] || '전체'; }
@@ -334,7 +364,7 @@ footer.foot .cap{text-align:center}
       active: { today: {}, '7d': {}, '30d': {}, devicesAll: 0 }, events: {},
       activeDaily: [], clicks: [], clickDaily: [], clickEventDaily: [],
       errors: { total7: 0, total30: 0, byVersion: [], byName: [], recent: [] },
-      versions: [], flows: []
+      versions: [], flows: [], anon: {}
     };
   }
   function normalize(d) {
@@ -501,10 +531,13 @@ footer.foot .cap{text-align:center}
   function hideLoginError() { $('loginError').hidden = true; $('loginError').textContent = ''; }
 
   function clearDashboard() {
-    ['famTotal', 'devAll', 'evAll', 'dauFam', 'dauDev', 'wauFam', 'wauDev', 'mauFam', 'mauDev', 'err7', 'err30']
+    ['famTotal', 'devAll', 'evAll', 'dauFam', 'dauDev', 'wauFam', 'wauDev', 'mauFam', 'mauDev', 'err7', 'err30',
+      'anonToday', 'anonTodayViews', 'anonV7', 'anonPv7', 'anonV30', 'anonPv30', 'anonAll', 'anonPvAll']
       .forEach(function (id) { $(id).textContent = '0'; });
-    ['activeChart', 'activeAxis', 'clickList', 'clickChart', 'clickAxis', 'errVer', 'errNames', 'errList', 'verList', 'flowList']
+    ['activeChart', 'activeAxis', 'clickList', 'clickChart', 'clickAxis', 'errVer', 'errNames', 'errList', 'verList', 'flowList',
+      'anonChart', 'anonAxis', 'anonPages', 'anonClicks', 'anonTags']
       .forEach(function (id) { $(id).innerHTML = ''; });
+    $('anonSpan').textContent = '';
     $('trendTitle').textContent = '일별 클릭 추이 — 전체';
     $('trendSum').textContent = '';
     $('stamp').textContent = '';
@@ -618,6 +651,72 @@ footer.foot .cap{text-align:center}
     (DATA.activeDaily || []).forEach(function (r) { by[r.day] = r; });
     var series = days.map(function (d) { return { day: d, n: by[d] ? by[d].devices : 0 }; });
     bars($('activeChart'), series, $('activeAxis'));
+  }
+
+  function renderAnon() {
+    var a = DATA.anon || {};
+    var t = a.today || {}, w = a['7d'] || {}, m = a['30d'] || {}, all = a.all || {};
+    var use7 = state.range === 7;
+    $('anonToday').textContent = fmt(t.visits);
+    $('anonTodayViews').textContent = fmt(t.views);
+    $('anonV7').textContent = fmt(w.visits);
+    $('anonPv7').textContent = fmt(w.views);
+    $('anonV30').textContent = fmt(m.visits);
+    $('anonPv30').textContent = fmt(m.views);
+    $('anonAll').textContent = fmt(all.visits);
+    $('anonPvAll').textContent = fmt(all.views);
+
+    var by = {};
+    (a.daily || []).forEach(function (r) { by[r.day] = r; });
+    var days = lastDays(30);
+    var series = days.map(function (d) { return { day: d, n: by[d] ? by[d].visits : 0 }; });
+    bars($('anonChart'), series, $('anonAxis'));
+
+    $('anonKeyPages').textContent = use7 ? '최근 7일' : '최근 30일';
+    $('anonKeyClicks').textContent = use7 ? '최근 7일' : '최근 30일';
+
+    var pages = (a.pages || []).slice().sort(function (x, y) {
+      return (use7 ? n(y.visits7) : n(y.visits30)) - (use7 ? n(x.visits7) : n(x.visits30)) ||
+        (use7 ? n(y.views7) : n(y.views30)) - (use7 ? n(x.views7) : n(x.views30));
+    });
+    var pt = 0;
+    pages.forEach(function (r) { pt += use7 ? n(r.visits7) : n(r.visits30); });
+    var ph = '';
+    pages.forEach(function (r) {
+      var v = use7 ? n(r.visits7) : n(r.visits30);
+      var vw = use7 ? n(r.views7) : n(r.views30);
+      if (!v && !vw) return;
+      ph += '<div class="row static"><div class="name">' + esc(PAGE_KO[r.page] || r.page) +
+        '<div class="bar"><i style="width:' + (pt ? Math.max(3, Math.round(v / pt * 100)) : 0) + '%"></i></div>' +
+        '<small>열람 ' + fmt(vw) + '회 · 마지막 ' + esc(r.lastAt || '-') + '</small></div>' +
+        '<div class="num">' + fmt(v) + '<small>명</small></div></div>';
+    });
+    $('anonPages').innerHTML = ph || '<div class="empty">아직 비로그인 방문 기록이 없어요.</div>';
+
+    var clicks = (a.clicks || []).slice().sort(function (x, y) {
+      return (use7 ? n(y.n7) : n(y.n30)) - (use7 ? n(x.n7) : n(x.n30)) || n(y.n30) - n(x.n30);
+    });
+    var ct = 0;
+    clicks.forEach(function (r) { ct += use7 ? n(r.n7) : n(r.n30); });
+    var ch = '';
+    clicks.forEach(function (r) {
+      var c = use7 ? n(r.n7) : n(r.n30);
+      if (!c && use7) return;
+      ch += '<div class="row static"><div class="name">' + esc(eventKo(r.event)) + '<span class="badge">' + esc(PAGE_KO[r.page] || r.page) + '</span>' +
+        '<div class="bar"><i style="width:' + (ct ? Math.max(3, Math.round(c / ct * 100)) : 0) + '%"></i></div>' +
+        '<small>' + esc(r.event) + ' · 마지막 ' + esc(r.lastAt || '-') + '</small></div>' +
+        '<div class="num">' + fmt(c) + '<small>' + pct(c, ct) + '</small></div></div>';
+    });
+    $('anonClicks').innerHTML = ch || '<div class="empty">아직 비로그인 클릭 기록이 없어요.</div>';
+
+    var tags = '';
+    (a.kinds || []).forEach(function (r) { if (n(r.n30)) tags += '<span class="tag">' + esc(UA_KO[r.kind] || r.kind || '기타') + ' ' + fmt(r.n30) + '</span>'; });
+    (a.langs || []).forEach(function (r) { if (n(r.n30)) tags += '<span class="tag">' + esc(LANG_KO[r.lang] || r.lang || '기타') + ' ' + fmt(r.n30) + '</span>'; });
+    (a.refs || []).forEach(function (r) { if (n(r.n30)) tags += '<span class="tag">유입 ' + esc(r.host) + ' ' + fmt(r.n30) + '</span>'; });
+    $('anonTags').innerHTML = tags || '<span class="cap">아직 없어요.</span>';
+    $('anonSpan').textContent = (a.firstAt || a.lastAt)
+      ? ('첫 기록 ' + (a.firstAt || '-') + ' · 마지막 ' + (a.lastAt || '-') + ' · 방문 번호는 브라우저 탭을 닫으면 사라지는 무작위 값이라 사람 수와 딱 맞지는 않아요.')
+      : '';
   }
 
   function renderErrors() {
@@ -815,7 +914,7 @@ footer.foot .cap{text-align:center}
     $('stamp').textContent = DATA.generatedAt
       ? '기준 ' + DATA.generatedAt + (DATA.lastAt ? ' · 마지막 기록 ' + DATA.lastAt : '')
       : '기준 시각 없음';
-    renderUsers(); renderErrors(); renderClicks(); renderVersions();
+    renderUsers(); renderAnon(); renderErrors(); renderClicks(); renderVersions();
   }
 
   /* ── 이벤트 ─────────────────────────────────────────────────── */
@@ -865,7 +964,7 @@ footer.foot .cap{text-align:center}
       Array.prototype.forEach.call(document.querySelectorAll('.chip[data-range]'), function (x) {
         x.classList.toggle('on', x === this);
       }, this);
-      if (DATA) { renderClicks(); renderErrors(); renderVersions(); }
+      if (DATA) { renderAnon(); renderClicks(); renderErrors(); renderVersions(); }
       if (session) loadOverview();
     });
   });

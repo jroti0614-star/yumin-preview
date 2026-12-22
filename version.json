@@ -1,12 +1,12 @@
 {
-  "versionCode": 82,
-  "versionName": "0.9.68",
+  "versionCode": 83,
+  "versionName": "0.9.69",
   "minVersionCode": 0,
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.68-debug.apk",
-  "sha256": "bc5c27164f328659f40db3f212cca8bbefab9ad35a68d64ea88e91d73087c2d0",
-  "sizeBytes": 58829922,
-  "publishedAt": "2026-12-22T21:00:03+09:00",
-  "notes": "2026-12-22 v0.9.68 업데이트입니다. 부모님 앱 눈 보호 카드에서 감지 주기를 고를 수 있어요(10초 / 30초 / 60초). ① 아이가 책 읽기처럼 오래 보고 있는 앱에서 상단 카메라 표시등·상태바가 자주 뜬다면 30초·60초로 늘려 보세요. 10초(기본)는 예전처럼 가장 빠르게 살펴봐요. ② 거리 기준(25·30·35cm)·덮개 해제 기준(+3cm·0.15초)·20초 안전 해제·8초 재잠금 방지·가까울 때 1초 재확인·평상시 1분은 그대로예요. · versionCode 82 / versionName 0.9.68 (웹 20261222-01)",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.69-debug.apk",
+  "sha256": "be7ded56ea50c3dd59ce0773a6fc5d7185ccf621ee5ed8757a9858537d738e91",
+  "sizeBytes": 58830194,
+  "publishedAt": "2026-12-22T21:13:46+09:00",
+  "notes": "2026-12-22 v0.9.69 업데이트입니다. 눈 보호가 뜰 때 전용 전체화면으로 아래 앱을 잠깐 멈춰요. ① 아이윙 같은 책 읽기·유튜브 키즈 영상에서 눈 보호가 뜨면 책·영상·음성이 실제로 멈춰요. ② 거리가 멀어지거나 20초 안전 해제가 되면 보던 앱 그 화면으로 그대로 돌아가요. ③ 뒤로 가기로는 닫히지 않고, 홈으로 나가면 바로 해제돼요. ④ 거리 기준(25·30·35cm)·즉시 해제(+3cm·0.15초)·감지 주기(10·30·60초)는 그대로예요. · versionCode 83 / versionName 0.9.69 (웹 20261222-01)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.68-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.69-debug.apk"
 }

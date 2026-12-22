@@ -1,12 +1,12 @@
 {
-  "versionCode": 80,
-  "versionName": "0.9.66",
+  "versionCode": 81,
+  "versionName": "0.9.67",
   "minVersionCode": 0,
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.66-debug.apk",
-  "sha256": "d60337c859927ab978a7078642df72a28d359865d2c9232ed4f45e0c407ab176",
-  "sizeBytes": 58829918,
-  "publishedAt": "2026-12-21T21:14:15+09:00",
-  "notes": "2026-12-21 v0.9.66 업데이트입니다. 유튜브 키즈 보상 시간이 끝났을 때 할 일을 부모님 폰 > 시간·취침 > 유튜브 키즈 > ‘시간 끝나면’에서 고를 수 있어요. ① 화면 끄기(기본): ‘유튜브 시간이 끝났어요! 오늘도 잘했어요, 이제 쉬어 볼까요?’ 토스트와 음성 인사(최대 3초) 뒤 태블릿 화면을 꺼요. 기기 관리자 권한이 없는 태블릿에선 자동으로 잠금 화면으로 바뀌어요. ② 잠금 화면: 공부방으로 돌아와 ‘오늘 유튜브 시간이 끝났어요! 쉬러 가볼까요?’ 잠금 화면이 떠요. 보호자 확인(PIN·산수 문제·지문)으로 풀거나 부모님 폰에서 시간을 늘려 주면 풀려요. ③ 공부방 복귀만: 예전처럼 토스트와 공부방 복귀만 해요. · 새 보상 시간을 시작하거나 부모님이 시간을 늘리면 잠금은 바로 풀려요. · versionCode 80 / versionName 0.9.66 (웹 20261221-02)",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.67-debug.apk",
+  "sha256": "afa253efc9ac2e530a1e1b2ffbe20dc94bbb2cf0e0053e1f16038266aeffd79e",
+  "sizeBytes": 58829922,
+  "publishedAt": "2026-12-22T20:37:07+09:00",
+  "notes": "2026-12-22 v0.9.67 업데이트입니다. 눈 보호 덮개가 아이가 뒤로 물러나면 바로 풀리도록 해제 기준을 완화했어요. ① 덮개가 떠 있을 때 기준(고른 거리 +3cm, 예: 보통 30cm → 33cm) 밖으로 멀어지면 한 번만 확인돼도 바로 닫혀요(예전 2회 연속 → 1회). ② 덮개가 사라지기까지 기다리는 시간을 0.15초로 줄여(예전 0.35초) 물러나자마자 바로 풀리는 느낌이 들어요. · 얼굴을 못 찾을 때 2.8초 기다림·20초 안전 해제·8초 재잠금 방지·감지 주기는 그대로예요. · versionCode 81 / versionName 0.9.67 (웹 20261221-05)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.66-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.67-debug.apk"
 }

@@ -1057,6 +1057,17 @@ html[data-theme="dark"] .child-gate input[type=text]:focus,html[data-theme="dark
 .legal-foot .legal-dot{color:var(--line);}
 .legal-foot p{margin:2px 0 0;font-size:11px;color:var(--sub);}
 html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
+
+/* ── 2026-12-22 · 로그인 카드 KO | EN 토글 (web-build 20261222-02) ── */
+.login-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 5px;}
+.login-head h2{margin:0;min-width:0;}
+.lang-toggle{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;border:1px solid var(--line);
+  background:#fff;border-radius:999px;padding:2px;}
+.lang-toggle button{border:0;background:transparent;border-radius:999px;padding:4px 8px;font-size:11.5px;
+  font-weight:800;letter-spacing:.02em;line-height:1.2;color:var(--sub);cursor:pointer;min-height:0;}
+.lang-toggle button.on{background:var(--accent);color:#fff;}
+.lang-toggle .lang-sep{color:var(--line);font-size:10px;line-height:1;user-select:none;}
+html[data-theme="dark"] .lang-toggle{background:var(--card);}
 </style>
 <script>
 /* 2026-12-19 · 부모님 앱 야간 다크 테마 — 화면이 그려지기 전에 정한다.
@@ -1067,7 +1078,7 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
   document.documentElement.setAttribute('data-theme',v);
 }catch(e){}})();
 </script>
-<script src="i18n.js?v=20261222-01"></script>
+<script src="i18n.js?v=20261222-02"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -1455,7 +1466,14 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
   <!-- 로그인 -->
   <section class="panel on" id="loginPanel">
     <div class="card" id="loginCard">
-      <h2 data-i18n="parent.login.title">부모님 로그인</h2>
+      <div class="login-head">
+        <h2 data-i18n="parent.login.title">부모님 로그인</h2>
+        <div class="lang-toggle" role="group" aria-label="언어 선택" data-i18n-aria="parent.login.langAria">
+          <button type="button" data-lang-set="ko" aria-pressed="true">KO</button>
+          <span class="lang-sep" aria-hidden="true">|</span>
+          <button type="button" data-lang-set="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
       <p class="hint" data-i18n-html="parent.login.hint">태블릿에서 처음 로그인한 것과 <b>같은 계정</b>으로 들어오면 아이 기록이 바로 이어져요.</p>
       <button class="lg-oauth lg-kakao" id="lgKakao" type="button">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#191600" d="M12 3.4c-4.9 0-8.9 3.1-8.9 6.9 0 2.4 1.6 4.6 4 5.8-.2.7-.7 2.5-.8 2.9-.1.4.2.5.5.3.3-.1 2.6-1.8 3.1-2.2.7.1 1.4.2 2.1.2 4.9 0 8.9-3.1 8.9-6.9S16.9 3.4 12 3.4z"/></svg>

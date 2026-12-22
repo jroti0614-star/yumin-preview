@@ -10,10 +10,10 @@
 
    언어 정하는 순서 (detect)
      1) 주소에 붙은 ?lang=ko|en   (테스트·공유용, 고른 값은 저장한다)
-     2) localStorage['byeor_lang']
-     3) 기본값 ko
-   navigator.language 는 'byeor_lang_browser' 로 적어만 두고 화면 언어를 바꾸지
-   않는다. 유민이 태블릿·부모님 폰의 기본 사용성을 건드리지 않기 위해서다.
+     2) localStorage['byeor_lang']  (사용자가 직접 고른 값)
+     3) 기기 언어 자동 감지 — navigator.language(없으면 navigator.languages[0])가
+        ko 로 시작하면 ko, 그 밖(en·en-US·ja 등)은 en, 값이 없거나 오류면 ko
+   고른 기기 언어는 'byeor_lang_browser' 로 적어만 둔다(진단용).
 
    쓰는 법
      ByeolI18n.t('kid.tab.home')                 → 지금 언어의 문구
@@ -192,6 +192,7 @@
 
       /* 부모님 폰 · 로그인 */
       'parent.login.title': '부모님 로그인',
+      'parent.login.langAria': '언어 선택',
       'parent.login.hint': '태블릿에서 처음 로그인한 것과 <b>같은 계정</b>으로 들어오면 아이 기록이 바로 이어져요.',
       'parent.login.kakao': '카카오톡으로 로그인',
       'parent.login.google': 'Google로 로그인',
@@ -577,6 +578,7 @@
 
       /* parent · login */
       'parent.login.title': 'Parent sign-in',
+      'parent.login.langAria': 'Choose language',
       'parent.login.hint': 'Sign in with the <b>same account</b> first used on the tablet and your child\u2019s records continue here right away.',
       'parent.login.kakao': 'Continue with KakaoTalk',
       'parent.login.google': 'Continue with Google',
@@ -1033,17 +1035,25 @@
     } catch (e) { return ''; }
   }
 
+  function fromBrowser() {
+    var nav = '';
+    try {
+      nav = navigator.language || (navigator.languages && navigator.languages[0]) || '';
+      if (!localStorage.getItem('byeor_lang_browser')) {
+        localStorage.setItem('byeor_lang_browser', String(nav));
+      }
+    } catch (e) { nav = ''; }
+    nav = String(nav || '').toLowerCase();
+    if (!nav) return 'ko';
+    return nav.indexOf('ko') === 0 ? 'ko' : 'en';
+  }
+
   function detect() {
     var url = fromUrl();
     if (url) { try { localStorage.setItem(STORE_KEY, url); } catch (e) {} return url; }
     var saved = fromStore();
     if (saved) return saved;
-    try {
-      if (!localStorage.getItem('byeor_lang_browser')) {
-        localStorage.setItem('byeor_lang_browser', navigator.language || '');
-      }
-    } catch (e) {}
-    return 'ko';
+    return fromBrowser();
   }
 
   var current = detect();

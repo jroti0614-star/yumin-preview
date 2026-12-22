@@ -61,7 +61,10 @@
     try{if(window.ByeolWeeklyWishState&&window.ByeolWeeklyWishState.set)window.ByeolWeeklyWishState.set(x);}catch(e){}
   }
   function speak(text){
-    try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.92;window.speechSynthesis.speak(u);}catch(e){}
+    try{
+      if(window.ByeolI18n&&typeof ByeolI18n.speakUi==='function'){ByeolI18n.speakUi(text);return;}
+      if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.92;window.speechSynthesis.speak(u);
+    }catch(e){}
   }
   function ensureStyle(){
     if(document.getElementById('weeklyWishStyle'))return;
@@ -374,7 +377,7 @@
     }, unlockMs));
   }
   function resetChoice(){
-    if(!window.confirm('이번 주 소원 선택만 초기화할까요? 별 지도에 모은 별과 부모님이 등록한 후보는 유지됩니다.'))return;
+    if(!window.confirm((window.ByeolI18n&&ByeolI18n.uiText)?ByeolI18n.uiText('이번 주 소원 선택만 초기화할까요? 별 지도에 모은 별과 부모님이 등록한 후보는 유지됩니다.'):'이번 주 소원 선택만 초기화할까요? 별 지도에 모은 별과 부모님이 등록한 후보는 유지됩니다.'))return;
     /* 지우기만 하면 가족 동기화(mergeBook)가 서버의 예전 선택을 다시 가져온다.
        '지운 시각(clearedAt)'을 남겨, 그 선택을 무료로 되살리지 않게 한다. */
     var cleared={weekKey:currentWeek,clearedAt:Date.now()};

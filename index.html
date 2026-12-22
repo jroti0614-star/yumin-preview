@@ -1619,6 +1619,14 @@ ot{flex-wrap:wrap;row-gap:5px}
   font-family:var(--body);font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;
 }
 .lg-skip:hover{color:#5f5a80}
+/* ── 2026-12-22 · 로그인·온보딩 KO | EN 토글 (web-build 20261222-03) ── */
+.lg-card,.ob-card{position:relative}
+.idx-lang-toggle{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;
+  border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px;z-index:2}
+.idx-lang-toggle button{border:0;background:transparent;border-radius:999px;padding:4px 8px;font-size:11.5px;
+  font-weight:800;letter-spacing:.02em;line-height:1.2;color:var(--muted);cursor:pointer;min-height:0}
+.idx-lang-toggle button.on{background:var(--purple);color:#fff}
+.idx-lang-toggle .lang-sep{color:var(--line);font-size:10px;line-height:1;user-select:none}
 
 /* 보호자 > 기기 설정 > 계정 카드 */
 .acct-who{margin:0 0 10px;font-size:13.5px;font-weight:700;color:#8a86a8;word-break:break-all}
@@ -2351,8 +2359,8 @@ ot{flex-wrap:wrap;row-gap:5px}
 #guardianSheet .legal-foot .legal-dot{color:#c6c9dc;}
 #guardianSheet .legal-foot p{margin:2px 0 0;font-size:11px;color:var(--muted);}
 </style>
-<script src="sync.js?v=20261222-01"></script>
-<script src="i18n.js?v=20261222-02"></script>
+<script src="sync.js?v=20261222-03"></script>
+<script src="i18n.js?v=20261222-03"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -2541,6 +2549,11 @@ ot{flex-wrap:wrap;row-gap:5px}
 <!-- ══════════════ 처음 시작: 로그인 (카카오 · 구글 · 이메일) ══════════════ -->
 <section class="login" id="loginScreen" aria-label="별별 탐험대 로그인" hidden>
   <div class="lg-card">
+    <div class="lang-toggle idx-lang-toggle" role="group" aria-label="언어 선택" data-i18n-aria="parent.login.langAria">
+      <button type="button" data-lang-set="ko" aria-pressed="true">KO</button>
+      <span class="lang-sep" aria-hidden="true">|</span>
+      <button type="button" data-lang-set="en" aria-pressed="false">EN</button>
+    </div>
     <img class="lg-mark" src="assets/app-icon.png?v=20261206-56" alt="" aria-hidden="true" decoding="async">
     <h1 class="lg-title">별별 탐험대</h1>
     <p class="lg-sub">로그인하면 별·진도·쿠폰 기록이<br>다른 기기에서도 그대로 이어져요.</p>
@@ -2581,6 +2594,11 @@ ot{flex-wrap:wrap;row-gap:5px}
 <!-- ══════════════ 처음 시작: 아이 프로필 (딱 1회) ══════════════ -->
 <section class="onboard" id="onboardScreen" aria-label="처음 시작하기" hidden>
   <div class="ob-card">
+    <div class="lang-toggle idx-lang-toggle" role="group" aria-label="언어 선택" data-i18n-aria="parent.login.langAria">
+      <button type="button" data-lang-set="ko" aria-pressed="true">KO</button>
+      <span class="lang-sep" aria-hidden="true">|</span>
+      <button type="button" data-lang-set="en" aria-pressed="false">EN</button>
+    </div>
     <span class="ob-emoji" aria-hidden="true">🌟</span>
     <h1 class="ob-title">별별 탐험대</h1>
     <p class="ob-sub">누구의 탐험인지 먼저 알려 주세요. 다음부터는 바로 시작해요.</p>
@@ -5790,13 +5808,13 @@ var ART_ORDER = [
     setTimeout(function () {
       if (wishGranted) {
         showCelebrate('🎉', '이번 주 소원 달성!', '별 지도를 다 채워 "' + String(wishNow.title || '') + '" 소원을 부모님께 전했어요!', true);
-        speak('와! 별 지도를 다 채웠어요! 이번 주 소원을 부모님께 전했어요!');
+        uiSpeak('와! 별 지도를 다 채웠어요! 이번 주 소원을 부모님께 전했어요!');
       } else if (wishNow && weeklyWishIsTicket(wishNow)) {
         showCelebrate('🎟️', '별 지도 완주!', '별 지도를 다 채워 소원 쿠폰 1장을 받았어요! 소원 쿠폰함에서 원하는 소원을 골라 보세요!', true);
-        speak('와! 별 지도를 다 채웠어요! 소원 쿠폰 한 장을 받았어요! 소원 쿠폰함에서 원하는 소원을 골라 보세요!');
+        uiSpeak('와! 별 지도를 다 채웠어요! 소원 쿠폰 한 장을 받았어요! 소원 쿠폰함에서 원하는 소원을 골라 보세요!');
       } else {
         showCelebrate('🎟️', '별 지도 완주!', '14칸을 다 채워 소원 쿠폰 1장을 받았어요! 새 별 지도를 시작해요.', true);
-        speak('와! 별 지도를 다 채웠어요! 소원 쿠폰 한 장을 받았어요!');
+        uiSpeak('와! 별 지도를 다 채웠어요! 소원 쿠폰 한 장을 받았어요!');
       }
     }, 500);
     return true;
@@ -6278,6 +6296,11 @@ var ART_ORDER = [
     } catch (e) { /* 소리를 못 내도 화면은 그대로 동작합니다 */ }
   }
   function speakEn(text) { speak(text, 'en-US'); }
+  /* 2026-12-22 · 화면 안내 음성은 i18n.js speakUi 로 — EN 모드면 영어 문구를 en-US 목소리로 읽는다 */
+  function uiSpeak(text) {
+    try { if (window.ByeolI18n && typeof ByeolI18n.speakUi === 'function') { ByeolI18n.speakUi(text); return; } } catch (e) {}
+    speak(text);
+  }
   /* 다국어(i18n) 뼈대 · 화면 안내 문구를 지금 고른 언어 목소리로 읽을 때 쓴다.
      학습 퀴즈 음성은 늘 ko-KR 이고 이 훅을 쓰지 않는다. */
   try { window.__byeolSpeak = speak; } catch (e) {}
@@ -7195,7 +7218,7 @@ var ART_ORDER = [
       burstFx({ from: card, count: 20 });
       fxRibbons(10);
       toast('🎬 유튜브 키즈가 열렸어요! ' + info.minutes + '분 동안 볼 수 있어요');
-      speak('학습을 마쳐서 유튜브 키즈가 열렸어요!');
+      uiSpeak('학습을 마쳐서 유튜브 키즈가 열렸어요!');
     }
     lastRewardState = nextState;
     var sub = $('hrSub'), btn = $('hrBtn'), time = $('hrTime');
@@ -7247,7 +7270,7 @@ var ART_ORDER = [
         return had;
       }
       showCelebrate('⏰', '유튜브 키즈 시간 끝!', rewardMinutes() + '분을 다 봤어요. 다음엔 학습 ' + rewardNeedNow() + '회를 마치면 또 볼 수 있어요.', false, 0, false);
-      speak('시간이 다 되었어요.');
+      uiSpeak('시간이 다 되었어요.');
     }
     return had;
   }
@@ -7376,7 +7399,7 @@ var ART_ORDER = [
       acts.appendChild(ok);
       $('launchModal').hidden = false;
     }
-    speak(app.name + ' 이십 분 시작! 시간이 다 되면 알려 줄게.');
+    uiSpeak(app.name + ' 이십 분 시작! 시간이 다 되면 알려 줄게.');
   }
 
   /* 보는 중(타이머가 돌고 있음)에 앱만 다시 여는 길 — 세션·보너스를 새로 쓰지 않는다 */
@@ -7819,7 +7842,7 @@ var ART_ORDER = [
     /* ② 먼 미래 칸 — 별을 한꺼번에 쓰지 않는다 */
     if (idx > state.placed) return nudgeNextNode(mapNextNodeNo() + '번 칸부터 차례로 붙여요! ⭐');
     /* ③ 지금 놓을 다음 칸 하나 — 별 1개 */
-    if (availableStars() < 1) { toast('별이 모자라요! 퀴즈로 별을 모아요 ⭐'); speak('별이 모자라요. 퀴즈로 별을 모아 봐요!'); return false; }
+    if (availableStars() < 1) { toast('별이 모자라요! 퀴즈로 별을 모아요 ⭐'); uiSpeak('별이 모자라요. 퀴즈로 별을 모아 봐요!'); return false; }
     var target=document.querySelector('#mapNodes .map-node[data-node="'+nodeNo+'"]');
     var source=document.querySelector('#starTray .star-chip');
     var fromRect=source?source.getBoundingClientRect():null;
@@ -7834,7 +7857,7 @@ var ART_ORDER = [
       renderAll();
       var landed=document.querySelector('#mapNodes .map-node[data-node="'+nodeNo+'"]');
       if(landed){landed.classList.add('star-land');setTimeout(function(){landed.classList.remove('star-land');},650);}
-      speak('쏙! '+(idx+1)+'번 별자리에 붙었어요!');
+      uiSpeak('쏙! '+(idx+1)+'번 별자리에 붙었어요!');
       checkMapComplete();
     };
     if(target&&fromRect){
@@ -8071,7 +8094,7 @@ var ART_ORDER = [
     var bal = Math.max(0, Math.floor(Number(state.tickets) || 0));
     if (bal < need) {
       toast('소원 쿠폰이 ' + (need - bal) + '장 더 필요해요!');
-      speak('소원 쿠폰을 모아서 약속을 열어 봐요!');
+      uiSpeak('소원 쿠폰을 모아서 약속을 열어 봐요!');
       return;
     }
     state.tickets = bal - need;
@@ -8088,7 +8111,7 @@ var ART_ORDER = [
     if (btn) { btn.textContent = '알렸어요 ✓'; btn.disabled = true; }
     burstFx({ from: btn || $('wishList'), count: 16 });
     toast('📣 부모님께 약속 쿠폰을 알렸어요! 소원 쿠폰 ' + need + '장을 썼어요.');
-    speak('약속을 열었어요! 부모님께 알려 드렸어요.');
+    uiSpeak('약속을 열었어요! 부모님께 알려 드렸어요.');
     try { if (window.ByeolFamily && ByeolFamily.markDirty) ByeolFamily.markDirty(); } catch (e) {}
     try {
       if (window.ByeolFamily && typeof ByeolFamily.notifyParent === 'function') {
@@ -8156,7 +8179,7 @@ var ART_ORDER = [
   function issueCoupon(item, card) {
     if (state.tickets < item.tickets) {
       toast('소원 쿠폰이 ' + (item.tickets - state.tickets) + '장 더 필요해요!');
-      speak('별 지도를 완주해서 소원 쿠폰을 모아 봐요!');
+      uiSpeak('별 지도를 완주해서 소원 쿠폰을 모아 봐요!');
       return;
     }
     state.tickets -= item.tickets;
@@ -8176,7 +8199,7 @@ var ART_ORDER = [
     burstFx({ from: fresh || card, count: 18 });
     fxRibbons(8);
     toast('✨ 소원 쿠폰 발급!');
-    speak('소원 쿠폰이 발급됐어요!');
+    uiSpeak('소원 쿠폰이 발급됐어요!');
     setTimeout(function () { toast('💌 엄마·아빠에게 전달됨'); }, 1200);
     /* 부모님 폰 잠금화면 알림 */
     try {
@@ -8977,7 +9000,7 @@ var ART_ORDER = [
     saveState();
     renderAll();
     showCelebrate('🎁', (g.from || '엄마') + '의 별 선물이 도착했어!', '별 ' + g.count + '개를 받았어요! 별 지도에 바로 붙일 수 있어요.' + (g.msg ? ' ' + g.msg : ''), true);
-    speak((g.from || '엄마') + '의 별 선물이 도착했어! 별 ' + g.count + '개를 받았어요!');
+    uiSpeak((g.from || '엄마') + '의 별 선물이 도착했어! 별 ' + g.count + '개를 받았어요!');
   });
 
   /* ── 보호자 확인: 산수 문제(기본) · 앱 자체 4자리 PIN · 지문으로 열기 ──────
@@ -10888,7 +10911,7 @@ var ART_ORDER = [
     },
     celebrate: function (emoji, title, sub) { try { showCelebrate(emoji, title, sub, false, null); } catch (e) {} },
     toast: function (text) { try { toast(text); } catch (e) {} },
-    speak: function (text) { try { speak(text); } catch (e) {} },
+    speak: function (text) { try { uiSpeak(text); } catch (e) {} },
     burst: function () { try { burstFx({ count: 30 }); fxRibbons(10); } catch (e) {} },
     refresh: function () {
       try { if (window.ByeolBook && typeof window.ByeolBook.render === 'function') window.ByeolBook.render(); } catch (e) {}
@@ -11307,10 +11330,10 @@ var ART_ORDER = [
     cdPaint('reward', '🎬 유튜브 키즈 시간', leftSec, totalMs, note, warn);
     if (warn && !REWARD_COUNTDOWN.announced[60]) {
       REWARD_COUNTDOWN.announced[60] = true;
-      speak('곧 끝날 시간이야. 정리 준비하자!', 'ko-KR');
+      uiSpeak('곧 끝날 시간이야. 정리 준비하자!');
     } else if (leftSec <= 300 && !warn && !REWARD_COUNTDOWN.announced[300]) {
       REWARD_COUNTDOWN.announced[300] = true;
-      speak('5분 뒤에 유튜브 키즈 시간이 끝나. 정리 준비하자!', 'ko-KR');
+      uiSpeak('5분 뒤에 유튜브 키즈 시간이 끝나. 정리 준비하자!');
     }
     return true;
   }
@@ -11343,9 +11366,9 @@ var ART_ORDER = [
     cdPaint('sleep', '🌙 탐험 마무리까지', seconds, SLEEP_COUNTDOWN.totalMs, note, stage === 30 || stage === 60);
     if (stage && !SLEEP_COUNTDOWN.announced[stage]) {
       SLEEP_COUNTDOWN.announced[stage] = true;
-      if (stage === 300) speak('5분 뒤에 탐험이 끝나. 천천히 마무리하자!');
-      else if (stage === 60) speak('곧 끝날 시간이야. 정리 준비하자!');
-      else speak('30초 남았어. 이제 마무리하자!');
+      if (stage === 300) uiSpeak('5분 뒤에 탐험이 끝나. 천천히 마무리하자!');
+      else if (stage === 60) uiSpeak('곧 끝날 시간이야. 정리 준비하자!');
+      else uiSpeak('30초 남았어. 이제 마무리하자!');
     }
   }
 
@@ -11422,7 +11445,7 @@ var ART_ORDER = [
         renderSleepLock();
         if (mode === 'ytend' && !YT_END.announced) {
           YT_END.announced = true;
-          try { speak('오늘 유튜브 시간이 끝났어요! 쉬러 가볼까요?', 'ko-KR'); } catch (e) {}
+          try { uiSpeak('오늘 유튜브 시간이 끝났어요! 쉬러 가볼까요?'); } catch (e) {}
         }
         try {
           var pb = $('sleepParent');
@@ -11446,7 +11469,7 @@ var ART_ORDER = [
     refreshSleep();
     if (!w.active) { toast('지금은 잠금 시간이 아니에요.'); return; }
     toast('보호자 해제 · 이번 잠금 시간만 풀려요');
-    speak('보호자 확인으로 잠금을 잠깐 풀었어요. 다음 잠금 시간에는 다시 잠겨요.');
+    uiSpeak('보호자 확인으로 잠금을 잠깐 풀었어요. 다음 잠금 시간에는 다시 잠겨요.');
   }
 
   /* v0.9.66 · 유튜브 보상 종료 잠금을 보호자 확인으로 푼다 — 다음 보상은 다시 학습을 마쳐야 열린다 */
@@ -11454,7 +11477,7 @@ var ART_ORDER = [
     ytEndClearNative();
     refreshSleep();
     toast('보호자 확인으로 잠금을 풀었어요. 오늘도 잘했어요!');
-    speak('보호자 확인으로 잠금을 풀었어요. 오늘도 잘했어요.', 'ko-KR');
+    uiSpeak('보호자 확인으로 잠금을 풀었어요. 오늘도 잘했어요.');
   }
 
   /* ── 보호자 > 기기 설정 카드 ──────────────────────────── */
@@ -12313,7 +12336,7 @@ var ART_ORDER = [
         /* 음성 메시지는 말로 한 번 더 안내하지 않는다 — 들려주는 목소리가 본문이다 */
       }
     } else {
-      speak(titleText, 'ko-KR');
+      uiSpeak(titleText);
     }
   }
 
@@ -12873,7 +12896,7 @@ var ART_ORDER = [
       if (EYE.nearTimer) { clearTimeout(EYE.nearTimer); EYE.nearTimer = null; }
       if (!el.hidden) return;
       el.hidden = false;
-      try { speak('너무 가까워요! 한 걸음 뒤로 물러나 볼까요?', 'ko-KR'); } catch (e) {}
+      try { uiSpeak('너무 가까워요! 한 걸음 뒤로 물러나 볼까요?'); } catch (e) {}
       return;
     }
     if (el.hidden || EYE.nearTimer) return;
@@ -13095,7 +13118,7 @@ var ART_ORDER = [
         toast(wasRunning
           ? '🎬 부모님이 유튜브 키즈 시간을 ' + delta + '분 늘렸어요'
           : '🎬 부모님이 유튜브 키즈 시간을 ' + delta + '분 다시 열어 줬어요');
-        try { speak('유튜브 키즈 ' + delta + '분이 더 열렸어요!'); } catch (e) {}
+        try { uiSpeak('유튜브 키즈 ' + delta + '분이 더 열렸어요!'); } catch (e) {}
       }
       saveState();
       renderAll();
@@ -13367,7 +13390,7 @@ var ART_ORDER = [
 })();
 </script>
 <script src="byeol-v2.js?v=20261221-04"></script>
-<script src="byeol-book.js?v=20261220-02"></script>
+<script src="byeol-book.js?v=20261222-03"></script>
 <script>
 /* ── 🐶 도래: 홈 화면에서 아장아장 걸어다니고, 만지면 대답해요 ───────────── */
 (function () {
@@ -14025,6 +14048,6 @@ document.addEventListener('byeor:langchange', function () {
   try { if (window.__byeolLangRefresh) window.__byeolLangRefresh(); } catch (e) {}
 });
 </script>
-  <script src="weekly-wish.js?v=20261221-04"></script>
+  <script src="weekly-wish.js?v=20261222-03"></script>
 </body>
 </html>

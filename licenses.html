@@ -97,31 +97,48 @@ th{background:var(--soft);font-size:12px;color:var(--sub);white-space:nowrap;}
   .nav,.back,.since{display:none;}
   main{border:none;box-shadow:none;padding:0;}
 }
+
+/* ── 2026-12-22 · 법적 고지 KO | EN 토글 (web-build 20261222-03) ── */
+[hidden]{display:none!important}
+.top-end{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.lang-toggle{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;border:1px solid var(--line);
+  background:var(--card);border-radius:999px;padding:2px;}
+.lang-toggle button{border:0;background:transparent;border-radius:999px;padding:4px 8px;font-size:11.5px;
+  font-weight:800;letter-spacing:.02em;line-height:1.2;color:var(--sub);cursor:pointer;min-height:0;}
+.lang-toggle button.on{background:var(--accent);color:#fff;}
+.lang-toggle .lang-sep{color:var(--line);font-size:10px;line-height:1;user-select:none;}
 </style>
 </head>
-<body>
+<body data-title-ko="오픈소스 라이선스 및 기술 고지 · 별별 탐험대" data-title-en="Open-source licenses and technical notices · Byeol Explorers" data-desc-ko="별별 탐험대 오픈소스 라이선스 및 기술 고지 (Google ML Kit 포함)" data-desc-en="Byeol Explorers open-source licenses and technical notices (including Google ML Kit)">
 <div class="page">
   <header class="top">
-    <a class="brand" href="index.html" aria-label="별별 탐험대 홈으로">
+    <a class="brand" href="index.html" aria-label="별별 탐험대 홈으로" data-en-aria="Byeol Explorers home">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5 6.2 19.9l1.5-6.4L2.8 9.2l6.5-.6L12 2.6z" fill="#fff"/></svg>
       </span>
-      <span class="brand-text"><strong>별별 탐험대</strong><small>보호자 관리 앱 · 아이 학습 런처</small></span>
+      <span class="brand-text"><strong data-en="Byeol Explorers">별별 탐험대</strong><small data-en="Parent app · Child learning launcher">보호자 관리 앱 · 아이 학습 런처</small></span>
     </a>
-    <span class="since">베타 사전 고지 · 시행일 2026. 12. 21.</span>
+    <div class="top-end">
+      <span class="since" data-en="Beta pre-notice · Effective Dec 21, 2026">베타 사전 고지 · 시행일 2026. 12. 21.</span>
+      <div class="lang-toggle" role="group" aria-label="언어 선택" data-en-aria="Choose language">
+        <button type="button" data-lang-set="ko" aria-pressed="true">KO</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button type="button" data-lang-set="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
   </header>
 
-  <nav class="nav" aria-label="문서 목록">
-    <a href="privacy.html">개인정보 처리방침</a>
-    <a href="terms.html">이용약관</a>
-    <a href="licenses.html" aria-current="page">오픈소스 고지</a>
+  <nav class="nav" aria-label="문서 목록" data-en-aria="Document list">
+    <a href="privacy.html" data-en="Privacy Policy">개인정보 처리방침</a>
+    <a href="terms.html" data-en="Terms of Service">이용약관</a>
+    <a href="licenses.html" aria-current="page" data-en="Open-source notices">오픈소스 고지</a>
   </nav>
 
-  <main>
+  <main data-legal-ko>
     <p class="eyebrow">법적 고지</p>
     <h1>오픈소스 라이선스 및 기술 고지</h1>
     <p class="lead">별별 탐험대 앱과 웹 화면은 아래의 오픈소스 소프트웨어·SDK·글꼴·그림을 이용합니다. 각 구성요소의 라이선스와 출처를 안내합니다.</p>
-    <p class="meta"><strong>운영자</strong> 별별 탐험대 운영자 · <strong>고지일</strong> 2026년 12월 21일 · <strong>대상 버전</strong> 안드로이드 앱 v0.9.71 (versionCode 85), 웹 빌드 20261222-02</p>
+    <p class="meta"><strong>운영자</strong> 별별 탐험대 운영자 · <strong>고지일</strong> 2026년 12월 21일 · <strong>대상 버전</strong> 안드로이드 앱 v0.9.71 (versionCode 85), 웹 빌드 20261222-03</p>
 
     <h2><span class="num">1</span>Google ML Kit — 얼굴 감지 (내장형)</h2>
     <div class="item">
@@ -192,14 +209,89 @@ th{background:var(--soft);font-size:12px;color:var(--sub);white-space:nowrap;}
     </div>
   </main>
 
+  <main data-legal-en hidden>
+    <p class="eyebrow">Legal notice</p>
+    <h1>Open-source licenses and technical notices</h1>
+    <p class="lead">The Byeol Explorers app and web screens use the following open-source software, SDKs, fonts, and artwork. We provide the license and source for each component.</p>
+    <p class="meta"><strong>Operator</strong> Byeol Explorers operator · <strong>Notice date</strong> December 21, 2026 · <strong>Target version</strong> Android app v0.9.71 (versionCode 85), web build 20261222-03</p>
+
+    <h2><span class="num">1</span>Google ML Kit — Face Detection (bundled)</h2>
+    <div class="item">
+      <h3>Google ML Kit Face Detection <span class="tag">Important</span></h3>
+      <p><strong>Package</strong> <code>com.google.mlkit:face-detection:16.1.7</code> (bundled · offline)</p>
+      <p><strong>Used for</strong> the <strong>eye protection (screen distance guidance)</strong> feature of the Byeol Explorers child launcher</p>
+      <p><strong>How it works</strong> The face detection model and native library are included in the APK, so it works <strong>offline only inside the device</strong> (it also works on devices without Google Play services). Frames from the front camera are used only to calculate face size in memory and are <strong>never stored or transmitted externally; they are discarded immediately after calculation</strong>.</p>
+      <p><strong>Terms · notices</strong> Google ML Kit Terms of Service · Google APIs Terms of Service</p>
+      <p><strong>Reference links</strong> <a href="https://developers.google.com/ml-kit/terms" target="_blank" rel="noopener noreferrer">developers.google.com/ml-kit/terms</a> · <a href="https://developers.google.com/terms" target="_blank" rel="noopener noreferrer">developers.google.com/terms</a> · <a href="https://developers.google.com/ml-kit/vision/face-detection" target="_blank" rel="noopener noreferrer">ML Kit Face Detection docs</a></p>
+    </div>
+
+    <h2><span class="num">2</span>Open source included in the Android app</h2>
+    <p class="small">These are the components declared in the Byeol Explorers Android app (<code>app/build.gradle.kts</code>). Most are libraries published by the Android Open Source Project and JetBrains.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th scope="col">Component</th><th scope="col">Version</th><th scope="col">License</th></tr></thead>
+        <tbody>
+          <tr><td>Kotlin standard library · Kotlin Android plugin</td><td>1.9.24</td><td>Apache License 2.0</td></tr>
+          <tr><td>AndroidX Core KTX (<code>androidx.core:core-ktx</code>)</td><td>1.13.1</td><td>Apache License 2.0</td></tr>
+          <tr><td>AndroidX Lifecycle Runtime KTX</td><td>2.8.4</td><td>Apache License 2.0</td></tr>
+          <tr><td>AndroidX Activity Compose · Activity KTX</td><td>1.9.1</td><td>Apache License 2.0</td></tr>
+          <tr><td>AndroidX Fragment KTX</td><td>1.7.1</td><td>Apache License 2.0</td></tr>
+          <tr><td>AndroidX Biometric</td><td>1.1.0</td><td>Apache License 2.0</td></tr>
+          <tr><td>AndroidX WebKit</td><td>1.11.0</td><td>Apache License 2.0</td></tr>
+          <tr><td>Jetpack Compose (BOM 2024.06.00 — UI, Graphics, Material 3, Tooling Preview)</td><td>2024.06.00</td><td>Apache License 2.0</td></tr>
+          <tr><td>JUnit 4 (tests only)</td><td>4.13.2</td><td>Eclipse Public License 1.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mobile-hint">※ If the table is wide, swipe left or right to view it.</p>
+    <p class="small">Apache License 2.0 full text: <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">www.apache.org/licenses/LICENSE-2.0</a> · Eclipse Public License 1.0: <a href="https://www.eclipse.org/legal/epl-v10.html" target="_blank" rel="noopener noreferrer">www.eclipse.org/legal/epl-v10.html</a></p>
+
+    <h2><span class="num">3</span>Web screens, artwork, and fonts</h2>
+    <div class="item">
+      <h3>Microsoft Fluent Emoji (3D) <span class="tag gray">MIT</span></h3>
+      <p>The child launcher’s 3D emoji images (<code>assets/3d/</code>) use 3D PNGs from Microsoft Fluent Emoji resized to 192×192 WebP. Copyright © Microsoft Corporation. The MIT license text is in the repository at <code>assets/3d/LICENSE-fluentui-emoji.txt</code>.</p>
+      <p><strong>Source</strong> <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener noreferrer">github.com/microsoft/fluentui-emoji</a></p>
+    </div>
+    <div class="item">
+      <h3>Jua font <span class="tag gray">SIL OFL 1.1</span></h3>
+      <p>The child launcher’s title and learning font is Google Fonts’ <strong>Jua</strong> (including the embedded web font). The font itself is used under the SIL Open Font License 1.1.</p>
+      <p><strong>Source</strong> <a href="https://fonts.google.com/specimen/Jua" target="_blank" rel="noopener noreferrer">fonts.google.com/specimen/Jua</a> · <a href="https://openfontlicense.org" target="_blank" rel="noopener noreferrer">SIL Open Font License</a></p>
+    </div>
+    <div class="item">
+      <h3>3D clay icon pack · app artwork</h3>
+      <p>Screen icons (<code>assets/icons-3d/</code>) and the guide characters and garage part artwork were produced specifically for Byeol Explorers.</p>
+    </div>
+    <div class="item">
+      <h3>Voice guide files</h3>
+      <p>The pre-generated voice files (<code>assets/audio/</code>) for key guide lines and quiz sentences were generated with Microsoft Edge Neural TTS (Korean <code>ko-KR-SunHiNeural</code>, English <code>en-US-AnaNeural</code>) and included in the app.</p>
+    </div>
+
+    <h2><span class="num">4</span>Service infrastructure</h2>
+    <ul>
+      <li><strong>Supabase</strong> — A hosting service used for guardian account authentication and family data sync. The app calls Supabase’s REST API directly and does not include a separate open-source client library. (<a href="https://supabase.com" target="_blank" rel="noopener noreferrer">supabase.com</a>)</li>
+      <li><strong>GitHub Pages</strong> — Hosts the web app, this notice page, and update install files (APK). (<a href="https://pages.github.com" target="_blank" rel="noopener noreferrer">pages.github.com</a>)</li>
+      <li><strong>Google Fonts</strong> — Loads the Jua web font for the child launcher web screen. (<a href="https://fonts.google.com" target="_blank" rel="noopener noreferrer">fonts.google.com</a>)</li>
+    </ul>
+
+    <h2><span class="num">5</span>Contact</h2>
+    <div class="box soft">
+      <p><strong>Operator</strong> Byeol Explorers operator</p>
+      <p><strong>Email</strong> A dedicated contact email will be registered before official release (during beta, please contact us through the channel where you received the app)</p>
+      <p class="small" style="margin-bottom:0">Notice date: December 21, 2026</p>
+    </div>
+    <div class="box ok">
+      <p>The copyright of each open-source project and library belongs to its respective copyright holder. If you need the full license text or source disclosure for an item, please ask at the contact above and we will guide you.</p>
+    </div>
+  </main>
+
   <footer class="footer">
-    <nav class="footer-nav" aria-label="문서 목록">
-      <a href="privacy.html">개인정보 처리방침</a><span aria-hidden="true">·</span>
-      <a href="terms.html">이용약관</a><span aria-hidden="true">·</span>
-      <a href="licenses.html">오픈소스 고지</a>
+    <nav class="footer-nav" aria-label="문서 목록" data-en-aria="Document list">
+      <a href="privacy.html" data-en="Privacy Policy">개인정보 처리방침</a><span aria-hidden="true">·</span>
+      <a href="terms.html" data-en="Terms of Service">이용약관</a><span aria-hidden="true">·</span>
+      <a href="licenses.html" data-en="Open-source notices">오픈소스 고지</a>
     </nav>
-    <p>별별 탐험대 운영자 · 시행일 2026년 12월 21일</p>
-    <a class="back" href="index.html" data-back>← 앱으로 돌아가기</a>
+    <p data-en="Byeol Explorers operator · Effective Dec 21, 2026">별별 탐험대 운영자 · 시행일 2026년 12월 21일</p>
+    <a class="back" href="index.html" data-back data-en="← Back to app">← 앱으로 돌아가기</a>
   </footer>
 </div>
 <script>
@@ -209,5 +301,6 @@ document.querySelectorAll('[data-back]').forEach(function(a){
   });
 });
 </script>
+<script src="legal-i18n.js?v=20261222-03"></script>
 </body>
 </html>

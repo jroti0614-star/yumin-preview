@@ -98,27 +98,44 @@ td:first-child{font-weight:700;white-space:nowrap;color:var(--ink);}
   .nav,.back,.since{display:none;}
   main{border:none;box-shadow:none;padding:0;}
 }
+
+/* ── 2026-12-22 · 법적 고지 KO | EN 토글 (web-build 20261222-03) ── */
+[hidden]{display:none!important}
+.top-end{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.lang-toggle{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;border:1px solid var(--line);
+  background:var(--card);border-radius:999px;padding:2px;}
+.lang-toggle button{border:0;background:transparent;border-radius:999px;padding:4px 8px;font-size:11.5px;
+  font-weight:800;letter-spacing:.02em;line-height:1.2;color:var(--sub);cursor:pointer;min-height:0;}
+.lang-toggle button.on{background:var(--accent);color:#fff;}
+.lang-toggle .lang-sep{color:var(--line);font-size:10px;line-height:1;user-select:none;}
 </style>
 </head>
-<body>
+<body data-title-ko="개인정보 처리방침 · 별별 탐험대" data-title-en="Privacy Policy · Byeol Explorers" data-desc-ko="별별 탐험대 개인정보 처리방침 (베타 사전 고지 버전)" data-desc-en="Byeol Explorers Privacy Policy (beta pre-notice version)">
 <div class="page">
   <header class="top">
-    <a class="brand" href="index.html" aria-label="별별 탐험대 홈으로">
+    <a class="brand" href="index.html" aria-label="별별 탐험대 홈으로" data-en-aria="Byeol Explorers home">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5 6.2 19.9l1.5-6.4L2.8 9.2l6.5-.6L12 2.6z" fill="#fff"/></svg>
       </span>
-      <span class="brand-text"><strong>별별 탐험대</strong><small>보호자 관리 앱 · 아이 학습 런처</small></span>
+      <span class="brand-text"><strong data-en="Byeol Explorers">별별 탐험대</strong><small data-en="Parent app · Child learning launcher">보호자 관리 앱 · 아이 학습 런처</small></span>
     </a>
-    <span class="since">베타 사전 고지 · 시행일 2026. 12. 21.</span>
+    <div class="top-end">
+      <span class="since" data-en="Beta pre-notice · Effective Dec 21, 2026">베타 사전 고지 · 시행일 2026. 12. 21.</span>
+      <div class="lang-toggle" role="group" aria-label="언어 선택" data-en-aria="Choose language">
+        <button type="button" data-lang-set="ko" aria-pressed="true">KO</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button type="button" data-lang-set="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
   </header>
 
-  <nav class="nav" aria-label="문서 목록">
-    <a href="privacy.html" aria-current="page">개인정보 처리방침</a>
-    <a href="terms.html">이용약관</a>
-    <a href="licenses.html">오픈소스 고지</a>
+  <nav class="nav" aria-label="문서 목록" data-en-aria="Document list">
+    <a href="privacy.html" aria-current="page" data-en="Privacy Policy">개인정보 처리방침</a>
+    <a href="terms.html" data-en="Terms of Service">이용약관</a>
+    <a href="licenses.html" data-en="Open-source notices">오픈소스 고지</a>
   </nav>
 
-  <main>
+  <main data-legal-ko>
     <p class="eyebrow">법적 고지</p>
     <h1>개인정보 처리방침</h1>
     <p class="lead">별별 탐험대는 보호자(법정대리인)가 가족 계정을 만들고 아이의 학습 기기를 관리하는 가족용 서비스입니다. 이 방침은 별별 탐험대가 어떤 정보를 어떤 목적으로 처리하고, 어떻게 보관·보호하며, 이용자가 어떤 권리를 가지는지 안내합니다.</p>
@@ -253,14 +270,149 @@ td:first-child{font-weight:700;white-space:nowrap;color:var(--ink);}
     </div>
   </main>
 
+  <main data-legal-en hidden>
+    <p class="eyebrow">Legal notice</p>
+    <h1>Privacy Policy</h1>
+    <p class="lead">Byeol Explorers is a family service in which a guardian (legal representative) creates a family account and manages the child’s learning device. This policy explains what information Byeol Explorers processes, for what purposes, how it is stored and protected, and what rights users have.</p>
+    <p class="meta"><strong>Operator</strong> Byeol Explorers operator · <strong>Effective date</strong> December 21, 2026 · <strong>Document status</strong> Beta pre-notice version (some items such as contact details may change before official release)</p>
+
+    <h2><span class="num">1</span>Scope</h2>
+    <p>This policy applies to the entire <strong>Byeol Explorers</strong> service, which consists of the following two screens.</p>
+    <ul>
+      <li><strong>Child learning launcher</strong> — tablet / Android app (including the web screen): Hangul, math, English, and picture learning; star map; wish coupons; garage decorating; screen time limit; eye protection; etc.</li>
+      <li><strong>Guardian app</strong> (parent screen, <code>parent.html</code>): calls, praise, voice recordings, time and bedtime settings, coupons and promises, device status and reports, remote control, etc.</li>
+    </ul>
+    <p class="small">The guardian app and child learning launcher are linked by the same family account and sync family records between devices.</p>
+
+    <h2><span class="num">2</span>Personal information items collected/processed and purposes of use</h2>
+    <p>Byeol Explorers processes only the information strictly necessary to provide the service. The items below reflect actual app behavior.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Category</th><th scope="col">Items processed</th><th scope="col">Purpose of use</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Guardian account</td>
+            <td>Email address, sign-in account information (account identifier and email passed when signing up with email or when the guardian chooses Kakao or Google sign-in), password (stored encrypted by Supabase Auth for email sign-up), guardian role (Mom/Dad) and display name (optional)</td>
+            <td>Sign-in, linking family devices, syncing records between devices, identifying the sender of calls and voice messages</td>
+          </tr>
+          <tr>
+            <td>Child profile</td>
+            <td>Child’s display name, date of birth (entered by the guardian)</td>
+            <td>Setting the learning level and age group appropriate for the child’s age, screen display</td>
+          </tr>
+          <tr>
+            <td>Learning and activity records</td>
+            <td>Learning progress, collected stars and star map, wish coupons and promises, daily missions, garage decorating, and other child activity records accumulated in the app</td>
+            <td>Syncing records between family devices, displaying learning status (reports) on the guardian screen</td>
+          </tr>
+          <tr>
+            <td>Device status and settings</td>
+            <td>App usage-time aggregation (daily and per-app usage for the last 30 days, classified as learning / video / other), installed app list (app names and package names) and detection of app install/removal changes, battery level and charging state, online (connection) status and currently used app, guardian settings such as screen time limit, bedtime lock, remote lock, screen off, calling the child, volume cap, and blocking new app installs, app version, device owner status, and usage access permission status</td>
+            <td>Showing tablet status on the guardian screen, screen time management and reports, remote control, applying device settings</td>
+          </tr>
+          <tr>
+            <td>Voice</td>
+            <td>Short voice clips recorded directly by the guardian on the guardian screen (Mom’s and Dad’s voices, voice messages — up to about 5 seconds). The child’s “repeat after me” recordings (where the feature is provided) are stored <strong>only in the device’s internal storage</strong>, up to the latest 30, and are not sent to the server.</td>
+            <td>Playing the guardian’s voice on the tablet when calling the child or sending a call; listening to and deleting repeat-after-me recordings on the guardian screen</td>
+          </tr>
+          <tr>
+            <td>Notification subscription information</td>
+            <td>Web push subscription information of the parent phone (browser push service endpoint, encryption keys, browser type (User-Agent))</td>
+            <td>Sending notifications to the guardian phone such as daily mission checks and wish coupon requests</td>
+          </tr>
+          <tr>
+            <td>Error and usage diagnostic information</td>
+            <td>Names of click / feature-use / session / error events, short error messages, app version and web build, device manufacturer and model name, Android OS version, per-device random identifier (device_id)</td>
+            <td>Finding errors and improving feature quality. Does not include personal information such as the child’s name, photos, or original input text.</td>
+          </tr>
+          <tr>
+            <td>Automatically generated information</td>
+            <td>Standard access logs of the service infrastructure provider, such as access time and IP address</td>
+            <td>Maintaining security and stable service operation</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mobile-hint">※ If the table is wide, swipe left or right to view it.</p>
+    <p class="small">PIN / math quiz / biometric settings on the guardian screen are stored only on the device. The child’s learning records are also kept on the device (localStorage) and synced to family records; repeat-after-me recordings remain only in the device’s internal storage (IndexedDB).</p>
+
+    <h2><span class="num">3</span>Front camera and eye protection — processed only on the device</h2>
+    <div class="box ok">
+      <p><strong>Camera photos and videos are never saved or transmitted.</strong></p>
+      <p>Eye protection receives <strong>one</strong> in-memory frame from the front camera to check whether the child is close to the screen, analyzes only the face size, and discards it immediately on the spot when calculation finishes.</p>
+    </div>
+    <ul>
+      <li><strong>How it measures</strong> — normally about once a minute, and about once every 1.2 seconds when the child is close, it takes one frame from the front camera and uses <strong>Google ML Kit built-in face detection</strong> (on-device offline) to check face size and position and estimate the approximate distance (cm) from the screen. When no face is found, the proportion of skin-tone pixels is used as a secondary indicator.</li>
+      <li><strong>What is not stored or transmitted</strong> — captured frames, photos, videos, facial feature points, and face images. They are not saved as files or sent to external servers or third parties, and are discarded from memory immediately after calculation.</li>
+      <li><strong>What is kept in family records</strong> — only eye protection records such as ‘too close / okay’ status and measurement time (for display in the guardian screen report).</li>
+      <li><strong>When it does not measure</strong> — the camera is not used when the screen is off, during bedtime lock time, or when the guardian turns eye protection off.</li>
+      <li><strong>Permission</strong> — the camera permission is used only for eye protection, and turning the feature off in settings stops measurement. The app works normally even on devices without a camera.</li>
+    </ul>
+
+    <h2><span class="num">4</span>Protection of personal information of children under 14</h2>
+    <ul>
+      <li>Byeol Explorers is structured so that <strong>a parent (legal representative) creates the account and manages the device</strong>. Children do not create their own accounts.</li>
+      <li>The child’s display name, date of birth, learning records, and device information are entered and managed by the guardian and processed with the guardian’s consent and responsibility.</li>
+      <li>We do not collect children’s personal information for advertising or marketing purposes or provide it to third parties. There are no ads in the app.</li>
+      <li>The guardian may request access, correction, or deletion at any time, and can unlink the family or reset records on the guardian screen.</li>
+    </ul>
+
+    <h2><span class="num">5</span>Retention period and destruction</h2>
+    <ul>
+      <li>Family records (account, child profile, learning records, settings, voice, device information) are retained in <strong>Supabase</strong> during the service provision period.</li>
+      <li>Upon membership withdrawal or a deletion request, they are destroyed without delay. However, information required to be preserved by law is kept separately for the relevant period and then destroyed.</li>
+      <li>Information stored on the device (learning records, repeat-after-me recordings, PIN settings, etc.) is deleted when the app is removed, records are reset, or you sign out.</li>
+      <li>Error and usage diagnostic information is retained for the period necessary for operational purposes and then destroyed.</li>
+    </ul>
+
+    <h2><span class="num">6</span>Provision to third parties, consignment, and overseas transfer</h2>
+    <p>Byeol Explorers <strong>does not sell</strong> personal information and does not provide it to third parties for advertising or marketing. We use the following infrastructure and features to the extent necessary to provide the service.</p>
+    <ul>
+      <li><strong>Supabase</strong> — Guardian account authentication (Supabase Auth) and operation of the family data sync database and server functions (data stored in the Seoul region)</li>
+      <li><strong>GitHub Pages</strong> — Distribution of the web app, legal notice pages, and update APK files</li>
+      <li><strong>Google ML Kit (built-in face detection)</strong> — Face detection SDK that runs only on the device. It does not send face data to Google servers.</li>
+      <li><strong>Kakao · Google sign-in</strong> — When the guardian chooses that sign-in method, we use that provider’s sign-in service for authentication.</li>
+      <li><strong>Web push services (browser push services such as Apple, Google, Mozilla)</strong> — Sending lock-screen notifications to the guardian phone</li>
+      <li><strong>Google Fonts</strong> — When loading the font (Jua) for the child launcher web screen, general web request information such as the access IP may be passed to Google.</li>
+    </ul>
+    <p class="small">The servers of the infrastructure providers above may be located overseas, so personal information may be transferred or processed overseas to the extent necessary to provide the service. The purpose of transfer is providing the services above, and it is destroyed upon request except where a separate legal retention obligation exists.</p>
+
+    <h2><span class="num">7</span>User rights and how to exercise them</h2>
+    <ul>
+      <li>The guardian (legal representative) may at any time request <strong>access, correction, deletion, or suspension of processing</strong> of personal information.</li>
+      <li>On the guardian screen you can directly edit or reset the child’s name and learning records, and unlink the family.</li>
+      <li>For other requests such as account deletion or confirmation of collected items, please contact the address below. We will process them without delay after identity verification.</li>
+    </ul>
+
+    <h2><span class="num">8</span>Safety measures</h2>
+    <ul>
+      <li>Family records are readable and writable only <strong>by accounts signed in as members of that family</strong> through Supabase row-level security (RLS).</li>
+      <li>The public key included in the app is a restricted public key; the admin secret key is not uploaded to the public repository.</li>
+      <li>For error and usage diagnostic information, only signed-in users can add new records, and only the operator can view them.</li>
+      <li>PINs on the guardian screen are stored on the device only as a salted hash, not as plain text.</li>
+    </ul>
+
+    <h2><span class="num">9</span>Changes to this policy</h2>
+    <p>If this policy changes, we post the changes and effective date on this page. Important changes are announced through the app or the guardian screen. During the beta period features change often, so we update the policy whenever collected items change.</p>
+
+    <h2><span class="num">10</span>Contact</h2>
+    <div class="box soft">
+      <p><strong>Operator</strong> Byeol Explorers operator</p>
+      <p><strong>Email</strong> A dedicated contact email will be registered before official release (during beta, please contact us through the channel where you received the app)</p>
+      <p class="small" style="margin-bottom:0">Effective date: December 21, 2026</p>
+    </div>
+  </main>
+
   <footer class="footer">
-    <nav class="footer-nav" aria-label="문서 목록">
-      <a href="privacy.html">개인정보 처리방침</a><span aria-hidden="true">·</span>
-      <a href="terms.html">이용약관</a><span aria-hidden="true">·</span>
-      <a href="licenses.html">오픈소스 고지</a>
+    <nav class="footer-nav" aria-label="문서 목록" data-en-aria="Document list">
+      <a href="privacy.html" data-en="Privacy Policy">개인정보 처리방침</a><span aria-hidden="true">·</span>
+      <a href="terms.html" data-en="Terms of Service">이용약관</a><span aria-hidden="true">·</span>
+      <a href="licenses.html" data-en="Open-source notices">오픈소스 고지</a>
     </nav>
-    <p>별별 탐험대 운영자 · 시행일 2026년 12월 21일</p>
-    <a class="back" href="index.html" data-back>← 앱으로 돌아가기</a>
+    <p data-en="Byeol Explorers operator · Effective Dec 21, 2026">별별 탐험대 운영자 · 시행일 2026년 12월 21일</p>
+    <a class="back" href="index.html" data-back data-en="← Back to app">← 앱으로 돌아가기</a>
   </footer>
 </div>
 <script>
@@ -270,5 +422,6 @@ document.querySelectorAll('[data-back]').forEach(function(a){
   });
 });
 </script>
+<script src="legal-i18n.js?v=20261222-03"></script>
 </body>
 </html>

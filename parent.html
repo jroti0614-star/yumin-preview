@@ -1078,7 +1078,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   document.documentElement.setAttribute('data-theme',v);
 }catch(e){}})();
 </script>
-<script src="i18n.js?v=20261222-02"></script>
+<script src="i18n.js?v=20261222-03"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -4003,7 +4003,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
     if (!settings) return;
     var ask = '태블릿의 보호자 4자리 PIN을 초기화할까요?\n\n태블릿이 동기화되면 PIN이 지워지고 산수 문제(기본)로 돌아갑니다.';
     var ok = true;
-    try { ok = window.confirm(ask); } catch (e) { ok = true; }
+    try { ok = window.confirm((window.ByeolI18n && ByeolI18n.uiText) ? ByeolI18n.uiText(ask) : ask); } catch (e) { ok = true; }
     if (!ok) return;
     tabletPinResetBtn.disabled = true;
     push({ guardPinResetAt: Date.now(), guardLockMethod: 'quiz' }, '태블릿 PIN 초기화를 보냈어요').then(function (done) {
@@ -4617,7 +4617,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
         ? '"' + name + '" 이번 주 소원을 반려할까요?\n\n' + childGiven() + ' 기록에서 지워져요. 소원 쿠폰은 쓰지 않았어요.'
         : '"' + name + '" 약속 쿠폰을 반려할까요?\n\n' + childGiven() + '에게 소원 쿠폰 ' + n + '장을 돌려주고, 다시 알릴 수 있게 해요.');
     var ok = true;
-    try { ok = window.confirm(ask); } catch (e) { ok = true; }
+    try { ok = window.confirm((window.ByeolI18n && ByeolI18n.uiText) ? ByeolI18n.uiText(ask) : ask); } catch (e) { ok = true; }
     if (!ok) return;
 
     /* 1) 요청 정리 — requestsDeleted 에 남겨 합집합 병합에서 되살아나지 않게 */
@@ -4675,7 +4675,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
       kill[String(r.id)] = 1; n++;
     });
     if (!n) return;
-    if (!window.confirm('완료된 약속·쿠폰 ' + n + '건을 지울까요? 지운 기록은 되돌릴 수 없어요.')) return;
+    if (!window.confirm((window.ByeolI18n && ByeolI18n.uiText) ? ByeolI18n.uiText('완료된 약속·쿠폰 ' + n + '건을 지울까요? 지운 기록은 되돌릴 수 없어요.') : ('완료된 약속·쿠폰 ' + n + '건을 지울까요? 지운 기록은 되돌릴 수 없어요.'))) return;
     var kept = [], dead2 = Array.isArray(book.requestsDeleted) ? book.requestsDeleted.slice() : [];
     book.requests.forEach(function (r) {
       var id = r && r.id != null ? String(r.id) : '';
@@ -7307,6 +7307,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
     callBtns[ci].addEventListener('click', function () {
       if (!settings) { toast('먼저 로그인해 주세요'); return; }
       var phrase = this.getAttribute('data-phrase');
+      try { if (window.ByeolI18n && ByeolI18n.uiText) phrase = ByeolI18n.uiText(phrase); } catch (e) {}
       var btn = this;
       btn.disabled = true;
       sendCommand({

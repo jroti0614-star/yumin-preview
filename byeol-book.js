@@ -442,7 +442,7 @@
     var wDone = w.filter(function (x) { return x.done; }).length;
     box.innerHTML = ''
       + '<div class="bk-head"><h3>🎯 오늘의 미션</h3><span class="bk-sub">' + dDone + ' / ' + d.length + ' 완료</span></div>'
-      + '<p class="bk-note">보물상자에서는 배지·피규어와 <b>캡슐 티켓</b>을 받아요. 캡슐 뽑기는 티켓으로 돌려요!</p>'
+      + '<p class="bk-note">' + t18('kid.book.todayNote', '보물상자에서는 배지·피규어와 <b>캡슐 티켓</b>을 받아요. 캡슐 뽑기는 티켓으로 돌려요!') + '</p>'
       + '<div class="bk-mlist">' + d.map(missionRow).join('') + '</div>'
       + chestButton('daily', c.daily, '오늘의 보물상자', '오늘 보물상자를 열었어요 (티켓 ' + CHEST_TICKETS.daily + '장)', '미션을 다 채웠어요! 열어 보세요 (티켓 ' + CHEST_TICKETS.daily + '장)', '미션 3개를 다 하면 열려요')
       + '<div class="bk-weekhead"><h4>🌈 이번 주 미션</h4><span class="bk-sub">' + wDone + ' / ' + w.length + ' 완료</span></div>'
@@ -1065,7 +1065,7 @@
     var sec = document.createElement('section');
     sec.className = 'card bk-card bk-capsule';
     sec.id = 'bkCapsule';
-    sec.setAttribute('aria-label', '캡슐 뽑기');
+    sec.setAttribute('aria-label', t18('kid.book.capAria', '캡슐 뽑기'));
     sec.innerHTML = '<div class="bk-head"><h3>🎁 캡슐 뽑기</h3><span class="bk-sub" id="bkCapsuleSub">모은 친구 0 / 0</span></div>'
       + '<div class="bk-cap-body">'
       + '<div class="bk-cap-stage" id="bkCapStage">'
@@ -1073,11 +1073,11 @@
       + '<div class="bk-cap-result" id="bkCapResult" hidden></div>'
       + '</div>'
       + '<div class="bk-cap-info">'
-      + '<p class="bk-note">안 나온 친구만 나오는 <b>중복 없는 착한 뽑기</b>예요. 캡슐 티켓 <b>' + TICKET_COST + '장</b>으로 한 번!</p>'
+      + '<p class="bk-note">' + t18('kid.book.capNote', '안 나온 친구만 나오는 <b>중복 없는 착한 뽑기</b>예요. 캡슐 티켓 <b>{n}장</b>으로 한 번!', { n: TICKET_COST }) + '</p>'
       + '<p class="bk-cap-ticket" id="bkTicketChip">🎟️ 캡슐 티켓 0장</p>'
       + '<p class="bk-cap-left" id="bkCapLeft">아직 못 만난 친구 0명</p>'
       + '<button type="button" class="btn primary bk-cap-btn" id="bkCapBtn">🎟️ 캡슐 티켓 ' + TICKET_COST + '장으로 뽑기</button>'
-      + '<p class="bk-note bk-cap-tip">미션을 다 채우면 보물상자에서 <b>캡슐 티켓</b>을 받아요 (오늘 1장 · 이번 주 2장)</p>'
+      + '<p class="bk-note bk-cap-tip">' + t18('kid.book.capTip', '미션을 다 채우면 보물상자에서 <b>캡슐 티켓</b>을 받아요 (오늘 1장 · 이번 주 2장)') + '</p>'
       + '</div></div>';
     var promise = shop.querySelector('#couponCard') || shop.querySelector('.promise-card');
     var next = document.getElementById('bkBook');

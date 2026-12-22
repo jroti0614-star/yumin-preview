@@ -84,34 +84,51 @@ strong{font-weight:750;}
   .nav,.back,.since{display:none;}
   main{border:none;box-shadow:none;padding:0;}
 }
+
+/* ── 2026-12-22 · 법적 고지 KO | EN 토글 (web-build 20261222-03) ── */
+[hidden]{display:none!important}
+.top-end{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.lang-toggle{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;border:1px solid var(--line);
+  background:var(--card);border-radius:999px;padding:2px;}
+.lang-toggle button{border:0;background:transparent;border-radius:999px;padding:4px 8px;font-size:11.5px;
+  font-weight:800;letter-spacing:.02em;line-height:1.2;color:var(--sub);cursor:pointer;min-height:0;}
+.lang-toggle button.on{background:var(--accent);color:#fff;}
+.lang-toggle .lang-sep{color:var(--line);font-size:10px;line-height:1;user-select:none;}
 </style>
 </head>
-<body>
+<body data-title-ko="이용약관 · 별별 탐험대" data-title-en="Terms of Service · Byeol Explorers" data-desc-ko="별별 탐험대 이용약관 (베타 사전 고지 버전)" data-desc-en="Byeol Explorers Terms of Service (beta pre-notice version)">
 <div class="page">
   <header class="top">
-    <a class="brand" href="index.html" aria-label="별별 탐험대 홈으로">
+    <a class="brand" href="index.html" aria-label="별별 탐험대 홈으로" data-en-aria="Byeol Explorers home">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5 6.2 19.9l1.5-6.4L2.8 9.2l6.5-.6L12 2.6z" fill="#fff"/></svg>
       </span>
-      <span class="brand-text"><strong>별별 탐험대</strong><small>보호자 관리 앱 · 아이 학습 런처</small></span>
+      <span class="brand-text"><strong data-en="Byeol Explorers">별별 탐험대</strong><small data-en="Parent app · Child learning launcher">보호자 관리 앱 · 아이 학습 런처</small></span>
     </a>
-    <span class="since">베타 사전 고지 · 시행일 2026. 12. 21.</span>
+    <div class="top-end">
+      <span class="since" data-en="Beta pre-notice · Effective Dec 21, 2026">베타 사전 고지 · 시행일 2026. 12. 21.</span>
+      <div class="lang-toggle" role="group" aria-label="언어 선택" data-en-aria="Choose language">
+        <button type="button" data-lang-set="ko" aria-pressed="true">KO</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button type="button" data-lang-set="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
   </header>
 
-  <nav class="nav" aria-label="문서 목록">
-    <a href="privacy.html">개인정보 처리방침</a>
-    <a href="terms.html" aria-current="page">이용약관</a>
-    <a href="licenses.html">오픈소스 고지</a>
+  <nav class="nav" aria-label="문서 목록" data-en-aria="Document list">
+    <a href="privacy.html" data-en="Privacy Policy">개인정보 처리방침</a>
+    <a href="terms.html" aria-current="page" data-en="Terms of Service">이용약관</a>
+    <a href="licenses.html" data-en="Open-source notices">오픈소스 고지</a>
   </nav>
 
-  <main>
+  <main data-legal-ko>
     <p class="eyebrow">법적 고지</p>
     <h1>이용약관</h1>
     <p class="lead">이 약관은 별별 탐험대(이하 “서비스”)를 가족·지인 베타 기간과 정식 서비스에서 이용할 때의 기본 조건을 안내합니다. 보호자가 계정을 만들고 아이의 학습 기기를 관리하는 가족용 서비스라는 점을 먼저 이해해 주세요.</p>
     <p class="meta"><strong>운영자</strong> 별별 탐험대 운영자 · <strong>시행일</strong> 2026년 12월 21일 · <strong>문서 상태</strong> 베타 사전 고지 버전</p>
 
     <h2><span class="num">1</span>목적과 적용</h2>
-    <p>이 약관은 별별 탐험대의 아이 학습 런처(안드로이드 앱·웹 화면)와 보호자 관리 앱(부모님 화면)을 이용하는 데 적용됩니다. 서비스를 이용하면 이 약관과 <a href="privacy.html">개인정보 처리방침</a>에 동의한 것으로 봅니다.</p>
+    <p>이 약관은 별별 탐험대의 아이 학습 런처(안드로이드 앱·웹 화면)와 보호자 관리 앱(부모님 화면)을 이용하는 데 적용됩니다. 서비스를 이용하면 이 약관과 <a href="privacy.html" data-en="Privacy Policy">개인정보 처리방침</a>에 동의한 것으로 봅니다.</p>
 
     <h2><span class="num">2</span>서비스의 내용</h2>
     <ul>
@@ -168,7 +185,7 @@ strong{font-weight:750;}
     </ul>
 
     <h2><span class="num">9</span>개인정보 보호</h2>
-    <p>개인정보의 처리 항목·목적·보관·파기·이용자 권리 등은 <a href="privacy.html">개인정보 처리방침</a>에서 정합니다.</p>
+    <p>개인정보의 처리 항목·목적·보관·파기·이용자 권리 등은 <a href="privacy.html" data-en="Privacy Policy">개인정보 처리방침</a>에서 정합니다.</p>
 
     <h2><span class="num">10</span>약관의 변경</h2>
     <p>운영자는 필요한 경우 약관을 개정할 수 있으며, 변경된 약관은 이 페이지에 게시하고 시행일을 갱신합니다. 중요한 변경은 앱이나 보호자 화면을 통해 알립니다. 변경 후에도 서비스를 계속 이용하면 개정 약관에 동의한 것으로 봅니다.</p>
@@ -184,14 +201,94 @@ strong{font-weight:750;}
     </div>
   </main>
 
+  <main data-legal-en hidden>
+    <p class="eyebrow">Legal notice</p>
+    <h1>Terms of Service</h1>
+    <p class="lead">These terms set out the basic conditions for using Byeol Explorers (the “Service”) during the family and friends beta period and in the official service. Please first note that this is a family service in which a guardian creates an account and manages the child’s learning device.</p>
+    <p class="meta"><strong>Operator</strong> Byeol Explorers operator · <strong>Effective date</strong> December 21, 2026 · <strong>Document status</strong> Beta pre-notice version</p>
+
+    <h2><span class="num">1</span>Purpose and application</h2>
+    <p>These terms apply to using Byeol Explorers’ child learning launcher (Android app and web screen) and guardian app (parent screen). By using the Service, you are deemed to agree to these terms and the <a href="privacy.html">Privacy Policy</a>.</p>
+
+    <h2><span class="num">2</span>Contents of the service</h2>
+    <ul>
+      <li><strong>Child learning launcher</strong> — Hangul, math, English, and picture learning, star map, wish coupons, garage decorating, screen time limit (bedtime lock), eye protection (screen distance guidance), linking external learning apps, etc.</li>
+      <li><strong>Guardian app</strong> — Calling the child, praise, voice recording, screen time and bedtime settings, coupon and promise management, device status and usage reports, remote lock, screen off, volume cap, etc.</li>
+      <li><strong>Family sync</strong> — Syncing records and settings between devices linked by the same family account</li>
+    </ul>
+    <p class="small">Detailed features may vary depending on the app version and device.</p>
+
+    <h2><span class="num">3</span>Accounts and the guardian’s responsibility</h2>
+    <ul>
+      <li>The service account is created and managed by the child’s <strong>legal representative (guardian)</strong>. The guardian is responsible for managing the child’s device, such as device settings, choosing allowed apps, and limiting screen time and volume, and for supervising the child’s use of the Service.</li>
+      <li>The guardian must keep the login information and authentication credentials of their own account safe, and must not hand them over to or share them with third parties.</li>
+      <li>The PIN, math quiz, and biometric lock on the guardian screen are auxiliary measures managed on the device. If you forget your PIN or lose your device, the operator cannot tell you the PIN on your behalf.</li>
+      <li>The child’s information (display name, date of birth) and family records are entered and managed by the guardian.</li>
+    </ul>
+
+    <h2><span class="num">4</span>Auxiliary features and disclaimer — please read</h2>
+    <div class="box warn">
+      <p><strong>Eye protection (screen distance detection), usage-time aggregation, battery, and online notifications are “auxiliary features” that may have errors depending on the device environment and operating system constraints.</strong></p>
+      <p>They are not medical devices or professional equipment that guarantees eyesight protection.</p>
+    </div>
+    <ul>
+      <li><strong>Eye protection</strong> — a feature that analyzes face size with the front camera to judge an approximate distance, and may misjudge or fail to work depending on lighting, angle, glasses, obstruction, camera performance, device heat, battery-saving settings, and so on. If you need judgment about eyesight or health, please consult a medical professional.</li>
+      <li><strong>Usage-time aggregation and reports</strong> — some time may be missing or delayed depending on whether usage access is allowed on the tablet and on OS policy.</li>
+      <li><strong>Battery, online, and remote control notifications</strong> — they may be delayed or not delivered depending on the internet connection, device power, and notification settings. Remote lock and screen off work only while the device is on and connected.</li>
+      <li><strong>Stored records</strong> — during the beta period some records may be lost during updates or device changes, so we recommend keeping important information separately.</li>
+    </ul>
+
+    <h2><span class="num">5</span>Intellectual property and open source</h2>
+    <p>Rights to the Service’s name, screens, artwork, learning content, and app code belong to the Byeol Explorers operator. However, open-source software and third-party SDKs, fonts, and artwork included in the Service follow their respective licenses; details are provided in the <a href="licenses.html">Open-source licenses and technical notices</a>.</p>
+
+    <h2><span class="num">6</span>Changes to and suspension of the service</h2>
+    <ul>
+      <li>During the beta period, features may be modified, added, or removed, or distribution may be suspended or ended.</li>
+      <li>Service provision may be temporarily suspended for transition to the official service, maintenance, outages, security incidents, etc., and we will announce it in advance or afterwards where possible.</li>
+      <li>If operations end, we will explain how to export or delete family records.</li>
+    </ul>
+
+    <h2><span class="num">7</span>Restrictions on use</h2>
+    <p>The following acts are prohibited.</p>
+    <ul>
+      <li>Attempting to access an account or family records that do not belong to you or your family</li>
+      <li>Bypassing the Service’s security features or interfering with other users’ use</li>
+      <li>Copying, distributing, or selling the Service’s code or content without the rights holder’s permission</li>
+      <li>Using the Service for purposes that violate laws or public order</li>
+    </ul>
+
+    <h2><span class="num">8</span>Scope of liability</h2>
+    <ul>
+      <li>Unless there is intent or gross negligence, the operator is not liable for damages caused by reasons beyond the operator’s control, such as errors in auxiliary features, device environment, communication failures, OS constraints, or changes to user settings.</li>
+      <li>However, this clause does not apply where the operator’s liability cannot be excluded or limited under applicable law.</li>
+      <li>Eye protection does not guarantee eyesight protection, and judgment and management of the child’s eyesight and health are the responsibility of the guardian and medical professionals.</li>
+    </ul>
+
+    <h2><span class="num">9</span>Privacy</h2>
+    <p>The items, purposes, retention, destruction, and user rights concerning personal information are set out in the <a href="privacy.html">Privacy Policy</a>.</p>
+
+    <h2><span class="num">10</span>Changes to the terms</h2>
+    <p>The operator may amend these terms when necessary, and amended terms are posted on this page with an updated effective date. Important changes are announced through the app or the guardian screen. Continuing to use the Service after a change is deemed agreement to the amended terms.</p>
+
+    <h2><span class="num">11</span>Governing law and dispute resolution</h2>
+    <p>These terms are governed by the laws of the Republic of Korea. If a dispute arises in connection with use of the Service, the operator and the user will endeavor to resolve it in good faith through consultation.</p>
+
+    <h2><span class="num">12</span>Contact</h2>
+    <div class="box soft">
+      <p><strong>Operator</strong> Byeol Explorers operator</p>
+      <p><strong>Email</strong> A dedicated contact email will be registered before official release (during beta, please contact us through the channel where you received the app)</p>
+      <p class="small" style="margin-bottom:0">Effective date: December 21, 2026</p>
+    </div>
+  </main>
+
   <footer class="footer">
-    <nav class="footer-nav" aria-label="문서 목록">
-      <a href="privacy.html">개인정보 처리방침</a><span aria-hidden="true">·</span>
-      <a href="terms.html">이용약관</a><span aria-hidden="true">·</span>
-      <a href="licenses.html">오픈소스 고지</a>
+    <nav class="footer-nav" aria-label="문서 목록" data-en-aria="Document list">
+      <a href="privacy.html" data-en="Privacy Policy">개인정보 처리방침</a><span aria-hidden="true">·</span>
+      <a href="terms.html" data-en="Terms of Service">이용약관</a><span aria-hidden="true">·</span>
+      <a href="licenses.html" data-en="Open-source notices">오픈소스 고지</a>
     </nav>
-    <p>별별 탐험대 운영자 · 시행일 2026년 12월 21일</p>
-    <a class="back" href="index.html" data-back>← 앱으로 돌아가기</a>
+    <p data-en="Byeol Explorers operator · Effective Dec 21, 2026">별별 탐험대 운영자 · 시행일 2026년 12월 21일</p>
+    <a class="back" href="index.html" data-back data-en="← Back to app">← 앱으로 돌아가기</a>
   </footer>
 </div>
 <script>
@@ -201,5 +298,6 @@ document.querySelectorAll('[data-back]').forEach(function(a){
   });
 });
 </script>
+<script src="legal-i18n.js?v=20261222-03"></script>
 </body>
 </html>

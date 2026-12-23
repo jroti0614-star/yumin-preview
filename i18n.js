@@ -76,7 +76,7 @@
       'kid.home.starTitle': '오늘 모은 별',
       'kid.home.starTitleHtml': '<span aria-hidden="true">⭐</span> 오늘 모은 별',
       'kid.home.cheerFrom': '엄마 · 아빠가 응원해요',
-      'kid.home.cheerSuffix': ' 응원 한마디',
+      'kid.home.cheerSuffix': '에게 응원 한마디',
       'kid.external.title': '📚 외부 앱 학습 보상',
       'kid.external.hint': '학습 앱에서 공부한 뒤 돌아오면 사용 시간을 확인해요.',
       'kid.reward.title': '유튜브 키즈',
@@ -2392,14 +2392,14 @@
     [/^생활 미션을 모두 했어요! 별 한 개를 받았어요!$/, function () { return 'You finished all daily missions! You got 1 star!'; }],
     [/^(.+) 완료! 오늘 미션 (\d+)개 했어요\.$/, function (m) { return (TEXT_EN[m[1]] || m[1]) + ' done! Today’s missions: ' + m[2] + ' done.'; }],
     /* 보호자 잠금 — ‘산수 문제/4자리 PIN’ 이 섞인 문장 */
-    [/^이 기기에서는 지문으로 열기를 지원하지 않아요\. (.+)으로 열어요\.$/, function (m) { return 'Fingerprint unlock isn’t supported on this device. Open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
-    [/^지문으로 열기는 태블릿 앱에서만 쓸 수 있어요\. 지금은 (.+)으로 열려요\.$/, function (m) { return 'Fingerprint unlock only works in the tablet app. Open with ' + (TEXT_EN[m[1]] || m[1]) + ' for now.'; }],
-    [/^기본은 꺼져 있어요\. 켜면 잠금 확인 창에 \[지문으로 열기\] 버튼이 생겨요\. 지문은 이 기기에 등록된 지문만 쓰고, 시스템 PIN·패턴 창은 띄우지 않아요\. 지금 켜져 있어요 — 지문을 취소하거나 실패하면 (.+)으로 열 수 있어요\.$/, function (m) { return 'Off by default. When on, an [Open with fingerprint] button appears in the lock dialog. It uses only fingerprints registered on this device and never shows the system PIN or pattern screen. It is on now — if fingerprint is cancelled or fails, you can open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
-    [/^지문으로 열기를 켰어요\. 지문 대신 (.+)으로도 언제든 열 수 있어요\.$/, function (m) { return 'Fingerprint unlock turned on. You can always open with ' + (TEXT_EN[m[1]] || m[1]) + ' instead of fingerprint.'; }],
-    [/^이 기기에서는 지문으로 열 수 없어요\. (.+)으로 열어 주세요\.$/, function (m) { return 'Fingerprint unlock isn’t available on this device. Please open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
-    [/^지문 창을 열지 못했어요\. (.+)으로 열어 주세요\.$/, function (m) { return 'Couldn’t open the fingerprint prompt. Please open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
-    [/^지문 인증을 취소했어요\. (.+)으로도 열 수 있어요\.$/, function (m) { return 'Fingerprint cancelled. You can also open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
-    [/^지문 인증을 할 수 없어요\. (.+)으로 열어 주세요\.$/, function (m) { return 'Fingerprint authentication isn’t available. Please open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
+    [/^이 기기에서는 지문으로 열기를 지원하지 않아요\. (.+?)(?:으로|로) 열어요\.$/, function (m) { return 'Fingerprint unlock isn’t supported on this device. Open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
+    [/^지문으로 열기는 태블릿 앱에서만 쓸 수 있어요\. 지금은 (.+?)(?:으로|로) 열려요\.$/, function (m) { return 'Fingerprint unlock only works in the tablet app. Open with ' + (TEXT_EN[m[1]] || m[1]) + ' for now.'; }],
+    [/^기본은 꺼져 있어요\. 켜면 잠금 확인 창에 \[지문으로 열기\] 버튼이 생겨요\. 지문은 이 기기에 등록된 지문만 쓰고, 시스템 PIN·패턴 창은 띄우지 않아요\. 지금 켜져 있어요 — 지문을 취소하거나 실패하면 (.+?)(?:으로|로) 열 수 있어요\.$/, function (m) { return 'Off by default. When on, an [Open with fingerprint] button appears in the lock dialog. It uses only fingerprints registered on this device and never shows the system PIN or pattern screen. It is on now — if fingerprint is cancelled or fails, you can open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
+    [/^지문으로 열기를 켰어요\. 지문 대신 (.+?)(?:으로도|로도) 언제든 열 수 있어요\.$/, function (m) { return 'Fingerprint unlock turned on. You can always open with ' + (TEXT_EN[m[1]] || m[1]) + ' instead of fingerprint.'; }],
+    [/^이 기기에서는 지문으로 열 수 없어요\. (.+?)(?:으로|로) 열어 주세요\.$/, function (m) { return 'Fingerprint unlock isn’t available on this device. Please open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
+    [/^지문 창을 열지 못했어요\. (.+?)(?:으로|로) 열어 주세요\.$/, function (m) { return 'Couldn’t open the fingerprint prompt. Please open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
+    [/^지문 인증을 취소했어요\. (.+?)(?:으로도|로도) 열 수 있어요\.$/, function (m) { return 'Fingerprint cancelled. You can also open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
+    [/^지문 인증을 할 수 없어요\. (.+?)(?:으로|로) 열어 주세요\.$/, function (m) { return 'Fingerprint authentication isn’t available. Please open with ' + (TEXT_EN[m[1]] || m[1]) + '.'; }],
     [/^3번 연속 틀려서 잠시 쉬어요\. (\d+)초 뒤에 다시 할 수 있어요\. \(취소하면 나갈 수 있어요\)$/, function (m) { return 'Wrong 3 times in a row, resting a moment. You can try again in ' + m[1] + ' s. (Cancel to exit)'; }],
     [/^PIN이 맞지 않아요\. 다시 입력해 주세요\. \((\d+)번 더 틀리면 10초 쉬어요\)$/, function (m) { return 'Wrong PIN. Please try again. (' + m[1] + ' more miss rests for 10 seconds)'; }],
     /* 앱 업데이트 */
@@ -3220,6 +3220,16 @@
   /* ══ 2026-12-22 · 웹 EN 잔여 전수 정리 (web-build 20261222-03) ══════
      기존 DICT/TEXT_EN/PATTERNS_EN 은 그대로 두고, 새 문구만 덧붙인다. */
   var EXTRA_DICT9 = {
+    /* 2026-12-23 · 회원가입 모드·차고 대체 텍스트 (web-build 20261223-03) */
+    "kid.login.sub": ["로그인하면 별·진도·쿠폰 기록이<br>다른 기기에서도 그대로 이어져요.", "Log in and your stars, progress, and coupons carry over to other devices."],
+    "kid.login.signupSub": ["이메일과 비밀번호(6자 이상)를 정하고 가입하기를 눌러 주세요.<br>가입하면 확인 메일을 보내 드려요.", "Choose an email and a password (6+ characters), then press Sign up.<br>We’ll send you a confirmation email."],
+    "kid.login.signupGo": ["가입하기", "Sign up"],
+    "kid.login.backToLogin": ["로그인으로 돌아가기", "Back to log in"],
+    "kid.login.signupBtn": ["회원가입", "Sign up"],
+    "kid.login.signupNote": ["가입하면 받은 메일의 확인 링크를 누른 뒤 로그인해 주세요.", "After signing up, tap the confirmation link in the email, then log in."],
+    "kid.login.signupLead": ["이메일과 비밀번호(6자 이상)를 넣고 가입하기를 눌러 주세요.", "Enter your email and a password (6+ characters), then press Sign up."],
+    "kid.garage.frameLabel": ["자동차", "car"],
+    "kid.garage.stageAlt": ["{name} 출동 차량", "{name} rescue car"],
     "kid.fam.codeTitle": ["🔑 가족 연결 코드", "🔑 Family link code"],
     "kid.fam.codeHint": ["엄마·아빠가 <b>각자 자기 아이디</b>로 부모님 폰에서 parent.html 을 열고 아래 8자리 코드를 넣으면 이 태블릿에 연결돼요. 코드는 15분 동안만 쓸 수 있어요. 연결하면 호출·목소리·알림이 <b>아빠/엄마로 자동 구분</b>되고, 아이 요청 알림이 두 폰 모두에 와요.", "When Mom or Dad opens parent.html on the parent phone with <b>their own account</b> and enters the 8-digit code below, it links to this tablet. The code works for 15 minutes only. Once linked, calls, voices, and alerts are <b>automatically sorted as Dad/Mom</b>, and the child’s request alerts arrive on both phones."],
     "kid.fam.copy": ["복사", "Copy"],
@@ -3270,7 +3280,9 @@
     var t = s.replace(/(?:아|야|이|가)$/, '');
     if (s === '친구' || s === '친구야' || s === '아이' || t === '친구' || t === '아이') return 'little explorer';
     if (s === '유민' || s === '유민아' || t === '유민') return 'Yumin';
-    return TEXT_EN[s] || TEXT_EN[t] || s;
+    /* 2026-12-23 · 영문 이름 뒤에 붙은 한국어 호격('야'·'아')을 떼어 낸다 (Yumin야 → Yumin) */
+    if (!/[\uac00-\ud7a3]/.test(s)) return t || s;
+    return TEXT_EN[s] || TEXT_EN[t] || t || s;
   }
   function p9_child(s) {
     var n = String(s || '').trim();
@@ -3885,16 +3897,16 @@
 [/^최근 (\d+)건 · 새로고침해도 그대로 남아요 \(최대 30건\)$/, function (m) { return 'Latest ' + m[1] + ' · stays after refresh (up to 30)'; }],
 [/^별 (\d+)개를 받았어요! 별 지도에 바로 붙일 수 있어요\.(?: (.+))?$/, function (m) { return 'You got ' + m[1] + ' star' + (m[1] === '1' ? '' : 's') + '! You can place them on the star map right away.' + (m[2] ? ' ' + m[2] : ''); }],
 [/^(.+)의 별 선물이 도착했어! 별 (\d+)개를 받았어요!$/, function (m) { return 'A star gift from ' + p9_role(m[1]) + ' arrived! You got ' + m[2] + ' stars!'; }],
-[/^(.+) 지금 켜져 있어요 — 지문을 취소하거나 실패하면 (.+)으로 열 수 있어요\.$/, function (m) { return 'It is on now — if you cancel or fail the fingerprint, you can open with ' + p9_tr(m[2]) + '.'; }],
-[/^이 기기에서는 지문으로 열기를 지원하지 않아요\. (.+)으로 열어요\.$/, function (m) { return 'Fingerprint unlock isn’t supported on this device. Opening with ' + p9_tr(m[1]) + '.'; }],
-[/^지문으로 열기는 태블릿 앱에서만 쓸 수 있어요\. 지금은 (.+)으로 열려요\.$/, function (m) { return 'Fingerprint unlock works only in the tablet app. For now, open with ' + p9_tr(m[1]) + '.'; }],
-[/^지문으로 열기를 켰어요\. 지문 대신 (.+)으로도 언제든 열 수 있어요\.$/, function (m) { return 'Fingerprint unlock is on. You can also open with ' + p9_tr(m[1]) + ' anytime instead of your fingerprint.'; }],
+[/^(.+) 지금 켜져 있어요 — 지문을 취소하거나 실패하면 (.+?)(?:으로|로) 열 수 있어요\.$/, function (m) { return 'It is on now — if you cancel or fail the fingerprint, you can open with ' + p9_tr(m[2]) + '.'; }],
+[/^이 기기에서는 지문으로 열기를 지원하지 않아요\. (.+?)(?:으로|로) 열어요\.$/, function (m) { return 'Fingerprint unlock isn’t supported on this device. Opening with ' + p9_tr(m[1]) + '.'; }],
+[/^지문으로 열기는 태블릿 앱에서만 쓸 수 있어요\. 지금은 (.+?)(?:으로|로) 열려요\.$/, function (m) { return 'Fingerprint unlock works only in the tablet app. For now, open with ' + p9_tr(m[1]) + '.'; }],
+[/^지문으로 열기를 켰어요\. 지문 대신 (.+?)(?:으로도|로도) 언제든 열 수 있어요\.$/, function (m) { return 'Fingerprint unlock is on. You can also open with ' + p9_tr(m[1]) + ' anytime instead of your fingerprint.'; }],
 [/^3번 연속 틀려서 잠시 쉬어요\. (\d+)초 뒤에 다시 할 수 있어요\. \(취소하면 나갈 수 있어요\)$/, function (m) { return '3 wrong tries in a row — taking a short break. Try again in ' + m[1] + ' seconds. (Cancel to leave)'; }],
 [/^PIN이 맞지 않아요\. 다시 입력해 주세요\. \((\d+)번 더 틀리면 10초 쉬어요\)$/, function (m) { return 'Wrong PIN. Please try again. (' + m[1] + ' more wrong tries → 10-second break)'; }],
-[/^이 기기에서는 지문으로 열 수 없어요\. (.+)으로 열어 주세요\.$/, function (m) { return 'Fingerprint unlock isn’t available on this device. Please open with ' + p9_tr(m[1]) + '.'; }],
-[/^지문 창을 열지 못했어요\. (.+)으로 열어 주세요\.$/, function (m) { return 'Couldn’t open the fingerprint prompt. Please open with ' + p9_tr(m[1]) + '.'; }],
-[/^지문 인증을 취소했어요\. (.+)으로도 열 수 있어요\.$/, function (m) { return 'Fingerprint check cancelled. You can also open with ' + p9_tr(m[1]) + '.'; }],
-[/^지문 인증을 할 수 없어요\. (.+)으로 열어 주세요\.$/, function (m) { return 'Fingerprint check isn’t available. Please open with ' + p9_tr(m[1]) + '.'; }],
+[/^이 기기에서는 지문으로 열 수 없어요\. (.+?)(?:으로|로) 열어 주세요\.$/, function (m) { return 'Fingerprint unlock isn’t available on this device. Please open with ' + p9_tr(m[1]) + '.'; }],
+[/^지문 창을 열지 못했어요\. (.+?)(?:으로|로) 열어 주세요\.$/, function (m) { return 'Couldn’t open the fingerprint prompt. Please open with ' + p9_tr(m[1]) + '.'; }],
+[/^지문 인증을 취소했어요\. (.+?)(?:으로도|로도) 열 수 있어요\.$/, function (m) { return 'Fingerprint check cancelled. You can also open with ' + p9_tr(m[1]) + '.'; }],
+[/^지문 인증을 할 수 없어요\. (.+?)(?:으로|로) 열어 주세요\.$/, function (m) { return 'Fingerprint check isn’t available. Please open with ' + p9_tr(m[1]) + '.'; }],
 [/^(?:(\S+) 칸 )?앱 연결은 부모님 폰\(parent\.html\) > 앱·계정에서 바꿔요$/, function (m) { return (m[1] ? p9_tr(m[1]) + ' tile: ' : '') + 'App connections are changed on the parent phone (parent.html) > Apps · Account'; }],
 [/^부모님 폰 주소를 복사했어요: (.+)$/, function (m) { return 'Copied the parent phone address: ' + m[1]; }],
 [/^주소: (.+) \(길게 눌러 복사해 주세요\)$/, function (m) { return 'Address: ' + m[1] + ' (press and hold to copy)'; }],
@@ -4234,7 +4246,7 @@
     try {
       if (current === 'en') {
         if (document.title && KO_RE.test(document.title)) koTitleSaved = document.title;
-        document.title = isParentPage() ? 'Starlight Explorer · Parent' : 'Starlight Explorer';
+        document.title = isParentPage() ? 'Byeol Explorers · Parent' : 'Byeol Explorers';
       } else {
         document.title = koTitleSaved || bootTitle || (isParentPage() ? '별별 탐험대 · 부모님' : '별별 탐험대');
         koTitleSaved = '';

@@ -1061,6 +1061,9 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
 /* ── 2026-12-22 · 로그인 카드 KO | EN 토글 (web-build 20261222-02) ── */
 .login-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 5px;}
 .login-head h2{margin:0;min-width:0;}
+/* ── 2026-12-23 · 회원가입 모드(같은 카드에서 안내·버튼이 가입용으로 바뀜) ── */
+#loginCard.signup-mode .lg-oauth,#loginCard.signup-mode .lg-or{display:none;}
+.lg-signup-note{margin:8px 0 0;font-size:11.5px;line-height:1.5;color:var(--sub);text-align:center;word-break:keep-all;}
 .lang-toggle{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;border:1px solid var(--line);
   background:#fff;border-radius:999px;padding:2px;}
 .lang-toggle button{border:0;background:transparent;border-radius:999px;padding:4px 8px;font-size:11.5px;
@@ -1078,7 +1081,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   document.documentElement.setAttribute('data-theme',v);
 }catch(e){}})();
 </script>
-<script src="i18n.js?v=20261223-02"></script>
+<script src="i18n.js?v=20261223-03"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -1485,13 +1488,14 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
       </button>
       <div class="lg-or"><span data-i18n="parent.login.orEmail">또는 이메일로</span></div>
       <form id="lgForm" novalidate>
-        <label class="field"><span data-i18n="parent.login.email">이메일</span><input id="email" type="email" inputmode="email" autocomplete="username" placeholder="이메일 주소 입력" data-i18n-placeholder="parent.login.emailPh"></label>
-        <label class="field"><span data-i18n="parent.login.password">비밀번호</span><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="부모 계정 비밀번호" data-i18n-placeholder="parent.login.passwordPh"><button class="password-toggle" id="showPassword" type="button" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><svg class="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.3 5.6 12 5.6 22.1 12 22.1 12 18.7 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.2"/></svg><svg class="ic-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.3 5.6 12 5.6 22.1 12 22.1 12 18.7 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.2"/><path d="M3.8 20.2 20.2 3.8"/></svg></button></div></label>
+        <label class="field"><span data-i18n="parent.login.email">이메일</span><input id="email" type="email" inputmode="email" autocomplete="off" placeholder="이메일 주소 입력" data-i18n-placeholder="parent.login.emailPh"></label>
+        <label class="field"><span data-i18n="parent.login.password">비밀번호</span><div class="password-wrap"><input id="password" type="password" autocomplete="off" enterkeyhint="go" placeholder="부모 계정 비밀번호" data-i18n-placeholder="parent.login.passwordPh"><button class="password-toggle" id="showPassword" type="button" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><svg class="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.3 5.6 12 5.6 22.1 12 22.1 12 18.7 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.2"/></svg><svg class="ic-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.3 5.6 12 5.6 22.1 12 22.1 12 18.7 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.2"/><path d="M3.8 20.2 20.2 3.8"/></svg></button></div></label>
         <div class="btns" style="margin-top:10px;">
           <button class="btn primary" id="loginBtn" type="submit" style="flex:1;" data-i18n="parent.login.submit">로그인</button>
           <button class="btn" id="signupBtn" type="button" data-i18n="parent.login.signup">회원가입</button>
         </div>
       </form>
+      <p class="lg-signup-note" id="parentSignupNote" hidden></p>
       <p class="state" id="loginState"></p>
     </div>
     <p class="foot" data-i18n="parent.login.foot">부모님 폰에서만 쓰는 화면이에요.</p>
@@ -6374,7 +6378,9 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   }
 
   /* ── 로그인 ───────────────────────────────────────────── */
-  if ($('email')) $('email').value = cfg.email || '';
+  /* 2026-12-23 · 공용 기기에서 이메일·비밀번호가 미리 채워지지 않게 기본값을 넣지 않는다(autocomplete=off) */
+  if ($('email')) $('email').value = '';
+  if ($('password')) $('password').value = '';
   $('showPassword').addEventListener('click', function () {
     var field = $('password');
     var showing = field.type === 'text';
@@ -6477,6 +6483,41 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
     });
   }
 
+  /* ── 2026-12-23 · 로그인 / 회원가입 모드 ─────────────────
+     [회원가입]을 누르면 같은 카드가 가입 모드로 바뀐다(이메일·비밀번호 입력 + 확인 메일 안내).
+     버튼만 바꿔 오류만 띄우던 흐름을 고치기 위한 것. */
+  var pLoginMode = 'login';
+  function pLgT(key, fb) {
+    try {
+      if (window.ByeolI18n && typeof ByeolI18n.t === 'function') {
+        var s = ByeolI18n.t(key);
+        if (s && s !== key) return s;
+      }
+    } catch (e) {}
+    return fb;
+  }
+  function setParentLoginMode(mode, opts) {
+    pLoginMode = mode === 'signup' ? 'signup' : 'login';
+    var isUp = pLoginMode === 'signup';
+    var card = $('loginCard');
+    if (card) card.classList.toggle('signup-mode', isUp);
+    var lb = $('loginBtn');
+    if (lb) lb.textContent = isUp ? pLgT('kid.login.signupGo', '가입하기') : pLgT('parent.login.submit', '로그인');
+    var sb = $('signupBtn');
+    if (sb) sb.textContent = isUp ? pLgT('kid.login.backToLogin', '로그인으로 돌아가기') : pLgT('parent.login.signup', '회원가입');
+    var note = $('parentSignupNote');
+    if (note) {
+      note.hidden = !isUp;
+      note.textContent = isUp ? pLgT('kid.login.signupNote', '가입하면 받은 메일의 확인 링크를 누른 뒤 로그인해 주세요.') : '';
+    }
+    if (isUp) lgState(pLgT('kid.login.signupLead', '이메일과 비밀번호(6자 이상)를 넣고 가입하기를 눌러 주세요.'));
+    else if (!opts || opts.clear !== false) lgState('');
+    if (isUp) { var em0 = $('email'); if (em0) try { em0.focus(); } catch (e) {} }
+  }
+  document.addEventListener('byeor:langchange', function () {
+    try { if ($('loginPanel') && !$('loginPanel').hidden) setParentLoginMode(pLoginMode, { clear: false }); } catch (e) {}
+  });
+
   function lgEmailAuth(mode) {
     var em = ($('email').value || '').trim();
     var pw = $('password').value || '';
@@ -6491,11 +6532,13 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
         var tok = res && res.access_token ? res : (res && res.session ? res.session : null);
         if (!tok) {
           lgBusy(false);
+          setParentLoginMode('login', { clear: false });
           lgState('가입 요청을 보냈어요. 받으신 메일의 확인 링크를 누른 뒤 위에서 다시 로그인해 주세요.', 'ok');
           return;
         }
         $('password').value = '';
         setSession(tok);
+        setParentLoginMode('login', { clear: false });
         if (tok.user && tok.user.email) cfg.email = tok.user.email;
         save();
         afterAuth();
@@ -7536,8 +7579,11 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
 
   /* ── 로그인 버튼 ──────────────────────────────────────── */
   var lgForm = $('lgForm');
-  if (lgForm) lgForm.addEventListener('submit', function (ev) { ev.preventDefault(); lgEmailAuth('login'); });
-  if ($('signupBtn')) $('signupBtn').addEventListener('click', function () { lgEmailAuth('signup'); });
+  if (lgForm) lgForm.addEventListener('submit', function (ev) { ev.preventDefault(); lgEmailAuth(pLoginMode); });
+  if ($('signupBtn')) $('signupBtn').addEventListener('click', function () {
+    if (pLoginMode === 'signup') { setParentLoginMode('login'); return; }
+    setParentLoginMode('signup');
+  });
   if ($('lgKakao')) $('lgKakao').addEventListener('click', function () { signInWithProvider('custom:kakao-oidc'); });
   if ($('lgGoogle')) $('lgGoogle').addEventListener('click', function () { signInWithProvider('google'); });
 
@@ -7944,7 +7990,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   renderBgPickers();
 
   /* ── 시작 ─────────────────────────────────────────────── */
-  if (cfg.email) $('email').value = cfg.email;
+  if ($('email')) $('email').value = '';
   var oauth = null;
   try { oauth = captureOAuth(); } catch (e) {}
   initLockUI();
@@ -7974,6 +8020,6 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   }
 })();
 </script>
-<script src="anon-track.js?v=20261223-02"></script>
+<script src="anon-track.js?v=20261223-03"></script>
 </body>
 </html>

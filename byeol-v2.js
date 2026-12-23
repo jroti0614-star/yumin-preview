@@ -1125,21 +1125,10 @@
       if (key.slice(-5) !== ':none' && c.owned.indexOf(key) < 0) { c.owned.push(key); grown = true; }
     });
     if (grown) { carQuiet++; try { saveExtra(); } finally { carQuiet--; } }
-    /* 2026-12-02 유민이 요청: "쿠폰 사용 없이 다 열어줘" — 모든 차고 파츠를 처음부터 갖고 있게 한다.
-       파츠를 더 추가하면 UNLOCK_ALL_VERSION 을 올리면 새 파츠도 자동으로 들어온다.
-       (변신 자동차는 레벨 문이 따로 있다 — 아래 morphOpen 참고) */
-    var UNLOCK_ALL_VERSION = 4;
-    if (Number(c.unlockAll) !== UNLOCK_ALL_VERSION) {
-      carQuiet++;
-      try {
-        catalog().forEach(function (it) {
-          var key = it.type + ':' + it.id;
-          if (c.owned.indexOf(key) < 0) c.owned.push(key);
-        });
-        c.unlockAll = UNLOCK_ALL_VERSION;
-        saveExtra();
-      } finally { carQuiet--; }
-    }
+    /* 2026-12-23 · 새로 시작하는 기기(비로그인 방문 포함)에는 모든 파츠를 미리 갖고 있지 않게 한다.
+       예전 2026-12-02의 '쿠폰 없이 전부 해금' 자동 지급은 별 0개·미션 0/3인데 ‘모은 친구 69/77’·전 차종 보유로
+       보여 데이터가 서로 맞지 않았다. 이미 해금된 기기(localStorage의 owned·unlockAll)는 그대로 유지되고,
+       새 기기는 기본 장비에서 시작해 미션·캡슐 뽑기로 하나씩 모은다. */
   }
   /* ── 레벨 ─────────────────────────────────────────────
      레벨은 별(경험치)로 오르고, 별을 쓰면 내려갈 수 있다. 그래서 '한 번 올라간 레벨'을
@@ -1698,6 +1687,11 @@
       var cc = (extra.car && extra.car.customColor) || '';
       var src = bodySrc(fname, s.paint, cc);
       if (body.getAttribute('src') !== src) body.setAttribute('src', src);
+      /* 2026-12-23 · 차체 이름에 맞는 대체 텍스트 (소방차인데 '순찰차'로 남지 않게) */
+      var fIt = carItem('frame', fname);
+      var fLabel = fIt ? fIt.label : T('kid.garage.frameLabel', '자동차');
+      var altTxt = T('kid.garage.stageAlt', '{name} 출동 차량', { name: fLabel });
+      if (body.getAttribute('alt') !== altTxt) body.setAttribute('alt', altTxt);
       /* 2026-12-10 · 차체 그림을 boxOfIm 이 계산한 상자(left/top/width/height)에 그대로 그린다.
          바퀴 밑동이 무대 높이 88%(바닥선)에 닿고, 화면 비율(가로·세로)이 달라도 같은 식으로 앉는다.
          object-position 으로 미는 예전 방식은 그림과 무대 비율이 같을 때 아무 효과가 없었다. */
@@ -2768,7 +2762,7 @@
       + '<div class="v2-zone" data-zone="accRoof" id="v2ZoneRoof"></div>'
       + '<div class="v2-zone" data-zone="light" id="v2ZoneLight"></div>'
       + sceneMarkup('base')
-      + '<img class="v2-body" id="v2BodyLayer" style="' + bodyGeometry(frameOf()) + '" src="' + ASSET + 'body-patrol-white.webp" alt="내가 만든 출동 차량" draggable="false">'
+      + '<img class="v2-body" id="v2BodyLayer" style="' + bodyGeometry(frameOf()) + '" src="' + ASSET + 'body-patrol-white.webp" alt="" draggable="false">'
       + '<div class="v2-stage-hero"><img class="v2-stage-hero-img" id="v2HeroImg" alt="" draggable="false"></div>'
       + '<span class="v2-stage-badge" id="v2StageBadge"></span>'
       + '<div id="v2CrewRider"></div>'

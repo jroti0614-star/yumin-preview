@@ -1335,6 +1335,8 @@
   /* 2026-12-18(C-1) · 언어를 바꾸면 생활 미션 문구도 새 언어로 다시 그린다 */
   document.addEventListener('byeor:langchange', function () {
     try { renderLife(true); } catch (e) {}
+    /* 2026-12-23 · 오늘의 미션 카드도 새 언어로 다시 그린다(홈에 이전 언어가 남지 않게) */
+    try { renderMissions(true); } catch (e) {}
   });
 
   /* 차고 탭(#panelExplore)은 byeol-v2.js 가 만든다 — 그 패널이 생기면 도감을 그 안에 넣고,

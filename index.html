@@ -120,6 +120,14 @@ html[data-bg="white"]{
     radial-gradient(1100px 720px at 98% -4%,#f6f7fb 0%,rgba(246,247,251,0) 60%),
     linear-gradient(180deg,#ffffff 0%,#fdfeff 46%,#f8fafd 100%);
 }
+/* 2026-12-23 · html 캔버스에도 같은 배경을 깔아 스크롤 끝·홈 인디케이터·과도 영역이 비지 않게 */
+html{
+  background-color:var(--bg-base);
+  background-image:var(--bg-image);
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+  background-size:cover;
+}
 button{font:inherit;color:inherit;cursor:pointer}
 input{font:inherit}
 h1,h2,h3,p{margin:0}
@@ -1621,6 +1629,9 @@ ot{flex-wrap:wrap;row-gap:5px}
 .lg-skip:hover{color:#5f5a80}
 /* ── 2026-12-23 · 비로그인 이용 안내 한 줄 (web-build 20261223-01) ── */
 .lg-skip-note{margin:-6px 2px 0;font-size:11.5px;line-height:1.5;color:#9b97b3;word-break:keep-all;overflow-wrap:break-word}
+/* ── 2026-12-23 · 회원가입 전용 모드 (로그인 카드 안에서 폼이 바뀐다) ── */
+.lg-card.signup-mode .lg-oauth,.lg-card.signup-mode .lg-or{display:none}
+.lg-signup-note{margin:2px 0 0;font-size:11.5px;line-height:1.5;color:#7d7898;text-align:center;word-break:keep-all;overflow-wrap:break-word}
 /* ── 2026-12-22 · 로그인·온보딩 KO | EN 토글 (web-build 20261222-03) ── */
 .lg-card,.ob-card{position:relative}
 .idx-lang-toggle{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;
@@ -2361,8 +2372,8 @@ ot{flex-wrap:wrap;row-gap:5px}
 #guardianSheet .legal-foot .legal-dot{color:#c6c9dc;}
 #guardianSheet .legal-foot p{margin:2px 0 0;font-size:11px;color:var(--muted);}
 </style>
-<script src="sync.js?v=20261223-02"></script>
-<script src="i18n.js?v=20261223-02"></script>
+<script src="sync.js?v=20261223-03"></script>
+<script src="i18n.js?v=20261223-03"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -2558,7 +2569,7 @@ ot{flex-wrap:wrap;row-gap:5px}
     </div>
     <img class="lg-mark" src="assets/app-icon.png?v=20261206-56" alt="" aria-hidden="true" decoding="async">
     <h1 class="lg-title">별별 탐험대</h1>
-    <p class="lg-sub">로그인하면 별·진도·쿠폰 기록이<br>다른 기기에서도 그대로 이어져요.</p>
+    <p class="lg-sub" id="lgSub">로그인하면 별·진도·쿠폰 기록이<br>다른 기기에서도 그대로 이어져요.</p>
 
     <button class="lg-oauth lg-kakao" id="lgKakao" type="button">
       <span class="lg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19"><path fill="#191600" d="M12 3.4c-4.9 0-8.9 3.1-8.9 6.9 0 2.4 1.6 4.6 4 5.8-.2.7-.7 2.5-.8 2.9-.1.4.2.5.5.3.3-.1 2.6-1.8 3.1-2.2.7.1 1.4.2 2.1.2 4.9 0 8.9-3.1 8.9-6.9S16.9 3.4 12 3.4z"/></svg></span>
@@ -2574,11 +2585,11 @@ ot{flex-wrap:wrap;row-gap:5px}
 
     <form class="lg-form" id="lgForm" novalidate>
       <label class="lg-field"><span>이메일</span>
-        <input id="lgEmail" type="email" inputmode="email" autocomplete="username" enterkeyhint="next" placeholder="you@example.com">
+        <input id="lgEmail" type="email" inputmode="email" autocomplete="off" enterkeyhint="next" placeholder="you@example.com">
       </label>
       <label class="lg-field"><span>비밀번호</span>
         <div class="lg-pass">
-          <input id="lgPass" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="6자 이상">
+          <input id="lgPass" type="password" autocomplete="off" enterkeyhint="go" placeholder="6자 이상">
           <button class="lg-eye" id="lgEye" type="button" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><svg class="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.3 5.6 12 5.6 22.1 12 22.1 12 18.7 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.2"/></svg><svg class="ic-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.3 5.6 12 5.6 22.1 12 22.1 12 18.7 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.2"/><path d="M3.8 20.2 20.2 3.8"/></svg></button>
         </div>
       </label>
@@ -2586,6 +2597,7 @@ ot{flex-wrap:wrap;row-gap:5px}
         <button class="btn primary" id="lgSubmit" type="submit">로그인</button>
         <button class="btn" id="lgSignup" type="button">회원가입</button>
       </div>
+      <p class="lg-signup-note" id="lgSignupNote" hidden></p>
       <p class="lg-msg" id="lgMsg" role="status"></p>
     </form>
 
@@ -2727,7 +2739,7 @@ ot{flex-wrap:wrap;row-gap:5px}
         </section>
 
         <section class="card home-cheer" id="homeCheer">
-          <span class="hc-badge"><span aria-hidden="true" data-ico3d="happy"></span> <span class="kid-name">아이</span><span data-i18n="kid.home.cheerSuffix"> 응원 한마디</span></span>
+          <span class="hc-badge"><span aria-hidden="true" data-ico3d="happy"></span> <span class="kid-name">아이</span><span data-i18n="kid.home.cheerSuffix">에게 응원 한마디</span></span>
           <p class="hc-line" id="homeCheerLine">오늘도 반짝반짝 빛나고 있어!</p>
           <span class="hc-from" data-i18n="kid.home.cheerFrom">엄마 · 아빠가 응원해요</span>
         </section>
@@ -5604,7 +5616,7 @@ var ART_ORDER = [
     var cn = $('childNameInput');
     if (cn) cn.setAttribute('placeholder', state.name || '아이 이름');
     /* 2026-12-21 · 영어 제목은 이름을 붙이지 않는 중립 제목으로 */
-    var baseTitle = enUi ? 'Starlight Explorer' : '별별 탐험대';
+    var baseTitle = enUi ? 'Byeol Explorers' : '별별 탐험대';
     document.title = (enUi || !state.name) ? baseTitle : (baseTitle + ' · ' + state.name);
   }
   /* 붙일 수 있는 별 = 퀴즈로 모은 별(지도에 붙여 소모한 별 제외) + 부모님이 선물한 별 */
@@ -9098,6 +9110,7 @@ var ART_ORDER = [
     return 'unavailable';
   }
   function guardMethodLabel() { return guardMethod() === 'pin' ? '4자리 PIN' : '산수 문제'; }
+  function guardMethodJosa(withBatchim, withoutBatchim) { return josa(guardMethodLabel(), withBatchim, withoutBatchim); }
   function renderGuardianAuth() {
     var el = $('guardAuthLabel');
     if (!el) return;
@@ -9137,10 +9150,10 @@ var ART_ORDER = [
     }
     if (hint) {
       var base = '기본은 꺼져 있어요. 켜면 잠금 확인 창에 [지문으로 열기] 버튼이 생겨요. 지문은 이 기기에 등록된 지문만 쓰고, 시스템 PIN·패턴 창은 띄우지 않아요.';
-      if (st === 'ready') hint.textContent = base + (guardLock.bioEnabled ? ' 지금 켜져 있어요 — 지문을 취소하거나 실패하면 ' + guardMethodLabel() + '으로 열 수 있어요.' : '');
+      if (st === 'ready') hint.textContent = base + (guardLock.bioEnabled ? ' 지금 켜져 있어요 — 지문을 취소하거나 실패하면 ' + guardMethodJosa('으로', '로') + ' 열 수 있어요.' : '');
       else if (st === 'none_enrolled') hint.textContent = '이 기기에 등록된 지문이 없어서 지금은 쓸 수 없어요. 태블릿 설정에서 지문을 먼저 등록해 주세요.';
-      else if (st === 'unavailable') hint.textContent = '이 기기에서는 지문으로 열기를 지원하지 않아요. ' + guardMethodLabel() + '으로 열어요.';
-      else hint.textContent = '지문으로 열기는 태블릿 앱에서만 쓸 수 있어요. 지금은 ' + guardMethodLabel() + '으로 열려요.';
+      else if (st === 'unavailable') hint.textContent = '이 기기에서는 지문으로 열기를 지원하지 않아요. ' + guardMethodJosa('으로', '로') + ' 열어요.';
+      else hint.textContent = '지문으로 열기는 태블릿 앱에서만 쓸 수 있어요. 지금은 ' + guardMethodJosa('으로', '로') + ' 열려요.';
     }
     renderGuardianAuth();
   }
@@ -9202,7 +9215,7 @@ var ART_ORDER = [
       renderGuardLockCard(); return;
     }
     guardLock.bioEnabled = true; guardLockSave(); guardPushFamilyFields();
-    guardLockSetState('지문으로 열기를 켰어요. 지문 대신 ' + guardMethodLabel() + '으로도 언제든 열 수 있어요.', 'ok');
+    guardLockSetState('지문으로 열기를 켰어요. 지문 대신 ' + guardMethodJosa('으로도', '로도') + ' 언제든 열 수 있어요.', 'ok');
     renderGuardLockCard();
   });
 
@@ -9467,7 +9480,7 @@ var ART_ORDER = [
     if (guardCooldownLeft() > 0) return;
     var b = guardianBridge();
     if (!b || guardianBioState() !== 'ready') {
-      $('pinError').textContent = '이 기기에서는 지문으로 열 수 없어요. ' + guardMethodLabel() + '으로 열어 주세요.';
+      $('pinError').textContent = '이 기기에서는 지문으로 열 수 없어요. ' + guardMethodJosa('으로', '로') + ' 열어 주세요.';
       return;
     }
     try {
@@ -9476,7 +9489,7 @@ var ART_ORDER = [
       b.authenticateGuardian('__onGuardianBioResult');
     } catch (e) {
       guardBioWaiting = false;
-      $('pinError').textContent = '지문 창을 열지 못했어요. ' + guardMethodLabel() + '으로 열어 주세요.';
+      $('pinError').textContent = '지문 창을 열지 못했어요. ' + guardMethodJosa('으로', '로') + ' 열어 주세요.';
     }
   });
   try { renderGuardLockCard(); } catch (e) {}
@@ -9486,10 +9499,10 @@ var ART_ORDER = [
     if (ok) { guardSuccess(); return; }
     var why = detail == null ? '' : String(detail);
     if (why === 'canceled' || why === 'user_canceled') {
-      $('pinError').textContent = '지문 인증을 취소했어요. ' + guardMethodLabel() + '으로도 열 수 있어요.';
+      $('pinError').textContent = '지문 인증을 취소했어요. ' + guardMethodJosa('으로도', '로도') + ' 열 수 있어요.';
       return;
     }
-    $('pinError').textContent = '지문 인증을 할 수 없어요. ' + guardMethodLabel() + '으로 열어 주세요.';
+    $('pinError').textContent = '지문 인증을 할 수 없어요. ' + guardMethodJosa('으로', '로') + ' 열어 주세요.';
   };
 
   /* ── 보호자 시트 ──────────────────────────── */
@@ -10428,6 +10441,42 @@ var ART_ORDER = [
     return '로그인하지 못했어요. 잠시 뒤 다시 해 보세요.';
   }
 
+  /* ── 2026-12-23 · 로그인 / 회원가입 모드 전환 ─────────────
+     [회원가입]을 누르면 같은 폼이 ‘가입 모드’로 바뀐다(안내 문구·버튼 이름·확인 메일 안내).
+     폼 없이 바로 오류만 나오던 흐름을 고치기 위한 것. */
+  var lgMode = 'login';
+  function lgT(key, fb) {
+    try {
+      if (window.ByeolI18n && typeof ByeolI18n.t === 'function') {
+        var s = ByeolI18n.t(key);
+        if (s && s !== key) return s;
+      }
+    } catch (e) {}
+    return fb;
+  }
+  function setLoginMode(mode, opts) {
+    lgMode = mode === 'signup' ? 'signup' : 'login';
+    var isUp = lgMode === 'signup';
+    var card = document.querySelector('#loginScreen .lg-card');
+    if (card) card.classList.toggle('signup-mode', isUp);
+    var sub = $('lgSub');
+    if (sub) sub.innerHTML = isUp
+      ? lgT('kid.login.signupSub', '이메일과 비밀번호(6자 이상)를 정하고 가입하기를 눌러 주세요.<br>가입하면 확인 메일을 보내 드려요.')
+      : lgT('kid.login.sub', '로그인하면 별·진도·쿠폰 기록이<br>다른 기기에서도 그대로 이어져요.');
+    var submit = $('lgSubmit');
+    if (submit) submit.textContent = isUp ? lgT('kid.login.signupGo', '가입하기') : lgT('common.login', '로그인');
+    var signup = $('lgSignup');
+    if (signup) signup.textContent = isUp ? lgT('kid.login.backToLogin', '로그인으로 돌아가기') : lgT('kid.login.signupBtn', '회원가입');
+    var note = $('lgSignupNote');
+    if (note) {
+      note.hidden = !isUp;
+      note.textContent = isUp ? lgT('kid.login.signupNote', '가입하면 받은 메일의 확인 링크를 누른 뒤 로그인해 주세요.') : '';
+    }
+    if (isUp) lgMsg(lgT('kid.login.signupLead', '이메일과 비밀번호(6자 이상)를 넣고 가입하기를 눌러 주세요.'));
+    else if (!opts || opts.clear !== false) lgMsg('');
+    if (isUp) { var em0 = $('lgEmail'); if (em0) try { em0.focus(); } catch (e) {} }
+  }
+
   /* 로그인 화면을 연다. fromSettings 면 보호자 설정에서 다시 연 것이므로 온보딩으로 넘어가지 않는다. */
   function showLogin(msg) {
     var scr = $('loginScreen');
@@ -10439,7 +10488,8 @@ var ART_ORDER = [
     var pass = $('lgPass');
     if (pass) pass.value = '';
     var em = $('lgEmail');
-    if (em && !em.value) em.value = state.loginEmail || '';
+    if (em) em.value = '';
+    setLoginMode('login', { clear: false });
     if (msg) lgMsg(msg, 'err');
     setTimeout(function () { if (em) try { em.focus(); } catch (e) {} }, 90);
   }
@@ -10451,6 +10501,7 @@ var ART_ORDER = [
   /* 로그인 뒤: 이름을 아직 안 받았으면 온보딩, 이미 받았으면 홈으로 */
   function afterLogin(how) {
     hideLogin();
+    setLoginMode('login', { clear: false });
     var a = accountState();
     setLoginSkipped(false);
     if (!state.profileSet) { showOnboard(); return; }
@@ -10472,7 +10523,6 @@ var ART_ORDER = [
     if (!em) { lgMsg('이메일을 넣어 주세요.', 'err'); try { $('lgEmail').focus(); } catch (e) {} return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { lgMsg('이메일 형식을 확인해 주세요.', 'err'); return; }
     if (!pw) { lgMsg('비밀번호를 넣어 주세요.', 'err'); try { $('lgPass').focus(); } catch (e) {} return; }
-    state.loginEmail = em;
     lgBusy(true, mode === 'signup' ? '가입하는 중…' : '로그인하는 중…');
     var p = mode === 'signup' && typeof F.signUp === 'function' ? F.signUp(em, pw) : F.login(em, pw);
     p.then(function (res) {
@@ -10518,9 +10568,12 @@ var ART_ORDER = [
 
   (function wireLogin() {
     var form = $('lgForm');
-    if (form) form.addEventListener('submit', function (ev) { ev.preventDefault(); lgEmailAuth('login'); });
+    if (form) form.addEventListener('submit', function (ev) { ev.preventDefault(); lgEmailAuth(lgMode); });
     var up = $('lgSignup');
-    if (up) up.addEventListener('click', function () { lgEmailAuth('signup'); });
+    if (up) up.addEventListener('click', function () {
+      if (lgMode === 'signup') { setLoginMode('login'); return; }
+      setLoginMode('signup');
+    });
     var kakao = $('lgKakao');
     if (kakao) kakao.addEventListener('click', lgKakaoLogin);
     var google = $('lgGoogle');
@@ -10542,6 +10595,9 @@ var ART_ORDER = [
       afterLogin('skip');
     });
   })();
+
+  /* ── 2026-12-23 · 회원가입 모드처럼 JS가 바꾼 로그인 화면 문구를 언어 전환 때도 다시 맞춘다 ── */
+  document.addEventListener('byeor:langchange', function () { try { if ($('loginScreen') && !$('loginScreen').hidden) setLoginMode(lgMode, { clear: false }); } catch (e) {} });
 
   /* ── 보호자 > 기기 설정 > 계정 카드 ───────────────────── */
   function renderAccountCard() {
@@ -10627,7 +10683,8 @@ var ART_ORDER = [
     renderAll();
     switchTab('home');
     window.scrollTo(0, 0);
-    toast(vocative(state.name) + ' 반가워! 탐험을 시작해 볼까?');
+    var nmForToast = (window.ByeolI18n && ByeolI18n.getLang() === 'en') ? (givenName(state.name) || 'friend') : vocative(state.name);
+    toast(nmForToast + ' 반가워! 탐험을 시작해 볼까?');
   });
 
   /* ── 보호자: 초기화 ───────────────────────────────── */
@@ -13395,8 +13452,8 @@ var ART_ORDER = [
   });
 })();
 </script>
-<script src="byeol-v2.js?v=20261223-02"></script>
-<script src="byeol-book.js?v=20261223-02"></script>
+<script src="byeol-v2.js?v=20261223-03"></script>
+<script src="byeol-book.js?v=20261223-03"></script>
 <script>
 /* ── 🐶 도래: 홈 화면에서 아장아장 걸어다니고, 만지면 대답해요 ───────────── */
 (function () {
@@ -14055,7 +14112,7 @@ document.addEventListener('byeor:langchange', function () {
   try { if (window.__byeolLangRefresh) window.__byeolLangRefresh(); } catch (e) {}
 });
 </script>
-  <script src="weekly-wish.js?v=20261223-02"></script>
-  <script src="anon-track.js?v=20261223-02"></script>
+  <script src="weekly-wish.js?v=20261223-03"></script>
+  <script src="anon-track.js?v=20261223-03"></script>
 </body>
 </html>

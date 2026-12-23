@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════
-   별별 탐험대 · 비로그인 익명 방문 카운터 (anon-track.js · web-build 20261223-01)
+   별별 탐험대 · 비로그인 익명 방문 카운터 (anon-track.js · web-build 20261223-03)
    ══════════════════════════════════════════════════════════════
    - 로그인하지 않고 공개 웹(yumin-preview)을 둘러보는 방문만 anon_telemetry 에 남긴다.
      · 페이지 이름(index/parent/privacy/terms/licenses)과 버튼 이름(허용 목록의 짧은 키),
@@ -16,7 +16,7 @@
 
   var SUPABASE_URL = 'https://bwdawpcdqqurfjtdnvux.supabase.co';   /* byeol-family (서울) */
   var SUPABASE_ANON_KEY = 'sb_publishable_owTr_uL0zLT8pmG-3M_Nkg_sH_CjyMS';   /* 공개용 publishable key */
-  var WEB_BUILD = '20261223-01';
+  var WEB_BUILD = '20261223-03';
   var VISIT_KEY = 'byeol-anon-visit-v1';
 
   /* 페이지 이름 — 허용된 공개 페이지만 센다 */

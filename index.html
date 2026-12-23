@@ -10472,8 +10472,7 @@ var ART_ORDER = [
       note.hidden = !isUp;
       note.textContent = isUp ? lgT('kid.login.signupNote', '가입하면 받은 메일의 확인 링크를 누른 뒤 로그인해 주세요.') : '';
     }
-    if (isUp) lgMsg(lgT('kid.login.signupLead', '이메일과 비밀번호(6자 이상)를 넣고 가입하기를 눌러 주세요.'));
-    else if (!opts || opts.clear !== false) lgMsg('');
+    if (!opts || opts.clear !== false) lgMsg('');
     if (isUp) { var em0 = $('lgEmail'); if (em0) try { em0.focus(); } catch (e) {} }
   }
 

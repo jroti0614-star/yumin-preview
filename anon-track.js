@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════
-   별별 탐험대 · 비로그인 익명 방문 카운터 (anon-track.js · web-build 20261223-05)
+   별별 탐험대 · 비로그인 익명 방문 카운터 (anon-track.js · web-build 20261223-06)
    ══════════════════════════════════════════════════════════════
    - 로그인하지 않고 공개 웹(yumin-preview)을 둘러보는 방문만 anon_telemetry 에 남긴다.
      · 페이지 이름(index/parent/privacy/terms/licenses)과 버튼 이름(허용 목록의 짧은 키),
@@ -8,6 +8,10 @@
      · 보내지 않는 것: IP, 계정·이메일, 원본 User-Agent, 쿼리 파라미터, 입력 원문,
        기기에 남는 식별자(localStorage device_id 없음).
    - 로그인한 가족 사용자는 기존 app_telemetry(sync.js · parent.html)만 쓰고 여기에는 보내지 않는다.
+   - 자동화 테스트는 집계에서 뺀다.
+     · navigator.webdriver === true 인 자동화 브라우저(Playwright·Selenium 등)는 보내지 않는다.
+     · 주소에 ?notrack=1 을 붙여 열면 localStorage(불가 시 sessionStorage)에 byeol_notrack=1 을
+       저장해 이후에도 보내지 않는다. ?notrack=0 으로 열면 그 표시를 지우고 다시 보낸다.
    - 서버(anon_telemetry) 권한은 anon INSERT 만 — SELECT / UPDATE / DELETE 없음.
      읽기는 운영자 도구(비공개 미니앱 byeol-analytics)만 한다.
    - 어떤 실패도 조용히 버린다 — 페이지 동작에는 영향을 주지 않는다. */
@@ -16,8 +20,9 @@
 
   var SUPABASE_URL = 'https://bwdawpcdqqurfjtdnvux.supabase.co';   /* byeol-family (서울) */
   var SUPABASE_ANON_KEY = 'sb_publishable_owTr_uL0zLT8pmG-3M_Nkg_sH_CjyMS';   /* 공개용 publishable key */
-  var WEB_BUILD = '20261223-05';
+  var WEB_BUILD = '20261223-06';
   var VISIT_KEY = 'byeol-anon-visit-v1';
+  var NOTRACK_KEY = 'byeol_notrack';
 
   /* 페이지 이름 — 허용된 공개 페이지만 센다 */
   var PAGES = { index: 1, parent: 1, privacy: 1, terms: 1, licenses: 1 };
@@ -68,6 +73,50 @@
       if (F && typeof F.signedIn === 'function') return !!F.signedIn();
     } catch (e) {}
     return false;
+  }
+
+  /* 자동화 브라우저(Playwright·Selenium 등)는 통계에서 뺀다 */
+  function isAutomation() {
+    try { return !!(global.navigator && global.navigator.webdriver === true); } catch (e) { return false; }
+  }
+
+  function notrackFlag() {
+    try { if (String(global.localStorage.getItem(NOTRACK_KEY) || '') === '1') return true; } catch (e) {}
+    try { if (String(global.sessionStorage.getItem(NOTRACK_KEY) || '') === '1') return true; } catch (e) {}
+    return false;
+  }
+
+  function setNotrackFlag() {
+    try { global.localStorage.setItem(NOTRACK_KEY, '1'); return; } catch (e) {}
+    try { global.sessionStorage.setItem(NOTRACK_KEY, '1'); } catch (e) {}
+  }
+
+  function clearNotrackFlag() {
+    try { global.localStorage.removeItem(NOTRACK_KEY); } catch (e) {}
+    try { global.sessionStorage.removeItem(NOTRACK_KEY); } catch (e) {}
+  }
+
+  function notrackParam() {
+    var q = '';
+    try { q = String(global.location.search || ''); } catch (e) { return ''; }
+    if (!q) return '';
+    try {
+      if (typeof global.URLSearchParams === 'function') return String(new global.URLSearchParams(q).get('notrack') || '');
+    } catch (e) {}
+    var m = /(?:^|[?&])notrack=([^&#]*)/.exec(q);
+    return m ? m[1] : '';
+  }
+
+  /* ?notrack=1 → 이 브라우저는 계속 집계 제외 / ?notrack=0 → 해제하고 다시 집계 */
+  function applyNotrackParam() {
+    var v = notrackParam();
+    if (v === '1') setNotrackFlag();
+    else if (v === '0') clearNotrackFlag();
+  }
+
+  function skipTracking() {
+    if (isAutomation()) return true;
+    return notrackFlag();
   }
 
   function visitId() {
@@ -129,6 +178,7 @@
       var page = pageName();
       if (!page || !PAGES[page]) return false;
       if (isSignedIn()) return false;
+      if (skipTracking()) return false;
       type = String(type || '');
       name = String(name || '');
       if (type === 'pageview') name = 'pageview';
@@ -174,6 +224,8 @@
     if (!isSignedIn()) send('pageview', 'pageview');
     bindClicks();
   }
+
+  applyNotrackParam();
 
   global.byeolAnonTrack = function (type, name) { return send(type, name); };
 

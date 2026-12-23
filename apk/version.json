@@ -1,12 +1,12 @@
 {
-  "versionCode": 86,
-  "versionName": "0.9.72",
+  "versionCode": 87,
+  "versionName": "0.9.73",
   "minVersionCode": 0,
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.72-debug.apk",
-  "sha256": "01214b1c1ea1b4d7a5aade692d20d17eaac304144eea1f48809ba1ef2d73da40",
-  "sizeBytes": 51492099,
-  "publishedAt": "2026-12-23T08:33:00+09:00",
-  "notes": "2026-12-23 v0.9.72 업데이트입니다. ① 앱서랍에서 앱을 열지 못했을 때 '무엇을 하는 중' 표시·학습 기록·'← 공부방' 버튼·눈 보호 임시 감시가 남지 않도록 바로 되돌립니다. ② 화면이 닫힐 때 업데이트 결과 알림 수신기를 정리합니다. ③ 클라우드 백업·기기 이전에서 로그인 정보가 든 앱 설정을 빼고, 백업을 끄도록 바꿨습니다. ④ 쓰지 않던 Compose 화면·미사용 그림을 정리해 APK 가 약 7MB 가벼워졌습니다(실제 동작과 화면은 그대로). ⑤ 오프라인 내장 화면을 최신 웹(web-build 20261223-02)으로 바꿨습니다 — 차고 화면 갱신 오류 수정, 번역 사전 정리, 개인정보 처리방침·이용약관·오픈소스 고지 페이지 추가. · versionCode 86 / versionName 0.9.72 (웹 20261223-02)",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.73-debug.apk",
+  "sha256": "f411106e32fbb88cebbd60fee55ffe9e35a67ffd53a15792066607e43ec9198b",
+  "sizeBytes": 51510367,
+  "publishedAt": "2026-12-23T12:46:38+09:00",
+  "notes": "2026-12-23 v0.9.73 업데이트입니다. ① 별별 탐험대 화면이 앞에 없거나 화면이 꺼져 있어도 부모님 폰의 '업데이트 확인'·'태블릿 자동 업데이트 실행' 명령을 백그라운드에서 직접 처리합니다(같은 명령 중복 실행 방지·24시간 지난 명령 무시, 기존 허용 주소·SHA-256 검증·기기 소유자 무음 설치는 그대로). ② 태블릿 보호자 · 기기 설정에서 상시 '지금 원격 자동 업데이트' 버튼을 빼고, 카드를 '기기 · 보호 / 화면 · 잠금 / 계정 · 업데이트 / 초기화' 네 묶음으로 정리했습니다(부모님 폰의 원격 자동 업데이트는 그대로 동작합니다). ③ '앱 업데이트 확인' 버튼과 새 버전이 있으면 바로 내려받아 설치하는 버튼은 그대로입니다. ④ 내장 오프라인 화면을 최신 웹(web-build 20261223-05)으로 바꿨습니다. · versionCode 87 / versionName 0.9.73 (웹 20261223-05)",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.72-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.73-debug.apk"
 }

@@ -787,15 +787,10 @@
     if (!box) return;
     var p = pool();
     var have = br() ? br().tickets() : 0;
-    var all = catalogItems();
-    var ownedN = all.filter(function (x) { return x.owned; }).length;
-    var sig = [p.length, have, ownedN, drawing ? 1 : 0, lastResult ? lastResult.key : ''].join('|');
+    /* 2026-12-23 · 파츠 해금·수집 기능이 없어져 '모은 친구 X / 77'·'아직 못 만난 친구 N명' 숫자는 표시하지 않는다 */
+    var sig = [p.length, have, drawing ? 1 : 0, lastResult ? lastResult.key : ''].join('|');
     var result = document.getElementById('bkCapResult');
     var btn = document.getElementById('bkCapBtn');
-    var left = document.getElementById('bkCapLeft');
-    var sub = document.getElementById('bkCapsuleSub');
-    if (sub) sub.textContent = '모은 친구 ' + ownedN + ' / ' + all.length;
-    if (left) left.textContent = p.length ? '아직 못 만난 친구 ' + p.length + '명' : '도감을 다 모았어요!';
     var av = document.getElementById('bkCapAvail');
     if (av) av.textContent = String(have);
     var chip = document.getElementById('bkTicketChip');
@@ -883,7 +878,7 @@
     }
     var tag = it.owned ? '획득' : (locked ? '🔒 Lv.' + it.unlockLevel : '아직');
     return '<button type="button" class="bk-bc' + (it.owned ? ' is-owned' : '') + (locked ? ' is-lv' : '') + '"'
-      + ' data-key="' + esc(it.key) + '" aria-label="' + esc(it.owned ? it.label : '아직 못 만난 친구') + '">'
+      + ' data-key="' + esc(it.key) + '" aria-label="' + esc(it.owned ? it.label : '도감 카드') + '">'
       + '<span class="bk-bc-img">' + img + '</span>'
       + '<b>' + esc(it.owned ? it.label : (locked ? '???' : '???')) + '</b>'
       + '<i>' + tag + '</i>'
@@ -894,9 +889,7 @@
     if (!box) return;
     var all = catalogItems();
     var lv = levelInfo().lv;
-    var ownedN = all.filter(function (x) { return x.owned; }).length;
-    var sub = document.getElementById('bkBookSub');
-    if (sub) sub.textContent = ownedN + ' / ' + all.length + '개';
+    /* 2026-12-23 · 도감 수집 개수("X / 77개") 표시 제거 */
     var grid = document.getElementById('bkBookGrid');
     var tabs = document.getElementById('bkBookTabs');
     if (tabs) {
@@ -1066,7 +1059,7 @@
     sec.className = 'card bk-card bk-capsule';
     sec.id = 'bkCapsule';
     sec.setAttribute('aria-label', t18('kid.book.capAria', '캡슐 뽑기'));
-    sec.innerHTML = '<div class="bk-head"><h3>🎁 캡슐 뽑기</h3><span class="bk-sub" id="bkCapsuleSub">모은 친구 0 / 0</span></div>'
+    sec.innerHTML = '<div class="bk-head"><h3>🎁 캡슐 뽑기</h3></div>'
       + '<div class="bk-cap-body">'
       + '<div class="bk-cap-stage" id="bkCapStage">'
       + '<div class="bk-cap-ball" aria-hidden="true"><span>⭐</span></div>'
@@ -1075,7 +1068,6 @@
       + '<div class="bk-cap-info">'
       + '<p class="bk-note">' + t18('kid.book.capNote', '안 나온 친구만 나오는 <b>중복 없는 착한 뽑기</b>예요. 캡슐 티켓 <b>{n}장</b>으로 한 번!', { n: TICKET_COST }) + '</p>'
       + '<p class="bk-cap-ticket" id="bkTicketChip">🎟️ 캡슐 티켓 0장</p>'
-      + '<p class="bk-cap-left" id="bkCapLeft">아직 못 만난 친구 0명</p>'
       + '<button type="button" class="btn primary bk-cap-btn" id="bkCapBtn">🎟️ 캡슐 티켓 ' + TICKET_COST + '장으로 뽑기</button>'
       + '<p class="bk-note bk-cap-tip">' + t18('kid.book.capTip', '미션을 다 채우면 보물상자에서 <b>캡슐 티켓</b>을 받아요 (오늘 1장 · 이번 주 2장)') + '</p>'
       + '</div></div>';
@@ -1109,7 +1101,7 @@
     sec.className = 'card bk-card bk-book';
     sec.id = 'bkBook';
     sec.setAttribute('aria-label', '별별 도감');
-    sec.innerHTML = '<div class="bk-head"><h3>📖 별별 도감</h3><span class="bk-sub" id="bkBookSub">0 / 0개</span></div>'
+    sec.innerHTML = '<div class="bk-head"><h3>📖 별별 도감</h3></div>'
       + '<p class="bk-note">만난 친구는 카드가 되고, 아직 못 만난 친구는 그림자로 남아요.</p>'
       + '<div class="bk-book-tabs" id="bkBookTabs" role="tablist" aria-label="도감 종류"></div>'
       + '<div class="bk-book-grid" id="bkBookGrid"></div>';

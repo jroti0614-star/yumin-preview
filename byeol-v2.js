@@ -1125,10 +1125,22 @@
       if (key.slice(-5) !== ':none' && c.owned.indexOf(key) < 0) { c.owned.push(key); grown = true; }
     });
     if (grown) { carQuiet++; try { saveExtra(); } finally { carQuiet--; } }
-    /* 2026-12-23 · 새로 시작하는 기기(비로그인 방문 포함)에는 모든 파츠를 미리 갖고 있지 않게 한다.
-       예전 2026-12-02의 '쿠폰 없이 전부 해금' 자동 지급은 별 0개·미션 0/3인데 ‘모은 친구 69/77’·전 차종 보유로
-       보여 데이터가 서로 맞지 않았다. 이미 해금된 기기(localStorage의 owned·unlockAll)는 그대로 유지되고,
-       새 기기는 기본 장비에서 시작해 미션·캡슐 뽑기로 하나씩 모은다. */
+    /* 2026-12-23 (web-build 20261223-04) · 파츠 해금·수집 기능이 없어졌으므로 모든 파츠를 자유롭게 쓴다.
+       2026-12-02 유민이 요청: "쿠폰 사용 없이 다 열어줘" — 모든 차고 파츠를 처음부터 갖고 있게 한다.
+       (20261223-03에서 잠깐 뺐던 전면 해금을 되돌림. 이미 저장된 owned 목록은 지우지 않고 없는 것만 채운다.)
+       파츠를 더 추가하면 UNLOCK_ALL_VERSION 을 올리면 새 파츠도 자동으로 들어온다. */
+    var UNLOCK_ALL_VERSION = 5;
+    if (Number(c.unlockAll) !== UNLOCK_ALL_VERSION) {
+      carQuiet++;
+      try {
+        catalog().forEach(function (it) {
+          var key = it.type + ':' + it.id;
+          if (c.owned.indexOf(key) < 0) c.owned.push(key);
+        });
+        c.unlockAll = UNLOCK_ALL_VERSION;
+        saveExtra();
+      } finally { carQuiet--; }
+    }
   }
   /* ── 레벨 ─────────────────────────────────────────────
      레벨은 별(경험치)로 오르고, 별을 쓰면 내려갈 수 있다. 그래서 '한 번 올라간 레벨'을
@@ -1753,8 +1765,6 @@
       if (model !== 'patrol') evolveFlash(stage);
       modelLast = model;
     }
-    var bal = document.getElementById('v2CouponBalance');
-    if (bal) bal.textContent = '🎟️ ' + T('kid.garage.couponCount', '소원 쿠폰 {n}장', { n: ticketBalance() });
     ['wheels', 'accRoof', 'light'].forEach(function (cat) {
       var nodes = document.querySelectorAll('.v2-zone[data-zone="' + cat + '"]');
       for (var i = 0; i < nodes.length; i++) nodes[i].classList.toggle('is-empty', s[cat] === 'none');
@@ -1814,17 +1824,9 @@
       return;
     }
     var item = carItem(p.type, p.value);
-    var owned = isCarItemOwned(p.type, item);
-    if (owned) {
-      btn.disabled = false;
-      btn.textContent = '✓ ' + T('kid.garage.applyPart', '{name} 장착하기', { name: item.label });
-    } else if (isLevelLocked(p.type, item)) {
-      btn.disabled = true;
-      btn.textContent = '🔒 ' + T('kid.garage.unlockAt', 'Lv.{lv} 달성 시 열림', { lv: item.unlockLevel });
-    } else {
-      btn.disabled = ticketBalance() < item.price;
-      btn.textContent = '🎟️ ' + T('kid.garage.buyPart', '쿠폰 {n}장으로 구매하고 붙이기', { n: item.price });
-    }
+    /* 2026-12-23 · 파츠는 모두 자유 이용 — 잠금·쿠폰 표시 없이 늘 장착할 수 있다 */
+    btn.disabled = false;
+    btn.textContent = '✓ ' + T('kid.garage.applyPart', '{name} 장착하기', { name: item.label });
     if (reset) reset.disabled = false;
   }
 
@@ -1840,28 +1842,10 @@
     var c = extra.car, item = carItem(type, value);
     if (!item) return;
     if (value === 'none') { detachPart(type); return; }
-    if (type === 'police' && item.id !== 'patrol' && !morphOpened(item)) {
-      say(T('kid.garage.morphLockMsg', 'Lv.{lv} 달성 시 {name}이(가) 열려요! 별을 모아 레벨을 올려 봐요!',
-        { lv: item.unlockLevel, name: item.label }), false);
-      return;
-    }
-    if (type !== 'police' && isLevelLocked(type, item)) {
-      say(T('kid.garage.lockMsg', 'Lv.{lv} 달성 시 {name}이(가) 열려요. 별을 모아 레벨을 올려 봐요!',
-        { lv: item.unlockLevel, name: item.label }), false);
-      return;
-    }
+    /* 2026-12-23 · 파츠 해금·쿠폰 구매 없음 — 예전 저장값에 빠진 파츠가 있으면 그 자리에서 갖고 붙인다 */
     if (!isCarItemOwned(type, item)) {
-      /* 아직 없는 부품은 차에 미리 얹어만 보여 주고, 사는 것은 버튼으로 한 번 더 고르게 한다 */
-      c.preview = { type: type, value: value };
-      saveExtra(); renderStage(); renderParts(true);
-      if (item.price > ticketBalance()) {
-        say(T('kid.garage.needCoupon', '쿠폰이 {n}장 필요해요. 지금은 {have}장이 있어요.', { n: item.price, have: ticketBalance() }), false);
-      } else {
-        say(T('kid.garage.previewMsg', '미리보기예요. 쿠폰 {n}장으로 붙일 수 있어요.', { n: item.price }), false);
-        var b = document.getElementById('v2CarAction');
-        if (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
-      }
-      return;
+      var ownKey = type + ':' + item.id;
+      if (c.owned.indexOf(ownKey) < 0) c.owned.push(ownKey);
     }
     c.preview = null;
     var same = c[type] === value;
@@ -1901,37 +1885,19 @@
     if (!p) return;
     var item = carItem(p.type, p.value);
     if (!item) return;
-    if (isLevelLocked(p.type, item)) {
-      say(T('kid.garage.lockMsg', 'Lv.{lv} 달성 시 {name}이(가) 열려요. 별을 모아 레벨을 올려 봐요!',
-        { lv: item.unlockLevel, name: item.label }), false);
-      return;
-    }
-    if (isCarItemOwned(p.type, item)) {
-      c.preview = null;
-      if (c[p.type] !== item.id) { c[p.type] = item.id; }
-      if (p.type === 'paint') c.paintPicked = true;   /* 미리보기로 고른 파랑도 직접 고른 값이다 */
-      if (p.type === 'light') c.accRoof = 'none';
-      if (p.type === 'accRoof') c.light = 'none';
-      saveExtra(); renderStage(); renderParts(true);
-      clack(false);
-      if (p.type !== 'paint' && p.type !== 'frame') pop(p.type === 'wheels' ? 'wheels' : p.type);
-      say(T('kid.garage.click', '착! ', 'Click! ') + T('kid.garage.attached', '{name}을(를) 붙였어요.', { name: item.label }), true);
-      return;
-    }
-    if (ticketBalance() < item.price) { say(T('kid.garage.noCoupon', '쿠폰이 모자라요.'), false); return; }
-    var result = window.__byeol && window.__byeol.spendTickets ? window.__byeol.spendTickets(item.price) : { ok: false };
-    if (!result || !result.ok) { renderStage(); return; }
+    /* 2026-12-23 · 파츠는 모두 자유 이용 — 잠금·쿠폰 구매 없이 바로 붙인다 */
     var key = p.type + ':' + item.id;
     if (c.owned.indexOf(key) < 0) c.owned.push(key);
-    c[p.type] = item.id; c.preview = null;
-    if (p.type === 'paint') c.paintPicked = true;   /* 쿠폰으로 얻어 붙인 파랑도 직접 고른 값이다 */
+    c.preview = null;
+    if (c[p.type] !== item.id) { c[p.type] = item.id; }
+    if (p.type === 'paint') c.paintPicked = true;   /* 미리보기로 고른 색도 직접 고른 값이다 */
     if (p.type === 'light') c.accRoof = 'none';
     if (p.type === 'accRoof') c.light = 'none';
     if (p.type === 'police') markMorphOpen(item.id);
     saveExtra(); renderStage(); renderParts(true);
     clack(false);
     if (p.type !== 'paint' && p.type !== 'frame') pop(p.type === 'wheels' ? 'wheels' : p.type);
-    say('🎉 ' + T('kid.garage.got', '{name}을(를) 얻어서 내 차에 붙였어요!', { name: item.label }), true);
+    say(T('kid.garage.click', '착! ', 'Click! ') + T('kid.garage.attached', '{name}을(를) 붙였어요.', { name: item.label }), true);
   }
 
   /* ── 파츠 보관함 ───────────────────────────────── */
@@ -2027,20 +1993,18 @@
     }
     list.innerHTML = rows.map(function (row) {
       var slot = row.slot, item = row.it;
-      var owned = isCarItemOwned(slot, item);
       var on = (slot === 'light' && item.id === 'none')
         ? (shown.light === 'none' && shown.accRoof === 'none')
         : shown[slot] === item.id;
       var previewing = p && p.type === slot && p.value === item.id;
-      var lvLock = !owned && maxLevel() < (Number(item.unlockLevel) || 1);
       var noneTxt = T('kid.garage.noneBadge', '없음');
-      var badge = owned ? (on ? (item.id === 'none' ? noneTxt : T('kid.garage.onBadge', '장착')) : T('kid.garage.ownBadge', '보유'))
-        : (lvLock ? ('🔒 ' + T('kid.garage.lvShort', 'Lv.{lv}', { lv: item.unlockLevel })) : ('🎟️ ' + item.price));
-      var badgeClass = owned ? (on ? (item.id === 'none' ? 'is-none' : 'is-on') : 'is-own') : (lvLock ? 'is-lvlock' : 'is-locked');
+      /* 2026-12-23 · 모든 파츠를 자유롭게 쓴다 — 잠금·티켓 배지 없이 장착/보유만 표시 */
+      var badge = on ? (item.id === 'none' ? noneTxt : T('kid.garage.onBadge', '장착')) : T('kid.garage.ownBadge', '보유');
+      var badgeClass = on ? (item.id === 'none' ? 'is-none' : 'is-on') : 'is-own';
       var pic = item.id === 'none'
         ? '<span class="v2-none" aria-hidden="true">∅</span>'
         : partPic(tab, slot, item, s.paint);
-      return '<button type="button" class="v2-part-card' + (on ? ' on' : '') + (owned ? '' : ' locked') + (lvLock ? ' lv-lock' : '') + '" data-type="' + slot + '" data-value="' + item.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(item.label) + '">'
+      return '<button type="button" class="v2-part-card' + (on ? ' on' : '') + '" data-type="' + slot + '" data-value="' + item.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(item.label) + '">'
         + '<span class="v2-pc-img">' + pic + '</span>'
         + '<b>' + esc(item.label) + '</b>'
         + '<i class="v2-pc-badge ' + badgeClass + '">' + (previewing ? T('kid.garage.previewBadge', '미리보기') : badge) + '</i>'
@@ -2265,8 +2229,6 @@
         prev.innerHTML = '<span aria-hidden="true">‹</span><b>' + esc(T('kid.garage.prev', '이전')) + '</b>';
       }
     }
-    var coupon = document.getElementById('v2FsCoupon');
-    if (coupon) coupon.textContent = '🎟️ ' + T('kid.garage.couponShort', '쿠폰 {n}장', { n: ticketBalance() });
   }
   function setStepTab(tab) {
     extra.garageTab = tab;
@@ -2434,7 +2396,6 @@
       + '<div class="v2-fs-top">'
       + '  <button type="button" class="v2-fs-close" id="v2FsClose" aria-label="차고 닫기">✕</button>'
       + '  <div class="v2-fs-steps" id="v2Steps" role="tablist" aria-label="차고 단계"></div>'
-      + '  <strong class="v2-fs-coupon" id="v2FsCoupon">🎟️ 쿠폰 0장</strong>'
       + '</div>'
       + '<div class="v2-fs-stage" id="v2FsStageSlot"></div>'
       + '<div class="v2-fs-dock">'
@@ -2782,7 +2743,7 @@
       <div class="v2-garage">
         <div class="v2-garage-head">
           <div><h2 data-i18n="kid.garage.title">🚓 나만의 차고</h2><p data-i18n="kid.garage.sub">한 단계씩 골라서 나만의 출동 차를 완성해요</p></div>
-          <div class="v2-garage-tools"><strong class="v2-coupon" id="v2CouponBalance">🎟️ 소원 쿠폰 0장</strong><button type="button" class="v2-snd" id="v2Sound" aria-label="소리 켜기/끄기">🔊</button></div>
+          <div class="v2-garage-tools"><button type="button" class="v2-snd" id="v2Sound" aria-label="소리 켜기/끄기">🔊</button></div>
         </div>
         <!-- 2026-12-08 · 변신 자동차(특수·로봇) 화면은 없앴다. 차고는 직접 조립한 차 한 대만 쓴다. -->
         <div class="v2-bench" data-v2pane="deco">

@@ -1071,6 +1071,24 @@ html[data-theme="dark"] .legal-foot .legal-dot{color:#4a5070;}
 .lang-toggle button.on{background:var(--accent);color:#fff;}
 .lang-toggle .lang-sep{color:var(--line);font-size:10px;line-height:1;user-select:none;}
 html[data-theme="dark"] .lang-toggle{background:var(--card);}
+/* ── 2026-12-25 · 로그인 없이 샘플로 둘러보기 (샘플 체험 모드) ── */
+.lg-sample-wrap{margin:14px 0 0;padding:12px 0 0;border-top:1px dashed var(--line);text-align:center;}
+#loginCard.signup-mode .lg-sample-wrap{display:none;}
+.lg-sample{display:block;width:100%;margin:0;padding:11px 12px;border:1px solid var(--accent);border-radius:12px;
+  background:var(--accent-soft,#f3f0ff);color:var(--accent);font-family:inherit;font-size:14px;font-weight:800;
+  line-height:1.3;cursor:pointer;min-height:44px;}
+.lg-sample:active{transform:scale(.99);}
+.lg-sample-note{margin:6px 2px 0;font-size:11.5px;line-height:1.5;color:var(--sub);word-break:keep-all;overflow-wrap:break-word;}
+html[data-theme="dark"] .lg-sample{background:#262b46;border-color:#5b55a8;color:#c9c2ff;}
+.sample-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 10px 0;padding:10px 12px;
+  border:1px solid #b9a8ff;border-radius:14px;background:#f1ecff;color:#3d3370;}
+.sample-banner[hidden]{display:none;}
+.sample-banner .sb-text{min-width:0;font-size:12.5px;font-weight:800;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;}
+.sample-banner .sb-exit{flex:0 0 auto;border:0;border-radius:999px;padding:8px 12px;background:#5b4bd6;color:#fff;
+  font-family:inherit;font-size:12.5px;font-weight:800;line-height:1.2;cursor:pointer;min-height:36px;white-space:nowrap;}
+.sample-banner .sb-exit:active{transform:scale(.99);}
+html[data-theme="dark"] .sample-banner{background:#262b46;border-color:#4f4a92;color:#d6d0ff;}
+html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
 </style>
 <script>
 /* 2026-12-19 · 부모님 앱 야간 다크 테마 — 화면이 그려지기 전에 정한다.
@@ -1081,7 +1099,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   document.documentElement.setAttribute('data-theme',v);
 }catch(e){}})();
 </script>
-<script src="i18n.js?v=20261223-06"></script>
+<script src="i18n.js?v=20261225-01"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -1421,6 +1439,12 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   </section>
 </header>
 
+<!-- 2026-12-25 · 샘플 체험 중에만 보이는 상단 안내 배너 -->
+<section class="sample-banner" id="sampleBanner" role="status" hidden>
+  <span class="sb-text" data-i18n="parent.sample.banner">샘플 체험 중 · 실제 기기에는 저장되지 않아요</span>
+  <button class="sb-exit" id="sampleExitBtn" type="button" data-i18n="parent.sample.exit">로그인 화면으로</button>
+</section>
+
 <!-- 탭 바만 화면 위에 고정 — 머리말·요약·태블릿 카드는 자연스럽게 스크롤된다 -->
 <nav class="tabs" role="tablist" aria-label="부모님 메뉴">
   <button class="tab on" type="button" role="tab" data-ptab="call" aria-selected="true" data-i18n="parent.tab.call">호출·칭찬</button>
@@ -1497,6 +1521,11 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
       </form>
       <p class="lg-signup-note" id="parentSignupNote" hidden></p>
       <p class="state" id="loginState"></p>
+      <!-- 2026-12-25 · 실제 로그인·연동은 그대로 두고 가짜 샘플 데이터로만 화면을 미리 본다 -->
+      <div class="lg-sample-wrap" id="lgSampleWrap">
+        <button class="lg-sample" id="lgSample" type="button" data-i18n="parent.login.sample">로그인 없이 샘플로 둘러보기</button>
+        <p class="lg-sample-note" data-i18n="parent.login.sampleNote">가짜 샘플 데이터로 부모님 화면을 미리 둘러볼 수 있어요. 실제 기록이나 기기와는 연결되지 않아요.</p>
+      </div>
     </div>
     <p class="foot" data-i18n="parent.login.foot">부모님 폰에서만 쓰는 화면이에요.</p>
   </section>
@@ -2774,6 +2803,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   } catch (e) {}
 
   function save() {
+    if (sampleOn()) return;   /* 2026-12-25 · 샘플 체험 중에는 실제 계정 저장소(localStorage)를 건드리지 않는다 */
     try { localStorage.setItem(LS_KEY, JSON.stringify(cfg)); } catch (e) {}
   }
 
@@ -2827,6 +2857,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
     if (_ps && typeof _ps.at === 'number') pendingSettingsAt = Math.max(0, _ps.at);
   } catch (e) {}
   function savePendingSettings() {
+    if (sampleOn()) return;
     try {
       if (pendingSettingsAt > 0) localStorage.setItem(PENDING_SETTINGS_KEY, JSON.stringify({ at: pendingSettingsAt }));
       else localStorage.removeItem(PENDING_SETTINGS_KEY);
@@ -3153,6 +3184,8 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   }
 
   function req(method, path, body, extra) {
+    /* 2026-12-25 · 샘플 체험 중에는 Supabase 요청을 절대 보내지 않는다 */
+    if (sampleOn()) return Promise.reject(sampleErr());
     return fetch(SUPABASE_URL + path, {
       method: method, headers: headers(extra), cache: 'no-store',
       body: body == null ? undefined : JSON.stringify(body)
@@ -3205,6 +3238,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   }
   function byeolTrack(type, name, meta) {
     try {
+      if (sampleOn()) return false;
       if (!cfg.session || !cfg.session.access_token) return false;
       type = String(type || '');
       if (!TEL_TYPE_OK[type]) return false;
@@ -3328,6 +3362,11 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
 
   /* 로그인한 계정이 어느 가족에 연결되어 있는지 읽는다 (byeol_my_family) */
   function loadMembership() {
+    if (sampleOn()) {
+      if (!member) member = { familyId: 'sample-family', role: 'mom', displayName: '샘플 보호자' };
+      memberLoaded = true;
+      return Promise.resolve(member);
+    }
     if (!cfg.session) { member = null; memberLoaded = true; return Promise.resolve(null); }
     return ensureToken()
       .then(ensureIdentity)
@@ -3355,6 +3394,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   }
 
   function ensureIdentity() {
+    if (sampleOn()) return Promise.resolve(sessionUser());
     if (sessionUser() && sessionUser().id) return Promise.resolve(sessionUser());
     return ensureToken()
       .then(function () { return req('GET', '/auth/v1/user'); })
@@ -3373,6 +3413,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   }
 
   function ensureToken() {
+    if (sampleOn()) return Promise.resolve();
     if (!cfg.session) return Promise.reject(expiredError());
     if (cfg.session.expires_at && cfg.session.expires_at > Date.now()) return Promise.resolve();
     return req('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: cfg.session.refresh_token })
@@ -3610,7 +3651,15 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
       t.disabled = !signed;
       t.style.opacity = signed ? '' : '.45';
     });
-    if (on) {
+    if (on && sampleOn()) {
+      /* 2026-12-25 · 샘플 둘러보기 — 실제 계정처럼 보이지 않게 따로 적는다 */
+      if ($('headWho')) $('headWho').textContent = ptxt('parent.sample.head', '샘플 둘러보기 · 저장 안 됨');
+      setAccBadge('acctBadge', '샘플 모드', 'on');
+      if ($('acctWho')) {
+        $('acctWho').textContent = ptxt('parent.sample.acctWho', '샘플 둘러보기 화면이에요 · 실제 계정과 기록에는 저장되지 않아요');
+        $('acctWho').setAttribute('data-on', '1');
+      }
+    } else if (on) {
       var a = sessionUser() || {};
       var how = a.provider === 'kakao' ? '카카오' : (a.provider === 'google' ? '구글' : '이메일');
       var who = a.name ? a.name : (a.email || cfg.email || '로그인 계정');
@@ -3742,6 +3791,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   var starResetBtn = $('starResetBtn');
   if (starResetBtn) starResetBtn.addEventListener('click', function () {
     if (!cfg.session) { starResetSay('먼저 로그인해 주세요.', 'err'); return; }
+    if (sampleOn()) { starResetSay('샘플 체험에서는 별을 초기화할 수 없어요.', 'err'); return; }
     if (!starResetArmed) {
       starResetArmed = true;
       starResetBtn.textContent = '한 번 더 누르면 별이 0이 돼요';
@@ -4192,7 +4242,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
     document.documentElement.setAttribute('data-pbg', name);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', PBG_META[name] || '#FBFCFF');
-    if (!opts || opts.save !== false) { try { localStorage.setItem(PBG_KEY, name); } catch (e) {} }
+    if (!opts || opts.save !== false) { if (!sampleOn()) { try { localStorage.setItem(PBG_KEY, name); } catch (e) {} } }
     renderBgPickers();
     return name;
   }
@@ -4698,6 +4748,12 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
      settings 만 바꾸는 push() 와 달리 book 을 그대로 PATCH 하므로, 방금 불러온 book 을 보낸다. */
   function pushBook(okMsg) {
     if (!book) return Promise.resolve(false);
+    /* 2026-12-25 · 샘플 체험 — 화면 상태만 반영하고 서버에는 보내지 않는다 */
+    if (sampleOn()) {
+      state(okMsg ? okMsg + ' (샘플 · 저장되지 않아요)' : sampleNotice(), 'ok');
+      if (okMsg) toast(sampleNotice());
+      return Promise.resolve(true);
+    }
     state('태블릿에 저장하는 중…');
     return ensureToken()
       .then(ensureIdentity)
@@ -5119,6 +5175,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
     return { phase: 'armed' };
   }
   function saveBatteryAlertState(st) {
+    if (sampleOn()) return;
     try { localStorage.setItem(BATTERY_ALERT_KEY, JSON.stringify(st)); } catch (e) {}
   }
   function renderBattery() {
@@ -5311,6 +5368,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
     for (var b = 0; b < btns.length; b++) btns[b].disabled = waiting;
   }
   function requestAppListRefresh() {
+    if (sampleOn()) { toast(sampleNotice()); return; }
     if (!settings) { toast(repT('parent.apps.needLogin', null, '먼저 로그인해 주세요')); return; }
     var offline = tabletOffline();
     try { byeolTrack('click', 'parent_apps_refresh', { offline: !!offline }); } catch (e) {}
@@ -6200,6 +6258,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
 
   /* ── 서버 ─────────────────────────────────────────────── */
   function pull(silent) {
+    if (sampleOn()) return Promise.resolve(false);   /* 2026-12-25 · 샘플 체험 중에는 서버를 읽지 않는다 */
     if (busy) return Promise.resolve(false);
     if (!cfg.session) return Promise.resolve(false);
     busy = true;
@@ -6254,6 +6313,16 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   function push(patch, okMsg) {
     if (!settings) return Promise.resolve(false);
     patch = patch || {};
+    /* 2026-12-25 · 샘플 체험 — 화면 상태(settings)만 가볍게 바꾸고 서버·저장소는 건드리지 않는다 */
+    if (sampleOn()) {
+      settings = normalize(Object.assign({}, settings, patch));
+      settings.syncedAt = Date.now();
+      render();
+      renderBook();
+      state(okMsg ? okMsg + ' (샘플 · 저장되지 않아요)' : sampleNotice(), 'ok');
+      toast(sampleNotice());
+      return Promise.resolve(true);
+    }
     /* 실패했을 때 되살릴 원래 값과 어느 가족 계정의 변경인지를 먼저 적어 둔다 */
     var pushFamId = famDraftKey();
     var pushBase = {};
@@ -6584,6 +6653,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   }
 
   $('logoutBtn').addEventListener('click', function () {
+    if (sampleOn()) { exitSample(); toast('로그인 화면으로 돌아왔어요'); return; }
     setSession(null);
     /* 가족 계정을 떠나므로 저장 실패 초안도 함께 지운다 */
     try { clearAllSettingsDrafts(); } catch (e) {}
@@ -6618,6 +6688,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   });
   $('refreshBtn').addEventListener('click', function () {
     var btn = this;
+    if (sampleOn()) { toast(sampleNotice()); return; }
     if (busy) { toast('이미 새로고침하고 있어요'); return; }
     if (!cfg.session) { toast('먼저 로그인해 주세요'); return; }
     var label = btn.textContent;
@@ -6674,7 +6745,8 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
     var who = $('roleWho');
     if (who) {
       who.textContent = on
-        ? (roleLabel(member.role) + (member.displayName ? ' · ' + member.displayName : '') + ' 연결됨 · 가족 기록을 함께 써요')
+        ? (sampleOn() ? ptxt('parent.sample.roleWho', '샘플 체험 중 · 실제 가족 연결과는 상관없어요')
+          : (roleLabel(member.role) + (member.displayName ? ' · ' + member.displayName : '') + ' 연결됨 · 가족 기록을 함께 써요'))
         : (cfg.session ? '가족에 연결되지 않았어요 (태블릿의 가족 연결 코드를 넣어 주세요)'
           : '로그인하지 않았어요');
       who.setAttribute('data-on', on ? '1' : '0');
@@ -6781,6 +6853,15 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
     if (!cfg.session) return;
     if (!member) { setTab('acct'); showJoinPanel(); return; }
     if (member.role === role) return;
+    if (sampleOn()) {
+      /* 샘플 체험 — 화면에서만 역할을 바꿔 본다(저장 안 됨) */
+      member.role = role === 'dad' ? 'dad' : 'mom';
+      applyRoleToDraft(); renderRole();
+      var elS = $('roleState');
+      if (elS) { elS.textContent = '샘플 체험 · 역할을 ' + roleLabel(member.role) + '(으)로 바꿔 봤어요 (저장 안 됨)'; elS.className = 'state ok'; }
+      toast(sampleNotice());
+      return;
+    }
     var el = $('roleState');
     if (el) { el.textContent = '역할을 바꾸는 중…'; el.className = 'state'; }
     ensureToken()
@@ -6822,6 +6903,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   var roleDiscBtn = $('roleDisconnect');
   if (roleDiscBtn) roleDiscBtn.addEventListener('click', function () {
     if (!cfg.session || !member) { roleDiscSay('연결된 가족이 없어요.', 'err'); return; }
+    if (sampleOn()) { roleDiscSay('샘플 체험에서는 가족 연결을 바꿀 수 없어요.', 'err'); return; }
     if (!roleDiscArmed) {
       roleDiscArmed = true;
       roleDiscBtn.textContent = '한 번 더 누르면 끊겨요';
@@ -6999,6 +7081,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
       });
   }
   function enablePush() {
+    if (sampleOn()) { pushInfo.msg = '샘플 체험 중에는 알림 설정을 바꿀 수 없어요.'; renderPush(); return Promise.resolve(false); }
     if (!pushSupported()) { pushInfo.msg = '이 브라우저는 잠금화면 알림을 지원하지 않아요.'; renderPush(); return Promise.resolve(false); }
     if (!settings) { pushInfo.msg = '태블릿 설정을 아직 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'; renderPush(); return Promise.resolve(false); }
     pushInfo.busy = true; pushInfo.msg = '알림을 켜는 중…'; renderPush();
@@ -7032,6 +7115,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
     });
   }
   function disablePush() {
+    if (sampleOn()) { pushInfo.msg = '샘플 체험 중에는 알림 설정을 바꿀 수 없어요.'; renderPush(); return Promise.resolve(false); }
     if (!settings) { pushInfo.msg = '태블릿 설정을 아직 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'; renderPush(); return Promise.resolve(false); }
     pushInfo.busy = true; pushInfo.msg = '잠금화면 알림을 끄는 중…'; renderPush();
     return pushSw().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
@@ -7045,6 +7129,7 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
     }).catch(function () { pushInfo.busy = false; pushInfo.msg = '끄지 못했어요. 잠시 뒤 다시 해 주세요.'; renderPush(); return false; });
   }
   function sendPushTest() {
+    if (sampleOn()) { pushInfo.msg = '샘플 체험 중에는 알림 설정을 바꿀 수 없어요.'; renderPush(); return; }
     if (!cfg.session) { pushInfo.msg = '로그인한 뒤에 보낼 수 있어요.'; renderPush(); return; }
     pushInfo.msg = '테스트 알림을 보내는 중…'; renderPush();
     ensureToken().then(function () {
@@ -7989,6 +8074,214 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   applyParentBg(parentBgNow(), { save: false });
   renderBgPickers();
 
+  /* ══════════════════════════════════════════════════════════════════
+     2026-12-25 · 샘플 둘러보기 (로그인 없이 화면만 미리 보기)
+     ------------------------------------------------------------------
+     · 실제 로그인·회원가입·카카오/Google OAuth·가족 연동·Supabase 동기화 로직은 그대로 둔다.
+     · SAMPLE.on 이 켜져 있는 동안에만 아래 차단막이 동작한다:
+       - req()        : Supabase 요청 거부 (fetch 없음)
+       - pull()       : 서버 읽기 안 함
+       - push()/pushBook(): 서버 대신 화면 상태(settings/book)만 가볍게 바꿈
+       - save()/savePendingSettings()/byeolTrack(): localStorage·텔레메트리 쓰기 없음
+     · 가짜 데이터에는 실명·개인정보를 넣지 않는다(아이 이름 '별이').
+     · 페이지를 새로고침하면 샘플 상태는 사라지고 원래 로그인 화면으로 돌아온다. */
+  var SAMPLE = { on: false, prev: null };
+  function sampleOn() { return SAMPLE.on; }
+  function sampleNotice() { return '샘플 체험이에요 · 실제 기기에는 저장되지 않아요'; }
+  function sampleErr() { var e = new Error('sample-mode'); e.sample = true; return e; }
+  function sampleYmd(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+  function sampleSession() {
+    /* 화면 전용 가짜 세션 — access_token 이 비어 있어 텔레메트리·계정 저장으로 이어지지 않는다 */
+    return { access_token: '', refresh_token: '', expires_at: Date.now() + 3600000,
+      user: { id: 'sample-guest', email: '', name: '', provider: 'sample' } };
+  }
+
+  function buildSampleData() {
+    var now = Date.now();
+    var wk = currentWishWeekKey();
+    var base = new Date(); base.setHours(12, 0, 0, 0);
+    var shapes = [
+      { total: 56 * 60, edu: 34 * 60, video: 12 * 60, other: 10 * 60 },
+      { total: 48 * 60, edu: 26 * 60, video: 14 * 60, other: 8 * 60 },
+      { total: 64 * 60, edu: 30 * 60, video: 22 * 60, other: 12 * 60 },
+      { total: 41 * 60, edu: 24 * 60, video: 10 * 60, other: 7 * 60 },
+      { total: 59 * 60, edu: 32 * 60, video: 16 * 60, other: 11 * 60 },
+      { total: 37 * 60, edu: 20 * 60, video: 9 * 60, other: 8 * 60 },
+      { total: 27 * 60, edu: 15 * 60, video: 6 * 60, other: 6 * 60 }
+    ];
+    var eyeCounts = [2, 0, 1, 3, 0, 1, 0];
+    var days = [], eyeHist = {};
+    for (var i = 0; i < 7; i++) {
+      var x = new Date(base.getTime() - (6 - i) * 86400000);
+      var k = sampleYmd(x);
+      var sh = shapes[i];
+      var eduA = Math.round(sh.edu * 0.62 / 60) * 60;
+      var eduB = sh.edu - eduA;
+      days.push({
+        d: k, total: sh.total, edu: sh.edu, video: sh.video, other: sh.other,
+        apps: [
+          { p: 'com.sample.hangul', n: '한글 놀이', s: eduA, c: 'edu' },
+          { p: 'com.sample.math', n: '수 세기 놀이', s: eduB, c: 'edu' },
+          { p: 'com.sample.videos', n: '어린이 영상', s: sh.video, c: 'video' },
+          { p: 'com.sample.drawing', n: '그리기', s: sh.other, c: 'other' }
+        ]
+      });
+      eyeHist[k] = eyeCounts[i];
+    }
+    var month = { m: sampleYmd(new Date()).slice(0, 7), total: 12 * 3600, edu: 7 * 3600, video: 3 * 3600, other: 2 * 3600, days: 18 };
+    days.forEach(function (d) { month.total += d.total; month.edu += d.edu; month.video += d.video; month.other += d.other; });
+
+    var sampleBook = {
+      name: '별이',
+      childProfile: { name: '별이', birth: '2021-03-15', at: now - 86400000 * 60 },
+      stars: 12, used: 3, placed: 9, tickets: 3, giftStars: 4,
+      reward: { date: todayStr(), lessons: 4, sessions: 1, endsAt: 0 },
+      t: now - 240000,
+      requests: [
+        { id: 'sample-r1', kind: 'wish', name: '간식 직접 고르기', time: now - 25 * 60000, tickets: 0 },
+        { id: 'sample-wait-2', kind: 'promise', promiseId: 'sample-p1', name: '도서관에서 책 3권 읽기', time: now - 80 * 60000, tickets: 0 },
+        { id: 'sample-done-1', kind: 'coupon', name: '놀이터에서 30분 더 놀기', time: now - 26 * 3600000, doneAt: now - 24 * 3600000, state: 'ok', tickets: 1 }
+      ],
+      requestsDeleted: [],
+      refunds: [],
+      book: {
+        habitReqs: [
+          { id: 'sample-h1', name: '양치 3번 하기', state: 'pending', at: now - 32 * 60000 },
+          { id: 'sample-h2', name: '장난감 정리하기', state: 'pending', at: now - 12 * 60000 },
+          { id: 'sample-h3', name: '그림책 1권 읽기', state: 'ok', at: now - 20 * 3600000, decidedAt: now - 19 * 3600000 }
+        ]
+      },
+      apps: [
+        { pkg: 'com.sample.hangul', label: '한글 놀이' },
+        { pkg: 'com.sample.math', label: '수 세기 놀이' },
+        { pkg: 'com.sample.english', label: '영어 그림책' },
+        { pkg: 'com.sample.library', label: '도서관 책방' },
+        { pkg: 'com.sample.videos', label: '어린이 영상' },
+        { pkg: 'com.sample.drawing', label: '그리기' },
+        { pkg: 'com.sample.games', label: '샘플 게임' }
+      ],
+      appsUpdatedAt: now - 6 * 60000,
+      appsCount: 7,
+      device: { isDeviceOwner: true, hasUsageAccess: true },
+      presence: {
+        state: 'online', activity: '홈 화면', updatedAt: new Date(now - 12000).toISOString(),
+        batteryPct: 76, isCharging: false, batteryUpdatedAt: now - 30000,
+        app: { versionName: '0.9.73' }
+      },
+      update: { current: '0.9.73', latest: '0.9.73', hasUpdate: false, ok: true, checkedAt: now - 40 * 60000 },
+      eye: { at: now - 25000, on: true, perm: 'granted', overlay: true, running: true, cm: 38, near: false, message: '거리 좋아요', hist: eyeHist },
+      usage: { hasUsageAccess: true, generatedAt: now - 3 * 60000, days: days, months: [month] },
+      settingsApplied: { rev: now - 500000, at: now - 500000 },
+      weeklyWish: { weekKey: wk, title: '간식 직접 고르기', kind: 'wish', emoji: '🍦', pickedAt: now - 86400000 }
+    };
+
+    var sampleSettings = {
+      ytMinutes: 20, ytDailySessions: 3, rewardNeed: 2, dailyCap: 2, ytEndAction: 'screen_off',
+      lockOn: true, lockStart: '21:00', lockEnd: '07:00', remoteLock: false,
+      bonusDate: todayStr(), bonusMinutes: 10,
+      voices: { mom: null, dad: null }, voiceClip: null,
+      promises: [
+        { id: 'sample-p1', emoji: '📚', title: '도서관에서 책 3권 읽기', needTickets: 2, createdAt: now - 86400000 * 3, doneAt: 0, doneCount: 0 },
+        { id: 'sample-p2', emoji: '🎨', title: '가족과 그림 그리기', needTickets: 3, createdAt: now - 86400000 * 10, doneAt: now - 86400000 * 4, doneCount: 1 }
+      ],
+      weeklyWish: { weekKey: wk, candidates: [
+        { id: 'snack', title: '간식 직접 고르기', emoji: '🍦', detail: '편의점에서 간식 하나 직접 고르기' },
+        { id: 'tent', title: '이불 텐트 놀이', emoji: '⛺', detail: '거실에 이불 텐트를 만들고 함께 놀기' }
+      ] },
+      slots: {
+        hangul: { pkg: 'com.sample.hangul', name: '한글 놀이' },
+        math: { pkg: 'com.sample.math', name: '수 세기 놀이' },
+        lang: { pkg: 'com.sample.english', name: '영어 그림책' },
+        library: { pkg: 'com.sample.library', name: '도서관 책방' },
+        reward: { pkg: 'com.sample.videos', name: '어린이 영상' }
+      },
+      maxVolumePct: 70, blockInstall: true, batteryAlertThresholdPct: 20,
+      eyeProtection: true, eyeNearCm: 30, eyeIntervalSec: 10, tabletBgTheme: 'mint',
+      guardLockMethod: 'quiz', guardFingerprint: false, hiddenApps: ['com.sample.games'],
+      syncedAt: now - 240000
+    };
+    return { book: sampleBook, settings: sampleSettings };
+  }
+
+  function sampleClearStates() {
+    ['callState', 'praiseState', 'recState', 'habitState', 'saveState', 'roleState', 'starResetState',
+     'volState', 'appMgmtState', 'roleDiscState', 'pushState', 'passwordChangeState', 'joinState', 'loginState'
+    ].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      el.textContent = '';
+      el.className = el.className.replace(/\b(ok|err|warn|rec)\b/g, '').replace(/\s+/g, ' ').replace(/\s+$/, '');
+    });
+  }
+
+  function enterSample() {
+    if (SAMPLE.on) return;
+    SAMPLE.prev = { session: cfg.session, email: cfg.email, member: member, memberLoaded: memberLoaded,
+      settings: settings, book: book, curTab: curTab, lastSync: cfg.lastSync };
+    var data = buildSampleData();
+    SAMPLE.on = true;
+    settings = normalize(data.settings);
+    book = data.book;
+    lastServerSettings = null;
+    serverSettingsT = 0;
+    pendingSettingsAt = 0;
+    member = { familyId: 'sample-family', role: 'mom', displayName: '샘플 보호자' };
+    memberLoaded = true;
+    cfg.email = '';
+    cfg.session = sampleSession();   /* save() 가 막혀 있어 localStorage 에는 저장되지 않는다 */
+    curTab = 'call';
+    if (document.body) document.body.classList.add('sample-mode');
+    if ($('sampleBanner')) $('sampleBanner').hidden = false;
+    applyRoleToDraft();
+    renderLogin();
+    render();
+    renderBook();
+    renderPresence();
+    renderRole();
+    setTab('call');
+    state(sampleNotice());
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
+  }
+
+  function exitSample() {
+    if (!SAMPLE.on) return;
+    SAMPLE.on = false;
+    var p = SAMPLE.prev || {};
+    SAMPLE.prev = null;
+    cfg.session = p.session || null;
+    cfg.email = p.email || '';
+    cfg.lastSync = p.lastSync || 0;
+    member = p.member || null;
+    memberLoaded = !!p.memberLoaded;
+    settings = p.settings || null;
+    book = p.book || null;
+    lastServerSettings = null;
+    serverSettingsT = 0;
+    pendingSettingsAt = 0;
+    curTab = 'call';
+    if (document.body) document.body.classList.remove('sample-mode');
+    if ($('sampleBanner')) $('sampleBanner').hidden = true;
+    try { sampleClearStates(); } catch (e) {}
+    try { applyParentBg(parentBgNow(), { save: false }); } catch (e) {}
+    renderLogin();
+    if (cfg.session) {
+      /* 실제 로그인 세션이 있던 경우에만 이어서 복구한다(샘플 버튼은 로그인 화면에만 보인다) */
+      loadMembership().then(function () {
+        applyRoleToDraft(); renderRole(); setTab(curTab); pull(false); startPolling(); loadPush();
+      });
+    } else {
+      setTab('call');
+      state('');
+      lgState('');
+    }
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
+  }
+
+  var lgSampleBtn = $('lgSample');
+  if (lgSampleBtn) lgSampleBtn.addEventListener('click', function () { enterSample(); });
+  var sampleExitBtn = $('sampleExitBtn');
+  if (sampleExitBtn) sampleExitBtn.addEventListener('click', function () { exitSample(); });
+
   /* ── 시작 ─────────────────────────────────────────────── */
   if ($('email')) $('email').value = '';
   var oauth = null;
@@ -8020,6 +8313,6 @@ html[data-theme="dark"] .lang-toggle{background:var(--card);}
   }
 })();
 </script>
-<script src="anon-track.js?v=20261223-06"></script>
+<script src="anon-track.js?v=20261225-01"></script>
 </body>
 </html>

@@ -211,6 +211,14 @@
       'parent.login.submit': '로그인',
       'parent.login.signup': '회원가입',
       'parent.login.foot': '부모님 폰에서만 쓰는 화면이에요.',
+      /* 부모님 폰 · 로그인 없이 샘플로 둘러보기 (2026-12-25) */
+      'parent.login.sample': '로그인 없이 샘플로 둘러보기',
+      'parent.login.sampleNote': '가짜 샘플 데이터로 부모님 화면을 미리 둘러볼 수 있어요. 실제 기록이나 기기와는 연결되지 않아요.',
+      'parent.sample.banner': '샘플 체험 중 · 실제 기기에는 저장되지 않아요',
+      'parent.sample.exit': '로그인 화면으로',
+      'parent.sample.head': '샘플 둘러보기 · 저장 안 됨',
+      'parent.sample.acctWho': '샘플 둘러보기 화면이에요 · 실제 계정과 기록에는 저장되지 않아요',
+      'parent.sample.roleWho': '샘플 체험 중 · 실제 가족 연결과는 상관없어요',
 
       /* 부모님 폰 · 신규 로그인 아이 정보 게이트 (2026-12-05) */
       'parent.childGate.title': '아이 정보를 알려 주세요',
@@ -602,6 +610,14 @@
       'parent.login.submit': 'Log in',
       'parent.login.signup': 'Sign up',
       'parent.login.foot': 'This screen is for the parent phone only.',
+      /* parent · look around with a sample (2026-12-25) */
+      'parent.login.sample': 'Look around with a sample',
+      'parent.login.sampleNote': 'Preview the parent screen with pretend sample data. Nothing connects to your real records or device.',
+      'parent.sample.banner': 'Sample preview · Nothing is saved to your real device',
+      'parent.sample.exit': 'Back to sign-in',
+      'parent.sample.head': 'Sample preview · not saved',
+      'parent.sample.acctWho': 'Sample preview screen · nothing is saved to your real account or records',
+      'parent.sample.roleWho': 'Sample preview · Not connected to any real family',
 
       /* parent · first-login child profile gate (2026-12-05) */
       'parent.childGate.title': 'Tell us about your child',

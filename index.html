@@ -2372,8 +2372,8 @@ ot{flex-wrap:wrap;row-gap:5px}
 #guardianSheet .legal-foot .legal-dot{color:#c6c9dc;}
 #guardianSheet .legal-foot p{margin:2px 0 0;font-size:11px;color:var(--muted);}
 </style>
-<script src="sync.js?v=20261223-06"></script>
-<script src="i18n.js?v=20261223-06"></script>
+<script src="sync.js?v=20261225-03"></script>
+<script src="i18n.js?v=20261225-03"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -12398,11 +12398,14 @@ var ART_ORDER = [
     }
   }
 
-  /* ── 🌙 부모님 폰에서 보낸 '태블릿 화면 끄기' (settings.screenOffAt) ──
-     · 마지막으로 처리한 값(localStorage)보다 새로울 때만 1회 실행 — 같은 값으로 두 번 꺼지지 않게
-     · 지금 시각에서 2분이 넘은 옛 값은 실행하지 않는다 — 앱을 다시 켰을 때 과거 요청으로 꺼지지 않게
-     · 실제로 끄는 것은 안드로이드 앱에서만 된다(웹 브라우저에서는 조용히 넘어감) */
+  /* ── 🌙 부모님 폰에서 보낸 '태블릿 화면 끄기' (2026-12-25 · 요청 id + 결과 회신) ──
+     · settings.screenOffReq {id, at} 로 요청이 오고, settings.screenOffAck {id, result, at} 로 결과를 돌려보낸다
+     · 같은 id 는 한 번만 실행한다(멱등) — 처리 id 는 localStorage 와 서버의 screenOffAck.id 둘 다로 확인
+     · 지금 시각에서 2분이 넘은 옛 요청은 실행하지 않는다 — 부모님 앱이 '응답 없음'으로 표시한다
+     · 실제로 끄는 것은 안드로이드 앱에서만 된다 — 브리지가 없는 웹 미리보기는 'unsupported' 로 응답한다
+     · 예전 부모 앱처럼 id 없이 screenOffAt 만 보내면 시각으로 id('at-…')를 만들어 같은 흐름을 탄다 */
   var SCREEN_OFF_KEY = 'byeol-screen-off-at-v1';
+  var SCREEN_OFF_REQ_KEY = 'byeol-screen-off-req-v1';
   function lastScreenOffAt() {
     var raw = 0;
     try { raw = parseFloat(window.localStorage.getItem(SCREEN_OFF_KEY) || '0'); } catch (e) { raw = 0; }
@@ -12411,24 +12414,53 @@ var ART_ORDER = [
   function saveLastScreenOffAt(at) {
     try { window.localStorage.setItem(SCREEN_OFF_KEY, String(at)); } catch (e) {}
   }
-  function handleScreenOffAt(value) {
-    var at = typeof value === 'number' && isFinite(value) ? value : 0;
-    if (at <= 0) return false;
-    if (at <= lastScreenOffAt()) return false;      /* 이미 처리한 요청 */
-    saveLastScreenOffAt(at);                         /* 결과와 상관없이 처리 표시(반복 방지) */
-    if (Math.abs(Date.now() - at) > 2 * 60 * 1000) return false;   /* 2분 넘은 값은 무시 */
-    var host = null;
+  function lastScreenOffReqId() {
+    try { return String(window.localStorage.getItem(SCREEN_OFF_REQ_KEY) || ''); } catch (e) { return ''; }
+  }
+  function saveLastScreenOffReqId(id) {
+    try { window.localStorage.setItem(SCREEN_OFF_REQ_KEY, String(id || '')); } catch (e) {}
+  }
+  function screenOffHost() {
     try {
-      if (window.YuminLauncherBridge && typeof window.YuminLauncherBridge.screenOff === 'function') {
-        host = window.YuminLauncherBridge;
-      } else if (window.YuminHost && typeof window.YuminHost.screenOff === 'function') {
-        host = window.YuminHost;
-      }
-    } catch (e) { host = null; }
-    if (!host) return false;                         /* 웹 미리보기 — 앱에서만 꺼진다 */
-    var ok = false;
-    try { ok = !!host.screenOff(); } catch (e) { ok = false; }
-    return ok;
+      if (window.YuminLauncherBridge && typeof window.YuminLauncherBridge.screenOff === 'function') return window.YuminLauncherBridge;
+      if (window.YuminHost && typeof window.YuminHost.screenOff === 'function') return window.YuminHost;
+    } catch (e) {}
+    return null;
+  }
+  /* 실제 네이티브 호출 결과 — 브리지가 없으면 'unsupported', false·예외는 'fail', true 일 때만 'ok' */
+  function runNativeScreenOff() {
+    var host = screenOffHost();
+    if (!host) return 'unsupported';                 /* 웹 미리보기 — 앱에서만 꺼진다 */
+    try { return host.screenOff() === true ? 'ok' : 'fail'; } catch (e) { return 'fail'; }
+  }
+  function handleScreenOffRequest(req, legacyAt, ack) {
+    var at = 0, id = '';
+    if (req && typeof req === 'object' && typeof req.id === 'string' && req.id.trim()) {
+      id = req.id.trim().slice(0, 64);
+      at = typeof req.at === 'number' && isFinite(req.at) ? req.at : 0;
+    } else {
+      /* 예전 부모 앱 — id 없이 시각(screenOffAt)만 온다 */
+      at = typeof legacyAt === 'number' && isFinite(legacyAt) ? legacyAt : 0;
+      if (at > 0) id = 'at-' + Math.round(at);
+    }
+    if (at <= 0) return '';
+    if (at <= lastScreenOffAt()) return '';          /* 이미 처리한 요청 */
+    if (id && ack && ack.id === id) return '';       /* 이미 결과를 돌려보낸 요청 */
+    if (id && id === lastScreenOffReqId()) return '';
+    /* 처리 표시는 결과와 상관없이 먼저 남긴다 — 같은 요청이 다시 와도 두 번 실행하지 않는다 */
+    saveLastScreenOffAt(at);
+    if (id) saveLastScreenOffReqId(id);
+    if (Math.abs(Date.now() - at) > 2 * 60 * 1000) return '';   /* 2분 넘은 값은 만료 — 부모 앱이 '응답 없음'으로 표시 */
+    var result = runNativeScreenOff();
+    try {
+      var fam = window.ByeolFamily;
+      if (id && fam && typeof fam.ackScreenOff === 'function') fam.ackScreenOff(id, result);
+    } catch (e) {}
+    return result;
+  }
+  /* 예전 이름 — 시각 하나만 받아도 같은 흐름으로 처리한다 */
+  function handleScreenOffAt(value) {
+    return handleScreenOffRequest(null, value, null) === 'ok';
   }
 
   /* ── 부모님 폰에서 보낸 기기 설정 (v0.9.21) ──
@@ -13110,7 +13142,7 @@ var ART_ORDER = [
     try { pushFamilyWatch(); } catch (e) {}
     /* 2026-12-06: 부모님 폰에서 고른 태블릿 배경색도 바로 반영한다 */
     try { applyTabletBgTheme(s.tabletBgTheme, { save: true }); } catch (e) {}
-    try { handleScreenOffAt(s.screenOffAt); } catch (e) {}
+    try { handleScreenOffRequest(s.screenOffReq, s.screenOffAt, s.screenOffAck); } catch (e) {}
     try { applyParentDeviceSettings(s); } catch (e) {}
     try { guardLockApplyRemote(s); } catch (e) {}
     try { if (typeof renderAppDrawer === 'function') renderAppDrawer(); } catch (e) {}

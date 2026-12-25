@@ -42,7 +42,12 @@
     eyeIntervalSec: 10,
     /* 2026-12-06: 태블릿 배경색 — 보호자 설정·부모님 폰에서 고른 파스텔 테마 */
     tabletBgTheme: 'mint',
-    screenOffAt: 0,         /* 부모가 보낸 '화면 끄기' 시각(epoch ms) — 2분 안의 새 값만 1회 처리 */
+    screenOffAt: 0,         /* 부모가 보낸 '화면 끄기' 시각(epoch ms) — 2분 안의 새 값만 1회 처리 (예전 부모 앱 호환) */
+    /* 2026-12-25 · 화면 끄기 요청·결과 분리 — 요청마다 고유 id 로 짝지어 확인한다
+       · screenOffReq {id, at} : 부모가 보낸 요청
+       · screenOffAck {id, result:'ok'|'fail'|'unsupported', at} : 태블릿이 실제 결과를 돌려보낸 응답 */
+    screenOffReq: null,
+    screenOffAck: null,
     bonusDate: '',          /* 오늘만 연장한 날짜 */
     bonusMinutes: 0,        /* 오늘만 연장한 시간(분) */
     remoteCommand: null,     /* 부모 폰에서 보낸 1회성 호출 */
@@ -230,9 +235,10 @@
     return h;
   }
 
-  function request(method, path, body, extra) {
+  function request(method, path, body, extra, opts) {
     var url = endpoint() + path;
     var opt = { method: method, headers: headers(extra), cache: 'no-store' };
+    if (opts && opts.keepalive) opt.keepalive = true;   /* 화면이 꺼진 직후에도 요청이 끊기지 않게 */
     if (body !== undefined && body !== null) opt.body = JSON.stringify(body);
     return fetch(url, opt).then(function (res) {
       return res.text().then(function (t) {
@@ -758,6 +764,17 @@
       /* 2026-12-06: 태블릿 배경색은 목록 안의 값만 받는다 */
       out.tabletBgTheme = BG_THEME_OK[s.tabletBgTheme] ? s.tabletBgTheme : out.tabletBgTheme;
       out.screenOffAt = Math.max(0, Math.round(num(s.screenOffAt, 0)));
+      /* 2026-12-25 · 화면 끄기 요청·응답 — 알려진 모양만 받는다 */
+      var soReq = s.screenOffReq;
+      if (soReq && typeof soReq === 'object' && typeof soReq.id === 'string' && soReq.id.trim() && soReq.id.length <= 64) {
+        var soReqAt = Math.round(num(soReq.at, 0));
+        out.screenOffReq = soReqAt > 0 ? { id: soReq.id.trim().slice(0, 64), at: soReqAt } : null;
+      } else out.screenOffReq = null;
+      var soAck = s.screenOffAck;
+      if (soAck && typeof soAck === 'object' && typeof soAck.id === 'string' && soAck.id.trim() && soAck.id.length <= 64
+          && (soAck.result === 'ok' || soAck.result === 'fail' || soAck.result === 'unsupported')) {
+        out.screenOffAck = { id: soAck.id.trim().slice(0, 64), result: soAck.result, at: Math.max(0, Math.round(num(soAck.at, 0))) };
+      } else out.screenOffAck = null;
       out.bonusDate = typeof s.bonusDate === 'string' ? s.bonusDate : '';
       out.bonusMinutes = Math.min(240, Math.max(0, Math.round(num(s.bonusMinutes, 0))));
       var rc = s.remoteCommand;
@@ -1781,6 +1798,59 @@
     });
   }
 
+  /* ── 🌙 화면 끄기 실행 결과를 부모님 폰에 돌려보낸다 (2026-12-25) ─────────
+     부모가 요청마다 고유 id(screenOffReq.id)를 붙여 보내면, 태블릿이 실제 실행 결과
+     (ok / fail / unsupported)를 같은 id(screenOffAck)로 적어 둔다.
+     · 새로운 DB 칸 없이 settings JSON 안에만 둔다.
+     · 서버 최신 설정을 다시 읽어 screenOffAck 만 얹는다 — 그사이 부모가 보낸 다른 설정을 덮지 않는다.
+     · settings_updated_at 은 바꾸지 않는다 — 부모님 '설정 적용 확인'(#20)과 이 요청의 개정이 그대로 유지되게.
+     · 실패하면 pendingScreenOffAck 에 남겨 두고 다음 동기화 때 다시 올린다. */
+  var pendingScreenOffAck = null;
+  var screenOffAckPushing = false;
+  var remoteScreenOffAck = null;   /* 이번 동기화에서 서버에 있던 응답 — 다시 올릴지 판단한다 */
+  function ackScreenOff(id, result) {
+    id = String(id == null ? '' : id).trim().slice(0, 64);
+    if (!id) return Promise.resolve(false);
+    result = (result === 'ok' || result === 'fail' || result === 'unsupported') ? result : 'fail';
+    var cur = settings();
+    var ack = cur.screenOffAck;
+    if (!ack || ack.id !== id || ack.result !== result) {
+      ack = { id: id, result: result, at: nowMs() };
+      cfg.settings = normalizeSettings(Object.assign({}, cur, { screenOffAck: ack }));
+      saveCfg();
+      emit();
+    }
+    pendingScreenOffAck = ack;
+    return flushScreenOffAck();
+  }
+  function flushScreenOffAck() {
+    var ack = pendingScreenOffAck;
+    if (!ack || !signedIn() || screenOffAckPushing) return Promise.resolve(false);
+    screenOffAckPushing = true;
+    return ensureToken()
+      .then(function () {
+        return request('GET', rowIdPath('&select=settings,settings_updated_at'));
+      })
+      .then(function (rows) {
+        var row = rows && rows[0];
+        if (!row || !row.settings || typeof row.settings !== 'object') return false;
+        var srv = normalizeSettings(row.settings);
+        if (srv.screenOffAck && srv.screenOffAck.id === ack.id && srv.screenOffAck.result === ack.result) return true;
+        /* 그새 서버에 다른 화면 끄기 요청이 들어왔으면 이 옛 응답은 버린다 — 새 요청은 다음 동기화가 처리한다 */
+        if (srv.screenOffReq && srv.screenOffReq.id && srv.screenOffReq.id !== ack.id) return true;
+        srv.screenOffAck = ack;
+        var ts = num(row.settings_updated_at, 0) || cfg.settingsT || nowMs();
+        return request('PATCH', rowIdPath(), { settings: srv, settings_updated_at: ts },
+          { 'Prefer': 'return=minimal' }, { keepalive: true }).then(function () { return true; });
+      })
+      .then(function (ok) {
+        if (ok) pendingScreenOffAck = null;
+        return ok;
+      })
+      .catch(function () { return false; })
+      .then(function (ok) { screenOffAckPushing = false; return ok; });
+  }
+
   /* ── 부모님 폰 잠금화면 푸시 (send-parent-push Edge Function) ────
      생활 미션 확인 요청·소원/약속 쿠폰 요청을 보낸 직후 부른다.
      실패해도 화면 동작에는 영향이 없다(알림만 못 간다). */
@@ -1850,6 +1920,9 @@
         var remoteBook = row.book && typeof row.book === 'object' ? row.book : null;
         var remoteSettings = row.settings && typeof row.settings === 'object' ? row.settings : null;
         var remoteSettingsT = num(row.settings_updated_at, 0);
+        remoteScreenOffAck = (remoteSettings && remoteSettings.screenOffAck && typeof remoteSettings.screenOffAck === 'object'
+          && typeof remoteSettings.screenOffAck.id === 'string')
+          ? { id: remoteSettings.screenOffAck.id, result: String(remoteSettings.screenOffAck.result || '') } : null;
 
         /* 1) 부모 설정: 서버가 더 최신이면 적용 */
         var changedSettings = false;
@@ -1909,6 +1982,16 @@
            앱이 book.settingsApplied 로 기록해 다음 동기화에 올린다 */
         try {
           if (app && typeof app.noteSettingsApplied === 'function') app.noteSettingsApplied(cfg.settingsT);
+        } catch (e) {}
+        /* 아직 서버에 못 올린 화면 끄기 응답이 있으면(앱을 껐다 켠 경우 포함) 지금 다시 올린다 */
+        try {
+          if (!pendingScreenOffAck) {
+            var la = settings().screenOffAck;
+            if (la && la.id && (!remoteScreenOffAck || remoteScreenOffAck.id !== la.id || remoteScreenOffAck.result !== la.result)) {
+              pendingScreenOffAck = la;
+            }
+          }
+          if (pendingScreenOffAck) flushScreenOffAck();
         } catch (e) {}
         emit();
         if (again) setTimeout(function () { syncNow(false); }, 0);
@@ -2526,6 +2609,8 @@
     captureOAuth: captureOAuth,
     settings: settings,
     setLocalSettings: setLocalSettings,
+    /* 2026-12-25 · 화면 끄기 실행 결과 돌려보내기 — ackScreenOff(요청 id, 'ok'|'fail'|'unsupported') */
+    ackScreenOff: ackScreenOff,
     signedIn: signedIn,
     status: status,
     onStatus: onStatus,

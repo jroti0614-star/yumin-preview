@@ -2123,7 +2123,7 @@
       st.textContent = !on
         ? '먼저 이 태블릿에서 로그인하면 코드가 만들어져요.'
         : (famCode.err || (famCode.code
-            ? '엄마·아빠 폰에서 parent.html 을 열고 이 코드를 넣어 주세요. 코드는 15분 동안만 쓸 수 있고 이 태블릿에만 보여요.'
+            ? '엄마·아빠 폰에서 부모님 앱을 열고 이 코드를 넣어 주세요. 코드는 15분 동안만 쓸 수 있고 이 태블릿에만 보여요.'
             : '코드를 만드는 중…'));
     }
     if (list) {
@@ -2190,7 +2190,7 @@
     cardBuilt = true;
     host.innerHTML = [
       '<h3 data-i18n="kid.fam.codeTitle">🔑 가족 연결 코드</h3>',
-      '<p class="g-hint" data-i18n-html="kid.fam.codeHint">엄마·아빠가 <b>각자 자기 아이디</b>로 부모님 폰에서 parent.html 을 열고 아래 8자리 코드를 넣으면 이 태블릿에 연결돼요. 코드는 15분 동안만 쓸 수 있어요. 연결하면 호출·목소리·알림이 <b>아빠/엄마로 자동 구분</b>되고, 아이 요청 알림이 두 폰 모두에 와요.</p>',
+      '<p class="g-hint" data-i18n-html="kid.fam.codeHint">엄마·아빠가 <b>각자 자기 아이디</b>로 부모님 폰에서 부모님 앱을 열고 아래 8자리 코드를 넣으면 이 태블릿에 연결돼요. 코드는 15분 동안만 쓸 수 있어요. 연결하면 호출·목소리·알림이 <b>아빠/엄마로 자동 구분</b>되고, 아이 요청 알림이 두 폰 모두에 와요.</p>',
       '<div class="fam-code-box"><b id="famCodeVal" data-on="0">－ － － － － － － －</b><button class="btn soft" id="famCodeCopy" type="button" data-i18n="kid.fam.copy">복사</button></div>',
       '<ul class="fam-members" id="famMemberList"></ul>',
       '<p class="g-hint" id="famCodeState">먼저 이 태블릿에서 로그인하면 코드가 만들어져요.</p>',
@@ -2201,13 +2201,13 @@
       '</div>',
       '<div class="fam-sep" aria-hidden="true"></div>',
       '<h3 data-i18n="kid.fam.syncTitle">가족 동기화 · 부모 폰 제어</h3>',
-      '<p class="g-hint" data-i18n-html="kid.fam.syncHint">처음 화면에서 로그인한 계정이 그대로 가족 동기화 계정이 돼요. 같은 계정으로 부모님 폰에서 <b>parent.html</b> 을 열면 아이의 별·기록이 하나로 이어지고, 부모님 폰에서 유튜브 시청 시간·잠금을 바꿀 수 있어요. 연결하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>',
+      '<p class="g-hint" data-i18n-html="kid.fam.syncHint">처음 화면에서 로그인한 계정이 그대로 가족 동기화 계정이 돼요. 같은 계정으로 부모님 폰에서 <b>부모님 앱</b>을 열면 아이의 별·기록이 하나로 이어지고, 부모님 폰에서 유튜브 시청 시간·잠금을 바꿀 수 있어요. 연결하지 않아도 이 태블릿은 그대로 쓸 수 있어요.</p>',
       '<p class="fam-state" id="famState">확인 중…</p>',
       '<div id="famLoginBox" hidden>',
       '  <label class="fam-field"><span data-i18n="kid.fam.email">부모 이메일</span><input id="famEmail" type="email" inputmode="email" autocomplete="username" enterkeyhint="next" placeholder="부모 이메일" data-i18n-placeholder="kid.fam.emailPh"></label>',
       '  <label class="fam-field"><span data-i18n="kid.fam.password">비밀번호</span><div class="fam-password-wrap"><input id="famPass" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="부모 계정 비밀번호" data-i18n-placeholder="kid.fam.passPh"><button class="fam-show-pass" id="famShowPass" type="button">보기</button></div></label>',
       '  <div class="g-actions"><button class="btn primary" id="famLogin" type="button" data-i18n="kid.fam.login">로그인</button></div>',
-      '  <p class="g-hint" data-i18n-html="kid.fam.loginHint">처음 로그인한 계정으로 자동 연결돼요. 다른 계정으로 연결하려면 여기서 로그인하세요. 부모님 폰에서는 <b>parent.html</b> 을 열어 같은 계정으로 들어옵니다.</p>',
+      '  <p class="g-hint" data-i18n-html="kid.fam.loginHint">처음 로그인한 계정으로 자동 연결돼요. 다른 계정으로 연결하려면 여기서 로그인하세요. 부모님 폰에서는 <b>부모님 앱</b>을 열어 같은 계정으로 들어옵니다.</p>',
       '</div>',
       '<div id="famOnBox" hidden>',
       '  <p class="fam-line"><span data-i18n="kid.fam.who">로그인</span><b id="famWho">—</b></p>',

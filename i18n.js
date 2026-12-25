@@ -117,7 +117,7 @@
       'kid.guardian.title': '보호자 · 기기 설정',
       'kid.guardian.sub': '인터넷 · 계정 · 앱 업데이트',
       'kid.guardian.noteTitle': '상세 관리는 부모님 폰에서 해요',
-      'kid.guardian.noteBody': '시간 제한·취침 잠금·유튜브 키즈 시간·별 선물·약속 쿠폰·앱 연결은 부모님 폰 화면(<b>parent.html</b>)에서 한 번에 바꿔요. 이 태블릿에는 아이가 만져서는 안 되는 <b>기기 설정만</b> 남겼어요.',
+      'kid.guardian.noteBody': '시간 제한·취침 잠금·유튜브 키즈 시간·별 선물·약속 쿠폰·앱 연결은 부모님 폰 화면에서 한 번에 바꿔요. 이 태블릿에는 아이가 만져서는 안 되는 <b>기기 설정만</b> 남겼어요.',
       'kid.guardian.parentLink': '부모님 폰 주소 복사',
       'kid.guardian.quick': '지금 바로 제어',
       'kid.guardian.netTile': '인터넷 연결',
@@ -516,7 +516,7 @@
       'kid.guardian.title': 'Parents · Device settings',
       'kid.guardian.sub': 'Internet · Account · App updates',
       'kid.guardian.noteTitle': 'Detailed controls are on the parent phone',
-      'kid.guardian.noteBody': 'Time limits, bedtime lock, YouTube Kids time, star gifts, promise coupons and app links are all set on the parent phone (<b>parent.html</b>). Only <b>device settings</b> that a child must not touch are left on this tablet.',
+      'kid.guardian.noteBody': 'Time limits, bedtime lock, YouTube Kids time, star gifts, promise coupons and app links are all set on the parent phone. Only <b>device settings</b> that a child must not touch are left on this tablet.',
       'kid.guardian.parentLink': 'Copy parent phone address',
       'kid.guardian.quick': 'Quick controls',
       'kid.guardian.netTile': 'Internet',
@@ -1672,7 +1672,7 @@
     "새로고침": "Refresh",
     "엄마·아빠가": "Mom and Dad",
     "각자 자기 아이디": "each with their own account",
-    "로 부모님 폰에서 parent.html 을 열고 아래 8자리 코드를 넣으면 이 태블릿에 연결돼요. 코드는 15분 동안만 쓸 수 있어요. 연결하면 호출·목소리·알림이": " open parent.html on their phone and enter the 8-digit code below to link this tablet. The code works for 15 minutes. Then calls, voice and alerts are",
+    "로 부모님 폰에서 부모님 앱을 열고 아래 8자리 코드를 넣으면 이 태블릿에 연결돼요. 코드는 15분 동안만 쓸 수 있어요. 연결하면 호출·목소리·알림이": " open the parent app on their phone and enter the 8-digit code below to link this tablet. The code works for 15 minutes. Then calls, voice and alerts are",
     "아빠/엄마로 자동 구분": "marked Mom or Dad automatically",
     "되고, 아이 요청 알림이 두 폰 모두에 와요.": ", and the child’s requests reach both phones.",
     "복사": "Copy",
@@ -1684,7 +1684,7 @@
     "부모 이메일": "Parent email",
     "보기": "Show",
     "처음 로그인한 계정으로 자동 연결돼요. 다른 계정으로 연결하려면 여기서 로그인하세요. 부모님 폰에서는": "Links automatically to the first account. To use another account, sign in here. On the parent phone,",
-    "을 열어 같은 계정으로 들어옵니다.": " open it and sign in with the same account.",
+    "을 열어 같은 계정으로 들어옵니다.": " and sign in with the same account.",
     "로그아웃": "Log out",
     "아이가 퀴즈로 하루에 모을 수 있는 별 개수예요. 상한을 다 채워도 강은 계속 열리고, 별만 더 안 쌓여요. (기본 하루 2개)": "Stars the child can earn from quizzes a day. Lessons still open after the limit; only stars stop. (default 2 a day)",
     "보낸 별은 아이 홈에 \"○○의 별 선물이 도착했어!\"로 떠요. 선물한 별은 하루 모으기 상한과 상관없이 아이 별로 따로 쌓여요.": "A sent star appears on the child home as \"A star gift from ○○ arrived!\" Gift stars build up separately from the daily limit.",
@@ -3164,7 +3164,7 @@
     "가족 연결 코드를 만들지 못했어요": "Couldn’t create a family link code",
     "가족 코드를 불러오지 못했어요 (로그인을 다시 확인해 주세요).": "Couldn’t load the family code (please check your sign-in again).",
     "가족 코드를 불러오지 못했어요 (인터넷을 확인해 주세요).": "Couldn’t load the family code (please check your internet).",
-    "엄마·아빠 폰에서 parent.html 을 열고 이 코드를 넣어 주세요. 코드는 15분 동안만 쓸 수 있고 이 태블릿에만 보여요.": "Open parent.html on Mom’s or Dad’s phone and enter this code. The code works for 15 minutes and is shown only on this tablet.",
+    "엄마·아빠 폰에서 부모님 앱을 열고 이 코드를 넣어 주세요. 코드는 15분 동안만 쓸 수 있고 이 태블릿에만 보여요.": "Open the parent app on Mom’s or Dad’s phone and enter this code. The code works for 15 minutes and is shown only on this tablet.",
     "코드를 만드는 중…": "Creating the code…",
     "아직 연결된 부모님이 없어요": "No parent linked yet",
     "👩 엄마": "👩 Mom",
@@ -3181,11 +3181,11 @@
 
   var PATTERNS_EXTRA6 = [
     /* 아이앱 홈 학습 타일 → 보호자 확인 뒤 앱 연결 안내 토스트 (한글·수학·언어·도서관·유튜브 키즈 보상) */
-    [/^(.+?) 칸 앱 연결은 부모님 폰\(parent\.html\) > 앱·계정에서 바꿔요$/, function (m) {
-      return 'Change app links for the ' + (TEXT_EN[m[1]] || m[1]) + ' slot on the parent phone (parent.html) > Apps · account';
+    [/^(.+?) 칸 앱 연결은 부모님 폰 > 앱·계정에서 바꿔요$/, function (m) {
+      return 'Change app links for the ' + (TEXT_EN[m[1]] || m[1]) + ' slot on the parent phone > Apps · account';
     }],
-    [/^앱 연결은 부모님 폰\(parent\.html\) > 앱·계정에서 바꿔요$/, function () {
-      return 'Change app links on the parent phone (parent.html) > Apps · account';
+    [/^앱 연결은 부모님 폰 > 앱·계정에서 바꿔요$/, function () {
+      return 'Change app links on the parent phone > Apps · account';
     }],
     [/^(.+?) 칸에 (.+?)(?:을|를) 연결했어요\.$/, function (m) {
       return 'Linked ' + m[2] + ' to the ' + (TEXT_EN[m[1]] || m[1]) + ' slot.';
@@ -3253,12 +3253,12 @@
     "kid.garage.frameLabel": ["자동차", "car"],
     "kid.garage.stageAlt": ["{name} 출동 차량", "{name} rescue car"],
     "kid.fam.codeTitle": ["🔑 가족 연결 코드", "🔑 Family link code"],
-    "kid.fam.codeHint": ["엄마·아빠가 <b>각자 자기 아이디</b>로 부모님 폰에서 parent.html 을 열고 아래 8자리 코드를 넣으면 이 태블릿에 연결돼요. 코드는 15분 동안만 쓸 수 있어요. 연결하면 호출·목소리·알림이 <b>아빠/엄마로 자동 구분</b>되고, 아이 요청 알림이 두 폰 모두에 와요.", "When Mom or Dad opens parent.html on the parent phone with <b>their own account</b> and enters the 8-digit code below, it links to this tablet. The code works for 15 minutes only. Once linked, calls, voices, and alerts are <b>automatically sorted as Dad/Mom</b>, and the child’s request alerts arrive on both phones."],
+    "kid.fam.codeHint": ["엄마·아빠가 <b>각자 자기 아이디</b>로 부모님 폰에서 부모님 앱을 열고 아래 8자리 코드를 넣으면 이 태블릿에 연결돼요. 코드는 15분 동안만 쓸 수 있어요. 연결하면 호출·목소리·알림이 <b>아빠/엄마로 자동 구분</b>되고, 아이 요청 알림이 두 폰 모두에 와요.", "When Mom or Dad opens the parent app on the parent phone with <b>their own account</b> and enters the 8-digit code below, it links to this tablet. The code works for 15 minutes only. Once linked, calls, voices, and alerts are <b>automatically sorted as Dad/Mom</b>, and the child’s request alerts arrive on both phones."],
     "kid.fam.copy": ["복사", "Copy"],
     "kid.fam.codeState": ["먼저 이 태블릿에서 로그인하면 코드가 만들어져요.", "Sign in on this tablet first and the code will be created."],
     "kid.fam.disconnect": ["연결 끊기", "Unlink"],
     "kid.fam.syncTitle": ["가족 동기화 · 부모 폰 제어", "Family sync · Parent phone controls"],
-    "kid.fam.syncHint": ["처음 화면에서 로그인한 계정이 그대로 가족 동기화 계정이 돼요. 같은 계정으로 부모님 폰에서 <b>parent.html</b> 을 열면 아이의 별·기록이 하나로 이어지고, 부모님 폰에서 유튜브 시청 시간·잠금을 바꿀 수 있어요. 연결하지 않아도 이 태블릿은 그대로 쓸 수 있어요.", "The account signed in on the first screen becomes your family sync account. When you open <b>parent.html</b> on the parent phone with the same account, your child’s stars and records stay in sync, and you can change YouTube time and locks from the parent phone. This tablet works fine even without linking."],
+    "kid.fam.syncHint": ["처음 화면에서 로그인한 계정이 그대로 가족 동기화 계정이 돼요. 같은 계정으로 부모님 폰에서 <b>부모님 앱</b>을 열면 아이의 별·기록이 하나로 이어지고, 부모님 폰에서 유튜브 시청 시간·잠금을 바꿀 수 있어요. 연결하지 않아도 이 태블릿은 그대로 쓸 수 있어요.", "The account signed in on the first screen becomes your family sync account. When you open <b>the parent app</b> on the parent phone with the same account, your child’s stars and records stay in sync, and you can change YouTube time and locks from the parent phone. This tablet works fine even without linking."],
     "kid.fam.state": ["확인 중…", "Checking…"],
     "kid.fam.email": ["부모 이메일", "Parent email"],
     "kid.fam.emailPh": ["부모 이메일", "Parent email"],
@@ -3266,7 +3266,7 @@
     "kid.fam.passPh": ["부모 계정 비밀번호", "Parent account password"],
     "kid.fam.show": ["보기", "Show"],
     "kid.fam.login": ["로그인", "Sign in"],
-    "kid.fam.loginHint": ["처음 로그인한 계정으로 자동 연결돼요. 다른 계정으로 연결하려면 여기서 로그인하세요. 부모님 폰에서는 <b>parent.html</b> 을 열어 같은 계정으로 들어옵니다.", "It links automatically to the account you first signed in with. To link a different account, sign in here. On the parent phone, open <b>parent.html</b> and sign in with the same account."],
+    "kid.fam.loginHint": ["처음 로그인한 계정으로 자동 연결돼요. 다른 계정으로 연결하려면 여기서 로그인하세요. 부모님 폰에서는 <b>부모님 앱</b>을 열어 같은 계정으로 들어옵니다.", "It links automatically to the account you first signed in with. To link a different account, sign in here. On the parent phone, open <b>the parent app</b> and sign in with the same account."],
     "kid.fam.who": ["로그인", "Signed in"],
     "kid.fam.lastSync": ["마지막 동기화", "Last sync"],
     "kid.fam.parentCfg": ["부모 설정", "Parent settings"],
@@ -3929,7 +3929,7 @@
 [/^지문 창을 열지 못했어요\. (.+?)(?:으로|로) 열어 주세요\.$/, function (m) { return 'Couldn’t open the fingerprint prompt. Please open with ' + p9_tr(m[1]) + '.'; }],
 [/^지문 인증을 취소했어요\. (.+?)(?:으로도|로도) 열 수 있어요\.$/, function (m) { return 'Fingerprint check cancelled. You can also open with ' + p9_tr(m[1]) + '.'; }],
 [/^지문 인증을 할 수 없어요\. (.+?)(?:으로|로) 열어 주세요\.$/, function (m) { return 'Fingerprint check isn’t available. Please open with ' + p9_tr(m[1]) + '.'; }],
-[/^(?:(\S+) 칸 )?앱 연결은 부모님 폰\(parent\.html\) > 앱·계정에서 바꿔요$/, function (m) { return (m[1] ? p9_tr(m[1]) + ' tile: ' : '') + 'App connections are changed on the parent phone (parent.html) > Apps · Account'; }],
+[/^(?:(\S+) 칸 )?앱 연결은 부모님 폰 > 앱·계정에서 바꿔요$/, function (m) { return (m[1] ? p9_tr(m[1]) + ' tile: ' : '') + 'App connections are changed on the parent phone > Apps · Account'; }],
 [/^부모님 폰 주소를 복사했어요: (.+)$/, function (m) { return 'Copied the parent phone address: ' + m[1]; }],
 [/^주소: (.+) \(길게 눌러 복사해 주세요\)$/, function (m) { return 'Address: ' + m[1] + ' (press and hold to copy)'; }],
 [/^저장했어요! (.+)$/, function (m) { return 'Saved! ' + m[1]; }],

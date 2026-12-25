@@ -2931,9 +2931,9 @@ ot{flex-wrap:wrap;row-gap:5px}
       <!-- 2026-12-03 · 카드는 한 줄 아코디언 목록(sec-acc). 태블릿에서 자주 만지는 와이파이는 위 퀵 타일에서 바로 확인한다. -->
       <div class="card g-card g-note" id="coreParentNote">
         <h3 data-i18n="kid.guardian.noteTitle">상세 관리는 부모님 폰에서 해요</h3>
-        <p class="g-hint" data-i18n-html="kid.guardian.noteBody">시간 제한·취침 잠금·유튜브 키즈 시간·별 선물·약속 쿠폰·앱 연결은 부모님 폰 화면(<b>parent.html</b>)에서 한 번에 바꿔요. 이 태블릿에는 아이가 만져서는 안 되는 <b>기기 설정만</b> 남겼어요.</p>
+        <p class="g-hint" data-i18n-html="kid.guardian.noteBody">시간 제한·취침 잠금·유튜브 키즈 시간·별 선물·약속 쿠폰·앱 연결은 부모님 폰 화면에서 한 번에 바꿔요. 이 태블릿에는 아이가 만져서는 안 되는 <b>기기 설정만</b> 남겼어요.</p>
         <div class="g-actions">
-          <button class="btn soft" id="coreParentLink" type="button" data-i18n="kid.guardian.parentLink">부모님 폰 주소 복사</button>
+          <button class="btn soft" id="coreParentLink" type="button" data-i18n="kid.guardian.parentLink" hidden>부모님 폰 주소 복사</button>
         </div>
         <p class="g-state" id="coreParentState" role="status"></p>
       </div>
@@ -9579,7 +9579,7 @@ var ART_ORDER = [
         try { (lit || fam).scrollIntoView({ block: 'center' }); } catch (e) {}
       }
       var title = jumpSlotTitle(jump.key);
-      toast((title ? title + ' 칸 ' : '') + '앱 연결은 부모님 폰(parent.html) > 앱·계정에서 바꿔요');
+      toast((title ? title + ' 칸 ' : '') + '앱 연결은 부모님 폰 > 앱·계정에서 바꿔요');
     }
   }
 

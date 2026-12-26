@@ -2372,8 +2372,8 @@ ot{flex-wrap:wrap;row-gap:5px}
 #guardianSheet .legal-foot .legal-dot{color:#c6c9dc;}
 #guardianSheet .legal-foot p{margin:2px 0 0;font-size:11px;color:var(--muted);}
 </style>
-<script src="sync.js?v=20261225-03"></script>
-<script src="i18n.js?v=20261225-03"></script>
+<script src="sync.js?v=20261226-01"></script>
+<script src="i18n.js?v=20261226-01"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -12197,7 +12197,7 @@ var ART_ORDER = [
   /* 부모님이 저장해 둔 목소리(엄마/아빠) 중 이 호출에 쓸 녹음을 고른다.
      · cmd.useVoice('mom'|'dad') 가 있으면 그것
      · 없으면 보낸 사람(엄마/아빠) 의 목소리
-     · 그 목소리가 없으면 한 번 보낸 음성(voiceClip) → 없으면 TTS */
+     · 그 목소리가 없으면 TTS */
   function senderVoiceKey(sender, useVoice) {
     var v = String(useVoice || '');
     if (v === 'mom' || v === 'dad') return v;
@@ -12212,6 +12212,20 @@ var ART_ORDER = [
       var voices = s && s.voices;
       if (key && voices && voices[key] && voices[key].data) return voices[key];
     } catch (e) {}
+    return null;
+  }
+  /* 2026-12-26 · 1회용 음성 클립(voiceClip)은 그것과 함께 보낸 '음성' 명령에서, 같은 명령 ID 일 때만 쓴다.
+     · 새 부모 앱은 클립에 commandId(= 보낸 remoteCommand.id)를 묶어 보낸다
+     · 예전 부모 앱이 보낸 클립(commandId 없음)은 음성 명령 시각(createdAt)과 클립 시각(updatedAt)이
+       2분 안일 때만 인정한다 — 오래 남은 클립이 나중 명령에서 재생되지 않게
+     · 호출·칭찬·업데이트 같은 다른 명령에서는 1회용 클립을 절대 쓰지 않는다(재사용 방지) */
+  function voiceClipForCommand(cmd, clip) {
+    if (!cmd || cmd.kind !== 'voice') return null;
+    if (!clip || !clip.data) return null;
+    var cid = String(clip.commandId || '').trim();
+    if (cid) return cid === String(cmd.id || '') ? clip : null;
+    var cmdAt = Number(cmd.createdAt) || 0, clipAt = Number(clip.updatedAt) || 0;
+    if (cmdAt > 0 && clipAt > 0 && Math.abs(cmdAt - clipAt) <= 2 * 60 * 1000) return clip;
     return null;
   }
   /* 도래 호출 오버레이 — 부모님의 부름·칭찬을 아이 화면에 크게 보여 준다.
@@ -12343,6 +12357,10 @@ var ART_ORDER = [
       stars.textContent = '⭐ 별 +' + bonusStars + ' · 별 지도에 붙일 수 있어요';
       card.appendChild(stars);
     }
+    /* 소리: 방금 보낸 음성 메시지(1회용 클립, 이 명령에 묶임) → 저장된 부모님 목소리 → TTS 순서.
+       1회용 클립은 호출부 voiceClipForCommand 가 이 명령에 묶인 것만 넘긴다. */
+    var callClip = (voiceClip && voiceClip.data) ? voiceClip
+      : ((voice && voice.data) ? voice : null);
     var actions = document.createElement('div');
     actions.className = 'brc-actions';
     var play = document.createElement('button');
@@ -12355,8 +12373,7 @@ var ART_ORDER = [
       if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
     });
     play.addEventListener('click', function () {
-      var clip = voice && voice.data ? voice.data : (voiceClip && voiceClip.data);
-      playRemoteCallClip(clip, play);
+      playRemoteCallClip(callClip ? callClip.data : '', play);
     });
     actions.appendChild(play);
     actions.appendChild(ok);
@@ -12384,12 +12401,11 @@ var ART_ORDER = [
       } catch (e) {}
     }
 
-    /* 소리: 방금 보낸 음성 메시지 → 저장된 부모님 목소리 → TTS 순서 */
-    var clip = (cmd.kind === 'voice' && voiceClip && voiceClip.data) ? voiceClip
-      : ((voice && voice.data) ? voice : ((voiceClip && voiceClip.data) ? voiceClip : null));
-    if (clip) {
+    /* 소리: 방금 보낸 음성 메시지 → 저장된 부모님 목소리 → TTS 순서
+       (1회용 클립은 호출부 voiceClipForCommand 가 이 명령에 묶인 것만 넘긴다 — 예전 클립 재사용 불가) */
+    if (callClip) {
       play.hidden = false;
-      playRemoteCallClip(clip.data, play);
+      playRemoteCallClip(callClip.data, play);
       if (isVoice) {
         /* 음성 메시지는 말로 한 번 더 안내하지 않는다 — 들려주는 목소리가 본문이다 */
       }
@@ -13156,7 +13172,7 @@ var ART_ORDER = [
         } else if (s.remoteCommand && s.remoteCommand.kind === 'appsRefresh') {
           applyAppsRefreshRequest(s.remoteCommand);
         } else if (s.remoteCommand) {
-          showRemoteCall(s.remoteCommand, s.voiceClip, voiceClipFor(s, s.remoteCommand));
+          showRemoteCall(s.remoteCommand, voiceClipForCommand(s.remoteCommand, s.voiceClip), voiceClipFor(s, s.remoteCommand));
         }
       }
     } catch (e) {}

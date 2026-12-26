@@ -790,9 +790,12 @@
             createdAt: num(rc.createdAt, 0) } : null;
       var vc = s.voiceClip;
       var vd = vc && typeof vc.data === 'string' ? vc.data : '';
+      /* 2026-12-26 · 1회용 음성 클립에 묶인 음성 명령 id — 태블릿이 설정을 다시 올려도 잃지 않게 보존 */
+      var vcCmd = vc && typeof vc.commandId === 'string' ? vc.commandId.trim().slice(0, 90) : '';
       out.voiceClip = (vd.length <= 140000 && /^data:audio\/(?:webm|mp4|ogg|mpeg)(?:;[^,]*)?;base64,/.test(vd))
         ? { data: vd, type: String(vc.type || 'audio/webm').slice(0, 48),
-            duration: Math.min(3.5, Math.max(0, num(vc.duration, 0))), updatedAt: num(vc.updatedAt, 0) } : null;
+            duration: Math.min(3.5, Math.max(0, num(vc.duration, 0))), updatedAt: num(vc.updatedAt, 0),
+            commandId: vcCmd } : null;
       /* v0.9.21: 최대 볼륨 상한 · 설치 차단 · 숨긴 앱 · 앱 제거 요청 */
       out.maxVolumePct = Math.min(100, Math.max(0, Math.round(num(s.maxVolumePct, 0))));
       /* 로드맵 #13: 태블릿이 설정을 올려도 저전력 알림 임계값이 지워지지 않게 보존 (5~50%) */

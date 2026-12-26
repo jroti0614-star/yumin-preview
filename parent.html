@@ -1103,7 +1103,7 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
   document.documentElement.setAttribute('data-theme',v);
 }catch(e){}})();
 </script>
-<script src="i18n.js?v=20261226-01"></script>
+<script src="i18n.js?v=20261226-02"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -4374,7 +4374,19 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
   }
 
   /* ── 목소리 ───────────────────────────────────────────── */
-  var rec = { active: false, key: '', chunks: [], media: null, timer: null, draft: { mom: '', dad: '', msg: '' }, audio: null };
+  var rec = { active: false, starting: false, stopping: false, key: '', chunks: [], media: null, timer: null, draft: { mom: '', dad: '', msg: '' }, audio: null, seq: 0, failed: false };
+  /* 2026-12-26 · 녹음 관련 버튼 상태를 한곳에서 맞춘다.
+     · '중지'(#recStop)는 마이크 권한을 기다리거나 녹음 중일 때만 활성, 그 외에는 비활성
+     · 녹음 중에는 '녹음'(#recBtn)을 잠가 중복 시작을 막는다 */
+  function syncRecButtons() {
+    var busy = rec.starting || (rec.active && !rec.stopping);
+    if ($('recStop')) $('recStop').disabled = !busy;
+    if ($('recBtn')) $('recBtn').disabled = busy;
+    ['mom', 'dad'].forEach(function (k) {
+      var rb = document.querySelector('[data-vrec="' + k + '"]');
+      if (rb) rb.disabled = busy && rec.key !== k;
+    });
+  }
   function voiceLabel(key) {
     var clip = settings && settings.voices ? settings.voices[key] : null;
     if (clip && clip.data) return '저장됨 · ' + (clip.updatedAt ? timeLabel(clip.updatedAt) : '녹음 있음');
@@ -4393,9 +4405,8 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
       if (save) save.disabled = !rec.draft[k];
       var del = document.querySelector('[data-vdel="' + k + '"]');
       if (del) del.hidden = !(clip && clip.data);
-      var rb = document.querySelector('[data-vrec="' + k + '"]');
-      if (rb) rb.disabled = rec.active && rec.key !== k;
     });
+    syncRecButtons();
     if ($('recPlay')) $('recPlay').disabled = !rec.draft.msg;
     if ($('recSend')) $('recSend').disabled = !rec.draft.msg && !(settings && settings.voiceClip && settings.voiceClip.data);
     var vs = (settings && settings.voices) ? settings.voices : {};
@@ -4419,11 +4430,16 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
       recStateMsg('이 브라우저에서는 녹음을 지원하지 않아요. 최신 Safari나 Chrome에서 열어 주세요.', 'rec'); return;
     }
-    if (rec.active) return;
+    if (rec.active || rec.starting) return;
+    rec.starting = true;
     rec.key = key; rec.chunks = [];
+    var seq = ++rec.seq;
     recStateMsg('마이크 권한을 기다리는 중…');
+    syncRecButtons();
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
       .then(function (stream) {
+        /* 권한을 기다리는 사이 '중지'를 눌러 취소했으면 이 스트림은 바로 닫는다 */
+        if (seq !== rec.seq) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
         rec.media = stream;
         var opts = {};
         var cand = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'];
@@ -4433,13 +4449,26 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
         var mr = new MediaRecorder(stream, opts);
         rec.recorder = mr;
         mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) rec.chunks.push(ev.data); };
-        mr.onerror = function () { recStateMsg('녹음 중 문제가 생겼어요. 다시 시도해 주세요.', 'rec'); };
+        mr.onerror = function () {
+          if (seq !== rec.seq) return;
+          rec.failed = true;
+          if (rec.timer) { clearTimeout(rec.timer); rec.timer = null; }
+          rec.active = false; rec.starting = false; rec.stopping = false; rec.recorder = null;
+          stopTracks();
+          recStateMsg('녹음 중 문제가 생겼어요. 다시 시도해 주세요.', 'rec');
+          syncRecButtons();
+        };
         mr.onstop = function () {
+          /* 이미 새 녹음이 시작됐다면 예전 레코더의 정지 이벤트는 무시한다 */
+          if (seq !== rec.seq) return;
           stopTracks();
           var type = (mr && mr.mimeType) || 'audio/webm';
           var blob = new Blob(rec.chunks, { type: type });
-          rec.active = false;
+          var failed = rec.failed;
+          rec.failed = false;
+          rec.active = false; rec.stopping = false;
           rec.recorder = null;
+          if (failed) { recStateMsg('녹음 중 문제가 생겼어요. 다시 시도해 주세요.', 'rec'); renderVoices(); return; }
           if (!blob.size) { recStateMsg('녹음된 소리가 없어요. 마이크 권한을 확인해 주세요.', 'rec'); renderVoices(); return; }
           if (blob.size > 120000) { recStateMsg('녹음이 너무 길어요. 5초 안으로 다시 해 주세요.', 'rec'); renderVoices(); return; }
           var reader = new FileReader();
@@ -4453,21 +4482,43 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
           reader.readAsDataURL(blob);
         };
         mr.start();
+        rec.starting = false;
         rec.active = true;
+        rec.stopping = false;
+        rec.failed = false;
         recStateMsg('녹음 중… 5초 뒤 자동으로 멈춰요.', 'rec');
         renderVoices();
         rec.timer = setTimeout(stopRec, 5000);
       })
       .catch(function () {
+        if (seq !== rec.seq) return;
+        rec.starting = false;
         rec.active = false;
+        rec.stopping = false;
+        rec.recorder = null;
+        stopTracks();
         recStateMsg('마이크 권한을 허용한 뒤 다시 눌러 주세요.', 'rec');
         renderVoices();
       });
   }
+  /* 2026-12-26 · '중지' 버튼과 5초 자동 정지가 같은 함수를 쓴다.
+     · 예약된 자동 정지 타이머를 취소하고
+     · 권한 대기 중이면 그 요청을 무효화(seq)해 늦게 온 스트림을 바로 닫고
+     · 녹음 중이면 recorder.stop() → onstop 이 클립을 저장한 뒤 버튼을 되돌린다 */
   function stopRec() {
     if (rec.timer) { clearTimeout(rec.timer); rec.timer = null; }
-    if (rec.recorder && rec.recorder.state !== 'inactive') { try { rec.recorder.stop(); } catch (e) {} }
-    if ($('recStop')) $('recStop').disabled = true;
+    var wasStarting = rec.starting;
+    if (rec.starting) { rec.starting = false; rec.seq++; }
+    if (rec.recorder && rec.recorder.state !== 'inactive') {
+      rec.stopping = true;
+      try { rec.recorder.stop(); } catch (e) {
+        rec.stopping = false; rec.active = false; rec.recorder = null; stopTracks();
+      }
+    } else if (rec.active) {
+      rec.active = false; rec.stopping = false; rec.recorder = null; stopTracks();
+    }
+    if (wasStarting) recStateMsg('녹음을 취소했어요.', 'rec');
+    syncRecButtons();
   }
   function playDraft(key) {
     var data = rec.draft[key] || (settings && settings.voices && settings.voices[key] ? settings.voices[key].data : '');

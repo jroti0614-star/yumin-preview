@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#8fd4ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>차고 월드 3D 실험판 · 별별 탐험대</title>
+<style>
+  :root{
+    --ink:#17365c;
+    --chip-bg:rgba(255,255,255,.92);
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body{
+    margin:0; padding:0; width:100%; height:100%; overflow:hidden;
+    overscroll-behavior:none; background:#8fd4ff;
+    font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+  }
+  #app{ position:fixed; inset:0; overflow:hidden; touch-action:none; }
+  #scene{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; outline:none; }
+
+  /* ---------- HUD ---------- */
+  #hud{ position:absolute; inset:0; pointer-events:none; display:flex; flex-direction:column; justify-content:space-between; }
+
+  #topbar{
+    pointer-events:auto; display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+    gap:6px; padding: calc(8px + env(safe-area-inset-top)) 8px 0;
+    width:100%; max-width:780px; margin:0 auto;
+  }
+  .chip{
+    pointer-events:auto; border:0; cursor:pointer; font-family:inherit; flex:none;
+    display:inline-flex; align-items:center; gap:5px;
+    padding:8px 12px 7px; border-radius:999px;
+    font-size:14px; font-weight:800; letter-spacing:-.02em; color:var(--ink);
+    background:var(--chip-bg);
+    box-shadow:0 3px 0 rgba(18,62,112,.25), 0 6px 14px rgba(0,50,110,.16), inset 0 1px 0 rgba(255,255,255,.9);
+    white-space:nowrap;
+  }
+  .chip:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(18,62,112,.25), 0 3px 8px rgba(0,50,110,.16); }
+  .chip .em{ font-size:16px; line-height:1; }
+  .chip.star b{ font-size:17px; color:#ef8a08; font-weight:900; margin:0 1px; }
+  .chip.off{ color:#7b8ea6; background:rgba(255,255,255,.62); }
+  .chip.pop{ animation:chipPop .32s ease; }
+  @keyframes chipPop{ 0%{transform:scale(1)} 40%{transform:scale(1.22)} 100%{transform:scale(1)} }
+
+  #toast{
+    position:absolute; left:50%; top:calc(64px + env(safe-area-inset-top)); transform:translate(-50%, -12px) scale(.92);
+    max-width:92vw; padding:10px 18px; border-radius:999px;
+    background:rgba(23,54,92,.88); color:#fff; font-size:15px; font-weight:800; letter-spacing:-.02em;
+    box-shadow:0 8px 22px rgba(0,30,70,.28);
+    opacity:0; pointer-events:none; transition:opacity .22s ease, transform .22s ease;
+    text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  #toast.show{ opacity:1; transform:translate(-50%, 0) scale(1); }
+
+  /* ---------- bottom controls ---------- */
+  #controls{
+    pointer-events:none; display:flex; justify-content:space-between; align-items:flex-end; gap:10px;
+    width:100%; max-width:920px; margin:0 auto;
+    padding: 0 10px calc(12px + env(safe-area-inset-bottom));
+  }
+  .pad{ pointer-events:auto; display:flex; align-items:flex-end; gap:8px; flex:none; }
+  .pad.right{ display:grid; grid-template-columns:max-content; justify-items:end; gap:8px; }
+  .row{ display:flex; align-items:flex-end; gap:8px; width:max-content; }
+
+  .ctl{
+    font-family:inherit; border:0; cursor:pointer; color:#fff; font-weight:900; letter-spacing:-.03em; flex:none;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    border-radius:22px; touch-action:none; position:relative;
+    text-shadow:0 1px 0 rgba(0,0,0,.22);
+    box-shadow: 0 6px 0 rgba(0,0,0,.20), 0 10px 18px rgba(0,20,60,.22), inset 0 2px 0 rgba(255,255,255,.42), inset 0 -3px 0 rgba(0,0,0,.12);
+    transition: transform .06s ease, box-shadow .06s ease, filter .06s ease;
+    -webkit-user-select:none; user-select:none;
+  }
+  .ctl .ico{ font-size:25px; line-height:1.05; }
+  .ctl .lbl{ font-size:12.5px; line-height:1; opacity:.96; }
+  .ctl.down, .ctl:active{ transform:translateY(4px); filter:brightness(.94);
+    box-shadow: 0 2px 0 rgba(0,0,0,.20), 0 3px 8px rgba(0,20,60,.22), inset 0 2px 6px rgba(0,0,0,.20); }
+
+  .steer{ width:88px; height:96px; }
+  .steer .ico{ font-size:30px; }
+  .fwd{ width:118px; height:100px; border-radius:26px; }
+  .fwd .ico{ font-size:32px; }
+  .fwd .lbl{ font-size:16px; }
+  .back{ width:78px; height:74px; border-radius:20px; }
+  .small{ width:70px; height:62px; border-radius:18px; }
+  .small .ico{ font-size:21px; }
+  .small .lbl{ font-size:11.5px; }
+
+  #btnLeft{ background:linear-gradient(#63c0ff, #2f86e6); }
+  #btnRight{ background:linear-gradient(#63c0ff, #2f86e6); }
+  #btnFwd{ background:linear-gradient(#6be492, #21ad5b); }
+  #btnBack{ background:linear-gradient(#9db8dd, #5c7fb3); }
+  #btnJump{ background:linear-gradient(#bf9bff, #7c56e8); }
+  #btnHorn{ background:linear-gradient(#ffd257, #f0a30f); }
+  #btnSiren{ background:linear-gradient(#ff7c84, #e12b3f); }
+  #btnSiren.on{ box-shadow:0 0 0 4px #fff, 0 0 0 7px #ff3b4f, 0 6px 0 rgba(0,0,0,.20), 0 10px 20px rgba(255,40,60,.45); animation:sirenBtn .5s step-end infinite; }
+  @keyframes sirenBtn{ 0%{filter:brightness(1.12)} 50%{filter:brightness(.9)} 100%{filter:brightness(1.12)} }
+
+  /* portrait phones: 전체 버튼이 390px 폭 안에 들어오도록 조금씩 줄임 */
+  @media (max-width: 470px){
+    #controls{ padding-left:8px; padding-right:8px; gap:6px; }
+    .pad{ gap:6px; } .pad.right{ gap:6px; } .row{ gap:6px; }
+    .steer{ width:78px; height:92px; border-radius:20px; }
+    .steer .ico{ font-size:26px; }
+    .fwd{ width:100px; height:94px; border-radius:24px; }
+    .fwd .ico{ font-size:28px; }
+    .back{ width:66px; height:64px; border-radius:18px; }
+    .small{ width:60px; height:56px; border-radius:16px; }
+    .small .ico{ font-size:19px; }
+    .small .lbl{ font-size:11px; }
+    .ctl .lbl{ font-size:12px; }
+    #topbar{ gap:4px; padding-left:6px; padding-right:6px; }
+    .chip{ font-size:13px; padding:7px 10px 6px; gap:4px; }
+    .chip .em{ font-size:15px; }
+    .chip.star b{ font-size:15px; }
+    #toast{ top:calc(58px + env(safe-area-inset-top)); font-size:14px; }
+  }
+  @media (max-width: 370px){
+    .steer{ width:70px; height:86px; }
+    .fwd{ width:92px; height:88px; }
+    .back{ width:60px; height:60px; }
+    .small{ width:55px; height:52px; }
+    .chip{ font-size:12px; padding:6px 8px 5px; }
+  }
+  /* landscape phones: shrink the pads so the town stays visible */
+  @media (max-height: 520px){
+    #controls{ padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+    .steer{ width:72px; height:70px; border-radius:18px; }
+    .steer .ico{ font-size:22px; }
+    .fwd{ width:100px; height:76px; border-radius:20px; }
+    .back{ width:64px; height:56px; }
+    .small{ width:58px; height:48px; border-radius:14px; }
+    .ctl .ico{ font-size:20px; } .fwd .ico{ font-size:24px; }
+    .ctl .lbl{ font-size:11px; }
+    #toast{ top:calc(44px + env(safe-area-inset-top)); font-size:13px; padding:7px 14px; }
+    .chip{ font-size:12px; padding:5px 9px 4px; }
+    #topbar{ padding-top: calc(4px + env(safe-area-inset-top)); }
+  }
+
+  /* ---------- loading ---------- */
+  #loading{
+    position:absolute; inset:0; z-index:50; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(#5fb4f6 0%, #a9dcff 55%, #e5f6ff 100%);
+    transition:opacity .45s ease; padding:20px;
+  }
+  #loading.hide{ opacity:0; pointer-events:none; }
+  .loadCard{ width:min(340px, 88vw); text-align:center; color:#17365c; }
+  .loadCar{ font-size:58px; line-height:1; animation:hop 1s ease-in-out infinite; display:inline-block; }
+  @keyframes hop{ 0%,100%{transform:translateY(0) rotate(-4deg)} 50%{transform:translateY(-10px) rotate(4deg)} }
+  .loadTitle{ font-size:24px; font-weight:900; margin-top:8px; letter-spacing:-.03em; }
+  .loadSub{ font-size:14px; font-weight:700; opacity:.75; margin-top:4px; }
+  .loadBar{ height:16px; border-radius:999px; background:rgba(255,255,255,.75); margin-top:18px; overflow:hidden;
+    box-shadow:inset 0 2px 4px rgba(20,60,110,.18); }
+  .loadBar i{ display:block; height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg, #ffd257, #ff9a2e); transition:width .2s ease; }
+  .loadPct{ margin-top:8px; font-size:13px; font-weight:800; opacity:.7; }
+  #loadErr{ margin-top:14px; font-size:13px; font-weight:800; color:#b3261e; white-space:pre-line; display:none; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="차고 월드 3D 장난감 마을"></canvas>
+
+  <div id="hud">
+    <header id="topbar">
+      <button id="chipStars" class="chip star" type="button" aria-label="모은 별"><span class="em">⭐</span><b id="starCount">0</b><span>/ <span id="starTotal">16</span></span></button>
+      <button id="chipCam" class="chip" type="button">🎥 <span id="camLabel">뒤에서</span></button>
+      <button id="chipCar" class="chip" type="button">🚗 <span id="carLabel">경찰차</span></button>
+      <button id="chipSound" class="chip" type="button">🔊 <span id="soundLabel">소리</span></button>
+    </header>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <div id="controls">
+      <div class="pad left">
+        <button id="btnLeft" class="ctl steer" type="button" aria-label="왼쪽"><span class="ico">◀</span><span class="lbl">왼쪽</span></button>
+        <button id="btnRight" class="ctl steer" type="button" aria-label="오른쪽"><span class="ico">▶</span><span class="lbl">오른쪽</span></button>
+      </div>
+      <div class="pad right">
+        <div class="row mini">
+          <button id="btnJump" class="ctl small" type="button" aria-label="점프"><span class="ico">⬆</span><span class="lbl">점프</span></button>
+          <button id="btnHorn" class="ctl small" type="button" aria-label="빵빵"><span class="ico">📯</span><span class="lbl">빵빵</span></button>
+          <button id="btnSiren" class="ctl small" type="button" aria-label="사이렌"><span class="ico">🚨</span><span class="lbl">사이렌</span></button>
+        </div>
+        <div class="row big">
+          <button id="btnBack" class="ctl back" type="button" aria-label="뒤로"><span class="ico">▼</span><span class="lbl">뒤로</span></button>
+          <button id="btnFwd" class="ctl fwd" type="button" aria-label="출발"><span class="ico">▲</span><span class="lbl">출발</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading">
+    <div class="loadCard">
+      <div class="loadCar">🚗</div>
+      <div class="loadTitle">차고 월드 3D</div>
+      <div class="loadSub">장난감 마을을 준비하고 있어요…</div>
+      <div class="loadBar"><i id="loadFill"></i></div>
+      <div class="loadPct" id="loadPct">0%</div>
+      <div id="loadErr"></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

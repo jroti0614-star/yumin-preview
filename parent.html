@@ -4053,7 +4053,7 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
     var t = p ? Date.parse(String(p.updatedAt || '')) : NaN;
     var ago = isFinite(t) ? Math.max(0, Date.now() - t) : 0;
     var stale = !!(v && v.stale);
-    if (v && v.kind === 'on') now.textContent = '태블릿에서 ' + (act || '홈 화면') + ' 화면을 보고 있어요';
+    if (v && v.kind === 'on') now.textContent = '태블릿에서 ' + ((!act || act === '홈 화면') ? '홈 화면' : (act + ' 화면')) + '을 보고 있어요';
     else if (v && v.kind === 'watch') {
       now.textContent = stale
         ? '현재 상태 확인 불가 · 마지막으로 ' + (v.name || '유튜브 키즈') + ' 시청 중'

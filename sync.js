@@ -28,6 +28,7 @@
   var DEFAULTS = {
     ytMinutes: 20,          /* 유튜브 키즈 한 번에 보는 시간(분) */
     ytDailySessions: 0,     /* 하루에 볼 수 있는 횟수 (0 = 제한 없음) */
+    ytEndAction: 'screen_off', /* 유튜브 키즈 시간이 끝나면: 'screen_off'(화면 끄기) | 'lock'(잠금 화면) | 'home'(공부방 복귀) */
     rewardNeed: 2,          /* 보상을 열려면 오늘 마칠 학습 횟수 */
     dailyCap: 2,            /* 퀴즈로 하루에 모을 수 있는 별 수 (별 지도 붙이기는 제한 없음) */
     lockOn: false,          /* 사용 시간 제한 켜기 */
@@ -842,6 +843,8 @@
     if (s && typeof s === 'object') {
       out.ytMinutes = Math.min(180, Math.max(5, Math.round(num(s.ytMinutes, out.ytMinutes))));
       out.ytDailySessions = Math.min(9, Math.max(0, Math.round(num(s.ytDailySessions, 0))));
+      /* 부모님이 고른 '유튜브 종료 동작' — 알려진 세 값만 받는다(parent.html normalize 와 같은 규칙) */
+      out.ytEndAction = (s.ytEndAction === 'lock' || s.ytEndAction === 'home') ? s.ytEndAction : 'screen_off';
       out.rewardNeed = Math.min(5, Math.max(1, Math.round(num(s.rewardNeed, out.rewardNeed))));
       out.dailyCap = Math.min(10, Math.max(0, Math.round(num(s.dailyCap, out.dailyCap))));
       out.lockOn = !!s.lockOn;
@@ -1283,6 +1286,8 @@
   var BEACON_SCAN_REASONS = { '': 1, permission: 1, bt_off: 1, unsupported: 1, no_hash: 1 };
   function beaconIso(v) {
     var t = presenceTime(v);
+    /* Date 가 다룰 수 있는 범위(±8.64e15 ms) 밖이면 toISOString 이 RangeError 를 던진다 — 빈 값으로 본다 */
+    if (!isFinite(t) || t < 0 || t > 8.64e15) return '';
     return t ? new Date(t).toISOString() : '';
   }
   function cleanBeaconState(b) {

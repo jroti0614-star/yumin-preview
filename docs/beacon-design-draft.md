@@ -1,7 +1,7 @@
 # 별별 탐험대 · BYO BLE 비콘 설계 초안
 
-> 상태: **설계 초안 (코드 미반영)** — 이 문서의 `settings.beacon` / `book.beacon` 구조와 안드로이드 변경은 아직 구현 전입니다.
-> 유일하게 반영된 것은 Phase 0인 `settings.plan: "free"` 자리 확보(`sync.js`, web-build `20261228-01`)입니다.
+> 상태: **Phase 1(웹 규격) 반영 완료 · 설계 초안** — `settings.beacon`(부모 설정)·`book.beacon`(태블릿 현재 상태)의 정규화·보존·병합이 `sync.js`와 `parent.html normalize()`에 반영됐습니다(web-build `20261228-02`). **부모 화면 UI·알림 푸시 `kind`(Edge Function)·안드로이드 변경·실기기 스캔은 아직 미반영**입니다.
+> Phase 0: `settings.plan: "free"` 자리 확보(`sync.js`, web-build `20261228-01`).
 > 기준일: 2026-12-28
 > 근거 문서: 구글 드라이브 `Byeol Kids/04_QA기획/2026-12-27_ByeolKids_비콘플러스_최종기획서.md` (id `1xky5sN25PNYCWcrHl9m4o2jX8veyd32o`)
 > 근거 코드: `yumin-preview/sync.js`, `yumin-preview/parent.html`, `yumin-preview/supabase/functions/send-parent-push/index.ts`, `yumin-lanucher/app/src/main/AndroidManifest.xml`, `yumin-lanucher/app/src/main/java/com/yumin/launcher/FamilyWatchService.kt`
@@ -22,20 +22,24 @@
 |---|---|
 | **[확정]** 평생 무료 기본판 | 눈 보호, 차고 꾸미기, 별 지도, 도래, 기본 부모 제어(시간 제한, 원격 화면 끄기, 부모 화면 기본 상태 확인). 기존 기능 잠금·유료 배너 없음. `plan: "free"` 필드만 확보. |
 | **[확정]** 비콘 기능 3종 (`비콘 기능 활성화` 토글, **기본 OFF**) | ① 혼자 귀가 안심 알림 ② 일정 연동 출발 지연 알림 ③ 마법 열쇠 / 근접 인사 |
-| **[확정]** 하드웨어 전제 | iBeacon(BLE) **1개**만 개인 구매(아직 미구매), 부모용 비콘 불필요, NFC 불필요 |
+| **[확정]** 하드웨어 전제 | iBeacon(BLE)만 개인 구매, 부모용 비콘 불필요, NFC 불필요. 태블릿은 아이 가방 비콘 **1개**를 감지하는 구조 |
+| **[확정] 1차 실기기 (2026-12-28)** | **ConkMile DX-CP35** (알리익스프레스) — 단품 `₩6,620` 무료배송(테스트 편의로 3개 묶음 `₩11,650`, 개당 약 `₩3,883`으로 장바구니 교체·결제 대기), 예상 도착 1/5~11일. BLE 5.1 `DA14531`, CR2032 교체형, iBeacon/Eddystone, iOS `DX-SMART` 앱으로 설정 |
+| **[확정] 등록 시 모델명 표시 (2026-12-28)** | BLE 광고 패킷에 `deviceName`이 실려 오면 자동 표시(표시 전용 `settings.beacon.deviceName`에 보관, 매칭에는 미사용). 없으면 `이름 없음 (끝 4자리)`로 표시하고 부모가 직접 별명(`label`)을 입력 — `끝 4자리`는 원본 UUID가 아니라 `idHash`의 마지막 4글자 |
+| **[확정] 비콘 방해금지 시간대 (2026-12-28)** | 기존 사용자 방해금지 `22:00~07:00`을 비콘 알림에도 그대로 적용(`quietStart`/`quietEnd` 기본값). 이 시간에는 푸시하지 않고 상태만 기록 |
+| **[확정] 부모 폰 위젯 제외 (2026-12-28)** | 위젯 없이 먼저 진행한다. iOS `WidgetKit` 하루 40~70회 갱신·라이브 액티비티 8시간 제약 때문에 레드팀 검토(뮤즈 `seq 912`·토토 Cue `seq 913`)는 보류, 위젯은 Phase 3 뒤 별도 검토 |
 | **[확정]** 연령 범위 | 유아(3~5세): 기본 런처 + 선택형 `'집에 있음 / 외출 중'` 재실 배지. 초등 저학년: 귀가 안심·출발 지연 알림 메인 대상 |
 | **[확정]** 안정성·개인정보 기준 | 하트비트(오프라인 표시), 비콘 마지막 감지 시각 표시, Doze/제조사 절전 대응, GPS·출입 이력 미저장(현재 상태만 덮어쓰기), 비콘 ID 해시/최소 저장, 가족 RLS 잠금, `neverForLocation` 선언, 만 14세 미만 법정대리인(부모) 동의, 아이 앱 내 결제 유도 금지 |
 | **[제외]** | 집 Wi-Fi `"아빠/엄마 왔다!"` 아이 화면 알림(승현 님 피드백으로 제외/기본 OFF), 알림장 사진 자동 읽기(AI API), 자잘한 루틴 체크리스트 |
 | **[케이 참고 의견 — 미확정]** | 귀가 3분 연속 감지·출발 3분 이상 연속 미감지 디바운스(내부 수치 숨김), 부모 귀가를 아이 알림 대신 부모 폰 조용한 리포트(외부 30분 이상·하루 1회 쿨다운·0분/심야 미발송)로 전환, 알림 액션 버튼 5종 검토(`지금 화면 끄기` 주머니 오터치/갈등 위험, `직접 확인함` 문구, 부부 동시 클릭 방지 요청 ID 선착순 1회, iOS `authenticationRequired`·4~6자·실패 피드백), 귀가 재알림 시간 선택(`10 / 20 / 30분`), 출발 지연 알림에 비콘 부착 안내 문구(가방 고리형/매일 챙기는 물건) |
-| **[미확정 — 레드팀 검토 중]** | 부모 폰 위젯 방향(2026-12-27): iOS `WidgetKit` 하루 40~70회 갱신·라이브 액티비티 8시간 제약 → 실시간 상태줄 대신 홈 화면 원탭 리모컨 위젯(`+10분 허용`·`부르기`·`지금 보기`) + 상태 변경 푸시 1통. 뮤즈 2단계 제안(`seq 912`), 토토 Cue 레드팀 호출(`seq 913`) 상태. |
-| **[미확정]** | 비콘 모델 선택(아직 미구매), Phase 1~3 착수 시점 |
+| **[미확정 · 레드팀 보류]** | 부모 폰 위젯 세부 방향(홈 화면 원탭 리모컨 위젯 `+10분 허용`·`부르기`·`지금 보기` + 상태 변경 푸시 1통 등) — **위젯 없이 먼저 진행** 확정에 따라 Phase 3 이후 재검토 |
+| **[미확정]** | 케이 참고 의견의 반영 범위(아래 행), 비콘 도착·실기기 수신 검증 뒤 Phase 2(Android) 착수 시점 |
 
 ### 1.3 기존 구조 위에 얹는 원칙
 
 - 서버는 기존 `family_state` 한 행(`id`, `book`, `settings`, `updated_at`, `book_updated_at`, `settings_updated_at`)을 그대로 쓴다. **새 테이블·새 RLS 정책 없이** `settings.beacon`(부모가 씀)과 `book.beacon`(태블릿이 씀)만 추가한다.
 - 태블릿의 상시 감시는 이미 있는 `FamilyWatchService`(포그라운드 `specialUse` 서비스, 7초 폴링·20초 presence 기록)가 그대로 맡고, 그 안에 **비콘 스캐너 모듈**을 조건부로 붙인다. 두 번째 상시 포그라운드 서비스를 만들지 않는다.
 - 부모 폰 알림은 기존 `notifyParent()` → `send-parent-push` Edge Function 경로를 쓴다. 이 함수는 알림 문구·URL을 **서버 소유(COPY 화이트리스트)** 로만 보내므로, 비콘용 `kind`를 COPY에 추가한다(현재 `habit`·`coupon`·`promise`·`test` 4종뿐).
-- 아이 화면(`index.html`)·부모 화면(`parent.html`)·APK는 이번 Phase 0에서 건드리지 않는다.
+- Phase 1(웹 규격)은 `sync.js`·`parent.html normalize()`·`index.html` 캐시버스터만 손댔다. **아이 화면·부모 화면에 새 비콘 UI(토글·카드·버튼)는 아직 없다**(`parent.html`은 값을 보존만 하고 화면에 그리지 않는다). APK(`yumin-lanucher/`)와 Supabase Edge Function 배포는 이번 범위 밖이다.
 
 ---
 
@@ -47,40 +51,53 @@
 - `normalizeSettings(s)`에서 `s.plan`이 문자열이고 `/^[a-z][a-z0-9_-]{0,19}$/`에 맞으면 그대로, 아니면 `'free'`로 보존.
 - 이 필드는 **표시·잠금에 쓰지 않는다.** 지금은 값만 저장·보존한다.
 
-> ⚠️ **Phase 1에서 고칠 점**: `parent.html`의 `normalize()`(약 3512행)는 화이트리스트로 설정을 다시 만드는 구조라 `plan`(그리고 앞으로의 `beacon`)이 부모 폰 저장 시 빠진다. 서버 사본에서 `plan`이 사라져도 태블릿 `normalizeSettings`가 다시 `'free'`로 채우므로 기능 영향은 없지만, Phase 1에서 `parent.html normalize()`에도 `plan`·`beacon` 보존 라인을 추가해야 한다. (이번 Phase 0 지시 범위 밖이라 손대지 않음)
+> ✅ **Phase 1 반영 완료(2026-12-28)**: `parent.html`의 `normalize()`(3512행 부근)에 `plan` 보존과 `beacon` 정규화(`normalizeBeacon(b)`)를 추가했다. 부모 폰이 설정을 저장해도 서버 사본의 `plan`·`beacon`이 빠지지 않는다. `plan`은 지금처럼 저장·보존만 하고 표시·잠금에는 쓰지 않는다.
 
-### 2.2 `settings.beacon` — 부모 설정 (초안, **미반영**)
+### 2.2 `settings.beacon` — 부모 설정 (Phase 1 웹 규격 **반영 완료**)
+
+`sync.js` `DEFAULTS.beacon` + `normalizeBeacon(b)`로 정규화하고(`normalizeSettings(s).beacon`), `parent.html`의 `normalizeBeacon(b)`도 같은 규칙으로 `beacon`을 보존한다. **화면 노출·스캔은 없다**(기본 `enabled: false`).
 
 ```json
 "beacon": {
   "enabled": false,              // '비콘 기능 활성화' 토글 (기본 OFF)
-  "idHash": "",                  // 비콘 식별 해시만 저장 (원본 UUID/major/minor 미저장, ≤ 32자)
-  "label": "유민이 가방",         // 부모가 붙이는 이름 (≤ 20자)
+  "idHash": "",                  // 비콘 식별 해시만 저장 — base64url 22자 (원본 UUID/major/minor 미저장)
+  "deviceName": "",              // BLE 광고의 deviceName (있을 때만 · 표시 전용 ≤ 32자 · 매칭 미사용)
+  "label": "유민이 가방",         // 부모가 붙이는 별명 (≤ 20자)
   "pairedAt": 0,                 // 비콘 등록 시각 (epoch ms)
   "consentAt": 0,                // 만 14세 미만 법정대리인(부모) 동의 시각 (epoch ms)
-  "consentVersion": "2026-12-27",
+  "consentVersion": "",
   "awayMin": 30,                 // 외출 인정 최소 시간(분) — 10~120, 기본 30
-  "returnNudgeMin": 20,          // '나 왔어!' 미입력 재알림(분) — 10/20/30만 (케이 참고 의견, 선택 옵션)
+  "returnNudgeMin": 20,          // '나 왔어!' 미입력 재알림(분) — 10/20/30만 (케이 참고 의견 · 기본 초안 값, 미승인)
   "departureOn": true,           // 일정 연동 출발 지연 알림 사용
   "departures": [                // 출발 일정 (최대 8개, 부모가 직접 등록)
     { "id": "d1", "label": "학교", "time": "08:10", "days": [1, 3, 5], "date": "", "enabled": true }
   ],
-  "magicOn": true,               // 마법 열쇠 / 근접 인사
-  "quietStart": "22:00",         // 알림 무발송 시작 (사용자 방해금지 시간 22:00~07:00과 동일 기본값)
+  "magicOn": false,              // 마법 열쇠 / 근접 인사 — 기본 OFF
+  "quietStart": "22:00",         // 알림 무발송 시작 (확정: 사용자 방해금지 22:00~07:00 그대로 적용)
   "quietEnd": "07:00",
   "muteDate": "",                // '오늘만 끄기' 날짜 (YYYY-MM-DD) — 그날 하루만 출발 지연 알림 무발송
   "updatedAt": 0
 }
 ```
 
+- **표시 이름 규칙(확정 2026-12-28)**: 등록 화면 표시 순서는 `label` → `deviceName` → `이름 없음 (끝 4자리)`.
+  - BLE 광고 패킷에 `deviceName`이 실려 오면 그 값을 자동으로 보여 주고 `settings.beacon.deviceName`에 보관한다(최대 32자, 제어문자·`<`·`>` 제거). **표시 전용이며 매칭에는 절대 쓰지 않는다**(매칭은 `idHash`만).
+  - `deviceName`이 없으면(표준 iBeacon 패킷에는 모델명 칸이 없음) `이름 없음 (끝 4자리)`로 표시하고, 부모가 직접 별명(`label`, 예: `유민이 가방`)을 입력한다. `끝 4자리`는 원본 UUID가 아니라 **`idHash`의 마지막 4글자**(`idHash.slice(-4)`)다 — 원본 식별자는 저장하지 않으므로 해시 끝에서만 구분한다.
 - `days`는 0=일~6=토, `date`가 있으면 그 날짜 하루만(일회성) 일정.
 - `idHash` 계산(제안): `base64url(sha256("byeol-beacon-v1|" + familyId + "|" + uuid소문자 + "|" + major + "|" + minor)).slice(0, 22)`.
   - 스캔 때마다 광고 패킷(iBeacon 0x004C manufacturer data)에서 같은 해시를 계산해 `idHash`와 비교만 한다. **원본 UUID·major·minor는 서버에도, 로그에도, SharedPreferences에도 저장하지 않는다**(로컬에도 해시만 저장).
-- `normalizeSettings` 규칙(Phase 1 제안): 위 키만 허용, 문자열 길이 제한, `departures`는 8개·`HH:MM`·days 정수만, `returnNudgeMin`은 `{10,20,30}`만, 그 밖은 기본값. `enabled`가 false면 다른 필드는 보존하되 스캔은 돌지 않는다.
+- **정규화 규칙(Phase 1 반영, `sync.js`·`parent.html` 동일)**:
+  - `enabled`는 `true`일 때만 true, 기본 false. `magicOn`도 `true`일 때만 true, 기본 false. `departureOn`은 false일 때만 false, 기본 true.
+  - `idHash`는 `/^[A-Za-z0-9_-]{22}$/`만 허용. 원본 UUID 문자열(36자·하이픈)·23자 이상·숫자·배열 등은 `''`로 버린다.
+  - `deviceName` 32자·`label` 20자·`consentVersion` 20자 제한(제어문자·`<`·`>` 제거·trim).
+  - `awayMin` 10~120 정수, `returnNudgeMin`은 `{10,20,30}`만(그 밖은 20).
+  - `departures`는 최대 8개. 항목은 `{id, label, time, days, date, enabled}` — `time` `HH:MM`, `date` `YYYY-MM-DD`(월 01~12·일 01~31), `days` 0~6 중복 제거·정렬. `time`이 틀리거나 `days`·`date`가 모두 비면 버리고, `id`는 영문·숫자·`_`·`-` 최대 24자(없으면 `d1`… 부여), 중복 id는 뒤 항목 무시.
+  - `quietStart`/`quietEnd` `HH:MM`만(기본 `22:00`/`07:00`), `muteDate` `YYYY-MM-DD`만(아니면 `''`), `pairedAt`·`consentAt`·`updatedAt` ≥0 정수.
+  - `s.beacon`이 없거나 배열·문자열·숫자여도 위 기본 객체를 새로 만든다. `enabled`가 false여도 다른 필드는 보존하되 스캔은 돌지 않는다.
 
-### 2.3 `book.beacon` — 태블릿 현재 상태 (초안, **미반영**)
+### 2.3 `book.beacon` — 태블릿 현재 상태 (Phase 1 웹 규격 **반영 완료**)
 
-"기록"이 아니라 **현재 상태 한 덩어리**다. 서버에는 항상 최신 값만 덮어쓰고 이력(배열·로그)을 남기지 않는다.
+"기록"이 아니라 **현재 상태 한 덩어리**다. 서버에는 항상 최신 값만 덮어쓰고 이력(배열·로그)을 남기지 않는다. **Phase 1에서는 `sync.js`의 `cleanBeaconState()`/`mergeBeaconState()`가 `mergeBook`에서 이 값을 보존·병합만 한다**(양쪽에 없으면 키를 만들지 않는다 — 기존 사용자 문서 그대로). 실제로 쓰는 것은 Phase 2의 안드로이드(`FamilyWatchService`)다.
 
 ```json
 "beacon": {
@@ -88,11 +105,11 @@
   "stateSince": "2026-12-28T08:42:00+09:00",   // 현재 상태가 시작된 시각 (하나만)
   "lastSeenAt": "2026-12-28T08:41:30+09:00",   // 비콘 마지막 감지 시각 (배터리 방전 오인 방지)
   "lastRssi": -62,               // 마지막 신호 세기 (정수, 0~-100)
-  "awayNotifiedAt": "2026-12-28T09:12:00+09:00",  // 이번 귀가 건 부모 알림을 보낸 시각 (0이면 미발송)
-  "nudgeSentAt": "2026-12-28T09:32:00+09:00",     // 재알림 보낸 시각 (0이면 미발송)
-  "returnAck": { "date": "2026-12-28", "at": "2026-12-28T08:45:10+09:00" }, // 아이 '나 왔어!' 확인
-  "departureNotified": { "date": "2026-12-28", "id": "d1", "at": "2026-12-28T08:10:05+09:00" }, // 출발 지연 알림 1회 보장
-  "lastGreetAt": "2026-12-28T16:20:00+09:00",  // 마법 열쇠 연출 마지막 시각 (쿨다운용)
+  "awayNotifiedAt": "2026-12-28T09:12:00+09:00",  // 이번 귀가 건 부모 알림을 보낸 시각 (''이면 미발송)
+  "nudgeSentAt": "2026-12-28T09:32:00+09:00",     // 재알림 보낸 시각 (''이면 미발송)
+  "returnAck": { "date": "2026-12-28", "at": "2026-12-28T08:45:10+09:00" }, // 아이 '나 왔어!' 확인 (없으면 null)
+  "departureNotified": { "date": "2026-12-28", "id": "d1", "at": "2026-12-28T08:10:05+09:00" }, // 출발 지연 알림 1회 보장 (없으면 null)
+  "lastGreetAt": "2026-12-28T16:20:00+09:00",  // 마법 열쇠 연출 마지막 시각 (쿨다운용, ''이면 없음)
   "scanOk": true,                // 스캔이 실제로 돌고 있는지
   "scanReason": "",              // "", "permission" | "bt_off" | "unsupported" | "no_hash"
   "tabletAt": "2026-12-28T08:45:00+09:00",     // 태블릿 생존 신호 (하트비트)
@@ -101,9 +118,9 @@
 ```
 
 - **하트비트**: 기존 `book.presence.updatedAt`(화면 앞 10초·화면 뒤 FamilyWatchService 20초 기록)이 이미 생존 신호다. 부모 화면은 기존처럼 75초 넘게 갱신이 없으면 `오프라인`으로 표시하고, 비콘 카드에는 `"태블릿 오프라인 · 마지막 연결 N분 전"`과 `"비콘 마지막 감지 N시간 전"`을 함께 보여 준다. `tabletAt`은 비콘 상태를 올릴 때 같이 갱신한다.
-- `cleanBeacon()` 병합 규칙(Phase 1): `lastSeenAt`·`stateSince`·`tabletAt`·`scan*`은 더 새로운 쪽, `returnAck`은 더 최신 날짜/시각, 알림 시각은 더 큰 값. `mergePresence`와 같은 "최신 우선" 방식.
+- **정규화·병합 규칙(Phase 1 반영, `sync.js`)**: 시각은 ISO 문자열로 통일하고 빈 문자열 `''`이면 아직 없음(알림 미발송), `returnAck`·`departureNotified`는 없으면 `null`. `state`는 `home|away|unknown`만(그 밖은 `unknown`), `scanReason`은 `''|permission|bt_off|unsupported|no_hash`만, `lastRssi`는 0~-100 정수(그 밖은 0), `tabletAt`·`stateSince`·`lastSeenAt`이 모두 없으면 잘못된 값으로 보고 버린다. 병합은 `tabletAt`(없으면 `stateSince`→`lastSeenAt`)이 더 새로운 문서의 상태(`state`·`stateSince`·`lastSeenAt`·`lastRssi`·`scanOk`·`scanReason`·`tabletAt`)를 쓰고, `awayNotifiedAt`·`nudgeSentAt`·`lastGreetAt`·`consentAck`는 더 늦은 시각, `returnAck`·`departureNotified`는 더 최신 항목을 남긴다("최신 우선" 방식).
 
-### 2.4 알림(푸시) `kind` 추가 (초안)
+### 2.4 알림(푸시) `kind` 추가 (초안 — **미반영**, Edge Function 배포는 Phase 2/3에서)
 
 `send-parent-push`의 `COPY`에 추가할 종류(문구는 서버 소유):
 
@@ -142,7 +159,7 @@ NEAR_RSSI        = -65       // '가까움' 기준 (마법 열쇠)
    - 부모 폰에 `beaconReturn` 푸시 1통(`awayNotifiedAt` 기록),
    - 아이 화면(런처가 앞에 있을 때)에 **`나 왔어!`** 큰 버튼 카드 표시. 누르면 `returnAck` 기록 → 부모 화면 카드에 "유민이가 나 왔어요!" 표시(추가 푸시 없음).
 4. 재알림: 귀가 알림을 보낸 뒤 `returnNudgeMin`(10/20/30분, 기본 20) 안에 `returnAck`가 없으면 `beaconNudge` 1통(`nudgeSentAt`). **같은 귀가 건에서 재알림은 최대 1통.**
-5. 쿨다운: 같은 날 같은 외출 건 중복 금지(하루 여러 번 외출한다면 각각 1통씩은 가능하되 3시간 내 연속 푸시 없음). 방해금지(22:00~07:00)에는 푸시하지 않고 상태만 기록, 다음날 아침 부모 화면 카드에 "어젯밤 21:50 귀가" 표시.
+5. 쿨다운: 같은 날 같은 외출 건 중복 금지(하루 여러 번 외출한다면 각각 1통씩은 가능하되 3시간 내 연속 푸시 없음). 방해금지(22:00~07:00 — **확정**, `settings.beacon.quietStart/quietEnd`)에는 푸시하지 않고 상태만 기록, 다음날 아침 부모 화면 카드에 "어젯밤 21:50 귀가" 표시.
 6. 유아(3~5세) 모드: 부모 동의하에 `나 왔어!` 카드 대신 조용한 재실 배지(`집에 있음 / 외출 중`)만 표시.
 
 ### 3.2 기능 2 — 일정 연동 출발 지연 알림
@@ -237,7 +254,9 @@ BeaconWatch(
 ### 4.4 권한 요청·안내 흐름 (보호자 화면)
 
 1. 보호자 잠금 뒤 `비콘 기능 활성화` 토글 ON → 부모 동의 체크(만 14세 미만 법정대리인 동의, `consentAt` 기록) → Android 12+ 권한 요청 `BLUETOOTH_SCAN`+`BLUETOOTH_CONNECT`(런타임).
-2. `비콘 등록`: 15초 스캔 → 잡힌 iBeacon 목록(신호 세기 순, 이름은 부모가 붙임) → 하나 선택 → 해시 저장 → `pairedAt`.
+2. `비콘 등록`: 15초 스캔 → 잡힌 iBeacon 목록(신호 세기 순) → 하나 선택 → `idHash` 저장 → `pairedAt`.
+   - **표시 이름(확정 2026-12-28)**: 광고 패킷에 `deviceName`이 실려 오면 그 이름을 자동으로 보여 주고 `settings.beacon.deviceName`에 보관한다(없으면 빈 문자열). 없으면 `이름 없음 (끝 4자리)`(`idHash` 마지막 4글자)로 보여 주고, 부모가 직접 별명(`label`, 예: `유민이 가방`, ≤ 20자)을 입력한다. 화면 표시 순서는 `label` → `deviceName` → `이름 없음 (끝 4자리)`.
+   - 1차 실기기 `ConkMile DX-CP35`는 iOS `DX-SMART` 앱에서 iBeacon(UUID·major·minor·송신 세기)을 설정한 뒤 태블릿으로 스캔한다. 실제 `deviceName` 광고 여부는 도착 후 확인(없으면 `이름 없음 (끝 4자리)` + 별명 경로).
 3. 배터리 최적화 안내: `설정 → 앱 → 배터리 최적화 → 제외`(+ ZUI는 `자동 시작 허용`·`백그라운드 실행 잠금 해제`) — 딥링크 `ACTION_APPLICATION_DETAILS_SETTINGS`, 가능하면 `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`. `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` 직접 요청은 Play 정책상 피한다.
 4. `알림 시험` 버튼: `beaconTest` 푸시 1통.
 
@@ -252,7 +271,7 @@ BeaconWatch(
 | 비콘 ID | 해시·최소 저장 | 서버·로컬 모두 `idHash`만, 원본 UUID/major/minor 미저장, 로그 미기록 |
 | 가족 잠금 | 기존 `family_state` RLS 유지 | 새 테이블 없음. `settings.beacon`은 부모 계정 쓰기, `book.beacon`은 태블릿 쓰기(기존 write guard 통과) |
 | 동의 | 만 14세 미만 법정대리인(부모) 동의 | `consentAt`/`consentVersion` 저장, `privacy.html`에 비콘 데이터 항목 추가(Phase 3) |
-| 알림 | 방해금지 22:00~07:00 무푸시 | `quietStart/quietEnd` 기본값, 심야엔 상태만 기록 |
+| 알림 | 방해금지 22:00~07:00 무푸시 (**확정**) | `quietStart/quietEnd` 기본값 22:00/07:00, 심야엔 상태만 기록 |
 | 결제 | 아이 앱 화면 내 결제 유도 금지(Google Play) | `index.html`에 배너·결제·업그레이드 UI 없음. `plan`은 저장만. 부모용 안내는 `parent.html`에서만 |
 | 평생 무료 | 기존 기능 잠금 없음 | `plan`으로 기능 분기하는 코드 없음. 기존 기능은 `plan` 무관하게 동작 |
 | 권한 최소 | 블루투스 2종만 추가 | Wi-Fi 스캔·위치 권한 미추가(집 Wi-Fi 기능 제외와 일관) |
@@ -266,14 +285,17 @@ BeaconWatch(
 - `web-build.json` `20261228-01`.
 - 검증: `node --check`, `normalizeSettings` 테스트(미지정/잘못된 값 → `free`, `free`·`beacon_plus` 보존), GitHub Pages 배포 후 라이브 확인.
 
-### Phase 1 — 데이터 규격·동기화 (웹/서버만, Android 변경 없음)
-- `sync.js`: `DEFAULTS.beacon` 기본값(또는 중첩 정규화 `normalizeBeaconSettings`/`cleanBeacon`/`mergeBeacon`), `mergeBook`에 `beacon` 병합, `book.beacon` 쓰기.
-- `parent.html`: `normalize()`에 `plan`·`beacon` 보존 추가(⚠️ 2.1 참고), 부모 화면 비콘 카드 골격, `send-parent-push` COPY에 `beaconReturn`·`beaconNudge`·`beaconDeparture` 추가 + Deno check.
-- 검증: node 단위 테스트(정규화·병합·해시 계산 예시), SQL/함수 CI 통과, 실기기 없이 dry-run.
+### Phase 1 — 데이터 규격·동기화 (웹만 · Android 변경 없음) — **완료, 2026-12-28 (web-build `20261228-02`)**
+- `sync.js`: `DEFAULTS.beacon` 기본값(`enabled:false`, `magicOn:false`, `quietStart/End 22:00/07:00` 등) + `normalizeBeacon(b)` — `normalizeSettings(s).beacon`에 적용. `cleanBeaconState(b)`/`mergeBeaconState(a,b)`를 `mergeBook`에 추가해 `book.beacon`을 보존·병합(양쪽에 없으면 키를 만들지 않음). 기존 `settings` 저장·병합 경로(`pushSettings`·`settings()`·`setLocalSettings`)가 `plan`·`beacon`을 잃지 않음 확인.
+- `parent.html`: `normalize()`에 `plan`·`beacon` 보존 추가(`normalizeBeacon(b)` — `sync.js`와 같은 규칙). **새 UI·토글 없음.**
+- `index.html`: `sync.js?v=20261228-02` 캐시버스터 갱신. `web-build.json` `20261228-02`.
+- 검증: `node --check sync.js`, `parent.html`·`index.html` 인라인 `<script>` 6/6 문법 OK, 단위 테스트 123/123 통과(기본값 생성·기존 필드 보존·UUID/긴 문자열/배열 등 잘못된 `beacon` 방어·`departures` 최대 8·`book.beacon` 병합·`parent.html normalize()` 보존·멱등성), GitHub Pages 배포 success, 라이브 HTTP 200 확인.
+- **이월(아직 미반영)**: `send-parent-push` COPY에 `beaconReturn`·`beaconNudge`·`beaconDeparture` 추가(서버 배포) → Phase 2/3에서. 부모 화면 비콘 카드 골격 → Phase 3.
 
 ### Phase 2 — Android 비콘 감지
 - 매니페스트 권한·feature·FGS 서브타입 문구 추가 → `BeaconWatch.kt` → `FamilyWatchService` 통합(스캔 시작/중지, 상태 기계, `book.beacon` PATCH, 푸시, 출발 일정 판정, 마법 열쇠 이벤트).
-- 보호자 화면: 토글·동의·권한·비콘 등록 스캔·배터리 안내.
+- 1차 실기기 `ConkMile DX-CP35` 도착 후 iOS `DX-SMART` 앱으로 iBeacon 설정(UUID·major·minor·송신 세기) → 태블릿 스캔 확인, `deviceName` 광고 여부 실측.
+- 보호자 화면: 토글·동의·권한·비콘 등록 스캔(표시 이름 규칙 적용)·배터리 안내.
 - **실기기 검증(샤오신 패드 프로 13, ZUI)**:
   1. 권한 거부/허용/블루투스 OFF 각각의 `scanReason` 표시.
   2. 다른 폰의 iBeacon 광고 앱(또는 실제 구매 비콘)으로 등록 → 3분 감지/3분 미감지 전이.
@@ -281,9 +303,9 @@ BeaconWatch(
   4. 앱 강제 종료·재부팅 후 상태 복원, `START_STICKY` 재시작.
   5. 비콘 배터리 분리(광고 중단) → `lastSeenAt` 경과·오인 없음.
 
-### Phase 3 — 부모 화면·알림·위젯
+### Phase 3 — 부모 화면·알림
 - `parent.html` 비콘 카드: 현재 상태, 비콘 마지막 감지 시각, 태블릿 마지막 연결·오프라인, `나 왔어!` 확인 여부, `🔊 태블릿으로 부르기` / `오늘만 끄기` 1탭, 일정(출발) 목록 편집, 재알림 `10/20/30분`, 부착 안내 문구, "알림 시험".
-- (미확정·레드팀 검토 뒤) 부모 홈 화면 위젯(원탭 리모컨 + 상태 변경 푸시 1통).
+- **위젯은 이번 범위에서 제외**(확정 — 위젯 없이 먼저 진행). 위젯(원탭 리모컨 + 상태 변경 푸시 1통)은 Phase 3 뒤 별도 검토.
 - **종단 검증 시나리오**: ① 외출 30분 후 귀가 → 알림 + `나 왔어!` ② 미입력 시 N분 뒤 재알림 1회 ③ 출발 시각에 집 → 알림 + 부르기/오늘만 끄기 ④ 제시간 출발 → 무알림 ⑤ 비콘 방전 → lastSeen 표시·오인 없음 ⑥ 태블릿 오프라인 표기 ⑦ 부부 동시 클릭 1회만 ⑧ 22~07시 무발송 ⑨ `plan` 값이 부모 저장·태블릿 동기화 뒤에도 `'free'` 보존 ⑩ 기존 무료 기능(눈 보호·차고·별 지도·도래·부모 제어)이 비콘 OFF·ON 모두에서 그대로 동작.
 - APK 빌드·OTA는 별도 지시대로(이번 범위 아님).
 
@@ -291,9 +313,15 @@ BeaconWatch(
 
 ## 7. 미결정 항목 (정준영 님 확인 필요)
 
-1. **케이 참고 의견 반영 여부** *(참고 의견이며 승현 님 본인 의견 아님)*
-   - 디바운스 3분/3분(내부 숨김), 귀가 재알림 `10/20/30분`(기본 20분안이면?) 옵션, 부모 귀가 알림을 아이 화면 대신 부모 폰 조용한 리포트로(30분 이상·하루 1회 쿨다운·심야 무발송), 비콘 부착 안내 문구 — 이 중 무엇을 Phase 1~3에 넣을지.
-   - 알림 액션 5종 중 `지금 화면 끄기`(주머니 오터치·갈등 위험)는 제외 권장, `직접 확인함`·부부 동시 클릭 선착순 1회·iOS 실패 피드백 등은 반영 여부.
-2. **부모 폰 위젯 방향** — iOS WidgetKit 제약(하루 40~70회 갱신·라이브 액티비티 8시간) 때문에 "홈 화면 원탭 리모컨 위젯 + 상태 변경 푸시 1통" 안이 뮤즈 2단계 제안(`seq 912`)·토토 Cue 레드팀(`seq 913`) 검토 중. 레드팀 결과를 기다릴지, 위젯 없이 Phase 3을 먼저 갈지.
-3. **비콘 모델·구매** — 아직 미구매. iBeacon 규격(0x004C, UUID+major+minor)이면 모델 무관. 배터리 교체형/CR2032 등 선택은 정준영 님 결정.
-4. **방해금지 시간대** — 사용자 알림 방해금지(22:00~07:00)와 같은 기본값을 제안했으나, 비콘 알림에도 그대로 적용할지 확인.
+### 7.1 확정되어 닫은 항목 (2026-12-28)
+- **부모 폰 위젯**: 위젯 없이 먼저 진행(제외). 위젯 세부 방향은 Phase 3 뒤 별도 검토.
+- **비콘 방해금지 시간대**: 기존 `22:00~07:00`을 비콘 알림에도 그대로 적용.
+- **등록 시 모델명 표시**: BLE 광고 `deviceName` 있으면 자동 표시, 없으면 `이름 없음 (끝 4자리)` + 부모 별명(`label`).
+- **1차 테스트 비콘**: 알리익스프레스 `ConkMile DX-CP35` (단품 `₩6,620` / 3개 묶음 `₩11,650`, CR2032 교체형, iBeacon/Eddystone, iOS `DX-SMART`). 아직 결제 전 장바구니 상태, 예상 도착 1/5~11일.
+
+### 7.2 아직 미결정 (Phase 2 진입 전에 확인)
+1. **케이 참고 의견 반영 범위** *(참고 의견이며 승현 님 본인 의견 아님 — 코드에는 아래 "기본 초안 값"만 들어가 있음)*
+   - **기본 초안 제안(미승인)**: 디바운스 3분/3분(코드 내부 상수, 화면 숨김), 귀가 재알림 `10/20/30분` 옵션(`settings.beacon.returnNudgeMin` 허용값 `{10,20,30}`, 기본 20), 부모 귀가를 아이 화면 대신 부모 폰 조용한 리포트(외부 30분 이상·하루 1회 쿨다운·심야 무발송), 비콘 부착 안내 문구(가방 고리형/매일 챙기는 물건), 알림 액션 5종(`지금 화면 끄기` 제외 권장, `직접 확인함`·부부 동시 클릭 선착순 1회·iOS 실패 피드백).
+   - 이 중 무엇을 Phase 2/3에 실제로 넣을지 정하면 된다. 현재 웹 규격에는 `returnNudgeMin` 필드와 기본값만 자리 잡혀 있고, 디바운스·리포트·액션 버튼 동작은 구현 전이다.
+2. **Phase 2 착수 시점·APK 재빌드** — 비콘 도착(예상 1/5~11)과 샤오신 패드 프로 13 수신률·`deviceName` 광고 여부 실측 뒤. `send-parent-push` COPY 추가·Edge Function 배포도 이때 함께.
+3. **`yumin-lanucher` APK·Supabase Edge Function 배포는 별도 승인 후** — 이번 Phase 1에서는 손대지 않았다.

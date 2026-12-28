@@ -68,7 +68,28 @@
     guardFingerprint: false,  /* '지문으로 열기' 토글(기본 OFF, 안드로이드 BIOMETRIC_STRONG 전용) */
     guardPinResetAt: 0,       /* 부모님 앱의 '태블릿 PIN 초기화' 시각 — 이보다 오래된 PIN은 태블릿이 지운다 */
     /* 2026-12-28 · 무료 기본판·추후 확장 자리 확보 (기존 기능은 잠그지 않는다) */
-    plan: 'free'
+    plan: 'free',
+    /* 2026-12-28 · BYO BLE 비콘 설정 자리 (Phase 1 웹 규격 — 기본 OFF, UI·스캔 없음)
+       부모가 씀. 원본 UUID·major·minor는 저장하지 않고 idHash(22자)만 둔다.
+       deviceName 은 광고 패킷에 실려 올 때만 표시용으로 보관하고 매칭에는 쓰지 않는다. */
+    beacon: {
+      enabled: false,          /* '비콘 기능 활성화' 토글 — 기본 OFF */
+      idHash: '',              /* 등록한 비콘 해시 — base64url 22자만 허용 */
+      deviceName: '',          /* 광고 패킷의 deviceName (표시 전용 · ≤ 32자) */
+      label: '',               /* 부모가 붙이는 별명 (≤ 20자) */
+      pairedAt: 0,             /* 비콘 등록 시각 (epoch ms) */
+      consentAt: 0,            /* 만 14세 미만 법정대리인(부모) 동의 시각 (epoch ms) */
+      consentVersion: '',      /* 동의서 버전 */
+      awayMin: 30,             /* 외출 인정 최소 시간(분) — 10~120 */
+      returnNudgeMin: 20,      /* '나 왔어!' 재알림(분) — 10/20/30 (초안 제안) */
+      departureOn: true,       /* 일정 연동 출발 지연 알림 사용 */
+      departures: [],          /* 출발 일정 최대 8개 [{id,label,time,days,date,enabled}] */
+      magicOn: false,          /* 마법 열쇠 / 근접 인사 — 기본 OFF */
+      quietStart: '22:00',     /* 알림 무발송 시작 — 사용자 방해금지 22:00~07:00 */
+      quietEnd: '07:00',
+      muteDate: '',            /* '오늘만 끄기' 날짜 (YYYY-MM-DD) */
+      updatedAt: 0
+    }
   };
 
   /* ── 부모 폰과 주고받는 새 설정값 다듬기 ─────────────────── */
@@ -132,6 +153,82 @@
       any = true;
     });
     return any ? out : null;
+  }
+
+  /* ── 비콘 설정(settings.beacon) 정규화 — Phase 1 웹 규격 ──────
+     부모 화면에 노출하지 않고 값만 안전하게 보관한다. 잘못된 모양은 기본값으로 되돌린다. */
+  var BEACON_HASH_RE = /^[A-Za-z0-9_-]{22}$/;   /* base64url(sha256) 앞 22자 — 원본 UUID 불허 */
+  var HM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+  var DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+  function beaconText(v, max) {
+    return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, max);
+  }
+  function normalizeBeacon(b) {
+    var d = DEFAULTS.beacon;
+    var out = {
+      enabled: false,
+      idHash: '',
+      deviceName: '',
+      label: '',
+      pairedAt: 0,
+      consentAt: 0,
+      consentVersion: '',
+      awayMin: d.awayMin,
+      returnNudgeMin: d.returnNudgeMin,
+      departureOn: d.departureOn,
+      departures: [],
+      magicOn: false,
+      quietStart: d.quietStart,
+      quietEnd: d.quietEnd,
+      muteDate: '',
+      updatedAt: 0
+    };
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return out;
+    out.enabled = b.enabled === true;
+    /* 해시만 허용 — 원본 UUID 문자열·긴 문자열·숫자·배열 등은 버린다 */
+    out.idHash = (typeof b.idHash === 'string' && BEACON_HASH_RE.test(b.idHash)) ? b.idHash : '';
+    out.deviceName = beaconText(b.deviceName, 32);
+    out.label = beaconText(b.label, 20);
+    out.pairedAt = Math.max(0, Math.round(num(b.pairedAt, 0)));
+    out.consentAt = Math.max(0, Math.round(num(b.consentAt, 0)));
+    out.consentVersion = beaconText(b.consentVersion, 20);
+    out.awayMin = Math.min(120, Math.max(10, Math.round(num(b.awayMin, d.awayMin))));
+    var rn = Math.round(num(b.returnNudgeMin, d.returnNudgeMin));
+    out.returnNudgeMin = (rn === 10 || rn === 20 || rn === 30) ? rn : d.returnNudgeMin;
+    out.departureOn = b.departureOn !== false;
+    if (Array.isArray(b.departures)) {
+      var seen = {}, list = b.departures;
+      for (var i = 0; i < list.length && out.departures.length < 8; i++) {
+        var it = list[i];
+        if (!it || typeof it !== 'object' || Array.isArray(it)) continue;
+        var time = (typeof it.time === 'string' && HM_RE.test(it.time)) ? it.time : '';
+        var date = (typeof it.date === 'string' && DATE_RE.test(it.date)) ? it.date : '';
+        var days = [];
+        if (Array.isArray(it.days)) {
+          for (var j = 0; j < it.days.length && days.length < 7; j++) {
+            var dy = Math.round(Number(it.days[j]));
+            if (!isFinite(dy) || dy < 0 || dy > 6) continue;
+            if (days.indexOf(dy) < 0) days.push(dy);
+          }
+          days.sort(function (x, y) { return x - y; });
+        }
+        if (!time || (!days.length && !date)) continue;   /* 시각·요일·날짜가 없으면 쓸 수 없는 일정 */
+        var id = beaconText(it.id, 24).replace(/[^A-Za-z0-9_-]/g, '');
+        if (!id) id = 'd' + (out.departures.length + 1);
+        if (seen[id]) continue;
+        seen[id] = 1;
+        out.departures.push({
+          id: id, label: beaconText(it.label, 20), time: time, days: days, date: date,
+          enabled: it.enabled !== false
+        });
+      }
+    }
+    out.magicOn = b.magicOn === true;
+    out.quietStart = (typeof b.quietStart === 'string' && HM_RE.test(b.quietStart)) ? b.quietStart : d.quietStart;
+    out.quietEnd = (typeof b.quietEnd === 'string' && HM_RE.test(b.quietEnd)) ? b.quietEnd : d.quietEnd;
+    out.muteDate = (typeof b.muteDate === 'string' && DATE_RE.test(b.muteDate)) ? b.muteDate : '';
+    out.updatedAt = Math.max(0, Math.round(num(b.updatedAt, 0)));
+    return out;
   }
 
   /* 부모님이 런처에서 숨긴 앱 목록 (패키지 이름) */
@@ -819,6 +916,8 @@
       out.plan = (typeof s.plan === 'string' && /^[a-z][a-z0-9_-]{0,19}$/.test(s.plan)) ? s.plan : 'free';
       out.syncedAt = num(s.syncedAt, 0);
     }
+    /* 2026-12-28 · 비콘 설정 — 값만 보관(기본 enabled:false). 예전 설정에는 칸이 없어도 기본값으로 채운다 */
+    out.beacon = normalizeBeacon(s && s.beacon);
     /* 부모님 폰이 등록한 푸시 구독은 태블릿이 설정을 올릴 때 지우지 않고 그대로 실어 보낸다 */
     out.pushSubs = normalizePushSubs(s && s.pushSubs);
     out.voices = normalizeVoices(s && s.voices);
@@ -1174,6 +1273,80 @@
     if (!pa) return pb;
     if (!pb) return pa;
     return presenceTime(pa.updatedAt) >= presenceTime(pb.updatedAt) ? pa : pb;
+  }
+
+  /* ── 비콘 현재 상태(book.beacon) — Phase 1 웹 규격 ──────────
+     '기록'이 아니라 현재 상태 한 덩어리만 둔다(이력 배열 없음).
+     태블릿이 쓰고 웹은 보존·최신 우선 병합만 한다(부모 화면 UI는 Phase 3).
+     시각은 ISO 문자열, 빈 문자열('')이면 아직 없음(알림 미발송 등)을 뜻한다. */
+  var BEACON_STATES = { home: 1, away: 1, unknown: 1 };
+  var BEACON_SCAN_REASONS = { '': 1, permission: 1, bt_off: 1, unsupported: 1, no_hash: 1 };
+  function beaconIso(v) {
+    var t = presenceTime(v);
+    return t ? new Date(t).toISOString() : '';
+  }
+  function cleanBeaconState(b) {
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return null;
+    var tabletAt = beaconIso(b.tabletAt), stateSince = beaconIso(b.stateSince), lastSeenAt = beaconIso(b.lastSeenAt);
+    if (!tabletAt && !stateSince && !lastSeenAt) return null;
+    var st = String(b.state || '');
+    if (!BEACON_STATES[st]) st = 'unknown';
+    var reason = String(b.scanReason || '');
+    if (!BEACON_SCAN_REASONS[reason]) reason = '';
+    var rssi = Math.round(num(b.lastRssi, 0));
+    if (rssi > 0 || rssi < -100) rssi = 0;
+    var out = {
+      state: st,
+      stateSince: stateSince,
+      lastSeenAt: lastSeenAt,
+      lastRssi: rssi,
+      awayNotifiedAt: beaconIso(b.awayNotifiedAt),
+      nudgeSentAt: beaconIso(b.nudgeSentAt),
+      returnAck: null,
+      departureNotified: null,
+      lastGreetAt: beaconIso(b.lastGreetAt),
+      scanOk: b.scanOk === true,
+      scanReason: reason,
+      tabletAt: tabletAt,
+      consentAck: beaconIso(b.consentAck)
+    };
+    var ra = b.returnAck;
+    if (ra && typeof ra === 'object' && !Array.isArray(ra)) {
+      var raDate = (typeof ra.date === 'string' && DATE_RE.test(ra.date)) ? ra.date : '';
+      var raAt = beaconIso(ra.at);
+      if (raDate || raAt) out.returnAck = { date: raDate, at: raAt };
+    }
+    var dn = b.departureNotified;
+    if (dn && typeof dn === 'object' && !Array.isArray(dn)) {
+      var dnDate = (typeof dn.date === 'string' && DATE_RE.test(dn.date)) ? dn.date : '';
+      var dnAt = beaconIso(dn.at);
+      var dnId = beaconText(dn.id, 24);
+      if (dnDate || dnAt) out.departureNotified = { date: dnDate, id: dnId, at: dnAt };
+    }
+    return out;
+  }
+  function mergeBeaconState(a, b) {
+    var ba = cleanBeaconState(a), bb = cleanBeaconState(b);
+    if (!ba) return bb;
+    if (!bb) return ba;
+    var ta = presenceTime(ba.tabletAt) || presenceTime(ba.stateSince) || presenceTime(ba.lastSeenAt);
+    var tb = presenceTime(bb.tabletAt) || presenceTime(bb.stateSince) || presenceTime(bb.lastSeenAt);
+    var pick = tb >= ta ? bb : ba, other = pick === bb ? ba : bb;
+    var out = {};
+    for (var k in pick) if (Object.prototype.hasOwnProperty.call(pick, k)) out[k] = pick[k];
+    /* 알림 시각은 더 늦은 값 — 한 번 보낸 알림 기록이 예전 상태로 되살아나지 않게 */
+    ['awayNotifiedAt', 'nudgeSentAt', 'lastGreetAt', 'consentAck'].forEach(function (key) {
+      if (presenceTime(other[key]) > presenceTime(out[key])) out[key] = other[key];
+    });
+    if (other.returnAck) {
+      var oa = presenceTime(other.returnAck.at), ca = presenceTime(out.returnAck && out.returnAck.at);
+      if (!out.returnAck || oa > ca || (oa === ca && other.returnAck.date > out.returnAck.date)) out.returnAck = other.returnAck;
+    }
+    if (other.departureNotified) {
+      var od = presenceTime(other.departureNotified.at), cd = presenceTime(out.departureNotified && out.departureNotified.at);
+      if (!out.departureNotified || od > cd || (od === cd && other.departureNotified.date > out.departureNotified.date)) out.departureNotified = other.departureNotified;
+    }
+    return out;
   }
 
   /* ── 앱 업데이트 확인 결과 ──────────────────
@@ -1691,6 +1864,8 @@
     if (upd) book.update = upd;               /* 부모님 폰 '앱·계정' 탭의 업데이트 상태 */
     var eye = mergeEye(local.eye, remote.eye);
     if (eye) book.eye = eye;                  /* 부모님 폰 '시간·취침' 탭의 눈 보호 상태 */
+    var beacon = mergeBeaconState(local.beacon, remote.beacon);
+    if (beacon) book.beacon = beacon;         /* 비콘 현재 상태 한 덩어리 — 웹은 보존만(Phase 1 규격, UI 없음) */
     var sa = mergeSettingsApplied(local.settingsApplied, remote.settingsApplied);
     if (sa) book.settingsApplied = sa;        /* 보호자 설정이 태블릿에 적용된 개정(#20) */
     var device = cleanDevice(newer.device);

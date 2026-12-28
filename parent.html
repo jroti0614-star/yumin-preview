@@ -3509,6 +3509,80 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
     return 60;
   }
 
+  /* 2026-12-28 · settings.beacon 보존(Phase 1 웹 규격 — sync.js 와 같은 규칙, 화면 노출 없음).
+     부모 폰이 설정을 저장해도 서버 사본의 beacon·plan 이 빠지지 않게 그대로 다듬어 둔다. */
+  var BEACON_HASH_RE = /^[A-Za-z0-9_-]{22}$/;
+  var HM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+  var DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+  function beaconText(v, max) {
+    return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, max);
+  }
+  function normalizeBeacon(b) {
+    var out = {
+      enabled: false,
+      idHash: '',
+      deviceName: '',
+      label: '',
+      pairedAt: 0,
+      consentAt: 0,
+      consentVersion: '',
+      awayMin: 30,
+      returnNudgeMin: 20,
+      departureOn: true,
+      departures: [],
+      magicOn: false,
+      quietStart: '22:00',
+      quietEnd: '07:00',
+      muteDate: '',
+      updatedAt: 0
+    };
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return out;
+    out.enabled = b.enabled === true;
+    out.idHash = (typeof b.idHash === 'string' && BEACON_HASH_RE.test(b.idHash)) ? b.idHash : '';
+    out.deviceName = beaconText(b.deviceName, 32);
+    out.label = beaconText(b.label, 20);
+    out.pairedAt = Math.max(0, Math.round(num(b.pairedAt, 0)));
+    out.consentAt = Math.max(0, Math.round(num(b.consentAt, 0)));
+    out.consentVersion = beaconText(b.consentVersion, 20);
+    out.awayMin = Math.min(120, Math.max(10, Math.round(num(b.awayMin, 30))));
+    var rn = Math.round(num(b.returnNudgeMin, 20));
+    out.returnNudgeMin = (rn === 10 || rn === 20 || rn === 30) ? rn : 20;
+    out.departureOn = b.departureOn !== false;
+    if (Array.isArray(b.departures)) {
+      var seen = {}, list = b.departures;
+      for (var i = 0; i < list.length && out.departures.length < 8; i++) {
+        var it = list[i];
+        if (!it || typeof it !== 'object' || Array.isArray(it)) continue;
+        var time = (typeof it.time === 'string' && HM_RE.test(it.time)) ? it.time : '';
+        var date = (typeof it.date === 'string' && DATE_RE.test(it.date)) ? it.date : '';
+        var days = [];
+        if (Array.isArray(it.days)) {
+          for (var j = 0; j < it.days.length && days.length < 7; j++) {
+            var dy = Math.round(Number(it.days[j]));
+            if (!isFinite(dy) || dy < 0 || dy > 6) continue;
+            if (days.indexOf(dy) < 0) days.push(dy);
+          }
+          days.sort(function (x, y) { return x - y; });
+        }
+        if (!time || (!days.length && !date)) continue;
+        var id = beaconText(it.id, 24).replace(/[^A-Za-z0-9_-]/g, '');
+        if (!id) id = 'd' + (out.departures.length + 1);
+        if (seen[id]) continue;
+        seen[id] = 1;
+        out.departures.push({
+          id: id, label: beaconText(it.label, 20), time: time, days: days, date: date,
+          enabled: it.enabled !== false
+        });
+      }
+    }
+    out.magicOn = b.magicOn === true;
+    out.quietStart = (typeof b.quietStart === 'string' && HM_RE.test(b.quietStart)) ? b.quietStart : '22:00';
+    out.quietEnd = (typeof b.quietEnd === 'string' && HM_RE.test(b.quietEnd)) ? b.quietEnd : '07:00';
+    out.muteDate = (typeof b.muteDate === 'string' && DATE_RE.test(b.muteDate)) ? b.muteDate : '';
+    out.updatedAt = Math.max(0, Math.round(num(b.updatedAt, 0)));
+    return out;
+  }
+
   function normalize(s) {
     var d = {
       ytMinutes: 20, ytDailySessions: 0, rewardNeed: 2, dailyCap: 2, ytEndAction: 'screen_off',
@@ -3518,7 +3592,8 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
       promises: [], weeklyWish: null, slots: null, syncedAt: 0, pushSubs: [],
       maxVolumePct: 0, blockInstall: false, hiddenApps: [], batteryAlertThresholdPct: 20,
       eyeProtection: true, eyeNearCm: 30, eyeIntervalSec: 10, tabletBgTheme: 'mint',
-      guardLockMethod: 'quiz', guardFingerprint: false, guardPinResetAt: 0
+      guardLockMethod: 'quiz', guardFingerprint: false, guardPinResetAt: 0,
+      plan: 'free', beacon: normalizeBeacon(null)
     };
     if (!s || typeof s !== 'object') return d;
     d.ytMinutes = clamp(num(s.ytMinutes, 20), 5, 180);
@@ -3603,6 +3678,9 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
     d.guardLockMethod = (s.guardLockMethod === 'pin') ? 'pin' : 'quiz';
     d.guardFingerprint = s.guardFingerprint === true;
     d.guardPinResetAt = Math.max(0, Math.round(num(s.guardPinResetAt, 0)));
+    /* 2026-12-28 · 요금제·비콘 설정 보존 — 서버 사본의 plan·beacon 을 부모 저장 때 잃지 않는다 */
+    d.plan = (typeof s.plan === 'string' && /^[a-z][a-z0-9_-]{0,19}$/.test(s.plan)) ? s.plan : 'free';
+    d.beacon = normalizeBeacon(s.beacon);
     d.syncedAt = num(s.syncedAt, 0);
     d.pushSubs = normalizePushSubs(s.pushSubs);
     return d;

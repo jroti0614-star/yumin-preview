@@ -66,7 +66,9 @@
     /* 2026-12-19 · 보호자 잠금 개편 — 경량 필드 3개(기존 JSON 설정 안에 둔다) */
     guardLockMethod: 'quiz',  /* 태블릿 보호자 잠금 방식: 'quiz'(기본 산수 문제) | 'pin'(앱 자체 4자리 PIN) */
     guardFingerprint: false,  /* '지문으로 열기' 토글(기본 OFF, 안드로이드 BIOMETRIC_STRONG 전용) */
-    guardPinResetAt: 0        /* 부모님 앱의 '태블릿 PIN 초기화' 시각 — 이보다 오래된 PIN은 태블릿이 지운다 */
+    guardPinResetAt: 0,       /* 부모님 앱의 '태블릿 PIN 초기화' 시각 — 이보다 오래된 PIN은 태블릿이 지운다 */
+    /* 2026-12-28 · 무료 기본판·추후 확장 자리 확보 (기존 기능은 잠그지 않는다) */
+    plan: 'free'
   };
 
   /* ── 부모 폰과 주고받는 새 설정값 다듬기 ─────────────────── */
@@ -813,6 +815,8 @@
       out.guardLockMethod = (s.guardLockMethod === 'pin') ? 'pin' : 'quiz';
       out.guardFingerprint = s.guardFingerprint === true;
       out.guardPinResetAt = Math.max(0, Math.round(num(s.guardPinResetAt, 0)));
+      /* 2026-12-28 · 요금제 자리 — 소문자로 시작하는 짧은 이름만 보존, 그 밖은 무료 기본판('free') */
+      out.plan = (typeof s.plan === 'string' && /^[a-z][a-z0-9_-]{0,19}$/.test(s.plan)) ? s.plan : 'free';
       out.syncedAt = num(s.syncedAt, 0);
     }
     /* 부모님 폰이 등록한 푸시 구독은 태블릿이 설정을 올릴 때 지우지 않고 그대로 실어 보낸다 */

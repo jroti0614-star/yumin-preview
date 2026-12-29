@@ -407,7 +407,7 @@ main{padding:16px 16px 0;}
 /* ── v0.9.21 · 배터리 배지 ───────────────────────────── */
 .presence-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .battery-pill{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;
-  padding:4px 11px;font-size:11.5px;font-weight:800;background:#fff;color:#4a4566;white-space:nowrap;}
+  padding:4px 11px;font-size:11.5px;font-weight:800;background:#fff;color:#4a4566;white-space:normal;line-height:1.25;max-width:100%;}
 .battery-pill[hidden]{display:none;}
 .battery-pill[data-low="1"]{background:#fff1f3;border-color:#f7cdd4;color:#c0324a;}
 /* ── 로드맵 #13 · 저전력 보호자 알림 (presence 배지와 분리) ── */
@@ -559,7 +559,7 @@ main{padding:16px 16px 0;}
 .device-card .dsc-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
 .device-card .dsc-head .presence-pill{flex:0 1 auto;min-width:0;}
 .device-card .dsc-head .presence-pill[data-kind="watch"]{flex:1 0 100%;}
-.device-card .dsc-head .battery-pill{flex:0 0 auto;}
+.device-card .dsc-head .battery-pill{flex:0 1 auto;min-width:0;}
 .device-card .presence-pill span{min-width:0;}
 .device-card .presence-pill,.device-card .battery-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;background:#fff;border:1px solid #e6e2f5;line-height:1.3;}
 .device-card .presence-pill[data-kind=on]{background:#e9fbf1;border-color:#b7ead0;color:#127a4a;}
@@ -1103,7 +1103,7 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
   document.documentElement.setAttribute('data-theme',v);
 }catch(e){}})();
 </script>
-<script src="i18n.js?v=20261226-02"></script>
+<script src="i18n.js?v=20261229-01"></script>
 <script id="byeol-icons-3d">
 /* ══════════════════════════════════════════════════════════════
    2026-12-09 · 정준영 님 3D PNG 아이콘팩 (assets/icons-3d/)
@@ -2354,24 +2354,25 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
     <div class="ios-head">
       <div class="ios-head-text">
         <h2 id="pmSheetTitle" data-i18n="parent.premium.title">별별 탐험대 프리미엄</h2>
-        <p id="pmSheetSub" data-i18n="parent.premium.sub">요금제와 준비 중인 기능을 확인해요</p>
+        <p id="pmSheetSub" data-i18n="parent.premium.sub">평생 무료 기본판과 준비 중인 비콘 플러스 기능을 확인해요</p>
       </div>
       <button class="ios-x" type="button" data-pm-close aria-label="닫기">✕</button>
     </div>
     <div class="ios-body" id="pmSheetBody">
       <span class="pm-badge" id="premiumStatusBadge">무료 이용 중</span>
-      <p class="hint" id="premiumStatusText">보호자 통합 관리 기능을 준비하고 있어요.</p>
+      <p class="hint" id="premiumStatusText">기본 런처는 평생 무료로 이용할 수 있어요. 비콘 플러스(유료) 기능은 준비 중이에요.</p>
       <div class="pm-grid">
         <div class="pm-cell"><b id="premiumPlanName">FREE</b><span>이용 등급</span></div>
         <div class="pm-cell"><b id="premiumExpiry">—</b><span>이용 기간</span></div>
       </div>
-      <p class="pm-h3" data-i18n="parent.premium.roadmap">프리미엄 기능 로드맵</p>
+      <p class="pm-h3" data-i18n="parent.premium.roadmap">요금제와 기능 안내</p>
       <div class="pm-list">
-        <div class="pm-li"><span>자녀 보호 고급 설정<small>요일별 시간표 · 앱별 제한</small></span><b>준비 중</b></div>
-        <div class="pm-li"><span>기기 상태 모니터링<small>배터리 · 저장공간 · 네트워크</small></span><b>준비 중</b></div>
-        <div class="pm-li"><span>원격 관리<small>화면 공유 · 권한 기반 원격 지원</small></span><b>개발 예정</b></div>
-        <div class="pm-li"><span>업데이트 관리<small>OTA 확인 · 원격 자동 설치</small></span><b>지원</b></div>
+        <div class="pm-li"><span>평생 무료 기본판<small>눈 보호 · 차고 · 별 지도 · 도래 · 기본 부모 제어</small></span><b>지원</b></div>
+        <div class="pm-li"><span>혼자 귀가 안심 알림<small>가방 비콘 감지 · 재실 배지 · 부모 알림</small></span><b>준비 중</b></div>
+        <div class="pm-li"><span>일정 연동 출발 지연 알림<small>정해진 시간 미출발 시 부모 알림</small></span><b>준비 중</b></div>
+        <div class="pm-li"><span>마법 열쇠 · 근접 인사<small>아이 가까이 올 때 맞춤 인사</small></span><b>준비 중</b></div>
       </div>
+      <p class="hint" id="premiumBeaconNote">비콘 플러스는 별도 허브·NFC 없이 개인 구매한 iBeacon(BLE) 1개와 태블릿 블루투스로 동작하며, GPS·출입 이력은 저장하지 않아요. (집 Wi-Fi 귀가 알림·알림장 AI 읽기 제외)</p>
       <p class="hint">현재 프리미엄 활성화는 이 부모 기기에서만 적용되는 개발·테스트용입니다. 실제 결제나 서버 인증은 연결되어 있지 않아요.</p>
       <div class="pm-btns">
         <button class="btn primary" id="premiumTestActivate" type="button">테스트용 프리미엄 활성화</button>
@@ -3162,7 +3163,7 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
     }
     if (status) status.textContent = ent.active
       ? '개발자 테스트 권한이 활성화됐어요. 실제 구독이나 결제 상태는 아닙니다.'
-      : '현재 무료 등급이에요. 테스트 활성화로 프리미엄 권한 구조를 확인할 수 있어요.';
+      : '기본 런처는 평생 무료로 이용할 수 있어요. 비콘 플러스(유료) 기능은 준비 중이에요.';
     if (plan) plan.textContent = ent.active ? 'TEST' : 'FREE';
     if (expiry) expiry.textContent = ent.active && ent.expiresAt ? new Date(ent.expiresAt).toLocaleDateString('ko-KR') + '까지' : '무기한';
     if (activate) activate.disabled = ent.active;
@@ -4185,6 +4186,45 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
   /* ── v0.9.22 · ⬆️ 태블릿 앱 업데이트 상태 (v0.9.23: 원격 자동 업데이트 진행률) ── */
   /* 자동 업데이트 명령을 보낸 시각 — 태블릿의 새 진행 상황이 올 때까지 '보냈어요'를 보여 준다 */
   var UPD_SENT = 0;
+  /* ── 2026-12-29 · 서버 version.json 직접 조회 (web-build 20261229-01) ──
+     태블릿이 오프라인이어도 부모앱이 latest version.json 을 직접 읽어
+     '태블릿 v0.9.73 · 최신 v0.9.75' 처럼 보여 주고, 미리 자동 업데이트를 걸 수 있게 한다.
+     · 30초 안에는 다시 받지 않는다(force=true 면 바로 다시).
+     · 실패(오프라인·파싱 오류)는 조용히 넘어가고 book.update 값으로 돌아간다. */
+  var REMOTE_VER = null;
+  var REMOTE_VER_AT = 0;
+  var REMOTE_VER_PENDING = null;
+  var REMOTE_VER_TTL = 30000;
+  function fetchServerVersion(force) {
+    if (!force && REMOTE_VER_AT && (Date.now() - REMOTE_VER_AT) < REMOTE_VER_TTL) {
+      return Promise.resolve(REMOTE_VER);
+    }
+    if (REMOTE_VER_PENDING) return REMOTE_VER_PENDING;
+    REMOTE_VER_PENDING = fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) {
+        if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?'));
+        return r.json();
+      })
+      .then(function (ver) {
+        if (!ver || typeof ver !== 'object' || !ver.versionName) throw new Error('bad version.json');
+        REMOTE_VER = {
+          versionName: String(ver.versionName).replace(/^v/i, ''),
+          versionCode: Number(ver.versionCode) || 0,
+          apkUrl: String(ver.apkUrl || ''),
+          notes: String(ver.notes || ''),
+          publishedAt: String(ver.publishedAt || '')
+        };
+        REMOTE_VER_AT = Date.now();
+        try { renderUpdate(); } catch (e) {}
+        return REMOTE_VER;
+      })
+      .catch(function () {
+        REMOTE_VER_AT = Date.now();   /* 실패해도 30초 동안은 다시 요청하지 않는다 */
+        return REMOTE_VER;
+      })
+      .then(function (v) { REMOTE_VER_PENDING = null; return v; });
+    return REMOTE_VER_PENDING;
+  }
   function compareVersions(a, b) {
     var pa = String(a || '').replace(/^v/i, '').split(/[^0-9]+/).filter(Boolean).map(Number);
     var pb = String(b || '').replace(/^v/i, '').split(/[^0-9]+/).filter(Boolean).map(Number);
@@ -4220,22 +4260,41 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
     var cur = appv || (u && u.current ? String(u.current) : '');
     var verEl = $('updVer'), line = $('updLine'), btn = $('updCheckBtn'), autoBtn = $('updAutoBtn');
     var age = u ? (Date.now() - (Number(u.checkedAt) || 0)) : 0;
-    var latest = (u && u.latest) ? String(u.latest) : '';
-    var hasNew = !!(u && u.hasUpdate && latest && (!cur || compareVersions(latest, cur) > 0));
+    /* effective latest = 태블릿이 마지막으로 알린 u.latest 와 서버 version.json 의 최신 중 높은 쪽 */
+    var uLatest = (u && u.latest) ? String(u.latest).replace(/^v/i, '') : '';
+    var rLatest = (REMOTE_VER && REMOTE_VER.versionName) ? String(REMOTE_VER.versionName).replace(/^v/i, '') : '';
+    var latest = '';
+    if (rLatest && uLatest) latest = compareVersions(rLatest, uLatest) >= 0 ? rLatest : uLatest;
+    else latest = rLatest || uLatest;
+    var hasNew = !!(latest && (!cur || compareVersions(latest, cur) > 0));
+    var isCurrent = !!(cur && latest && compareVersions(latest, cur) <= 0);
     var phText = updatePhaseText(u, cur);
     var busyPhase = !!(u && (u.phase === 'checking' || u.phase === 'downloading' || u.phase === 'installing'));
     var pct = u ? Math.max(0, Math.min(100, Math.round(Number(u.percent) || 0))) : 0;
-    if (verEl) verEl.textContent = cur ? ('태블릿 앱 v' + cur) : '버전 확인 전';
-    setAccBadge('updBadge', cur ? 'v' + cur : '확인 전');
+    /* 2026-12-29 · 태블릿 버전과 최신 버전을 함께 보여 준다(어느 쪽이 없어도 자연스럽게) */
+    if (verEl) {
+      if (cur && latest) verEl.textContent = '태블릿 v' + cur + ' · 최신 v' + latest;
+      else if (latest) verEl.textContent = '버전 확인 전 · 최신 v' + latest;
+      else if (cur) verEl.textContent = '태블릿 v' + cur;
+      else verEl.textContent = '버전 확인 전';
+    }
+    var badgeTxt = cur ? ('v' + cur) : '확인 전';
+    if (hasNew && cur) badgeTxt = 'v' + cur + ' → v' + latest;
+    else if (hasNew && latest) badgeTxt = '최신 v' + latest;
+    setAccBadge('updBadge', badgeTxt, hasNew ? 'warn' : '');
     if (line) {
-      if (!u) line.textContent = '아직 업데이트를 확인하지 않았어요.';
+      var newMsg = '새 버전이 있어요: v' + latest + (cur ? ' (현재 태블릿 v' + cur + ')' : '') +
+        ' · 태블릿 자동 업데이트 실행을 누르면 연결될 때 받아져요.';
+      if (!u && !hasNew) line.textContent = '아직 업데이트를 확인하지 않았어요.';
+      else if (busyPhase) line.textContent = phText + (!u.pending && u.checkedAt ? ' · ' + timeLabel(u.checkedAt) : '');
+      else if (UPD_SENT && Date.now() - UPD_SENT < 90000 && (!u || !u.checkedAt || u.checkedAt < UPD_SENT)) line.textContent = '태블릿에 자동 업데이트를 보냈어요 · 잠시 기다려 주세요…';
+      else if (u && u.pending && age < 60000) line.textContent = '태블릿이 업데이트를 확인하는 중이에요…';
+      else if (u && u.pending) line.textContent = '태블릿이 아직 답하지 않았어요 · 태블릿이 켜져 있고 인터넷이 되는지 확인해 주세요.';
+      /* 서버에 새 버전이 있으면 예전 '업데이트를 마쳤어요 / 지금이 최신이에요' 보다 새 버전 안내를 우선한다 */
+      else if (hasNew) line.textContent = newMsg;
       else if (phText) line.textContent = phText + (!u.pending && u.checkedAt ? ' · ' + timeLabel(u.checkedAt) : '');
-      else if (UPD_SENT && Date.now() - UPD_SENT < 90000 && (!u.checkedAt || u.checkedAt < UPD_SENT)) line.textContent = '태블릿에 자동 업데이트를 보냈어요 · 잠시 기다려 주세요…';
-      else if (u.pending && age < 60000) line.textContent = '태블릿이 업데이트를 확인하는 중이에요…';
-      else if (u.pending) line.textContent = '태블릿이 아직 답하지 않았어요 · 태블릿이 켜져 있고 인터넷이 되는지 확인해 주세요.';
-      else if (u.ok === false) line.textContent = u.error || '업데이트를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
-      else if (hasNew) line.textContent = '새 버전이 있어요: v' + latest + ' · 태블릿 자동 업데이트 실행을 눌러 주세요.';
-      else line.textContent = '지금이 최신이에요' + (u.checkedAt ? ' · ' + timeLabel(u.checkedAt) + ' 확인' : '');
+      else if (u && u.ok === false) line.textContent = u.error || '업데이트를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+      else line.textContent = '지금이 최신이에요' + (u && u.checkedAt ? ' · ' + timeLabel(u.checkedAt) + ' 확인' : '');
     }
     if (btn) {
       var waiting = !!(u && u.pending && age < 45000);
@@ -4243,11 +4302,11 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
       btn.textContent = waiting ? '확인 중…' : '업데이트 확인';
     }
     if (autoBtn) {
-      autoBtn.disabled = busyPhase || !!(u && cur && latest && !hasNew);
+      autoBtn.disabled = busyPhase || isCurrent;
       autoBtn.textContent = busyPhase
         ? (u.phase === 'downloading' ? '내려받는 중… ' + pct + '%'
           : (u.phase === 'installing' ? '설치하는 중…' : '확인 중…'))
-        : ((u && cur && latest && !hasNew) ? '최신 버전이에요' : '태블릿 자동 업데이트 실행');
+        : (isCurrent ? '최신 버전이에요' : '태블릿 자동 업데이트 실행');
     }
   }
 
@@ -5300,7 +5359,7 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
      · 인터페이스: presence.batteryPct / isCharging / batteryUpdatedAt 를 우선 쓰고,
        기존 presence.battery { level, charging } 도 함께 읽는다(네이티브 v0.9.53 전후 모두).
      · 온라인이고 최근(10분 이내) 보고일 때만 잔량을 현재 값으로 쓴다.
-       오프라인/오래된 값은 '알 수 없음'으로 표시하고 저전력으로 단정하지 않는다.
+       오프라인/오래된 값은 지금 잔량으로 쓰지 않고 '마지막 N% (시각)' 으로 표시하며 저전력으로 단정하지 않는다(2026-12-29).
      · 임계값(기본 20%) 이하·충전 중 아님일 때 방전 주기당 한 번만 보여 준다.
        '확인했어요'로 닫으면, 충전하거나 임계값 위로 오르기 전까지 다시 띄우지 않는다.
      · 아이 화면(index.html)은 가리지 않고 잠금·보상과도 연결하지 않는다. */
@@ -5351,18 +5410,28 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
     var st = batteryAlertState();
     pill.hidden = false;
     if (!known) {
-      /* 오프라인/오래된 값/보고 없음 — 현재 잔량은 알 수 없음 */
+      /* 오프라인/오래된 값/보고 없음 — 지금 잔량은 알 수 없지만, 마지막으로 받은 잔량이 있으면
+         '배터리 마지막 N%' 로 함께 보여 준다(저전력으로 단정하지 않는다 · 2026-12-29). */
       pill.setAttribute('data-low', '0');
-      txt.textContent = '배터리 알 수 없음';
+      if (info && info.level != null) {
+        var lastAgo = info.at ? presenceAgo(Math.max(0, Date.now() - info.at)) : '';
+        txt.textContent = '배터리 마지막 ' + info.level + '%' +
+          (info.charging ? ' · 충전 중' : '') + (lastAgo ? ' (' + lastAgo + ')' : '');
+      } else {
+        txt.textContent = '배터리 알 수 없음';
+      }
       if (alertBox && st.phase === 'active') {
         /* 이미 띄운 알림이 있으면, 끊긴 뒤에도 저전력으로 단정하지 않게 바꾼다 */
         alertBox.hidden = false;
         alertBox.setAttribute('data-kind', 'unknown');
         if (alertTitle) alertTitle.textContent = '배터리 알 수 없음';
         if (alertText) {
+          var lastLevel = (typeof st.lastLevel === 'number') ? st.lastLevel
+            : ((info && info.level != null) ? info.level : null);
+          var lastAt = st.lastAt || (info && info.at ? info.at : 0);
           alertText.textContent = '오프라인이거나 오래된 값이라 지금 잔량과 충전 중 여부는 알 수 없어요.' +
-            (st.lastAt ? ' 마지막 보고 ' + timeLabel(st.lastAt) +
-              (typeof st.lastLevel === 'number' ? ' · 그때 ' + st.lastLevel + '%' : '') + '.' : '');
+            (lastAt ? ' 마지막 보고 ' + timeLabel(lastAt) +
+              (typeof lastLevel === 'number' ? ' · 그때 ' + lastLevel + '%' : '') + '.' : '');
         }
       } else if (alertBox) alertBox.hidden = true;
       return;
@@ -7569,6 +7638,20 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
   document.addEventListener('byeor:langchange', function () {
     try { paintScreenOffCountdown(); } catch (e) {}
   });
+  var updCardEl = $('updCard');
+  if (updCardEl) updCardEl.addEventListener('toggle', function () {
+    if (updCardEl.open) { try { fetchServerVersion(true); } catch (e) {} }
+  });
+  /* 2026-12-29 · 실제 부모앱은 카드 본문을 아이폰 설정형 시트로 옮겨 보여 준다(rows[].__i18nSrc).
+     '태블릿 앱 업데이트' 목록 줄을 누를 때도 서버 version.json 을 바로 다시 읽는다. */
+  (function () {
+    var rows = document.querySelectorAll('.ios-row');
+    for (var r = 0; r < rows.length; r++) {
+      if (rows[r].__i18nSrc && rows[r].__i18nSrc.id === 'updCard') {
+        rows[r].addEventListener('click', function () { try { fetchServerVersion(true); } catch (e) {} });
+      }
+    }
+  })();
   var updBtn = $('updCheckBtn');
   if (updBtn) updBtn.addEventListener('click', function () {
     if (!settings) { toast('먼저 로그인해 주세요'); return; }
@@ -7576,6 +7659,8 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
     updBtn.textContent = '확인 중…';
     var line = $('updLine');
     if (line) line.textContent = '태블릿에 확인을 보냈어요 · 잠시 기다려 주세요…';
+    /* 2026-12-29 · 태블릿 응답을 기다리는 동안 서버 version.json 도 바로 다시 읽는다 */
+    try { fetchServerVersion(true); } catch (e) {}
     /* 태블릿은 60초마다 서버를 확인한다 — 넉넉히 90초까지 몇 번 더 받아 온다 */
     var done = function () { pull(true).then(function () { renderUpdate(); }); };
     sendCommand({ kind: 'checkUpdate' }, '태블릿에 업데이트 확인을 보냈어요');
@@ -7896,6 +7981,7 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
   }, 10000);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && cfg.session && !lockShown) pull(true);
+    if (document.visibilityState === 'visible') { try { fetchServerVersion(false); } catch (e) {} }
   });
   window.addEventListener('pageshow', function (ev) {
     if (!ev.persisted) return;
@@ -8490,6 +8576,8 @@ html[data-theme="dark"] .sample-banner .sb-exit{background:#7a70e0;}
   if (sampleExitBtn) sampleExitBtn.addEventListener('click', function () { exitSample(); });
 
   /* ── 시작 ─────────────────────────────────────────────── */
+  /* 2026-12-29 · 부모앱을 열자마자 서버 version.json 을 읽어 최신 버전을 보여 준다 */
+  try { fetchServerVersion(true); } catch (e) {}
   if ($('email')) $('email').value = '';
   var oauth = null;
   try { oauth = captureOAuth(); } catch (e) {}

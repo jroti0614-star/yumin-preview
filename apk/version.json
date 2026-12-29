@@ -1,12 +1,12 @@
 {
-  "versionCode": 88,
-  "versionName": "0.9.74",
+  "versionCode": 89,
+  "versionName": "0.9.75",
   "minVersionCode": 0,
-  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.74-debug.apk",
-  "sha256": "b77413287e8127d0b69e1032034e1d7d5ed13b90bede382b4aaa98c766fe07ef",
-  "sizeBytes": 51510367,
-  "publishedAt": "2026-12-28T07:32:49+09:00",
-  "notes": "2026-12-28 v0.9.74 업데이트입니다. ① 홈에서 도서관 앱 아이윙처럼 앱 안에서 화면을 바꾸는 앱을 쓸 때 눈 보호 카메라 표시가 뜨지 않고 부모님 폰에 '다른 앱'으로 표시되던 문제를 고쳤습니다. ② 앱 안 화면 전환 때 뒤늦게 오는 옛 화면 종료 이벤트가 방금 연 화면을 지우던 것을 화면 상태 단위로 따로 추적하도록 바꿨습니다(눈 보호·가족 감시 두 서비스 공통). ③ 기존 안전장치(런처 복귀 즉시 해제, 감시 대상 아닌 앱 차단, 거리·덮개 기준)는 그대로입니다. ④ 화면 상태 추적 테스트 11건을 추가했습니다. · versionCode 88 / versionName 0.9.74",
+  "apkUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.75-debug.apk",
+  "sha256": "58f8afc97cc97506568a7a12229aed9e6b96297a48d09971fbebffd46f97c0b9",
+  "sizeBytes": 51528775,
+  "publishedAt": "2026-12-29T18:42:30+09:00",
+  "notes": "2026-12-29 v0.9.75 업데이트입니다. ① 태블릿이 잠금 화면에 오래 머문 뒤 어제 쓰던 앱을 '지금 사용 중'으로 부모님 폰에 올리던 문제를 고쳤습니다(잠금 상태에서는 24시간 사용기록 대체 조회를 건너뜁니다). ② 내장 오프라인 웹을 최신 웹 빌드(20261228-03)로 맞췄습니다 — 화면 끄기 요청·응답 상태 분리, 녹음 중지 버튼, ytEndAction 정규화, 기기 상태 문구 중복 수정, 비콘 시각 오류 방어, 라이선스 버전 갱신. ③ 눈 보호(아이윙) 동작과 기존 안전장치는 그대로입니다. · versionCode 89 / versionName 0.9.75",
   "releasePage": "https://jroti0614-star.github.io/yumin-preview/",
-  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.74-debug.apk"
+  "mirrorUrl": "https://jroti0614-star.github.io/yumin-preview/apk/yumin-launcher-v0.9.75-debug.apk"
 }
